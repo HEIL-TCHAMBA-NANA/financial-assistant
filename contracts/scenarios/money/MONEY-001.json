@@ -1,0 +1,9 @@
+{
+  "format_version": 1,
+  "id": "MONEY-001",
+  "kind": "money_add",
+  "description": "Addition de deux montants de même devise.",
+  "references": ["AC-008-01"],
+  "input": {"left": {"amount": "2", "currency": "XAF"}, "right": {"amount": "3", "currency": "XAF"}},
+  "expected": {"result": {"amount": "5", "currency": "XAF"}}
+}

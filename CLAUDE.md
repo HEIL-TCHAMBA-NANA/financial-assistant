@@ -12,3 +12,7 @@ Lire README.md, docs/INDEX.md, BUSINESS_RULES, DOMAIN_MODEL, DATABASE_DESIGN, FI
 - ADR-038 à 049 priment sur les anciennes propositions cloud/IA; ADR-018 et 025 sont remplacés. Django REST + PostgreSQL sur Contabo, Docker Compose + Traefik, React/TypeScript futur. Ne pas installer le backend ni le web pendant V0.0/V0.1.
 - Aucun Ollama ni LLM génératif auto-hébergé. API externe gratuite seulement, GroqCloud candidat à vérifier; aucune bascule payante. Toute sortie IA, y compris outils, historique et RAG, passe par Privacy Gateway (pseudonymisation et minimisation, refus par défaut). Ne jamais envoyer de données réelles pendant le développement.
 - Respecter les jalons ROADMAP et les contrats PRIVACY_GATEWAY, SYNC_API et DEPLOYMENT. Les décisions proposées dans ces documents restent à vérifier par tests; pas de déploiement ni d’achat sans approbation.
+
+## Repères du dépôt (5 décembre 2026)
+- Flutter dans `mobile/`, scénarios JSON dans `contracts/scenarios/`; décisions de revue ADR-050–060. Avant de conclure une story : `mobile/tool/check.sh` exécuté et résultat rapporté.
+- Logs uniquement via `TechLog` (liste blanche, ADR-058). Montants : entiers bornés à 10^15, aucun float (ADR-052).

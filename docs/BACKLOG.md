@@ -190,3 +190,7 @@ Les versions et dépendances suivent ROADMAP. Les critères sont dans ACCEPTANCE
 - US-139: RAG local PostgreSQL/pgvector (EPIC-022, P1)
 - US-140: Vérifier confidentialité fournisseur et ZDR (EPIC-021, P1)
 - US-141: Tests contractuels et capacité VPS (EPIC-017, P1)
+
+## Ajouts revue du 5 décembre 2026
+- US-142: Étude chiffrement SQLite, clés, sauvegarde/restauration et migrations (EPIC-015/016, bloque données réelles, ADR-053)
+- US-143: Scénarios financiers JSON de référence (EPIC-017, ADR-057)

@@ -30,3 +30,8 @@ Unique(owner_id,idempotency_key), unique(cycle_id,version), unique(policy_id,env
 
 ## PostgreSQL distant
 Même sémantique métier et UUID que SQLite; migrations Django distinctes, fixtures contractuelles communes, BIGINT pour montants avec limites explicites compatibles Dart/SQLite; owner_id issu de l’identité authentifiée. Contraintes cross-owner et opérations atomiques, verrouillage des agrégats concernés et idempotence unique par propriétaire. Ajouts au jalon sync : operation_receipts(owner_id, operation_id, payload_hash, result, server_sequence), device_registry, sync cursors; refus de réutilisation d’une clé avec contenu différent. pgvector et tables de fragments documentaires ajoutés uniquement au jalon RAG; propriétaire et provenance obligatoires. Mapping de pseudonymes en mémoire par défaut, pas de table obligatoire; persistance exceptionnelle selon PRIVACY_GATEWAY. Aucun accès DB depuis React/Flutter ou fournisseur IA.
+
+## Décisions revue du 5 décembre 2026
+- `accounts.type` inclura au minimum : ASSET (portefeuille), EQUITY (ouverture), INCOME (générique), EXPENSES (générique), RECONCILIATION_ADJUSTMENT; créances/dettes à leur jalon (ADR-050). `categories` reste une table de métadonnées référencée par `transactions`, sans lien avec `postings`.
+- `amount_minor` : INTEGER SQLite, contrainte CHECK de borne 10^15 (ADR-052). Aucune colonne REAL pour l'argent.
+- V0.0 crée uniquement l'infrastructure de base (connexion, base en mémoire pour les tests); aucune table métier avant V0.1.

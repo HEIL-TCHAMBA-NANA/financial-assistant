@@ -143,3 +143,7 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 - AC-139-01 (US-139): Recherche retourne fragments autorisés et références; aucun document entier ou fragment privé non filtré ne sort.
 - AC-140-01 (US-140): Activation bloquée sans fiche politique, disponibilité, quotas et ZDR vérifiés; aucun prompt brut dans logs.
 - AC-141-01 (US-141): Fixtures Dart/Python concordantes; rapport RAM/CPU/latence et restauration produit avant mise en production.
+
+## Ajouts revue du 5 décembre 2026
+- AC-142-01 (US-142): Rapport présentant compatibilité Drift, gestion de clé, restauration appareil neuf, mauvaise clé, corruption, interruption et migration, avec tests exécutés; décision d'ajout de dépendance soumise au propriétaire
+- AC-143-01 (US-143): Format documenté; chaque scénario validé structurellement; montants en chaînes décimales bornées; scénarios exécutés par le moteur Dart dès sa story

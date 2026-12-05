@@ -7,3 +7,6 @@
 6. Fonds transition = dépenses essentielles * mois sans revenu; contribution = max(0, ceil((cible - réserve)/revenus restants)); si aucun revenu restant et déficit, alerte plutôt que division. Scénarios reprise normale, tardive, arrêt.
 7. Objectif = fonds réservés / cible positive; échéance selon contributions futures incertaines. Aucun objectif sans cible ne produit un pourcentage.
 Coach : indicateurs séparés (suivi, rapprochement, engagements, achats, progression); éducation séparée. Score global facultatif différé. Niveau adaptatif basé sur preuves répétées; aucune pénalité pour urgence essentielle. Intentions d'achat sans effet comptable. Évaluation : AFFORDABLE, CAUTION, DEFER, NOT_RECOMMENDED, INSUFFICIENT_DATA.
+
+## Précision (ADR-052, 5 décembre 2026)
+Montants entiers ≤ 10^15 en valeur absolue; produits et sommes intermédiaires calculés avec contrôle de dépassement (BigInt si nécessaire) puis revérifiés contre la borne. Aucun float/double. L'algorithme d'allocation calcule floor(amount × bps / 10000) en BigInt.

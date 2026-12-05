@@ -5,3 +5,5 @@ Django REST API versionnée /api/v1/. Mobile local d’abord; outbox durable cr�
 - Conflits : pas de suppression silencieuse; conserver opérations locales et raison du rejet, bloquer les opérations dépendantes, présenter rapprochement et résolution explicite. L’algorithme de rebase/compensation et correction des cycles doit être validé avant activation; pas de sync production tant qu’il manque.
 - Contrats REST pour wallets, transactions, envelopes, goals, reports et assistant ajoutés par jalon; toutes écritures passent par commandes métier, jamais CRUD direct des postings. Fixtures partagées Dart/Python, OpenAPI à générer et tester.
 - Tests : timeout après commit, double push, ordre inversé, dépendance rejetée, coupure réseau, deux appareils, cross-owner, version non supportée, reprise et reconstruction des soldes. Aucun serveur requis pour le MVP local.
+
+Décision ADR-052 (5 décembre 2026) : tout montant monétaire est sérialisé en chaîne décimale entière (ex. `"537"`), jamais en nombre JSON.

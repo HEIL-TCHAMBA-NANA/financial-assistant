@@ -1,0 +1,9 @@
+{
+  "format_version": 1,
+  "id": "MONEY-002",
+  "kind": "money_add",
+  "description": "Devises différentes refusées.",
+  "references": ["AC-008-01", "TEST-018", "INV-002"],
+  "input": {"left": {"amount": "2", "currency": "XAF"}, "right": {"amount": "3", "currency": "EUR"}},
+  "expected": {"error": "CURRENCY_MISMATCH"}
+}

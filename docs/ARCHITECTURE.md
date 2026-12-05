@@ -20,3 +20,6 @@ flowchart LR
  P --> K[Sauvegarde chiffrée hors VPS]
 ```
 Structure cible : mobile/, backend/, web/, infra/, contracts/, docs/. Créer uniquement les dossiers nécessaires au jalon courant. Le projet Flutter initial peut rester à la racine jusqu’au jalon distant; toute migration de structure doit être approuvée.
+
+## Organisation du dépôt (ADR-056, 5 décembre 2026)
+Monorepo : `CLAUDE.md`, `README.md`, `docs/` à la racine; Flutter dans `mobile/`; scénarios dans `contracts/`. Remplace la possibilité de garder Flutter à la racine. `backend/`, `web/`, `infra/` créés seulement à leur jalon. Dans `mobile/lib/` : `app/` (bootstrap, routage), `core/` (transverse); `features/<module>/` créé uniquement par la story qui en a besoin.
