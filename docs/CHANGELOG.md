@@ -1,0 +1,10 @@
+# Historique documentaire
+## 1.1 — 2 décembre 2026
+- Remplace Supabase par Django REST/PostgreSQL sur VPS Contabo; web React/TypeScript en perspective.
+- Conservation du mobile offline-first et des règles financières v1.0; synchronisation facultative par opérations.
+- API IA externe gratuite uniquement; GroqCloud candidat, aucun LLM génératif auto-hébergé; pseudonymisation + minimisation, ZDR privilégié, refus par défaut et fallback local.
+- Ajout des spécifications PRIVACY_GATEWAY, SYNC_API et DEPLOYMENT, ADR-038–049, EPIC-029, EF-126–136, ENF-025–029, US-131–141 et TEST-023–033; critères et liens associés.
+- ADR-018/025 remplacés pour les décisions concernées; historiques conservés. Version logicielle non modifiée; aucune implémentation.
+- Décisions complémentaires proposées : web lecture avant écritures, TTL mapping 15 min à valider, contrats communs Dart/Python, acquisition VPS différée. Les critères existants restent initiaux; audit exhaustif et tests réels non effectués.
+## 1.0
+Référentiel de conception initial (61 fichiers), conservé séparément.

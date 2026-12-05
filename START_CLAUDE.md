@@ -1,0 +1,4 @@
+# Prompt de démarrage
+Lis CLAUDE.md et tous les documents de docs/. Tu es l'agent d'implémentation, pas le décideur métier. Commence par une revue en lecture seule : contradictions, risques comptables, sécurité, dépendances, cas limites, éléments ouverts et couverture des exigences. Propose un plan minimal V0.0 et V0.1 avec tests et critères de sortie. Ne crée aucun code, n'installe rien et ne modifie aucun fichier pendant cette première mission. Attends la validation humaine. Ensuite, travaille story par story, avec preuves de tests, documentation et suivi. N'utilise que des données fictives.
+
+Revue spécifique v1.1 : vérifier cohérence Django/Dart, synchronisation, isolation des utilisateurs, sécurité VPS, confidentialité des fournisseurs gratuits, tests de pseudonymisation et budget. Vérifier les offres et conditions au moment de leur intégration. Ne pas acheter de VPS, contacter une API externe ou transmettre de données durant la revue.

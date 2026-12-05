@@ -1,0 +1,38 @@
+# Règles métier
+- RM-001: Enregistrer toute entrée
+- RM-002: Enregistrer toute sortie
+- RM-003: Affecter tout nouveau revenu
+- RM-004: Pourcentages totalisent 100 %
+- RM-005: Transfert interne hors frais non dépense
+- RM-006: Réaffectation traçable
+- RM-007: Revenu attendu non disponible
+- RM-008: Créance non liquide
+- RM-009: Aucune modification silencieuse des règles
+- RM-010: Recommandations explicables
+- RM-011: Revenus libres suivent politique standard
+- RM-012: Fonds affectés respectent destination
+- RM-013: Remboursements non nouveaux revenus
+- RM-014: Cycle 9–8 configurable
+- RM-015: Surplus Usage vers Savings sous réserve besoins immédiats
+- RM-016: Surplus Personal Help idem
+- RM-017: Retrait hors affectation Savings = dérogation
+- RM-018: Sous-enveloppes permises
+- RM-019: Aide exceptionnelle évaluée
+- RM-020: Politiques personnalisables et versionnées
+- RM-021: Historique non rétroactif
+- RM-022: Distinguer trésorerie et disponible courant
+- RM-023: Help conservé
+- RM-024: Tithe réservé jusqu'au versement
+- RM-025: Cadeaux ordinaires Usage
+- RM-026: Aide aux personnes en difficulté Help
+- RM-027: Alternative de répartition possible
+- RM-028: Alternative soumise à approbation
+- RM-029: Délais de réflexion contextualisés
+- RM-030: Urgences essentielles sans délai
+- RM-031: Rééquilibrage validé
+- RM-032: Apprentissage contextuel
+- RM-033: Formation approfondie facultative
+- RM-034: Limiter notifications redondantes
+- RM-035: Conseils selon données valeurs et connaissances
+
+Les corrections d’audit dans DOMAIN_MODEL et FINANCIAL_ALGORITHMS précisent ces règles. Les déficits sont visibles, jamais effacés artificiellement.

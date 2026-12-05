@@ -1,0 +1,9 @@
+# Algorithmes
+1. Allocation : points de base total 10000; floor(amount*bps/10000), distribuer unités restantes selon reste décroissant puis ordre stable. Exemple 537 -> 215/161/54/54/53. Utiliser arithmétique exacte et vérifier débordements. Compensation cumulative des arrondis proposée (ADR-031), expérimentation obligatoire avant adoption; ne pas prétendre qu'elle est résolue. Politique versionnée.
+2. Trésorerie = somme des wallets liquides par devise; aucune créance ni prévision. Carte liée sans solde propre exclue.
+3. Patrimoine financier = trésorerie + créances estimées récupérables - dettes; signaler incertitude.
+4. Taux d'affectation = affectations issues de revenus / revenus encaissés. Taux net Savings = (entrées externes dans Savings - sorties externes)/revenus encaissés, hors mouvements internes; indiquer si report d'argent ancien. Épargne économique distincte = revenus moins dépenses selon période. Dénominateur zéro : indéterminé.
+5. Autonomie = réserves mobilisables / dépenses essentielles mensuelles; si dépenses inconnues ou zéro, indéterminé. Exclure réserves protégées non mobilisables.
+6. Fonds transition = dépenses essentielles * mois sans revenu; contribution = max(0, ceil((cible - réserve)/revenus restants)); si aucun revenu restant et déficit, alerte plutôt que division. Scénarios reprise normale, tardive, arrêt.
+7. Objectif = fonds réservés / cible positive; échéance selon contributions futures incertaines. Aucun objectif sans cible ne produit un pourcentage.
+Coach : indicateurs séparés (suivi, rapprochement, engagements, achats, progression); éducation séparée. Score global facultatif différé. Niveau adaptatif basé sur preuves répétées; aucune pénalité pour urgence essentielle. Intentions d'achat sans effet comptable. Évaluation : AFFORDABLE, CAUTION, DEFER, NOT_RECOMMENDED, INSUFFICIENT_DATA.

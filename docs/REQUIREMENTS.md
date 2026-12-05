@@ -1,0 +1,170 @@
+# Exigences consolidées
+## Fonctionnelles
+- EF-001: Configurer profil
+- EF-002: Définir devise
+- EF-003: Configurer cycle
+- EF-004: Déclarer sources revenus
+- EF-005: Définir nature revenus
+- EF-006: Configurer discipline
+- EF-007: Activer dimension spirituelle
+- EF-008: Modifier préférences
+- EF-009: Créer portefeuille
+- EF-010: Renseigner solde initial
+- EF-011: Consulter solde
+- EF-012: Consulter historique
+- EF-013: Transférer entre portefeuilles
+- EF-014: Enregistrer frais
+- EF-015: Comparer solde réel et enregistré
+- EF-016: Justifier et corriger écarts
+- EF-017: Archiver portefeuille
+- EF-018: Consulter liquidités
+- EF-019: Enregistrer revenu
+- EF-020: Enregistrer dépense
+- EF-021: Enregistrer transfert
+- EF-022: Enregistrer remboursement
+- EF-023: Enregistrer ajustement
+- EF-024: Catégoriser
+- EF-025: Associer portefeuille
+- EF-026: Associer enveloppe
+- EF-027: Ajouter description ou justificatif
+- EF-028: Rechercher et filtrer
+- EF-029: Corriger avec trace
+- EF-030: Annuler sans effacer historique
+- EF-031: Enregistrer hors ligne
+- EF-032: Créer enveloppes
+- EF-033: Configurer pourcentages
+- EF-034: Répartir revenus éligibles
+- EF-035: Proposer alternative
+- EF-036: Approuver alternative
+- EF-037: Créer sous-enveloppes
+- EF-038: Consulter soldes
+- EF-039: Réaffecter
+- EF-040: Justifier exceptions
+- EF-041: Configurer reports
+- EF-042: Détecter dépassements
+- EF-043: Consulter affectations
+- EF-044: Versionner règles
+- EF-045: Créer cycle
+- EF-046: Définir dépenses prévues
+- EF-047: Enregistrer revenus attendus
+- EF-048: Comparer prévu et réel
+- EF-049: Consulter budget restant
+- EF-050: Détecter insuffisance
+- EF-051: Proposer rééquilibrage
+- EF-052: Valider rééquilibrage
+- EF-053: Clôturer cycle
+- EF-054: Appliquer reports
+- EF-055: Générer bilan
+- EF-056: Consulter anciens cycles
+- EF-057: Créer objectif
+- EF-058: Définir cible
+- EF-059: Définir échéance facultative
+- EF-060: Définir priorité
+- EF-061: Affecter ressources
+- EF-062: Calculer progression
+- EF-063: Estimer réalisation
+- EF-064: Signaler retard
+- EF-065: Modifier ou suspendre
+- EF-066: Clôturer objectif atteint
+- EF-067: Enregistrer dette
+- EF-068: Enregistrer créance
+- EF-069: Définir échéance
+- EF-070: Remboursement partiel
+- EF-071: Remboursement total
+- EF-072: Consulter restant dû
+- EF-073: Rappels remboursement
+- EF-074: Intégrer patrimoine net
+- EF-075: Calculer revenus période
+- EF-076: Calculer dépenses période
+- EF-077: Analyser catégories
+- EF-078: Calculer taux épargne
+- EF-079: Calculer patrimoine
+- EF-080: Estimer autonomie
+- EF-081: Comparer cycles
+- EF-082: Visualiser revenus
+- EF-083: Visualiser dépenses
+- EF-084: Visualiser épargne
+- EF-085: Analyser diversification
+- EF-086: Générer rapports
+- EF-087: Détecter dépassements
+- EF-088: Identifier impulsivité potentielle
+- EF-089: Évaluer achat
+- EF-090: Proposer délai
+- EF-091: Enregistrer intentions
+- EF-092: Détecter retrait épargne
+- EF-093: Enregistrer dérogations
+- EF-094: Rappeler engagements
+- EF-095: Évaluer habitudes
+- EF-096: Calculer indicateur discipline
+- EF-097: Adapter contrôle
+- EF-098: Organiser bilans
+- EF-099: Expliquer alertes
+- EF-100: Préserver décision finale
+- EF-101: Comprendre langage naturel
+- EF-102: Préparer transaction conversationnelle
+- EF-103: Confirmer avant enregistrement
+- EF-104: Consulter finances via assistant
+- EF-105: Expliquer recommandations
+- EF-106: Importer SMS avec consentement
+- EF-107: Identifier Orange Money
+- EF-108: Identifier MTN MoMo
+- EF-109: Extraire informations
+- EF-110: Détecter doublons
+- EF-111: Confirmer ou rejeter import
+- EF-112: Saisie vocale
+- EF-113: Vérifier transcription
+- EF-114: Configurer dépenses récurrentes
+- EF-115: Configurer revenus saisonniers
+- EF-116: Générer échéances
+- EF-117: Créer intention achat
+- EF-118: Définir priorité achat
+- EF-119: Évaluer capacité achat
+- EF-120: Suivre délai réflexion
+- EF-121: Synchroniser données
+- EF-122: Désactiver sync
+- EF-123: Résoudre conflits
+- EF-124: Importer sauvegarde
+- EF-125: Exporter données
+## Non fonctionnelles
+- ENF-001: Fonctions essentielles hors ligne
+- ENF-002: Pas de double comptage
+- ENF-003: Précision XAF
+- ENF-004: Confidentialité
+- ENF-005: Accès sécurisé
+- ENF-006: Auditabilité
+- ENF-007: Sauvegarde
+- ENF-008: Restauration
+- ENF-009: Saisie rapide
+- ENF-010: Fluidité locale
+- ENF-011: Séparation modules
+- ENF-012: Extensibilité
+- ENF-013: Tests automatisés
+- ENF-014: Explicabilité
+- ENF-015: Export
+- ENF-016: Pas d IA payante obligatoire
+- ENF-017: Minimiser coûts
+- ENF-018: Fournisseurs interchangeables
+- ENF-019: Consentement SMS
+- ENF-020: Exclure OTP et messages personnels
+- ENF-021: Intégrité synchronisation
+- ENF-022: Minimisation données IA
+- ENF-023: Continuité hors serveur
+- ENF-024: Changer fournisseur sans modifier cœur
+
+## Extensions v1.1
+- EF-126: Backend distant Django/PostgreSQL
+- EF-127: Synchronisation idempotente et conflits
+- EF-128: Déployer sur VPS Contabo sécurisé
+- EF-129: Version web React/TypeScript
+- EF-130: Pseudonymiser et minimiser les sorties IA
+- EF-131: Valider alias et réintégrer localement
+- EF-132: Bloquer les requêtes incertaines
+- EF-133: Limiter les fournisseurs et coûts IA
+- EF-134: RAG local PostgreSQL/pgvector
+- EF-135: Vérifier confidentialité fournisseur et ZDR
+- EF-136: Tests contractuels et capacité VPS
+- ENF-025: Pseudonymisation et minimisation systématiques, refus par défaut.
+- ENF-026: Aucun coût IA payant automatique, dégradation locale.
+- ENF-027: PostgreSQL privé et sauvegarde chiffrée hors VPS.
+- ENF-028: Cohérence des règles Dart/Python, contrats versionnés.
+- ENF-029: Aucun LLM génératif auto-hébergé; capacité VPS mesurée.

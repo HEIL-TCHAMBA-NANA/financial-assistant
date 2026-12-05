@@ -1,0 +1,145 @@
+# Critères initiaux vérifiables
+Chaque story possède un critère minimal; compléter cas limites et tests avant DoR.
+- AC-001-01 (US-001): Projet compile sur Android et test smoke passe
+- AC-002-01 (US-002): Modules respectent sens dépendances et analyse statique
+- AC-003-01 (US-003): README permet reproduction outils et versions
+- AC-004-01 (US-004): Git ignore secrets et artefacts; branche stable
+- AC-005-01 (US-005): DB test isolée des données réelles
+- AC-006-01 (US-006): Logs ne contiennent ni soldes ni secrets
+- AC-007-01 (US-007): Money 537 XAF exact; devise obligatoire
+- AC-008-01 (US-008): Addition 2+3=5; devises différentes refusées; débordement signalé
+- AC-009-01 (US-009): Compte type et propriétaire valides; identifiant unique
+- AC-010-01 (US-010): Débit 100 crédit 100 accepté; déséquilibre refusé
+- AC-011-01 (US-011): Reconstruction depuis postings donne solde exact
+- AC-012-01 (US-012): Contrepassation compense exactement et lie original
+- AC-013-01 (US-013): Erreur injectée annule toutes écritures
+- AC-014-01 (US-014): Même clé rejouée ne crée aucune seconde écriture
+- AC-015-01 (US-015): 537 réparti en 215/161/54/54/53 selon ordre de référence
+- AC-016-01 (US-016): Tests de propriétés vérifient conservation et équilibre
+- AC-017-01 (US-017): Profil sauvegardé et modifiable hors ligne
+- AC-018-01 (US-018): XAF défaut configurable; autres devises non prises en charge signalées
+- AC-019-01 (US-019): Cycle 9–8 correct y compris changement année
+- AC-020-01 (US-020): Préférence adaptative persistée
+- AC-021-01 (US-021): Dimension spirituelle activable et désactivable
+- AC-022-01 (US-022): Changement sans réécriture historique
+- AC-023-01 (US-023): Wallet valide créé et accessible
+- AC-024-01 (US-024): Solde ouverture 40000 ne crée ni revenu ni dîme
+- AC-025-01 (US-025): Total exclut carte sans solde distinct et créances
+- AC-026-01 (US-026): Historique filtré au portefeuille
+- AC-027-01 (US-027): Transfert 10000 conserve total hors frais
+- AC-028-01 (US-028): Frais 100 réduisent total de 100 seulement
+- AC-029-01 (US-029): Solde réel comparé et écart affiché
+- AC-030-01 (US-030): Ajustement justifié et auditable
+- AC-031-01 (US-031): Archivage conserve historique; fonds non nuls nécessitent traitement
+- AC-032-01 (US-032): Revenu confirmé augmente trésorerie une seule fois
+- AC-033-01 (US-033): Dépense réelle hors budget enregistrée et signalée
+- AC-034-01 (US-034): Remboursement ne déclenche pas répartition de revenu
+- AC-035-01 (US-035): Catégorie valide sélectionnée ou non classée
+- AC-036-01 (US-036): Note facultative persistée sans log privé
+- AC-037-01 (US-037): Historique ordonné et distingue types
+- AC-038-01 (US-038): Filtres période/type/catégorie renvoient résultats cohérents
+- AC-039-01 (US-039): Correction par contrepassation et remplacement
+- AC-040-01 (US-040): Annulation conserve historique et neutralise effet
+- AC-041-01 (US-041): En mode avion opérations locales fonctionnent
+- AC-042-01 (US-042): Enveloppe nom et destination configurables
+- AC-043-01 (US-043): Total 10000 points de base obligatoire
+- AC-044-01 (US-044): 60000 réparti 24000/18000/6000/6000/6000 atomiquement
+- AC-045-01 (US-045): Soldes dérivés et non doublonnés
+- AC-046-01 (US-046): Parent cyclique refusé; agrégation exacte
+- AC-047-01 (US-047): Réaffectation conserve trésorerie et trace
+- AC-048-01 (US-048): Retrait protégé hors objectif exige dérogation traçable
+- AC-049-01 (US-049): Nouvelle version n'altère pas opérations anciennes
+- AC-050-01 (US-050): Alternative expliquée, somme exacte, aucune application avant accord
+- AC-051-01 (US-051): Règles report persistées par enveloppe
+- AC-052-01 (US-052): Cycle sans chevauchement, début 9 fin 8
+- AC-053-01 (US-053): Prévision ne modifie aucun solde
+- AC-054-01 (US-054): Budget restant reflète dépenses et affectations
+- AC-055-01 (US-055): Dépassement distingue urgence et budget insuffisant
+- AC-056-01 (US-056): Proposition montre conséquences sans modifier soldes
+- AC-057-01 (US-057): Accord applique une seule réaffectation atomique
+- AC-058-01 (US-058): Clôture rejouée sans double report; bilan conservé
+- AC-059-01 (US-059): 3500+4000 vers Savings si besoins couverts; Help/Tithe inchangés
+- AC-060-01 (US-060): Bilan original et révisé consultables
+- AC-061-01 (US-061): Objectif créé même si coût inconnu
+- AC-062-01 (US-062): Cible positive; absence cible signalée
+- AC-063-01 (US-063): Échéance facultative persistée
+- AC-064-01 (US-064): Réserver fonds sans créer actif ni double réservation
+- AC-065-01 (US-065): 45000/90000=50%; cible inconnue indéterminée
+- AC-066-01 (US-066): Projection tient compte périodes sans revenu
+- AC-067-01 (US-067): Modification/suspension conserve historique
+- AC-068-01 (US-068): Clôture ne crée aucune dépense fictive
+- AC-069-01 (US-069): Dette réelle augmente passif sans revenu artificiel
+- AC-070-01 (US-070): Créance augmente actif non liquide selon contrepartie
+- AC-071-01 (US-071): Échéance persistée et rappel possible
+- AC-072-01 (US-072): Remboursement réduit montant dû sans nouveau revenu du principal
+- AC-073-01 (US-073): Solde dû zéro; pas de double règlement
+- AC-074-01 (US-074): Restant dû dérivé des remboursements
+- AC-075-01 (US-075): Source et nature persistées
+- AC-076-01 (US-076): Septembre–mai configurable, reprise non garantie
+- AC-077-01 (US-077): Revenu attendu 60000 n augmente pas trésorerie
+- AC-078-01 (US-078): Récurrence ne crée pas dépense réelle sans confirmation
+- AC-079-01 (US-079): Calendrier distingue attendu et réalisé
+- AC-080-01 (US-080): Cible 3 fois besoins mensuels; données inconnues signalées
+- AC-081-01 (US-081): Scénarios arrêt/reprise sans modifier soldes
+- AC-082-01 (US-082): Dashboard concorde avec registres
+- AC-083-01 (US-083): Somme par catégorie concorde avec dépenses nettes
+- AC-084-01 (US-084): Courbe exclut transferts et ouverture
+- AC-085-01 (US-085): Dénominateur zéro indéterminé; distinguer taux affectation et épargne nette
+- AC-086-01 (US-086): Liquidités+créances récupérables-dettes
+- AC-087-01 (US-087): Réserves mobilisables/besoins; inconnus indéterminés
+- AC-088-01 (US-088): Cycles comparables et versions identifiées
+- AC-089-01 (US-089): Rapport calculable et exportable sans double comptage
+- AC-090-01 (US-090): Intention ne modifie pas trésorerie
+- AC-091-01 (US-091): 8000 sur 10000 affiche 80 %
+- AC-092-01 (US-092): Priorité modifiable et persistée
+- AC-093-01 (US-093): Recommandation explique budget et urgence
+- AC-094-01 (US-094): Délai applicable aux non essentiels; urgence exemptée
+- AC-095-01 (US-095): Décision persistée; achat effectif enregistré séparément
+- AC-096-01 (US-096): Engagements actifs visibles
+- AC-097-01 (US-097): Dépassement produit alerte explicable
+- AC-098-01 (US-098): Signal potentiel et non diagnostic certain
+- AC-099-01 (US-099): Dérogations et motifs consultables
+- AC-100-01 (US-100): Vérification jour enregistrée sans inventer opérations
+- AC-101-01 (US-101): Rapprochement hebdo et synthèse
+- AC-102-01 (US-102): Bilan mensuel distinct de clôture comptable
+- AC-103-01 (US-103): Indicateurs observables; score global facultatif différé
+- AC-104-01 (US-104): Changement fondé sur comportement répété et expliqué
+- AC-105-01 (US-105): Alerte présente données et hypothèses
+- AC-106-01 (US-106): Rappel configurable et dédoublonné
+- AC-107-01 (US-107): Rappel le 8 selon cycle configuré
+- AC-108-01 (US-108): Dimanche rappel seulement si dîme restante
+- AC-109-01 (US-109): Alerte ne bloque pas comptabilisation
+- AC-110-01 (US-110): Catégories non essentielles désactivables
+- AC-111-01 (US-111): Accès verrouillé après délai configuré
+- AC-112-01 (US-112): Biométrie si disponible et repli sécurisé
+- AC-113-01 (US-113): Masquage protège écran et notifications selon réglage
+- AC-114-01 (US-114): Spike chiffrement et extraction testés avant données réelles
+- AC-115-01 (US-115): Corrections et dérogations auditables
+- AC-116-01 (US-116): Permissions minimales et refus géré
+- AC-117-01 (US-117): Sauvegarde exportée sans données partielles
+- AC-118-01 (US-118): Chiffrement authentifié; mauvaise clé refusée
+- AC-119-01 (US-119): Restauration sur installation neuve vérifiée
+- AC-120-01 (US-120): Export concorde avec journal et avertit confidentialité
+- AC-121-01 (US-121): Corruption détectée avant remplacement
+- AC-122-01 (US-122): Suite unit exécutable et échec visible
+- AC-123-01 (US-123): Tests DB avec rollback et clés étrangères
+- AC-124-01 (US-124): Propriétés conservation, équilibre, idempotence
+- AC-125-01 (US-125): CI échec test bloque intégration
+- AC-126-01 (US-126): Scan signale vulnérabilités; exceptions justifiées
+- AC-127-01 (US-127): Scan secret avec fixture fictive détectée
+- AC-128-01 (US-128): APK debug généré par CI
+- AC-129-01 (US-129): Migration conserve soldes et historique
+- AC-130-01 (US-130): Rapport CI contient résultats réels
+
+## Extensions v1.1
+- AC-131-01 (US-131): Le backend valide une opération équilibrée et refuse une opération invalide ou cross-owner sans mutation.
+- AC-132-01 (US-132): Deux push identiques produisent une seule écriture; payload différent avec même clé est rejeté; reprise après timeout sans doublon.
+- AC-133-01 (US-133): Seuls HTTPS/HTTP et SSH restreint accessibles; DB privée; restauration hors VPS testée sur environnement vierge.
+- AC-134-01 (US-134): Web authentifié lit les mêmes soldes que mobile après sync; aucune écriture avant validation concurrence.
+- AC-135-01 (US-135): Mock fournisseur ne reçoit que champs autorisés, alias temporaires et données nécessaires; secrets et SMS bruts absents.
+- AC-136-01 (US-136): Alias valide réintégré uniquement localement; alias inconnu, expiré ou cross-user refusé.
+- AC-137-01 (US-137): Texte libre non filtrable, injection RAG, résultats outils sensibles ou consentement absent ne déclenchent aucun appel externe.
+- AC-138-01 (US-138): Fournisseur non approuvé, modèle payant ou quota épuisé bloque appel; 429 produit fallback local sans bascule payante.
+- AC-139-01 (US-139): Recherche retourne fragments autorisés et références; aucun document entier ou fragment privé non filtré ne sort.
+- AC-140-01 (US-140): Activation bloquée sans fiche politique, disponibilité, quotas et ZDR vérifiés; aucun prompt brut dans logs.
+- AC-141-01 (US-141): Fixtures Dart/Python concordantes; rapport RAM/CPU/latence et restauration produit avant mise en production.

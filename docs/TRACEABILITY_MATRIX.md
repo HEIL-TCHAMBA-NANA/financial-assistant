@@ -1,0 +1,148 @@
+# Traçabilité initiale
+Couverture proposée, à contrôler lors de la revue Claude. Les liens ne prouvent pas une implémentation. Post-MVP détaillé avant développement.
+| Exigence | Story / critère ou epic |
+|---|---|
+| EF-001 | US-017 / AC-017-01 |
+| EF-002 | US-018 / AC-018-01 |
+| EF-003 | US-019 / AC-019-01 |
+| EF-004 | US-075 / AC-075-01 |
+| EF-005 | US-076 / AC-076-01 |
+| EF-006 | US-020 / AC-020-01 |
+| EF-007 | US-021 / AC-021-01 |
+| EF-008 | US-022 / AC-022-01 |
+| EF-009 | US-023 / AC-023-01 |
+| EF-010 | US-024 / AC-024-01 |
+| EF-011 | US-025 / AC-025-01 |
+| EF-012 | US-026 / AC-026-01 |
+| EF-013 | US-027 / AC-027-01 |
+| EF-014 | US-028 / AC-028-01 |
+| EF-015 | US-029 / AC-029-01 |
+| EF-016 | US-030 / AC-030-01 |
+| EF-017 | US-031 / AC-031-01 |
+| EF-018 | US-025 / AC-025-01, US-082 / AC-082-01 |
+| EF-019 | US-032 / AC-032-01 |
+| EF-020 | US-033 / AC-033-01 |
+| EF-021 | US-027 / AC-027-01 |
+| EF-022 | US-034 / AC-034-01 |
+| EF-023 | US-030 / AC-030-01 |
+| EF-024 | US-035 / AC-035-01 |
+| EF-025 | US-032 / AC-032-01, US-033 / AC-033-01 |
+| EF-026 | US-033 / AC-033-01, US-044 / AC-044-01 |
+| EF-027 | US-036 / AC-036-01 |
+| EF-028 | US-038 / AC-038-01 |
+| EF-029 | US-039 / AC-039-01 |
+| EF-030 | US-040 / AC-040-01 |
+| EF-031 | US-041 / AC-041-01 |
+| EF-032 | US-042 / AC-042-01 |
+| EF-033 | US-043 / AC-043-01 |
+| EF-034 | US-044 / AC-044-01 |
+| EF-035 | US-050 / AC-050-01 |
+| EF-036 | US-050 / AC-050-01, US-057 / AC-057-01 |
+| EF-037 | US-046 / AC-046-01 |
+| EF-038 | US-045 / AC-045-01 |
+| EF-039 | US-047 / AC-047-01 |
+| EF-040 | US-048 / AC-048-01 |
+| EF-041 | US-051 / AC-051-01 |
+| EF-042 | US-055 / AC-055-01 |
+| EF-043 | US-045 / AC-045-01, US-037 / AC-037-01 |
+| EF-044 | US-049 / AC-049-01 |
+| EF-045 | US-052 / AC-052-01 |
+| EF-046 | US-053 / AC-053-01 |
+| EF-047 | US-077 / AC-077-01 |
+| EF-048 | US-054 / AC-054-01, US-088 / AC-088-01 |
+| EF-049 | US-054 / AC-054-01 |
+| EF-050 | US-080 / AC-080-01, US-087 / AC-087-01 |
+| EF-051 | US-056 / AC-056-01 |
+| EF-052 | US-057 / AC-057-01 |
+| EF-053 | US-058 / AC-058-01 |
+| EF-054 | US-059 / AC-059-01 |
+| EF-055 | US-102 / AC-102-01, US-089 / AC-089-01 |
+| EF-056 | US-060 / AC-060-01 |
+| EF-057 | US-061 / AC-061-01 |
+| EF-058 | US-062 / AC-062-01 |
+| EF-059 | US-063 / AC-063-01 |
+| EF-060 | US-092 / AC-092-01 |
+| EF-061 | US-064 / AC-064-01 |
+| EF-062 | US-065 / AC-065-01 |
+| EF-063 | US-066 / AC-066-01 |
+| EF-064 | US-066 / AC-066-01, US-109 / AC-109-01 |
+| EF-065 | US-067 / AC-067-01 |
+| EF-066 | US-068 / AC-068-01 |
+| EF-067 | US-069 / AC-069-01 |
+| EF-068 | US-070 / AC-070-01 |
+| EF-069 | US-071 / AC-071-01 |
+| EF-070 | US-072 / AC-072-01 |
+| EF-071 | US-073 / AC-073-01 |
+| EF-072 | US-074 / AC-074-01 |
+| EF-073 | US-071 / AC-071-01, US-109 / AC-109-01 |
+| EF-074 | US-086 / AC-086-01 |
+| EF-075 | US-084 / AC-084-01 |
+| EF-076 | US-083 / AC-083-01, US-089 / AC-089-01 |
+| EF-077 | US-083 / AC-083-01 |
+| EF-078 | US-085 / AC-085-01 |
+| EF-079 | US-086 / AC-086-01 |
+| EF-080 | US-087 / AC-087-01 |
+| EF-081 | US-088 / AC-088-01 |
+| EF-082 | US-084 / AC-084-01 |
+| EF-083 | US-083 / AC-083-01, US-089 / AC-089-01 |
+| EF-084 | US-085 / AC-085-01, US-089 / AC-089-01 |
+| EF-085 | US-075 / AC-075-01, US-084 / AC-084-01 |
+| EF-086 | US-089 / AC-089-01 |
+| EF-087 | US-097 / AC-097-01 |
+| EF-088 | US-098 / AC-098-01 |
+| EF-089 | US-091 / AC-091-01 |
+| EF-090 | US-094 / AC-094-01 |
+| EF-091 | US-090 / AC-090-01 |
+| EF-092 | US-048 / AC-048-01 |
+| EF-093 | US-099 / AC-099-01 |
+| EF-094 | US-096 / AC-096-01, US-106 / AC-106-01 |
+| EF-095 | US-100 / AC-100-01, US-101 / AC-101-01 |
+| EF-096 | US-103 / AC-103-01 |
+| EF-097 | US-104 / AC-104-01 |
+| EF-098 | US-100 / AC-100-01, US-101 / AC-101-01, US-102 / AC-102-01 |
+| EF-099 | US-105 / AC-105-01 |
+| EF-100 | US-095 / AC-095-01, US-105 / AC-105-01 |
+| EF-101 | EPIC-021 (story/AC à détailler avant version) |
+| EF-102 | EPIC-021 (story/AC à détailler avant version) |
+| EF-103 | EPIC-021 (story/AC à détailler avant version) |
+| EF-104 | EPIC-021 (story/AC à détailler avant version) |
+| EF-105 | EPIC-021 (story/AC à détailler avant version) |
+| EF-106 | EPIC-019 (story/AC à détailler avant version) |
+| EF-107 | EPIC-019 (story/AC à détailler avant version) |
+| EF-108 | EPIC-019 (story/AC à détailler avant version) |
+| EF-109 | EPIC-019 (story/AC à détailler avant version) |
+| EF-110 | EPIC-019 (story/AC à détailler avant version) |
+| EF-111 | EPIC-019 (story/AC à détailler avant version) |
+| EF-112 | EPIC-020 (story/AC à détailler avant version) |
+| EF-113 | EPIC-020 (story/AC à détailler avant version) |
+| EF-114 | US-078 / AC-078-01 |
+| EF-115 | US-076 / AC-076-01, US-077 / AC-077-01 |
+| EF-116 | US-079 / AC-079-01 |
+| EF-117 | US-090 / AC-090-01 |
+| EF-118 | US-092 / AC-092-01 |
+| EF-119 | US-091 / AC-091-01 |
+| EF-120 | US-094 / AC-094-01 |
+| EF-121 | EPIC-018 (story/AC à détailler avant version) |
+| EF-122 | EPIC-018 (story/AC à détailler avant version) |
+| EF-123 | EPIC-018 (story/AC à détailler avant version) |
+| EF-124 | US-119 / AC-119-01 |
+| EF-125 | US-120 / AC-120-01 |
+
+## Chaînes critiques
+RM-003 → EF-034 → US-044 → TEST-001/002; RM-005 → EF-013 → US-027 → TEST-004/005; RM-007 → EF-047 → US-077 → TEST-008; RM-013 → EF-070 → US-072 → TEST-007; RM-017 → EF-092 → US-048 → TEST-013; INV-024 → EF-103 → EPIC-021 → TEST-015. La matrice exhaustive RM/INV/ENF/UX vers tests reste à compléter lors de la revue.
+
+## Extensions v1.1
+| Exigence | Story / AC | Test |
+|---|---|---|
+| EF-126 | US-131 / AC-131-01 | TEST-023 |
+| EF-127 | US-132 / AC-132-01 | TEST-024 |
+| EF-128 | US-133 / AC-133-01 | TEST-025 |
+| EF-129 | US-134 / AC-134-01 | TEST-026 |
+| EF-130 | US-135 / AC-135-01 | TEST-027 |
+| EF-131 | US-136 / AC-136-01 | TEST-028 |
+| EF-132 | US-137 / AC-137-01 | TEST-029 |
+| EF-133 | US-138 / AC-138-01 | TEST-030 |
+| EF-134 | US-139 / AC-139-01 | TEST-031 |
+| EF-135 | US-140 / AC-140-01 | TEST-032 |
+| EF-136 | US-141 / AC-141-01 | TEST-033 |
+PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–030, TEST-032. ENF-025 → TEST-027–029; ENF-026 → TEST-030; ENF-027 → TEST-025; ENF-028 → TEST-023/024/033; ENF-029 → TEST-033.

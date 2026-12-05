@@ -1,0 +1,192 @@
+# Backlog MVP
+Les versions et dépendances suivent ROADMAP. Les critères sont dans ACCEPTANCE_CRITERIA.
+
+## EPIC-001 — Fondations
+- US-001: Initialiser Flutter
+- US-002: Configurer architecture
+- US-003: Configurer outils
+- US-004: Mettre en place Git
+- US-005: Configurer environnements
+- US-006: Journalisation technique
+
+## EPIC-002 — Financial Core
+- US-007: Money précis
+- US-008: Arithmétique monétaire
+- US-009: Comptes comptables
+- US-010: Écritures équilibrées
+- US-011: Soldes dérivés
+- US-012: Contrepasser
+- US-013: Atomicité
+- US-014: Idempotence
+- US-015: Répartition exacte
+- US-016: Vérifier invariants
+
+## EPIC-003 — Configuration
+- US-017: Profil
+- US-018: Devise
+- US-019: Cycle
+- US-020: Coaching
+- US-021: Engagements spirituels
+- US-022: Modifier préférences
+
+## EPIC-004 — Wallets
+- US-023: Créer portefeuille
+- US-024: Solde initial
+- US-025: Consulter soldes
+- US-026: Historique wallet
+- US-027: Transfert
+- US-028: Frais
+- US-029: Vérifier solde
+- US-030: Corriger écart
+- US-031: Archiver
+
+## EPIC-005 — Transactions
+- US-032: Revenu
+- US-033: Dépense
+- US-034: Remboursement
+- US-035: Catégoriser
+- US-036: Note
+- US-037: Historique
+- US-038: Filtres
+- US-039: Correction
+- US-040: Contrepassation
+- US-041: Hors ligne
+
+## EPIC-006 — Enveloppes
+- US-042: Créer enveloppes
+- US-043: Pourcentages
+- US-044: Répartition automatique
+- US-045: Soldes enveloppes
+- US-046: Sous-enveloppes
+- US-047: Réaffecter
+- US-048: Justifier retrait
+- US-049: Versionner politique
+- US-050: Alternative
+- US-051: Reports
+
+## EPIC-007 — Budget
+- US-052: Créer cycle
+- US-053: Planifier dépenses
+- US-054: Budget restant
+- US-055: Dépassement
+- US-056: Proposer rééquilibrage
+- US-057: Approuver rééquilibrage
+- US-058: Clôture
+- US-059: Surplus vers Savings
+- US-060: Anciens budgets
+
+## EPIC-008 — Objectifs
+- US-061: Créer objectif
+- US-062: Cible
+- US-063: Échéance
+- US-064: Réserver fonds
+- US-065: Progression
+- US-066: Estimer réalisation
+- US-067: Modifier ou suspendre
+- US-068: Clôturer
+
+## EPIC-009 — Dettes et créances
+- US-069: Dette
+- US-070: Créance
+- US-071: Échéance
+- US-072: Remboursement partiel
+- US-073: Remboursement total
+- US-074: Restant dû
+
+## EPIC-010 — Planning
+- US-075: Sources revenus
+- US-076: Saisonnalité
+- US-077: Revenus attendus
+- US-078: Dépenses récurrentes
+- US-079: Calendrier
+- US-080: Transition
+- US-081: Simulation perte revenu
+
+## EPIC-011 — Analytics
+- US-082: Dashboard
+- US-083: Catégories
+- US-084: Évolution revenus
+- US-085: Taux épargne
+- US-086: Patrimoine
+- US-087: Autonomie
+- US-088: Comparer cycles
+- US-089: Rapports
+
+## EPIC-012 — Achats
+- US-090: Intention
+- US-091: Capacité
+- US-092: Priorité
+- US-093: Recommandation
+- US-094: Délai
+- US-095: Confirmer reporter abandonner
+
+## EPIC-013 — Discipline
+- US-096: Engagements
+- US-097: Alertes dépassement
+- US-098: Impulsivité
+- US-099: Dérogations
+- US-100: Bilan quotidien
+- US-101: Bilan hebdo
+- US-102: Bilan mensuel
+- US-103: Indicateur
+- US-104: Adapter contrôle
+- US-105: Explications
+
+## EPIC-014 — Notifications
+- US-106: Rappels quotidiens
+- US-107: Rappels clôture
+- US-108: Rappels dîme
+- US-109: Alertes
+- US-110: Configuration
+
+## EPIC-015 — Sécurité
+- US-111: Protéger accès
+- US-112: Biométrie
+- US-113: Masquer soldes
+- US-114: Protéger données
+- US-115: Historique modifications
+- US-116: Permissions
+
+## EPIC-016 — Sauvegarde
+- US-117: Créer sauvegarde
+- US-118: Chiffrer
+- US-119: Restaurer
+- US-120: Exporter transactions
+- US-121: Vérifier intégrité
+
+## EPIC-017 — DevSecOps
+- US-122: Tests unitaires
+- US-123: Tests intégration
+- US-124: Tests invariants
+- US-125: CI
+- US-126: Scan dépendances
+- US-127: Scan secrets
+- US-128: Build Android
+- US-129: Migrations
+- US-130: Rapports qualité
+## Post-MVP
+- EPIC-018: Cloud Synchronization
+- EPIC-019: Mobile Money Integration
+- EPIC-020: Voice Interaction
+- EPIC-021: AI Financial Assistant
+- EPIC-022: Knowledge Management
+- EPIC-023: Financial Education
+- EPIC-024: Wealth Management
+- EPIC-025: Investment Management
+- EPIC-026: Income Growth
+- EPIC-027: Multi-Currency
+- EPIC-028: Public Edition
+
+## Extensions documentaires v1.1 — post-MVP (sauf préparation des contrats au besoin)
+- EPIC-029: Web Edition
+- US-131: Backend distant Django/PostgreSQL (EPIC-018, P1)
+- US-132: Synchronisation idempotente et conflits (EPIC-018, P1)
+- US-133: Déployer sur VPS Contabo sécurisé (EPIC-018, P1)
+- US-134: Version web React/TypeScript (EPIC-029, P1)
+- US-135: Pseudonymiser et minimiser les sorties IA (EPIC-021, P1)
+- US-136: Valider alias et réintégrer localement (EPIC-021, P1)
+- US-137: Bloquer les requêtes incertaines (EPIC-021, P1)
+- US-138: Limiter les fournisseurs et coûts IA (EPIC-021, P1)
+- US-139: RAG local PostgreSQL/pgvector (EPIC-022, P1)
+- US-140: Vérifier confidentialité fournisseur et ZDR (EPIC-021, P1)
+- US-141: Tests contractuels et capacité VPS (EPIC-017, P1)
