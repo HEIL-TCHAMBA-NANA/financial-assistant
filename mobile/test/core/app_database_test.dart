@@ -1,0 +1,92 @@
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:financial_assistant/core/config/app_environment.dart';
+import 'package:financial_assistant/core/database/app_database.dart';
+import 'package:financial_assistant/core/database/database_provider.dart';
+
+/// AC-005-01 : base de test isolée des données réelles.
+void main() {
+  group('AppEnvironment', () {
+    test('noms connus acceptés', () {
+      expect(AppEnvironment.fromName('dev'), AppEnvironment.dev);
+      expect(AppEnvironment.fromName('test'), AppEnvironment.test);
+    });
+
+    test('aucun environnement de production avant US-142', () {
+      expect(() => AppEnvironment.fromName('prod'), throwsArgumentError);
+      expect(() => AppEnvironment.fromName(''), throwsArgumentError);
+    });
+  });
+
+  group('AppDatabase en environnement test', () {
+    late AppDatabase db;
+
+    setUp(() => db = AppDatabase.forEnvironment(AppEnvironment.test));
+    tearDown(() => db.close());
+
+    test("est en mémoire : aucun fichier n'est associé", () async {
+      final rows = await db.customSelect('PRAGMA database_list').get();
+      final main = rows.singleWhere((r) => r.read<String>('name') == 'main');
+      expect(main.read<String>('file'), isEmpty);
+    });
+
+    test('active les clés étrangères', () async {
+      final row = await db.customSelect('PRAGMA foreign_keys').getSingle();
+      expect(row.read<int>('foreign_keys'), 1);
+    });
+
+    test('ne contient aucune table métier en V0.0', () async {
+      final rows = await db
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'table' "
+            "AND name NOT LIKE 'sqlite_%'",
+          )
+          .get();
+      expect(rows, isEmpty);
+    });
+
+    test('deux bases de test ne partagent aucune donnée', () async {
+      // Deux bases distinctes sont voulues ici : on coupe l'avertissement
+      // de Drift pour ce seul test.
+      driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+      addTearDown(
+        () => driftRuntimeOptions.dontWarnAboutMultipleDatabases = false,
+      );
+      final other = AppDatabase.inMemory();
+      addTearDown(other.close);
+      await db.customStatement('CREATE TABLE probe (id INTEGER)');
+      await db.customStatement('INSERT INTO probe VALUES (1)');
+      await expectLater(
+        other.customSelect('SELECT * FROM probe').get(),
+        throwsA(isA<Exception>()),
+      );
+    });
+
+    test('une transaction en échec ne laisse aucune trace', () async {
+      await db.customStatement('CREATE TABLE probe (id INTEGER)');
+      await expectLater(
+        db.transaction(() async {
+          await db.customStatement('INSERT INTO probe VALUES (1)');
+          throw StateError('erreur injectée');
+        }),
+        throwsStateError,
+      );
+      final rows = await db.customSelect('SELECT * FROM probe').get();
+      expect(rows, isEmpty);
+    });
+  });
+
+  test('le fournisseur Riverpod utilise la base de test et la ferme', () async {
+    final container = ProviderContainer(
+      overrides: [
+        appEnvironmentProvider.overrideWithValue(AppEnvironment.test),
+      ],
+    );
+    final db = container.read(appDatabaseProvider);
+    final row = await db.customSelect('PRAGMA database_list').get();
+    expect(row.first.read<String>('file'), isEmpty);
+    container.dispose();
+  });
+}

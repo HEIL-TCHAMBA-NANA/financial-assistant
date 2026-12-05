@@ -28,3 +28,6 @@ Priorité en cas de contradiction : corrections audit reprises dans DOMAIN_MODEL
 - [SYNC_API](SYNC_API.md)
 - [DEPLOYMENT](DEPLOYMENT.md)
 Les ADR-038–049 remplacent les anciennes orientations cloud/IA contradictoires.
+
+## Additions du 5 décembre 2026
+ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0). Scénarios de référence : `../contracts/scenarios/`.

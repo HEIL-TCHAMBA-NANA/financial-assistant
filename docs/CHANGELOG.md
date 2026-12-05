@@ -8,3 +8,7 @@
 - Décisions complémentaires proposées : web lecture avant écritures, TTL mapping 15 min à valider, contrats communs Dart/Python, acquisition VPS différée. Les critères existants restent initiaux; audit exhaustif et tests réels non effectués.
 ## 1.0
 Référentiel de conception initial (61 fichiers), conservé séparément.
+
+## 1.1.1 — 5 décembre 2026
+- Revue en lecture seule du dossier v1.1 et décisions du propriétaire : ADR-050 à 057 (comptes génériques, soldes négatifs, précision monétaire, données fictives et étude chiffrement, générateur de propriétés, identifiants Android, monorepo, scénarios JSON).
+- Ajout US-142, US-143 et critères associés. Aucune décision antérieure supprimée.

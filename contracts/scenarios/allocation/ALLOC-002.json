@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "id": "ALLOC-002",
+  "kind": "allocation",
+  "description": "60000 XAF : répartition exacte sans reste.",
+  "references": ["FINANCIAL_ALGORITHMS-1", "TEST-001"],
+  "input": {
+    "amount": "60000",
+    "currency": "XAF",
+    "rules": [
+      {"envelope": "savings", "basis_points": 4000},
+      {"envelope": "personal_usage", "basis_points": 3000},
+      {"envelope": "personal_help", "basis_points": 1000},
+      {"envelope": "help", "basis_points": 1000},
+      {"envelope": "tithe", "basis_points": 1000}
+    ]
+  },
+  "expected": {
+    "allocations": [
+      {"envelope": "savings", "amount": "24000"},
+      {"envelope": "personal_usage", "amount": "18000"},
+      {"envelope": "personal_help", "amount": "6000"},
+      {"envelope": "help", "amount": "6000"},
+      {"envelope": "tithe", "amount": "6000"}
+    ]
+  }
+}

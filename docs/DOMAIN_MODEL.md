@@ -48,3 +48,8 @@ JournalEntry possède au moins deux Posting. Transaction validée immuable. Éta
 - INV-043: Objectif sans double comptage
 - INV-044: Niveau de discipline explicable
 - INV-045: Notification sans effet intégrité
+
+## Décisions revue du 5 décembre 2026
+- Comptes génériques `Income` et `Expenses`; catégories = métadonnées indépendantes des comptes et enveloppes; compte distinct `ReconciliationAdjustment` pour les ajustements (ADR-050).
+- Dépense réelle toujours enregistrable même si le solde devient négatif; portefeuille d'espèces négatif = alerte + demande de rapprochement, jamais de correction automatique (ADR-051).
+- Montant ≤ 10^15 unités minimales en valeur absolue, aucun flottant, dépassement = erreur explicite (ADR-052).

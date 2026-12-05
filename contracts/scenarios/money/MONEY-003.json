@@ -1,0 +1,9 @@
+{
+  "format_version": 1,
+  "id": "MONEY-003",
+  "kind": "money_add",
+  "description": "Dépassement de la borne 10^15 signalé, jamais tronqué.",
+  "references": ["AC-008-01", "ADR-052", "VAL-002"],
+  "input": {"left": {"amount": "1000000000000000", "currency": "XAF"}, "right": {"amount": "1", "currency": "XAF"}},
+  "expected": {"error": "AMOUNT_OUT_OF_RANGE"}
+}

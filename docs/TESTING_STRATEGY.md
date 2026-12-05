@@ -52,3 +52,8 @@ Unitaires, intégration SQLite, property-based, end-to-end Android, sécurité, 
 - TEST-032: Activation bloquée sans fiche politique, disponibilité, quotas et ZDR vérifiés; aucun prompt brut dans logs.
 - TEST-033: Fixtures Dart/Python concordantes; rapport RAM/CPU/latence et restauration produit avant mise en production.
 Compléter par tests PRIV-001–013 et cas limites de SYNC_API; mocks pour toutes sorties IA. Aucun test applicatif exécuté.
+
+## Décisions revue du 5 décembre 2026
+- Générateur de propriétés maison à graine reproductible, cas limites explicites, graine affichée en cas d'échec (ADR-054).
+- Scénarios JSON de référence indépendants du langage dans `contracts/scenarios/`, montants en chaînes décimales (ADR-057).
+- Vérification locale reproductible : `mobile/tool/check.sh` (format, analyse, tests, recherche de secrets, APK debug).

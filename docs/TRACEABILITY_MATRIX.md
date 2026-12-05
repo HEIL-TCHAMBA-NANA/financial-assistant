@@ -146,3 +146,17 @@ RM-003 → EF-034 → US-044 → TEST-001/002; RM-005 → EF-013 → US-027 → 
 | EF-135 | US-140 / AC-140-01 | TEST-032 |
 | EF-136 | US-141 / AC-141-01 | TEST-033 |
 PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–030, TEST-032. ENF-025 → TEST-027–029; ENF-026 → TEST-030; ENF-027 → TEST-025; ENF-028 → TEST-023/024/033; ENF-029 → TEST-033.
+
+## État d'implémentation V0.0 (5 décembre 2026)
+| Story | Preuve exécutée |
+|---|---|
+| US-001 | `test/app/smoke_test.dart`, `flutter build apk --debug` |
+| US-002 | `test/architecture/dependency_rules_test.dart`, `flutter analyze --fatal-infos` |
+| US-003 | README, `mobile/tool/check.sh` |
+| US-004 | `.gitignore`, `mobile/tool/scan_secrets.sh --self-test` |
+| US-005 | `test/core/app_database_test.dart` |
+| US-006 | `test/core/tech_log_test.dart` |
+| US-143 (partiel) | `test/contracts/scenario_format_test.dart` |
+| US-001 (manuel) | Vérification Android réelle par l'utilisateur, 5 décembre 2026 |
+| US-126 / US-127 (local) | `mobile/tool/security_scan.sh` |
+| ADR-059 / ADR-062 | `test/app/android_manifest_test.dart`, `aapt2` sur APK release |

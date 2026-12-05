@@ -1,0 +1,24 @@
+# Secrets et clés — jamais dans Git (CLAUDE.md, SECURITY)
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pem
+key.properties
+**/secrets/
+*credentials*.json
+
+# Données locales — aucune base ni export réel dans Git
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.backup
+exports/
+
+# Environnement local et outils
+local.properties
+.idea/
+*.iml
+.DS_Store

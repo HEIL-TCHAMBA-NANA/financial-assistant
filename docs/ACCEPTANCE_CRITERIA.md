@@ -143,3 +143,14 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 - AC-139-01 (US-139): Recherche retourne fragments autorisés et références; aucun document entier ou fragment privé non filtré ne sort.
 - AC-140-01 (US-140): Activation bloquée sans fiche politique, disponibilité, quotas et ZDR vérifiés; aucun prompt brut dans logs.
 - AC-141-01 (US-141): Fixtures Dart/Python concordantes; rapport RAM/CPU/latence et restauration produit avant mise en production.
+
+## Ajouts revue du 5 décembre 2026
+- AC-142-01 (US-142): Rapport présentant compatibilité Drift, gestion de clé, restauration appareil neuf, mauvaise clé, corruption, interruption et migration, avec tests exécutés; décision d'ajout de dépendance soumise au propriétaire
+- AC-143-01 (US-143): Format documenté; chaque scénario validé structurellement; montants en chaînes décimales bornées; scénarios exécutés par le moteur Dart dès sa story
+
+## Vérifications de clôture V0.0 (5 décembre 2026)
+- AC-001-01 : compilation Android et test smoke automatisés réussis; **vérification manuelle sur téléphone Android réel effectuée par l'utilisateur** (installation et premier lancement, fermeture complète et réouverture, mode avion, arrière-plan et retour, redémarrage du téléphone et relance) : aucun crash ni dysfonctionnement constaté. Test manuel déclaré par l'utilisateur, non automatisé.
+- AC-126-01 (partiel, local) : OSV-Scanner 2.7.1 sur 103 paquets de `pubspec.lock` : aucune vulnérabilité connue. Exécution en CI distante non réalisée.
+- AC-127-01 (local) : Gitleaks 8.30.1 détecte un faux jeton dans un dépôt temporaire (1 fuite, code 1); historique du projet : aucune fuite.
+- AC-125-01, AC-128-01, AC-130-01 : non satisfaits faute de dépôt distant; workflow validé par actionlint 1.7.12 et reproduit localement sur un clone propre.
+- Mise à jour 5 décembre 2026 : AC-128-01 et AC-130-01 satisfaits (CI GitHub run 47577216382 : APK debug produit et publié en artefact, résultats réels des étapes). AC-125-01 partiellement : la CI s'exécute sur chaque PR, mais aucune protection de branche n'impose encore son succès avant fusion. AC-126-01 et AC-127-01 exécutés en CI.
