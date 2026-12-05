@@ -23,3 +23,12 @@ Prochaine étape proposée après validation : V0.1, en commençant par US-007/0
 - Dépendances transitives verrouillées sur des versions antérieures (dont `sqlite3` 3.5.2, dernière 3.9.2) : aucune vulnérabilité connue; mise à jour proposée en début de V0.1, avant la première table.
 - Reste ouvert : validation de clôture et autorisation de fusion; points ADR-051, ADR-052, ADR-055; création du dépôt GitHub privé; US-142.
 - CI GitHub (5 décembre 2026) : première exécution réussie sur la PR #1 (run 47577216382, commit 5c1561b, ~8 min) — pub get, `tool/check.sh` (tests, analyse, APK debug), `tool/security_scan.sh`, artefact `apk-debug` publié. Dépôt privé `HEIL-TCHAMBA-NANA/financial-assistant`. Fusion de V0.0 dans `main` autorisée par le propriétaire.
+
+## V0.1 — en cours (branche `feature/v0.1-money-allocation`)
+- Chore : dépendances transitives mises à jour (`sqlite3` 3.5.2 → 3.9.2), tests verts.
+- US-007/US-008 Money et arithmétique : AC-007-01 et AC-008-01 satisfaits; TEST-018, VAL-002 couverts (ADR-063).
+- US-015 Répartition exacte : AC-015-01 satisfait; TEST-001/002/003 couverts.
+- US-016 (partiel) : générateur maison (ADR-054) — propriétés de conservation, borne, commutativité, aller-retour décimal, écart < 1 unité; vérifié par mutation (suppression de la distribution des restes → 6 échecs avec graine et entrée). Équilibre des écritures et idempotence viendront avec US-010/014.
+- US-143 : scénarios MONEY-001–003 et ALLOC-001–005 exécutés par le moteur Dart.
+- Hypothèse provisoire : borne 10^15 appliquée à toute valeur Money (ADR-052, en attente).
+- Prochaine étape : US-009–014 (comptes, écritures, soldes dérivés, contrepassation, atomicité, idempotence) — premier schéma SQL, à présenter avant implémentation.

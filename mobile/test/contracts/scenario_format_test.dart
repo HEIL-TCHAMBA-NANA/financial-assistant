@@ -8,7 +8,14 @@ import 'package:flutter_test/flutter_test.dart';
 final _maxAbs = BigInt.from(10).pow(15);
 final _decimal = RegExp(r'^-?(0|[1-9][0-9]*)$');
 const _kinds = {'money_add', 'allocation'};
-const _errors = {'CURRENCY_MISMATCH', 'AMOUNT_OUT_OF_RANGE'};
+const _errors = {
+  'CURRENCY_MISMATCH',
+  'AMOUNT_OUT_OF_RANGE',
+  'INVALID_AMOUNT_FORMAT',
+  'INVALID_CURRENCY',
+  'INVALID_BASIS_POINTS',
+  'NEGATIVE_AMOUNT',
+};
 
 void main() {
   final dir = Directory('../contracts/scenarios');

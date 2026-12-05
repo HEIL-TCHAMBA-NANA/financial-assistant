@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "id": "ALLOC-005",
+  "kind": "allocation",
+  "description": "Montant maximal 10^15 : produit intermédiaire au-delà de 64 bits, résultat exact.",
+  "references": ["ADR-052", "VAL-002"],
+  "input": {
+    "amount": "1000000000000000",
+    "currency": "XAF",
+    "rules": [
+      {"envelope": "a", "basis_points": 1},
+      {"envelope": "b", "basis_points": 9999}
+    ]
+  },
+  "expected": {
+    "allocations": [
+      {"envelope": "a", "amount": "100000000000"},
+      {"envelope": "b", "amount": "999900000000000"}
+    ]
+  }
+}

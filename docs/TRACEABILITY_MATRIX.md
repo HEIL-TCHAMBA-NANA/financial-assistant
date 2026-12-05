@@ -160,3 +160,7 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | US-001 (manuel) | Vérification Android réelle par l'utilisateur, 5 décembre 2026 |
 | US-126 / US-127 (local) | `mobile/tool/security_scan.sh` |
 | ADR-059 / ADR-062 | `test/app/android_manifest_test.dart`, `aapt2` sur APK release |
+| US-007 / US-008 | `test/core/money/money_test.dart`, scénarios MONEY-001–003 |
+| US-015 | `test/core/money/allocation_test.dart`, scénarios ALLOC-001–005 |
+| US-016 (partiel) | propriétés `forAll` (`test/support/gen.dart`) |
+| ADR-052 / ADR-063 | `test/architecture/no_float_money_test.dart` |

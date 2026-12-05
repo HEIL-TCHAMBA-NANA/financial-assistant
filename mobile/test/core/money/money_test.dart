@@ -1,0 +1,217 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:financial_assistant/core/money/money.dart';
+
+import '../../support/gen.dart';
+
+const xaf = Currency.xaf;
+final eur = Currency('EUR');
+const max = Money.maxAbsMinor;
+
+Matcher throwsMoney(MoneyErrorCode code) =>
+    throwsA(isA<MoneyException>().having((e) => e.code, 'code', code));
+
+/// AC-007-01, AC-008-01, TEST-018, VAL-002, INV-002/003/016, ADR-052.
+void main() {
+  group('Money — US-007', () {
+    test('537 XAF exact, devise obligatoire', () {
+      final m = Money(537, xaf);
+      expect(m.minor, 537);
+      expect(m.currency, xaf);
+      expect(m.toDecimalString(), '537');
+    });
+
+    test('borne 10^15 incluse, au-delà refusée', () {
+      expect(Money(max, xaf).minor, max);
+      expect(Money(-max, xaf).minor, -max);
+      expect(
+        () => Money(max + 1, xaf),
+        throwsMoney(MoneyErrorCode.amountOutOfRange),
+      );
+      expect(
+        () => Money(-max - 1, xaf),
+        throwsMoney(MoneyErrorCode.amountOutOfRange),
+      );
+    });
+
+    test('égalité par valeur et devise', () {
+      expect(Money(5, xaf), Money(5, xaf));
+      expect(Money(5, xaf).hashCode, Money(5, xaf).hashCode);
+      expect(Money(5, xaf), isNot(Money(5, eur)));
+      expect(Money(5, xaf), isNot(Money(6, xaf)));
+    });
+
+    test('codes devise : ISO à trois lettres majuscules', () {
+      expect(Currency('XAF'), same(Currency.xaf));
+      for (final bad in ['', 'xaf', 'XA', 'XAFF', 'X1F', ' XAF']) {
+        expect(
+          () => Currency(bad),
+          throwsMoney(MoneyErrorCode.invalidCurrency),
+          reason: bad,
+        );
+      }
+    });
+
+    test("le message d'erreur ne contient aucune valeur", () {
+      try {
+        Money(max + 1, xaf);
+        fail('doit échouer');
+      } on MoneyException catch (e) {
+        expect(e.toString(), 'MoneyException(AMOUNT_OUT_OF_RANGE)');
+      }
+    });
+  });
+
+  group('parse / toDecimalString', () {
+    test('formats valides', () {
+      expect(Money.parse('0', xaf).minor, 0);
+      expect(Money.parse('537', xaf).minor, 537);
+      expect(Money.parse('-1000', xaf).minor, -1000);
+      expect(Money.parse('1000000000000000', xaf).minor, max);
+      expect(Money.parse('-1000000000000000', xaf).minor, -max);
+    });
+
+    test('formats refusés', () {
+      for (final bad in [
+        '',
+        ' 5',
+        '5 ',
+        '+5',
+        '05',
+        '-0',
+        '1.5',
+        '1,5',
+        '1e3',
+        '5.0',
+        '0x10',
+        '١٢',
+        '--5',
+        '-',
+        'abc',
+        '99999999999999999999',
+      ]) {
+        expect(
+          () => Money.parse(bad, xaf),
+          throwsMoney(MoneyErrorCode.invalidAmountFormat),
+          reason: bad,
+        );
+      }
+    });
+
+    test('hors borne refusé sans troncature', () {
+      expect(
+        () => Money.parse('1000000000000001', xaf),
+        throwsMoney(MoneyErrorCode.amountOutOfRange),
+      );
+      expect(
+        () => Money.parse('9999999999999999', xaf),
+        throwsMoney(MoneyErrorCode.amountOutOfRange),
+      );
+    });
+  });
+
+  group('Arithmétique — US-008', () {
+    test(
+      '2 + 3 = 5',
+      () => expect(Money(2, xaf) + Money(3, xaf), Money(5, xaf)),
+    );
+
+    test('soustraction et négation', () {
+      expect(Money(2, xaf) - Money(5, xaf), Money(-3, xaf));
+      expect(-Money(7, xaf), Money(-7, xaf));
+      expect(Money(-7, xaf).abs(), Money(7, xaf));
+    });
+
+    test('devises différentes refusées (TEST-018)', () {
+      final a = Money(2, xaf);
+      final b = Money(3, eur);
+      for (final op in <void Function()>[
+        () => a + b,
+        () => a - b,
+        () => a.compareTo(b),
+        () => a < b,
+        () => Money.sum([a, b], xaf),
+      ]) {
+        expect(op, throwsMoney(MoneyErrorCode.currencyMismatch));
+      }
+    });
+
+    test('dépassement signalé, jamais tronqué (VAL-002)', () {
+      expect(
+        () => Money(max, xaf) + Money(1, xaf),
+        throwsMoney(MoneyErrorCode.amountOutOfRange),
+      );
+      expect(
+        () => Money(-max, xaf) - Money(1, xaf),
+        throwsMoney(MoneyErrorCode.amountOutOfRange),
+      );
+    });
+
+    test('somme : intermédiaire hors borne toléré, résultat vérifié', () {
+      final big = Money(max, xaf);
+      expect(Money.sum([big, big, -big], xaf), big);
+      expect(
+        () => Money.sum([big, big], xaf),
+        throwsMoney(MoneyErrorCode.amountOutOfRange),
+      );
+      expect(Money.sum(const [], xaf), Money.zero(xaf));
+    });
+
+    test('comparaisons', () {
+      expect(Money(2, xaf) < Money(3, xaf), isTrue);
+      expect(Money(3, xaf) >= Money(3, xaf), isTrue);
+      expect(Money(-1, xaf).isNegative, isTrue);
+      expect(Money.zero(xaf).isZero, isTrue);
+    });
+  });
+
+  group('Propriétés (ADR-054)', () {
+    final asBig = BigInt.from;
+    final maxBig = BigInt.from(max);
+
+    forAll<(int, int)>(
+      'addition exacte ou erreur de borne, jamais de troncature',
+      (g) => (g.amount(), g.amount()),
+      (p) {
+        final exact = asBig(p.$1) + asBig(p.$2);
+        if (exact.abs() > maxBig) {
+          expect(
+            () => Money(p.$1, xaf) + Money(p.$2, xaf),
+            throwsMoney(MoneyErrorCode.amountOutOfRange),
+          );
+        } else {
+          final r = Money(p.$1, xaf) + Money(p.$2, xaf);
+          expect(asBig(r.minor), exact);
+          expect(Money(p.$2, xaf) + Money(p.$1, xaf), r, reason: 'commutatif');
+          expect(r - Money(p.$2, xaf), Money(p.$1, xaf), reason: 'inverse');
+        }
+      },
+      edgeCases: [
+        for (final a in Gen.edgeAmounts)
+          for (final b in Gen.edgeAmounts) (a, b),
+      ],
+    );
+
+    forAll<List<int>>(
+      'Money.sum égale la somme BigInt exacte',
+      (g) => [for (var i = 0; i < 1 + g.intInRange(0, 20); i++) g.amount()],
+      (values) {
+        final exact = values.fold(BigInt.zero, (t, v) => t + asBig(v));
+        final money = [for (final v in values) Money(v, xaf)];
+        if (exact.abs() > maxBig) {
+          expect(
+            () => Money.sum(money, xaf),
+            throwsMoney(MoneyErrorCode.amountOutOfRange),
+          );
+        } else {
+          expect(asBig(Money.sum(money, xaf).minor), exact);
+        }
+      },
+    );
+
+    forAll<int>('parse(toDecimalString(m)) == m', (g) => g.amount(), (v) {
+      final m = Money(v, xaf);
+      expect(Money.parse(m.toDecimalString(), xaf), m);
+    }, edgeCases: Gen.edgeAmounts);
+  });
+}
