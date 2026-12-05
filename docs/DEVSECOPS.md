@@ -24,4 +24,4 @@ Clôture V0.0 (5 décembre 2026) : Gitleaks et OSV-Scanner exécutés via `mobil
 | Vérification Android | **Manuelle, par l'utilisateur, sur téléphone réel** | ACCEPTANCE_CRITERIA |
 | Commit | Oui, branche `feature/v0.0-fondations` | git log |
 | Validation humaine | En attente (clôture et fusion) | — |
-Écart restant : CI distante non exécutée (pas de dépôt distant autorisé).
+Écart restant : CI exécutée avec succès sur la PR #1; protection de la branche `main` (CI obligatoire avant fusion) non configurée.

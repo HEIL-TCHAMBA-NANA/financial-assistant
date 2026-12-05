@@ -153,3 +153,4 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 - AC-126-01 (partiel, local) : OSV-Scanner 2.7.1 sur 103 paquets de `pubspec.lock` : aucune vulnérabilité connue. Exécution en CI distante non réalisée.
 - AC-127-01 (local) : Gitleaks 8.30.1 détecte un faux jeton dans un dépôt temporaire (1 fuite, code 1); historique du projet : aucune fuite.
 - AC-125-01, AC-128-01, AC-130-01 : non satisfaits faute de dépôt distant; workflow validé par actionlint 1.7.12 et reproduit localement sur un clone propre.
+- Mise à jour 5 décembre 2026 : AC-128-01 et AC-130-01 satisfaits (CI GitHub run 47577216382 : APK debug produit et publié en artefact, résultats réels des étapes). AC-125-01 partiellement : la CI s'exécute sur chaque PR, mais aucune protection de branche n'impose encore son succès avant fusion. AC-126-01 et AC-127-01 exécutés en CI.

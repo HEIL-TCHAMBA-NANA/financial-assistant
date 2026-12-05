@@ -22,3 +22,4 @@ Prochaine étape proposée après validation : V0.1, en commençant par US-007/0
 - CI : actions épinglées par SHA, scans intégrés, workflow validé par actionlint; reproduction locale sur clone propre. Exécution GitHub réelle en attente d'un dépôt distant autorisé.
 - Dépendances transitives verrouillées sur des versions antérieures (dont `sqlite3` 3.5.2, dernière 3.9.2) : aucune vulnérabilité connue; mise à jour proposée en début de V0.1, avant la première table.
 - Reste ouvert : validation de clôture et autorisation de fusion; points ADR-051, ADR-052, ADR-055; création du dépôt GitHub privé; US-142.
+- CI GitHub (5 décembre 2026) : première exécution réussie sur la PR #1 (run 47577216382, commit 5c1561b, ~8 min) — pub get, `tool/check.sh` (tests, analyse, APK debug), `tool/security_scan.sh`, artefact `apk-debug` publié. Dépôt privé `HEIL-TCHAMBA-NANA/financial-assistant`. Fusion de V0.0 dans `main` autorisée par le propriétaire.

@@ -1,6 +1,5 @@
-# CI mobile (US-125, US-128). Préparée en V0.0, NON EXÉCUTÉE : aucun dépôt
-# distant n'existe. À vérifier lors de la création du dépôt GitHub privé
-# (permissions, durée, exécution réelle). Actions et images épinglées par SHA.
+# CI mobile (US-125, US-128). Première exécution réussie : PR #1, 5 décembre 2026.
+# Actions et images épinglées par SHA.
 name: mobile
 
 on:
