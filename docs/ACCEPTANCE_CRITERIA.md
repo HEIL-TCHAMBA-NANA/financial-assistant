@@ -147,3 +147,9 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 ## Ajouts revue du 5 décembre 2026
 - AC-142-01 (US-142): Rapport présentant compatibilité Drift, gestion de clé, restauration appareil neuf, mauvaise clé, corruption, interruption et migration, avec tests exécutés; décision d'ajout de dépendance soumise au propriétaire
 - AC-143-01 (US-143): Format documenté; chaque scénario validé structurellement; montants en chaînes décimales bornées; scénarios exécutés par le moteur Dart dès sa story
+
+## Vérifications de clôture V0.0 (5 décembre 2026)
+- AC-001-01 : compilation Android et test smoke automatisés réussis; **vérification manuelle sur téléphone Android réel effectuée par l'utilisateur** (installation et premier lancement, fermeture complète et réouverture, mode avion, arrière-plan et retour, redémarrage du téléphone et relance) : aucun crash ni dysfonctionnement constaté. Test manuel déclaré par l'utilisateur, non automatisé.
+- AC-126-01 (partiel, local) : OSV-Scanner 2.7.1 sur 103 paquets de `pubspec.lock` : aucune vulnérabilité connue. Exécution en CI distante non réalisée.
+- AC-127-01 (local) : Gitleaks 8.30.1 détecte un faux jeton dans un dépôt temporaire (1 fuite, code 1); historique du projet : aucune fuite.
+- AC-125-01, AC-128-01, AC-130-01 : non satisfaits faute de dépôt distant; workflow validé par actionlint 1.7.12 et reproduit localement sur un clone propre.

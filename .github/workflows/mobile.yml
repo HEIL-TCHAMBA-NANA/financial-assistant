@@ -1,6 +1,6 @@
 # CI mobile (US-125, US-128). Préparée en V0.0, NON EXÉCUTÉE : aucun dépôt
 # distant n'existe. À vérifier lors de la création du dépôt GitHub privé
-# (épinglage des actions par SHA, permissions, durée).
+# (permissions, durée, exécution réelle). Actions et images épinglées par SHA.
 name: mobile
 
 on:
@@ -18,18 +18,22 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0  # historique complet pour Gitleaks
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: "3.47.2"
           channel: stable
       - run: flutter pub get
       - run: tool/check.sh
-      - uses: actions/upload-artifact@v4
+      - run: tool/security_scan.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apk-debug
           path: mobile/build/app/outputs/flutter-apk/app-debug.apk

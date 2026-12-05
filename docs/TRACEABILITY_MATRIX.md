@@ -157,3 +157,6 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | US-005 | `test/core/app_database_test.dart` |
 | US-006 | `test/core/tech_log_test.dart` |
 | US-143 (partiel) | `test/contracts/scenario_format_test.dart` |
+| US-001 (manuel) | Vérification Android réelle par l'utilisateur, 5 décembre 2026 |
+| US-126 / US-127 (local) | `mobile/tool/security_scan.sh` |
+| ADR-059 / ADR-062 | `test/app/android_manifest_test.dart`, `aapt2` sur APK release |

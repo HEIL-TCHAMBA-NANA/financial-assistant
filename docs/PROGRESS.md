@@ -15,3 +15,10 @@ Branche `feature/v0.0-fondations` (non fusionnée dans `main`). Données fictive
 - Non fait : vérification sur appareil ou émulateur Android réel; CI distante; scan de vulnérabilités des dépendances (US-126).
 Points ouverts nouveaux : alerte négative étendue à Mobile Money (ADR-051); borne 10^15 sur soldes et totaux (ADR-052); confirmation de l'applicationId; installation Gitleaks/OSV-Scanner; signature release (actuellement clé debug par défaut de Flutter, à remplacer avant toute distribution).
 Prochaine étape proposée après validation : V0.1, en commençant par US-007/008 (Money).
+
+### Clôture V0.0 (5 décembre 2026)
+- Vérification Android **manuelle effectuée par l'utilisateur** sur téléphone réel avec l'APK debug : installation et premier lancement, fermeture complète et réouverture, mode avion, arrière-plan et retour, redémarrage et relance — aucun crash ni dysfonctionnement. Test manuel déclaré, non automatisé.
+- Sécurité : Gitleaks (historique : aucune fuite; faux secret détecté), OSV-Scanner (103 paquets, aucune vulnérabilité connue), APK release sans permission réseau, `allowBackup=false` vérifié dans l'APK fusionné, seul composant exporté hors lanceur protégé par `DUMP` (ADR-061, ADR-062). Test de non-régression du manifeste ajouté.
+- CI : actions épinglées par SHA, scans intégrés, workflow validé par actionlint; reproduction locale sur clone propre. Exécution GitHub réelle en attente d'un dépôt distant autorisé.
+- Dépendances transitives verrouillées sur des versions antérieures (dont `sqlite3` 3.5.2, dernière 3.9.2) : aucune vulnérabilité connue; mise à jour proposée en début de V0.1, avant la première table.
+- Reste ouvert : validation de clôture et autorisation de fusion; points ADR-051, ADR-052, ADR-055; création du dépôt GitHub privé; US-142.
