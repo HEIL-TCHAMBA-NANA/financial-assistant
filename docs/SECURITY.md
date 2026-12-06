@@ -18,3 +18,5 @@ Décision ADR-053 (5 décembre 2026) : V0.0/V0.1 en données fictives exclusivem
 - Exigences bloquantes avant toute donnée réelle : `REAL_DATA_READINESS.md` (S1 à S13, F1 à F5, H1 à H4).
 - Étude US-142 : `studies/US-142-ENCRYPTION-STUDY.md`. Recommandation provisoire, à valider : SQLite3 Multiple Ciphers via `sqlite3` (déjà présent, sans nouvelle dépendance Dart), clé de 256 bits enveloppée par l'Android Keystore, sauvegarde portable chiffrée par une clé de récupération. Aucune bibliothèque n'est retenue définitivement avant validation.
 - Nouvelles tâches prioritaires : US-145 (signature release), US-146 (clé Keystore), US-147 (recette POR), puis US-114, 111/112, 116, 117 à 119, 121.
+
+- 6 décembre 2026 : ADR-081 (architecture de sécurité locale, proposée) et plan du lot 5 actualisé : sqlite3mc ; flutter_secure_storage (AES-GCM, Android Keystore, StrongBox, SDK minimal 24) ; local_auth (flutter.dev) ; clé de récupération de 256 bits en base32 de Crockford (11 groupes de 5, somme de contrôle SHA-256 sur 16 bits) ; tests matériels M1 à M7. Aucune dépendance ajoutée avant accord.

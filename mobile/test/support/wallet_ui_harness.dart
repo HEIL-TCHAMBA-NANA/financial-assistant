@@ -5,7 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:financial_assistant/app/app.dart';
 import 'package:financial_assistant/core/database/app_database.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
+import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
+import 'package:financial_assistant/features/transactions/application/operations_service.dart';
+import 'package:financial_assistant/features/transactions/infrastructure/sqlite_operations_repository.dart';
+import 'package:financial_assistant/features/transactions/presentation/operations_providers.dart';
 import 'package:financial_assistant/features/wallets/application/wallet_service.dart';
 import 'package:financial_assistant/features/wallets/infrastructure/sqlite_wallet_repository.dart';
 import 'package:financial_assistant/features/wallets/presentation/wallet_providers.dart';
@@ -18,13 +22,24 @@ final class WalletUiHarness {
       repository: SqliteWalletRepository(db),
       unitOfWork: DriftUnitOfWork(db),
     );
+    operations = OperationsService(
+      ledger: SqliteAccountingLedger(db),
+      wallets: service,
+      repository: SqliteOperationsRepository(db),
+      unitOfWork: DriftUnitOfWork(db),
+    );
   }
 
   final AppDatabase db;
   late final WalletService service;
+  late final OperationsService operations;
 
   Widget app() => ProviderScope(
-    overrides: [walletServiceProvider.overrideWithValue(service)],
+    overrides: [
+      walletServiceProvider.overrideWithValue(service),
+      ownerSessionProvider.overrideWithValue(service),
+      operationsServiceProvider.overrideWithValue(operations),
+    ],
     child: const FinancialAssistantApp(),
   );
 

@@ -97,9 +97,11 @@ final class LedgerHistoryItem {
     required this.status,
     required this.occurredAt,
     required this.recordedAt,
+    required this.postedAt,
     required this.amount,
     required this.balanceAfter,
     required this.counterpartAccountIds,
+    this.occurredOn,
     this.reversalOf,
     this.reversedBy,
   });
@@ -109,8 +111,18 @@ final class LedgerHistoryItem {
 
   /// `POSTED` ou `REVERSED`.
   final String status;
+
+  /// Date réelle de l'opération (choisie par l'utilisateur).
   final DateTime occurredAt;
+
+  /// Date de saisie (horloge de l'appareil, jamais fournie).
   final DateTime recordedAt;
+
+  /// Date de validation comptable.
+  final DateTime postedAt;
+
+  /// Date civile figée (AAAA-MM-JJ, fuseau de référence).
+  final String? occurredOn;
 
   /// Effet signé sur le solde du compte, dans son sens normal.
   final MoneyAggregate amount;

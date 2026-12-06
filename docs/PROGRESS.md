@@ -81,3 +81,23 @@ Branche `feature/v0.1-wallet-management`, plan `plans/V0.1-LOT3-WALLETS.md` comp
 - ROADMAP et BACKLOG repriorisés ; critères de mise en service avec données réelles : `REAL_DATA_READINESS.md`.
 - Étude US-142 préliminaire : `studies/US-142-ENCRYPTION-STUDY.md` (essai sqlite3mc concluant sur l'hôte).
 - Plan du lot 4 : `plans/V0.1-LOT4-TRANSACTIONS.md` (non implémenté).
+
+## V0.1, lot 3 — clôturé et fusionné (6 décembre 2026)
+- **Tests manuels Android réussis, confirmés par l'utilisateur** sur son téléphone, avec des données fictives (protocole `MANUAL_TESTS_V0.1_LOT3.md`).
+- Lot 3 validé définitivement. PR #3 fusionnée dans `main` (commit bc2e18c) après vérification : dernier commit 0d8771d, CI verte (run 47668791908 : 361 tests, scans OK), exceptions valides jusqu'au 6 janvier 2027, aucun conflit, arbre propre.
+
+## V0.1, lot 4 — opérations (US-032 à US-041) : en cours
+Branche `feature/v0.1-transaction-management`. Décisions de la « Mission 008 » appliquées ; questions restantes présentées avant les règles concernées.
+- 6 décembre 2026 : CI de `main` après fusion du lot 3 verte (run 47673831690).
+- `sqlite3` 3.9.3 (commit distinct ea68e7b) : disponibilité et SHA-256 vérifiés, non-régression verte.
+- Lot 4 implémenté : US-032 à US-040, plus US-041 vérifié automatiquement.
+  - Schéma v4 : dates civiles figées, catégories, détails ; migration v3 → v4 avec données testée.
+  - ADR-077 à 079.
+  - Résultats : 401 tests réussis (2 ignorés : captures à la demande) ; analyse propre ; scans OK ; APK release sans permission réseau.
+- Restent : tests manuels du lot 4 sur téléphone (protocole `MANUAL_TESTS_V0.1_LOT4.md`), push et CI (autorisation requise), validation du propriétaire.
+- Plan du lot 5 (sécurité) : `plans/V0.1-LOT5-SECURITY.md`, non implémenté.
+
+### Lot 4 — précisions du propriétaire intégrées (6 décembre 2026)
+- ADR-077 à 079 validés. Métadonnées (catégorie, note) modifiables sans contre-passation, avec trace ; catégories des remboursements alignées sur la dépense. 405 tests réussis.
+- Nouvelle stratégie de validation (ADR-080) : validation technique par lot, recette manuelle par version, autorisation de mise en service distincte. Les tests manuels du lot 4 sont reportés à la recette consolidée de V0.1 (`MANUAL_TESTS_V0.1.md`).
+- Lot 5 préparé : étude des bibliothèques, ADR-081 (proposé), plan actualisé, tests matériels M1 à M7 identifiés. Non commencé.

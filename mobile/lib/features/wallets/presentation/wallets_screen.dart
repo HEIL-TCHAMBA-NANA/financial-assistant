@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:financial_assistant/core/money/money.dart';
-import 'package:financial_assistant/features/wallets/presentation/format.dart';
+import 'package:financial_assistant/core/ui/navigation.dart';
+import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/features/wallets/presentation/messages.dart';
 import 'package:financial_assistant/features/wallets/presentation/wallet_providers.dart';
 import 'package:financial_assistant/features/wallets/presentation/widgets.dart';
@@ -27,6 +28,7 @@ class WalletsScreen extends ConsumerWidget {
           ),
         ],
       ),
+      bottomNavigationBar: const AppNavigationBar(current: 0),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/wallets/new'),
         icon: const Icon(Icons.add),

@@ -12,6 +12,9 @@ import 'package:financial_assistant/features/accounting/domain/accounting_error.
 import 'package:financial_assistant/features/accounting/domain/canonical_payload.dart';
 import 'package:financial_assistant/features/accounting/domain/commands.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
+import 'package:financial_assistant/features/transactions/application/operations_service.dart';
+import 'package:financial_assistant/features/transactions/domain/operation.dart';
+import 'package:financial_assistant/features/transactions/infrastructure/sqlite_operations_repository.dart';
 import 'package:financial_assistant/features/wallets/application/wallet_service.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet_error.dart';
@@ -28,6 +31,7 @@ final Map<String, Future<Object?> Function(_Json input)> _runners = {
   'ledger': _runLedger,
   'canonical_hash': _runCanonicalHash,
   'wallet_ops': _runWalletOps,
+  'operations': _runOperations,
 };
 
 void main() {
@@ -343,6 +347,127 @@ Future<Object?> _runWalletOps(_Json input) async {
         for (final e in wallets.entries)
           if (alerts.contains(e.value)) e.key,
       ],
+    };
+  } finally {
+    await db.close();
+  }
+}
+
+/// Opérations ordinaires (lot 4) : résultats, soldes des portefeuilles,
+/// totaux des comptes génériques, dates civiles.
+Future<Object?> _runOperations(_Json input) async {
+  final db = AppDatabase.inMemory();
+  try {
+    final ledger = SqliteAccountingLedger(db);
+    final wallets = WalletService(
+      ledger: ledger,
+      repository: SqliteWalletRepository(db),
+      unitOfWork: DriftUnitOfWork(db),
+    );
+    final ops = OperationsService(
+      ledger: ledger,
+      wallets: wallets,
+      repository: SqliteOperationsRepository(db),
+      unitOfWork: DriftUnitOfWork(db),
+    );
+    final owner = await wallets.bootstrap();
+    await ops.ensureDefaultCategories(owner);
+    final cats = {for (final c in await ops.categories(owner)) c.label: c.id};
+    final currency = Currency(input['currency']! as String);
+    Money money(Object? v) => Money.parse(v! as String, currency);
+    DateTime at(Object? v) => DateTime.fromMillisecondsSinceEpoch(
+      int.parse(v! as String),
+      isUtc: true,
+    );
+    final walletIds = <String, String>{};
+    final txs = <String, String>{};
+    final results = <String>[];
+    for (final c in (input['commands']! as List<Object?>).cast<_Json>()) {
+      final key = c['key']! as String;
+      try {
+        switch (c['op']) {
+          case 'create_wallet':
+            walletIds[c['ref']! as String] = (await wallets.createWallet(
+              ownerId: owner,
+              idempotencyKey: key,
+              label: c['label']! as String,
+              type: WalletType.fromCode(c['type']! as String),
+              occurredAt: DateTime.utc(2026, 12, 1),
+              opening: money(c['opening']),
+            )).id;
+          case 'income':
+            txs[c['ref']! as String] = await ops.recordIncome(
+              ownerId: owner,
+              idempotencyKey: key,
+              walletId: walletIds[c['wallet']]!,
+              amount: money(c['amount']),
+              occurredAt: at(c['occurred_at_ms']),
+              categoryId: cats[c['category']],
+              note: c['note'] as String?,
+            );
+          case 'expense':
+            txs[c['ref']! as String] = await ops.recordExpense(
+              ownerId: owner,
+              idempotencyKey: key,
+              walletId: walletIds[c['wallet']]!,
+              amount: money(c['amount']),
+              fee: money(c['fee']),
+              occurredAt: at(c['occurred_at_ms']),
+              categoryId: cats[c['category']],
+              confirmNegativeBalance: c['confirm_negative'] == true,
+            );
+          case 'refund':
+            txs[c['ref']! as String] = await ops.recordRefund(
+              ownerId: owner,
+              idempotencyKey: key,
+              expenseTransactionId: txs[c['expense']]!,
+              walletId: walletIds[c['wallet']]!,
+              amount: money(c['amount']),
+              occurredAt: at(c['occurred_at_ms']),
+            );
+          case 'correct':
+            txs[c['ref']! as String] = await ops.correct(
+              ownerId: owner,
+              idempotencyKey: key,
+              transactionId: txs[c['target']]!,
+              walletId: walletIds[c['wallet']]!,
+              amount: money(c['amount']),
+              occurredAt: at(c['occurred_at_ms']),
+            );
+          case 'cancel':
+            await ops.cancel(
+              ownerId: owner,
+              idempotencyKey: key,
+              transactionId: txs[c['target']]!,
+            );
+          default:
+            throw StateError('opération inconnue : ${c['op']}');
+        }
+        results.add('OK');
+      } on OperationException catch (e) {
+        results.add(e.code.code);
+      } on AccountingException catch (e) {
+        results.add(e.code.code);
+      }
+    }
+    final generic = await ledger.ensureGenericAccounts(owner, currency);
+    Future<String> total(AccountFunction f) async =>
+        (await ledger.balanceOf(owner, generic[f]!.id)).toDecimalString();
+    final dates = <String, String?>{
+      for (final ref in (input['check_dates']! as List<Object?>).cast<String>())
+        ref: (await ops.detail(owner, txs[ref]!)).item.occurredOn,
+    };
+    return {
+      'results': results,
+      'balances': {
+        for (final e in walletIds.entries)
+          e.key: (await wallets.balance(await wallets.wallet(owner, e.value)))
+              .toDecimalString(),
+      },
+      'income_total': await total(AccountFunction.generalIncome),
+      'expense_total': await total(AccountFunction.generalExpense),
+      'fees_total': await total(AccountFunction.fees),
+      'occurred_on': dates,
     };
   } finally {
     await db.close();

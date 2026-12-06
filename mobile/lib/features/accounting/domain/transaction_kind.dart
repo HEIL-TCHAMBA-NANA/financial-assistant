@@ -8,7 +8,11 @@ enum TransactionKind {
   openingBalance('OPENING_BALANCE'),
   transfer('TRANSFER'),
   fee('FEE'),
-  reconciliationAdjustment('RECONCILIATION_ADJUSTMENT');
+  reconciliationAdjustment('RECONCILIATION_ADJUSTMENT'),
+  // Lot 4 (schéma v4) : opérations ordinaires.
+  income('INCOME'),
+  expense('EXPENSE'),
+  expenseRefund('EXPENSE_REFUND');
 
   const TransactionKind(this.code);
 

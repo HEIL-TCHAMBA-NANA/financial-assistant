@@ -12,13 +12,19 @@ part 'app_database.g.dart';
 /// - 1 (V0.0) : aucune table;
 /// - 2 (V0.1) : comptabilité en partie double (`schema/accounting_v2.drift`);
 /// - 3 (V0.1 lot 3) : portefeuilles, instruments, rapprochements
-///   (`schema/wallets_v3.drift`).
+///   (`schema/wallets_v3.drift`);
+/// - 4 (V0.1 lot 4) : opérations datées, catégories, notes, remboursements,
+///   corrections (`schema/transactions_v4.drift`).
 ///
 /// Chaque étape de migration s'exécute dans sa propre transaction SQLite,
 /// `user_version` compris : une migration interrompue laisse la base dans
 /// la version précédente, intacte.
 @DriftDatabase(
-  include: {'schema/accounting_v2.drift', 'schema/wallets_v3.drift'},
+  include: {
+    'schema/accounting_v2.drift',
+    'schema/wallets_v3.drift',
+    'schema/transactions_v4.drift',
+  },
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this._onMigrationStep});
@@ -42,7 +48,7 @@ class AppDatabase extends _$AppDatabase {
   /// pour simuler une interruption.
   final void Function(int version)? _onMigrationStep;
 
-  static const latestVersion = 3;
+  static const latestVersion = 4;
 
   @override
   int get schemaVersion => latestVersion;
@@ -79,6 +85,7 @@ class AppDatabase extends _$AppDatabase {
   late final Map<int, Future<void> Function(Migrator m)> _steps = {
     2: _toV2,
     3: _toV3,
+    4: _toV4,
   };
 
   /// Entités créées par la version 2, dans l'ordre du fichier `.drift`.
@@ -161,6 +168,50 @@ class AppDatabase extends _$AppDatabase {
     'trg_receipts_no_update',
     'trg_receipts_no_delete',
   ];
+
+  /// Entités créées par la version 4, dans l'ordre du fichier `.drift`.
+  static const v4Entities = [
+    'categories',
+    'uq_categories_active_label',
+    'transaction_civil_dates',
+    'idx_civil_dates_owner',
+    'transaction_details',
+    'transaction_metadata_changes',
+    'idx_metadata_changes_tx',
+    'idx_details_category',
+    'idx_details_refund_of',
+    'idx_transactions_history',
+    'trg_categories_immutable',
+    'trg_categories_no_delete',
+    'trg_civil_dates_no_update',
+    'trg_civil_dates_no_delete',
+    'trg_details_update_check',
+    'trg_details_audit_category',
+    'trg_details_audit_note',
+    'trg_metadata_changes_no_update',
+    'trg_metadata_changes_no_delete',
+    'trg_details_no_delete',
+    'trg_details_insert_check',
+    'trg_transactions_refunded_not_reversible',
+  ];
+
+  Future<void> _toV4(Migrator m) async {
+    await _createEntities(m, v4Entities);
+    _onMigrationStep?.call(4);
+    await customStatement('''
+      INSERT INTO transaction_kinds (code, requires_entry)
+      VALUES ('INCOME', 1), ('EXPENSE', 1), ('EXPENSE_REFUND', 1)''');
+    // Dates civiles des transactions existantes : calculées une fois en
+    // Africa/Douala (UTC+1, sans heure d'été), marquées MIGRATION. Aucune
+    // écriture n'est modifiée.
+    await customStatement('''
+      INSERT INTO transaction_civil_dates
+        (transaction_id, owner_id, occurred_on, time_zone, source)
+      SELECT id, owner_id,
+             date(occurred_at / 1000 + 3600, 'unixepoch'),
+             'Africa/Douala', 'MIGRATION'
+      FROM transactions''');
+  }
 
   Future<void> _toV3(Migrator m) async {
     await _createEntities(m, v3Entities);

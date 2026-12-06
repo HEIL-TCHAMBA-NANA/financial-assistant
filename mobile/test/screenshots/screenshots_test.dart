@@ -171,4 +171,145 @@ void main() {
     expect(banque.label, isNotEmpty);
     expect(caisse.label, isNotEmpty);
   });
+
+  testWidgets('captures des écrans du lot 4', skip: !_enabled, (tester) async {
+    await tester.runAsync(_loadFonts);
+    WalletUiHarness.phoneSize(tester);
+    final h = WalletUiHarness();
+    addTearDown(h.close);
+    late String expenseId;
+    await tester.runAsync(() async {
+      final o = await h.service.bootstrap();
+      await h.operations.ensureDefaultCategories(o);
+      final c = {
+        for (final x in await h.operations.categories(o)) x.label: x.id,
+      };
+      var n = 0;
+      String k() => 'shot4-${n++}-key';
+      final caisse = await h.service.createWallet(
+        ownerId: o,
+        idempotencyKey: k(),
+        label: 'Caisse maison',
+        type: WalletType.cash,
+        occurredAt: when,
+        opening: Money(60000, Currency.xaf),
+      );
+      final momo = await h.service.createWallet(
+        ownerId: o,
+        idempotencyKey: k(),
+        label: 'Orange Money',
+        type: WalletType.mobileMoney,
+        occurredAt: when,
+        opening: Money(15000, Currency.xaf),
+      );
+      await h.operations.recordIncome(
+        ownerId: o,
+        idempotencyKey: k(),
+        walletId: momo.id,
+        amount: Money(85000, Currency.xaf),
+        occurredAt: when.subtract(const Duration(days: 3)),
+        categoryId: c['Cours de soutien'],
+        note: 'Élèves de terminale — décembre',
+      );
+      expenseId = await h.operations.recordExpense(
+        ownerId: o,
+        idempotencyKey: k(),
+        walletId: caisse.id,
+        amount: Money(12500, Currency.xaf),
+        occurredAt: when.subtract(const Duration(days: 2)),
+        categoryId: c['Santé'],
+        note: 'Pharmacie',
+        fee: Money(100, Currency.xaf),
+      );
+      await h.operations.recordRefund(
+        ownerId: o,
+        idempotencyKey: k(),
+        expenseTransactionId: expenseId,
+        walletId: momo.id,
+        amount: Money(5000, Currency.xaf),
+        occurredAt: when.subtract(const Duration(days: 1)),
+        note: 'Remboursement mutuelle (fictif)',
+      );
+      final taxi = await h.operations.recordExpense(
+        ownerId: o,
+        idempotencyKey: k(),
+        walletId: caisse.id,
+        amount: Money(1500, Currency.xaf),
+        occurredAt: when.subtract(const Duration(days: 1)),
+        categoryId: c['Transport'],
+        note: 'Moto-taxi',
+      );
+      await h.operations.correct(
+        ownerId: o,
+        idempotencyKey: k(),
+        transactionId: taxi,
+        walletId: caisse.id,
+        amount: Money(1000, Currency.xaf),
+        occurredAt: when.subtract(const Duration(days: 1)),
+        categoryId: c['Transport'],
+        note: 'Moto-taxi (corrigé)',
+      );
+      await h.operations.recordExpense(
+        ownerId: o,
+        idempotencyKey: k(),
+        walletId: caisse.id,
+        amount: Money(3500, Currency.xaf),
+        occurredAt: when,
+        categoryId: c['Alimentation'],
+        note: 'Marché',
+      );
+    });
+    final boundary = GlobalKey();
+    await tester.pumpWidget(RepaintBoundary(key: boundary, child: h.app()));
+    await h.settle(tester);
+
+    Future<void> shot(String name) async {
+      await h.settle(tester);
+      await tester.runAsync(() async {
+        final ro =
+            boundary.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
+        final image = await ro.toImage(pixelRatio: 2.625);
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
+        final f = File('../docs/screenshots/v0.1-lot4/$name.png');
+        await f.parent.create(recursive: true);
+        await f.writeAsBytes(png!.buffer.asUint8List());
+      });
+    }
+
+    Future<void> tap(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await h.settle(tester);
+    }
+
+    await tap(find.text('Opérations').last);
+    await shot('01-historique');
+    await tap(find.text('Nouvelle opération'));
+    await tap(find.byKey(const Key('op-wallet')));
+    await tap(find.text('Caisse maison').last);
+    await tester.enterText(find.byKey(const Key('op-amount')), '2500');
+    await tester.enterText(
+      find.byKey(const Key('op-note')),
+      'Cahiers et stylos',
+    );
+    await shot('02-nouvelle-depense');
+    await tester.pageBack();
+    await h.settle(tester);
+    await tap(find.text('Santé').last);
+    await shot('03-detail-depense-remboursements');
+    await tap(find.text('Rembourser'));
+    await shot('04-remboursement');
+    await tester.pageBack();
+    await h.settle(tester);
+    await tester.pageBack();
+    await h.settle(tester);
+    await tap(find.byTooltip('Filtres'));
+    await shot('05-filtres');
+    await tap(find.text('Appliquer'));
+    await tap(find.byTooltip('Catégories'));
+    await shot('06-categories');
+    expect(expenseId, isNotEmpty);
+  });
 }

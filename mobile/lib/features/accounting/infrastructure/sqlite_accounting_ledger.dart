@@ -5,6 +5,7 @@ import 'package:financial_assistant/core/database/app_database.dart'
     show AppDatabase;
 import 'package:financial_assistant/core/ids/id_generator.dart';
 import 'package:financial_assistant/core/money/money.dart';
+import 'package:financial_assistant/core/time/civil_time_zone.dart';
 import 'package:financial_assistant/features/accounting/domain/accounting_ledger.dart';
 import 'package:financial_assistant/features/accounting/domain/account.dart';
 import 'package:financial_assistant/features/accounting/domain/accounting_error.dart';
@@ -37,6 +38,7 @@ final class SqliteAccountingLedger implements AccountingLedger {
     this._onStep,
     // Réservé aux tests : paquets plus petits pour éprouver les frontières.
     this._bucketRows = sumBucketRows,
+    this._zone = CivilTimeZone.africaDouala,
   }) {
     // Vérifié aussi en release : au-delà, une somme partielle pourrait
     // déborder (ADR-069).
@@ -50,6 +52,17 @@ final class SqliteAccountingLedger implements AccountingLedger {
   final DateTime Function() _clock;
   final void Function(LedgerStep step)? _onStep;
   final int _bucketRows;
+  final CivilTimeZone _zone;
+
+  /// Tolérance d'horloge pour le refus des dates futures.
+  static const futureTolerance = Duration(seconds: 60);
+
+  /// Une opération réellement effectuée ne peut pas être datée du futur.
+  void _checkNotFuture(DateTime occurredAt) {
+    if (occurredAt.toUtc().isAfter(_clock().toUtc().add(futureTolerance))) {
+      throw const AccountingException(AccountingErrorCode.futureDate);
+    }
+  }
 
   static DateTime _utcNow() => DateTime.now().toUtc();
 
@@ -202,71 +215,80 @@ final class SqliteAccountingLedger implements AccountingLedger {
       });
 
   @override
-  Future<List<LedgerHistoryItem>> history(String ownerId, String accountId) =>
-      _guard(() async {
-        final account = await _loadAccount(ownerId, accountId);
-        final normal = account.family.debitNormal
-            ? PostingSide.debit.code
-            : PostingSide.credit.code;
-        // Effet net par transaction (une écriture compte au plus 100
-        // lignes bornées : la somme par transaction ne déborde pas).
-        final rows = await _db
-            .customSelect(
-              'SELECT t.id, t.kind, t.status, t.occurred_at, t.recorded_at, '
-              't.reversal_of, r.id AS reversed_by, '
-              'sum(CASE p.side WHEN ? THEN p.amount_minor '
-              'ELSE -p.amount_minor END) AS net, '
-              '(SELECT group_concat(DISTINCT o.account_id) FROM postings o '
-              ' WHERE o.entry_id = e.id AND o.account_id <> ?) AS others '
-              'FROM postings p '
-              'JOIN journal_entries e ON e.id = p.entry_id '
-              'JOIN transactions t ON t.id = e.transaction_id '
-              'LEFT JOIN transactions r ON r.reversal_of = t.id '
-              "AND r.status = 'POSTED' "
-              'WHERE p.account_id = ? '
-              "AND t.status IN ('POSTED', 'REVERSED') "
-              'GROUP BY t.id '
-              'ORDER BY t.occurred_at, t.recorded_at, t.id',
-              variables: [
-                Variable(normal),
-                Variable(accountId),
-                Variable(accountId),
-              ],
-            )
-            .get();
-        var running = MoneyAggregate.zero(account.currency);
-        return [
-          for (final r in rows)
-            () {
-              final amount = MoneyAggregate(
-                BigInt.from(r.read<int>('net')),
-                account.currency,
-              );
-              running = running + amount;
-              final others = r.read<String?>('others');
-              return LedgerHistoryItem(
-                transactionId: r.read<String>('id'),
-                kind: TransactionKind.fromCode(r.read<String>('kind')),
-                status: r.read<String>('status'),
-                occurredAt: DateTime.fromMillisecondsSinceEpoch(
-                  r.read<int>('occurred_at'),
-                  isUtc: true,
-                ),
-                recordedAt: DateTime.fromMillisecondsSinceEpoch(
-                  r.read<int>('recorded_at'),
-                  isUtc: true,
-                ),
-                amount: amount,
-                balanceAfter: running,
-                counterpartAccountIds: others == null || others.isEmpty
-                    ? const []
-                    : (others.split(',')..sort()),
-                reversalOf: r.read<String?>('reversal_of'),
-                reversedBy: r.read<String?>('reversed_by'),
-              );
-            }(),
-        ];
-      });
+  Future<List<LedgerHistoryItem>> history(
+    String ownerId,
+    String accountId,
+  ) => _guard(() async {
+    final account = await _loadAccount(ownerId, accountId);
+    final normal = account.family.debitNormal
+        ? PostingSide.debit.code
+        : PostingSide.credit.code;
+    // Effet net par transaction (une écriture compte au plus 100
+    // lignes bornées : la somme par transaction ne déborde pas).
+    final rows = await _db
+        .customSelect(
+          'SELECT t.id, t.kind, t.status, t.occurred_at, t.recorded_at, '
+          't.posted_at, cd.occurred_on, '
+          't.reversal_of, r.id AS reversed_by, '
+          'sum(CASE p.side WHEN ? THEN p.amount_minor '
+          'ELSE -p.amount_minor END) AS net, '
+          '(SELECT group_concat(DISTINCT o.account_id) FROM postings o '
+          ' WHERE o.entry_id = e.id AND o.account_id <> ?) AS others '
+          'FROM postings p '
+          'JOIN journal_entries e ON e.id = p.entry_id '
+          'JOIN transactions t ON t.id = e.transaction_id '
+          'LEFT JOIN transactions r ON r.reversal_of = t.id '
+          "AND r.status = 'POSTED' "
+          'LEFT JOIN transaction_civil_dates cd ON cd.transaction_id = t.id '
+          'WHERE p.account_id = ? '
+          "AND t.status IN ('POSTED', 'REVERSED') "
+          'GROUP BY t.id '
+          'ORDER BY t.occurred_at, t.recorded_at, t.id',
+          variables: [
+            Variable(normal),
+            Variable(accountId),
+            Variable(accountId),
+          ],
+        )
+        .get();
+    var running = MoneyAggregate.zero(account.currency);
+    return [
+      for (final r in rows)
+        () {
+          final amount = MoneyAggregate(
+            BigInt.from(r.read<int>('net')),
+            account.currency,
+          );
+          running = running + amount;
+          final others = r.read<String?>('others');
+          return LedgerHistoryItem(
+            transactionId: r.read<String>('id'),
+            kind: TransactionKind.fromCode(r.read<String>('kind')),
+            status: r.read<String>('status'),
+            occurredAt: DateTime.fromMillisecondsSinceEpoch(
+              r.read<int>('occurred_at'),
+              isUtc: true,
+            ),
+            recordedAt: DateTime.fromMillisecondsSinceEpoch(
+              r.read<int>('recorded_at'),
+              isUtc: true,
+            ),
+            postedAt: DateTime.fromMillisecondsSinceEpoch(
+              r.read<int>('posted_at'),
+              isUtc: true,
+            ),
+            occurredOn: r.read<String?>('occurred_on'),
+            amount: amount,
+            balanceAfter: running,
+            counterpartAccountIds: others == null || others.isEmpty
+                ? const []
+                : (others.split(',')..sort()),
+            reversalOf: r.read<String?>('reversal_of'),
+            reversedBy: r.read<String?>('reversed_by'),
+          );
+        }(),
+    ];
+  });
 
   Future<Account> _insertAccount(
     String ownerId,
@@ -361,6 +383,7 @@ final class SqliteAccountingLedger implements AccountingLedger {
   @override
   Future<CommandResult> post(PostEntryCommand command) async {
     command.validate();
+    _checkNotFuture(command.occurredAt);
     final hash = payloadHash(command.canonicalPayload());
     return _guard(
       () => _db.transaction(() async {
@@ -419,6 +442,7 @@ final class SqliteAccountingLedger implements AccountingLedger {
   @override
   Future<CommandResult> reverse(ReverseTransactionCommand command) async {
     command.validate();
+    _checkNotFuture(command.occurredAt);
     final hash = payloadHash(command.canonicalPayload());
     return _guard(
       () => _db.transaction(() async {
@@ -555,6 +579,21 @@ final class SqliteAccountingLedger implements AccountingLedger {
       updateKind: UpdateKind.insert,
     );
     if (inserted == 1) {
+      // Date civile figée, écrite dans la même transaction (schéma v4).
+      await _db.customInsert(
+        'INSERT INTO transaction_civil_dates (transaction_id, owner_id, '
+        "occurred_on, time_zone, source) VALUES (?, ?, ?, ?, 'ENTRY')",
+        variables: [
+          Variable(id),
+          Variable(ownerId),
+          Variable(
+            _zone.dateOf(
+              DateTime.fromMillisecondsSinceEpoch(occurredAtMs, isUtc: true),
+            ),
+          ),
+          Variable(_zone.id),
+        ],
+      );
       _step(LedgerStep.transactionInserted);
       return null;
     }

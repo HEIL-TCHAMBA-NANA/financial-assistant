@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:financial_assistant/core/ids/id_generator.dart';
 import 'package:financial_assistant/features/wallets/domain/text_rules.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
-import 'package:financial_assistant/features/wallets/presentation/format.dart';
+import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/features/wallets/presentation/messages.dart';
 import 'package:financial_assistant/features/wallets/presentation/wallet_providers.dart';
 import 'package:financial_assistant/features/wallets/presentation/widgets.dart';

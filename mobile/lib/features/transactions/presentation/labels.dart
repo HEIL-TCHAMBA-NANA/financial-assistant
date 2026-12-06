@@ -1,0 +1,28 @@
+import 'package:financial_assistant/features/accounting/domain/transaction_kind.dart';
+import 'package:financial_assistant/features/transactions/domain/operation.dart';
+
+String kindLabel(TransactionKind k) => switch (k) {
+  TransactionKind.income => 'Revenu',
+  TransactionKind.expense => 'Dépense',
+  TransactionKind.expenseRefund => 'Remboursement de dépense',
+  TransactionKind.transfer => 'Transfert',
+  TransactionKind.fee => 'Frais',
+  TransactionKind.openingBalance => 'Solde d\'ouverture',
+  TransactionKind.reconciliationAdjustment => 'Ajustement de rapprochement',
+  TransactionKind.reversal => 'Annulation (contre-passation)',
+  TransactionKind.journalEntry => 'Écriture',
+};
+
+/// Effet net sur les portefeuilles (somme des mouvements).
+BigInt netMovement(HistoryItem i) =>
+    i.movements.fold(BigInt.zero, (t, m) => t + BigInt.from(m.amount.minor));
+
+String movementsText(HistoryItem i) =>
+    i.movements.map((m) => m.walletLabel).toSet().join(' → ');
+
+/// Date civile JJ/MM/AAAA (date réelle de l'opération).
+String civilDate(String? isoDay) {
+  if (isoDay == null) return '';
+  final p = isoDay.split('-');
+  return '${p[2]}/${p[1]}/${p[0]}';
+}

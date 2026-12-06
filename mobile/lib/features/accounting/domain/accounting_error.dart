@@ -17,6 +17,7 @@ enum AccountingErrorCode {
   transactionNotFound('TRANSACTION_NOT_FOUND'),
   notReversible('NOT_REVERSIBLE'),
   alreadyReversed('ALREADY_REVERSED'),
+  futureDate('FUTURE_DATE'),
   integrityViolation('INTEGRITY_VIOLATION'),
   storageBusy('STORAGE_BUSY'),
   storageError('STORAGE_ERROR');

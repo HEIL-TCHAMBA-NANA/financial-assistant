@@ -187,3 +187,27 @@ Triggers :
 - aucune suppression.
 
 Migration v2 → v3 testée sur une base v2 réelle, fabriquée depuis l'instantané v2, avec écritures et contre-passation fictives : données conservées, schéma identique à une base neuve, interruption sans effet.
+
+
+## Version 4 — opérations (V0.1 lot 4, 6 décembre 2026)
+Source : `mobile/lib/core/database/schema/transactions_v4.drift`. Instantané : `test/core/schema/schema_v4.sql` (v3 conservé pour la migration).
+
+| Table | Rôle | Contraintes principales |
+|---|---|---|
+| transaction_civil_dates | date civile figée de **chaque** transaction | PK transaction ; AAAA-MM-JJ ; fuseau ; source ENTRY ou MIGRATION ; ni modification ni suppression (sauf DRAFT) |
+| categories | catégories personnalisables | nature INCOME ou EXPENSE ; libellé 1 à 60 caractères ; `label_search` normalisé ; unicité du libellé normalisé parmi les actives ; nature figée ; aucune suppression |
+| transaction_details | catégorie, note, remboursement, correction | catégorie de même nature que l'opération (clé composite avec la nature) ; note de 280 caractères au plus et `note_search` ; `refund_of` réservé à EXPENSE_REFUND et visant une dépense POSTED, dans la limite du remboursable ; `corrects` UNIQUE ; écrit une fois puis figé |
+
+Index :
+- `idx_transactions_history (owner_id, occurred_at DESC, recorded_at DESC, id DESC)` ;
+- `idx_civil_dates_owner` ;
+- `idx_details_category` ;
+- `idx_details_refund_of`.
+
+Trigger : `trg_transactions_refunded_not_reversible` (une dépense avec remboursements actifs ne passe pas à REVERSED).
+
+Nouveaux types : INCOME, EXPENSE, EXPENSE_REFUND.
+
+Migration v3 → v4 testée sur une base v3 réelle (portefeuille, ouverture contre-passée) : données conservées, dates civiles calculées et marquées MIGRATION, interruption sans effet.
+
+Complément v4 (6 décembre 2026, avant fusion, aucun appareil en v4) : table `transaction_metadata_changes` (ajout seulement, alimentée par triggers à chaque changement de catégorie ou de note : ancienne et nouvelle valeur, date) ; `transaction_details` modifiable pour la catégorie et la note seulement, sur une opération POSTED, avec liens figés et nature de catégorie vérifiée.

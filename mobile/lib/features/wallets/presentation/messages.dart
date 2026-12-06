@@ -47,6 +47,8 @@ String errorMessage(Object error) => switch (error) {
           'Recommencez la saisie.',
   },
   AccountingException(:final code) => switch (code) {
+    AccountingErrorCode.futureDate =>
+      'Une opération réellement effectuée ne peut pas être datée du futur.',
     AccountingErrorCode.balanceOutOfRange =>
       'Le solde dépasserait la limite autorisée.',
     AccountingErrorCode.accountArchived =>

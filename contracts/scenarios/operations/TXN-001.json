@@ -1,0 +1,75 @@
+{
+  "format_version": 1,
+  "id": "TXN-001",
+  "kind": "operations",
+  "description": "Revenu et dépense avec frais ; revenu rejoué sans double effet ; date civile Douala.",
+  "references": [
+    "AC-032-01",
+    "AC-033-01",
+    "ADR-077"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-t001-w",
+        "ref": "cash",
+        "label": "Cash",
+        "type": "CASH",
+        "opening": "10000"
+      },
+      {
+        "op": "income",
+        "key": "k-t001-i",
+        "ref": "inc",
+        "wallet": "cash",
+        "amount": "60000",
+        "occurred_at_ms": "1796513400000",
+        "category": "Salaire"
+      },
+      {
+        "op": "income",
+        "key": "k-t001-i",
+        "ref": "inc2",
+        "wallet": "cash",
+        "amount": "60000",
+        "occurred_at_ms": "1796513400000",
+        "category": "Salaire"
+      },
+      {
+        "op": "expense",
+        "key": "k-t001-e",
+        "ref": "exp",
+        "wallet": "cash",
+        "amount": "537",
+        "fee": "25",
+        "occurred_at_ms": "1796551200000",
+        "confirm_negative": false,
+        "category": "Alimentation"
+      }
+    ],
+    "check_dates": [
+      "exp",
+      "inc"
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "OK",
+      "OK"
+    ],
+    "balances": {
+      "cash": "69438"
+    },
+    "income_total": "60000",
+    "expense_total": "537",
+    "fees_total": "25",
+    "occurred_on": {
+      "inc": "2026-12-06",
+      "exp": "2026-12-06"
+    }
+  }
+}

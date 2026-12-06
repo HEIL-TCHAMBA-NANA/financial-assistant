@@ -1,0 +1,195 @@
+-- Schéma des opérations, version 4 de la base (V0.1 lot 4, US-032 à US-041).
+-- Spécification dans docs/ACCOUNTING_SCHEMA.md (section v4), ADR-077 à ADR-079.
+-- Les écritures restent dans le registre. Ce fichier ajoute les métadonnées
+-- (date civile, catégorie, note, liens de remboursement et de correction).
+-- Textes Unicode conservés tels que saisis. Les colonnes *_search sont des
+-- représentations normalisées distinctes, servant seulement à la recherche.
+
+import 'accounting_v2.drift';
+
+CREATE TABLE categories (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  kind TEXT NOT NULL CHECK (kind IN ('INCOME', 'EXPENSE')),
+  label TEXT NOT NULL CHECK (length(trim(label)) >= 1 AND length(label) <= 60),
+  label_search TEXT NOT NULL,
+  is_default INTEGER NOT NULL CHECK (is_default IN (0, 1)),
+  created_at INTEGER NOT NULL,
+  archived_at INTEGER,
+  UNIQUE (id, owner_id, kind)
+) STRICT AS CategoryRow;
+
+-- Deux catégories actives d'une même nature ne peuvent pas porter le même
+-- libellé normalisé. Une catégorie archivée garde son historique.
+CREATE UNIQUE INDEX uq_categories_active_label
+  ON categories (owner_id, kind, label_search) WHERE archived_at IS NULL;
+
+-- Date civile réelle de chaque transaction du registre (AAAA-MM-JJ), dans le
+-- fuseau en vigueur à la saisie. Écrite par le registre dans la même
+-- transaction que l'écriture, puis figée : un changement ultérieur de fuseau
+-- ne réaffecte jamais une opération à un autre jour ni à un autre cycle.
+-- source = MIGRATION pour les transactions antérieures à la version 4
+-- (date calculée en Africa/Douala lors de la migration).
+CREATE TABLE transaction_civil_dates (
+  transaction_id TEXT NOT NULL PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  occurred_on TEXT NOT NULL
+    CHECK (occurred_on GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+  time_zone TEXT NOT NULL CHECK (length(time_zone) BETWEEN 1 AND 64),
+  source TEXT NOT NULL CHECK (source IN ('ENTRY', 'MIGRATION')),
+  FOREIGN KEY (transaction_id, owner_id) REFERENCES transactions (id, owner_id)
+) STRICT AS TransactionCivilDateRow;
+
+CREATE INDEX idx_civil_dates_owner ON transaction_civil_dates (owner_id, occurred_on);
+
+CREATE TABLE transaction_details (
+  transaction_id TEXT NOT NULL PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  category_id TEXT,
+  category_kind TEXT,
+  note TEXT CHECK (note IS NULL OR length(note) <= 280),
+  note_search TEXT,
+  -- Remboursement : dépense remboursée (partiellement ou totalement).
+  refund_of TEXT,
+  -- Correction : transaction remplacée par celle-ci.
+  corrects TEXT UNIQUE,
+  CHECK ((category_id IS NULL) = (category_kind IS NULL)),
+  CHECK ((note IS NULL) = (note_search IS NULL)),
+  FOREIGN KEY (transaction_id, owner_id) REFERENCES transactions (id, owner_id),
+  FOREIGN KEY (category_id, owner_id, category_kind)
+    REFERENCES categories (id, owner_id, kind),
+  FOREIGN KEY (refund_of, owner_id) REFERENCES transactions (id, owner_id),
+  FOREIGN KEY (corrects, owner_id) REFERENCES transactions (id, owner_id)
+) STRICT AS TransactionDetailRow;
+
+-- Historique des modifications de métadonnées (ajout seulement).
+CREATE TABLE transaction_metadata_changes (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  owner_id TEXT NOT NULL,
+  transaction_id TEXT NOT NULL,
+  field TEXT NOT NULL CHECK (field IN ('CATEGORY', 'NOTE')),
+  old_value TEXT,
+  new_value TEXT,
+  changed_at INTEGER NOT NULL,
+  FOREIGN KEY (transaction_id, owner_id) REFERENCES transactions (id, owner_id)
+) STRICT AS TransactionMetadataChangeRow;
+
+CREATE INDEX idx_metadata_changes_tx
+  ON transaction_metadata_changes (transaction_id, id);
+
+CREATE INDEX idx_details_category ON transaction_details (category_id);
+CREATE INDEX idx_details_refund_of ON transaction_details (refund_of);
+CREATE INDEX idx_transactions_history
+  ON transactions (owner_id, occurred_at DESC, recorded_at DESC, id DESC);
+
+-- Triggers ------------------------------------------------------------------
+
+-- Catégories : nature et propriétaire figés, aucune suppression (archivage).
+CREATE TRIGGER trg_categories_immutable BEFORE UPDATE ON categories
+WHEN NEW.id IS NOT OLD.id OR NEW.owner_id IS NOT OLD.owner_id
+  OR NEW.kind IS NOT OLD.kind OR NEW.is_default IS NOT OLD.is_default
+  OR NEW.created_at IS NOT OLD.created_at
+BEGIN SELECT RAISE(ABORT, 'CATEGORY_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_categories_no_delete BEFORE DELETE ON categories
+BEGIN SELECT RAISE(ABORT, 'CATEGORY_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_civil_dates_no_update BEFORE UPDATE ON transaction_civil_dates
+BEGIN SELECT RAISE(ABORT, 'CIVIL_DATE_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_civil_dates_no_delete BEFORE DELETE ON transaction_civil_dates
+WHEN (SELECT status FROM transactions WHERE id = OLD.transaction_id) IS NOT 'DRAFT'
+BEGIN SELECT RAISE(ABORT, 'CIVIL_DATE_IMMUTABLE'); END;
+
+-- Détails : liens figés ; catégorie et note modifiables sans contre-passation
+-- (métadonnées, ADR-079), sur une opération active seulement. Chaque
+-- changement est tracé automatiquement (ancienne et nouvelle valeur, date).
+CREATE TRIGGER trg_details_update_check BEFORE UPDATE ON transaction_details
+WHEN NEW.transaction_id IS NOT OLD.transaction_id
+  OR NEW.owner_id IS NOT OLD.owner_id
+  OR NEW.refund_of IS NOT OLD.refund_of
+  OR NEW.corrects IS NOT OLD.corrects
+  OR (SELECT status FROM transactions WHERE id = OLD.transaction_id) <> 'POSTED'
+  OR (NEW.category_kind = 'INCOME' AND (SELECT kind FROM transactions
+      WHERE id = NEW.transaction_id) <> 'INCOME')
+  OR (NEW.category_kind = 'EXPENSE' AND (SELECT kind FROM transactions
+      WHERE id = NEW.transaction_id) NOT IN ('EXPENSE', 'EXPENSE_REFUND'))
+BEGIN SELECT RAISE(ABORT, 'DETAILS_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_details_audit_category AFTER UPDATE OF category_id
+  ON transaction_details
+WHEN NEW.category_id IS NOT OLD.category_id
+BEGIN
+  INSERT INTO transaction_metadata_changes
+    (owner_id, transaction_id, field, old_value, new_value, changed_at)
+  VALUES (NEW.owner_id, NEW.transaction_id, 'CATEGORY', OLD.category_id,
+          NEW.category_id, unixepoch() * 1000);
+END;
+
+CREATE TRIGGER trg_details_audit_note AFTER UPDATE OF note ON transaction_details
+WHEN NEW.note IS NOT OLD.note
+BEGIN
+  INSERT INTO transaction_metadata_changes
+    (owner_id, transaction_id, field, old_value, new_value, changed_at)
+  VALUES (NEW.owner_id, NEW.transaction_id, 'NOTE', OLD.note, NEW.note,
+          unixepoch() * 1000);
+END;
+
+CREATE TRIGGER trg_metadata_changes_no_update
+BEFORE UPDATE ON transaction_metadata_changes
+BEGIN SELECT RAISE(ABORT, 'METADATA_HISTORY_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_metadata_changes_no_delete
+BEFORE DELETE ON transaction_metadata_changes
+BEGIN SELECT RAISE(ABORT, 'METADATA_HISTORY_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_details_no_delete BEFORE DELETE ON transaction_details
+BEGIN SELECT RAISE(ABORT, 'DETAILS_IMMUTABLE'); END;
+
+-- Cohérence des types : catégorie de même nature que l'opération ;
+-- remboursement uniquement par EXPENSE_REFUND, vers une dépense validée
+-- non annulée, sans dépasser le montant remboursable.
+CREATE TRIGGER trg_details_insert_check BEFORE INSERT ON transaction_details
+BEGIN
+  SELECT RAISE(ABORT, 'DETAILS_INVALID')
+  WHERE (SELECT status FROM transactions WHERE id = NEW.transaction_id)
+        NOT IN ('POSTED')
+     OR (NEW.category_kind = 'INCOME' AND (SELECT kind FROM transactions
+         WHERE id = NEW.transaction_id) <> 'INCOME')
+     OR (NEW.category_kind = 'EXPENSE' AND (SELECT kind FROM transactions
+         WHERE id = NEW.transaction_id) NOT IN ('EXPENSE', 'EXPENSE_REFUND'))
+     OR ((NEW.refund_of IS NOT NULL) <> ((SELECT kind FROM transactions
+         WHERE id = NEW.transaction_id) = 'EXPENSE_REFUND'));
+  SELECT RAISE(ABORT, 'REFUND_TARGET_INVALID')
+  WHERE NEW.refund_of IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM transactions t WHERE t.id = NEW.refund_of
+      AND t.kind = 'EXPENSE' AND t.status = 'POSTED');
+  -- Montant remboursable = ligne de charge GENERAL_EXPENSE de la dépense
+  -- (hors frais). Remboursements actifs = EXPENSE_REFUND POSTED liés.
+  SELECT RAISE(ABORT, 'REFUND_EXCEEDS_REMAINING')
+  WHERE NEW.refund_of IS NOT NULL AND (
+    (SELECT coalesce(sum(p.amount_minor), 0) FROM postings p
+       JOIN journal_entries e ON e.id = p.entry_id
+       JOIN transactions t ON t.id = e.transaction_id
+       JOIN accounts a ON a.id = p.account_id
+     WHERE a.function = 'GENERAL_EXPENSE' AND p.side = 'CREDIT'
+       AND t.status = 'POSTED' AND t.kind = 'EXPENSE_REFUND'
+       AND (t.id = NEW.transaction_id OR t.id IN (
+         SELECT d.transaction_id FROM transaction_details d
+         WHERE d.refund_of = NEW.refund_of)))
+    > (SELECT coalesce(sum(p.amount_minor), 0) FROM postings p
+       JOIN journal_entries e ON e.id = p.entry_id
+       JOIN accounts a ON a.id = p.account_id
+     WHERE e.transaction_id = NEW.refund_of
+       AND a.function = 'GENERAL_EXPENSE' AND p.side = 'DEBIT'));
+END;
+
+-- Une dépense ayant des remboursements actifs ne peut être ni annulée ni
+-- corrigée tant qu'ils existent (cohérence des liens).
+CREATE TRIGGER trg_transactions_refunded_not_reversible
+BEFORE UPDATE OF status ON transactions
+WHEN NEW.status = 'REVERSED' AND OLD.kind = 'EXPENSE' AND EXISTS (
+  SELECT 1 FROM transaction_details d
+  JOIN transactions r ON r.id = d.transaction_id
+  WHERE d.refund_of = OLD.id AND r.status = 'POSTED')
+BEGIN SELECT RAISE(ABORT, 'HAS_ACTIVE_REFUNDS'); END;

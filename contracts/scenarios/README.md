@@ -49,3 +49,17 @@ Règles :
 - `expected.balances` : solde final de chaque portefeuille créé.
 - `expected.treasury` : somme des portefeuilles actifs.
 - `expected.alerts` : portefeuilles actifs à solde négatif.
+
+## Opérations (`operations`, V0.1 lot 4)
+- `input.commands` :
+  - `create_wallet` ;
+  - `income`, `expense` (`wallet`, `amount`, `fee`, `occurred_at_ms`, `category` facultative, `confirm_negative`) ;
+  - `refund` (`expense` = référence de la dépense) ;
+  - `correct` (`target`) ;
+  - `cancel` (`target`).
+  Chaque opération porte une `ref` et une `key`.
+- `input.check_dates` : références dont on vérifie la date civile.
+- `expected.results` : `OK` ou un code d'erreur.
+- `expected.balances` : portefeuilles.
+- `expected.income_total`, `expense_total`, `fees_total` : soldes des comptes génériques, chaînes décimales exactes.
+- `expected.occurred_on` : date civile (AAAA-MM-JJ, Africa/Douala).

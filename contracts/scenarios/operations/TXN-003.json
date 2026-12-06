@@ -1,0 +1,106 @@
+{
+  "format_version": 1,
+  "id": "TXN-003",
+  "kind": "operations",
+  "description": "Correction refusée tant qu'un remboursement est actif ; correction du remboursement ; annulations.",
+  "references": [
+    "AC-039-01",
+    "AC-040-01",
+    "ADR-079"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-t003-w",
+        "ref": "cash",
+        "label": "Cash",
+        "type": "CASH",
+        "opening": "20000"
+      },
+      {
+        "op": "expense",
+        "key": "k-t003-e",
+        "ref": "exp",
+        "wallet": "cash",
+        "amount": "3000",
+        "fee": "0",
+        "occurred_at_ms": "1796551200000",
+        "confirm_negative": false
+      },
+      {
+        "op": "refund",
+        "key": "k-t003-r",
+        "ref": "r",
+        "expense": "exp",
+        "wallet": "cash",
+        "amount": "1000",
+        "occurred_at_ms": "1796551200000"
+      },
+      {
+        "op": "correct",
+        "key": "k-t003-c1",
+        "ref": "c1",
+        "target": "exp",
+        "wallet": "cash",
+        "amount": "2000",
+        "occurred_at_ms": "1796551200000"
+      },
+      {
+        "op": "cancel",
+        "key": "k-t003-x1",
+        "target": "exp"
+      },
+      {
+        "op": "correct",
+        "key": "k-t003-c2",
+        "ref": "r2",
+        "target": "r",
+        "wallet": "cash",
+        "amount": "3000",
+        "occurred_at_ms": "1796551200000"
+      },
+      {
+        "op": "correct",
+        "key": "k-t003-c3",
+        "ref": "r3",
+        "target": "r2",
+        "wallet": "cash",
+        "amount": "3001",
+        "occurred_at_ms": "1796551200000"
+      },
+      {
+        "op": "cancel",
+        "key": "k-t003-x2",
+        "target": "r2"
+      },
+      {
+        "op": "cancel",
+        "key": "k-t003-x3",
+        "target": "exp"
+      }
+    ],
+    "check_dates": []
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "OK",
+      "HAS_ACTIVE_REFUNDS",
+      "HAS_ACTIVE_REFUNDS",
+      "OK",
+      "REFUND_EXCEEDS_REMAINING",
+      "OK",
+      "OK"
+    ],
+    "balances": {
+      "cash": "20000"
+    },
+    "income_total": "0",
+    "expense_total": "0",
+    "fees_total": "0",
+    "occurred_on": {}
+  }
+}

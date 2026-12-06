@@ -184,3 +184,61 @@ Le résumé du scan affiche désormais « 5 occurrences critiques (3 avis critiq
 - Les tests de la suite complète seront exécutés contre la build chiffrée (sqlite3mc) dès le lot 5.
 - Signature release (US-145) : clé hors dépôt, sauvegardée ; `apksigner verify` en recette.
 - Recette POR (US-147) : protocole manuel complet, exercice de restauration, revue de REAL_DATA_READINESS.
+
+### Definition of Done — lot 3 : mise à jour du 6 décembre 2026
+- Vérification sur téléphone : **réussie, confirmée par l'utilisateur** (tests manuels).
+- CI distante : verte sur 0d8771d (PR #3) ; CI de `main` après fusion : voir PROGRESS.
+- Validation humaine : obtenue ; fusion autorisée et réalisée.
+
+### Mise à jour sqlite3 3.9.2 → 3.9.3 (6 décembre 2026, commit distinct)
+- Disponibilité officielle vérifiée sur pub.dev : publication le 6 décembre 2026 à 14 h 13 UTC ; SHA-256 de l'archive (8efa54b1…) identique à celui annoncé par pub.dev et à celui de `pubspec.lock`.
+- Notes de version :
+  - *control flow guards* appliqués aux bibliothèques précompilées de toutes les cibles (Android et Linux l'avaient déjà) ;
+  - fonctions inutilisées retirées des binaires (surface réduite) ;
+  - SQLCipher 4.21.0 ;
+  - corrections (abonnements à la fermeture, décodeur `jsonb`).
+- Justification : durcissement et corrections, sans changement d'API.
+- Mise à jour limitée à `sqlite3` (`flutter pub upgrade sqlite3`) : une seule dépendance modifiée.
+- Non-régression : `tool/check.sh --no-apk`, 361 tests réussis, analyse propre.
+
+
+### Definition of Done — évaluation V0.1 lot 4 (6 décembre 2026)
+| Critère DoD | État | Preuve |
+|---|---|---|
+| Critères d'acceptation | AC-032-01 à AC-040-01 satisfaits par tests ; AC-041-01 automatique ; manuel en attente | ACCEPTANCE_CRITERIA, section lot 4 |
+| Architecture | Respectée : opérations sans import non-domaine d'un autre module (OwnerSession, WalletLookup, DataRevision) ; registre et Wallet réutilisés | test des règles de dépendance, qui a bloqué puis validé |
+| Tests exécutés | 401 réussis, 2 ignorés (captures) : unitaires, SQL, intégration, propriétés, contrats (TXN-001 à 004), interface | `tool/check.sh` |
+| Invariants | INV-001, 004, 009, 010, 022, 026, 031, 034, 042 vérifiés | tests |
+| Gestion des erreurs | Codes stables, messages français ; correction atomique testée par interruption | tests |
+| Analyse statique | 0 problème | `flutter analyze --fatal-infos` |
+| Vulnérabilités | Distribuées : aucune connue (71 Dart, 49 Gradle). Compilation : 5 occurrences (3 avis) sous exception jusqu'au 6 janvier 2027 | `tool/security_scan.sh` |
+| Secrets absents | Oui (31 commits) | Gitleaks |
+| Documentation | À jour | ADR-077 à 079, schéma v4, protocole, plan du lot 5 |
+| Migrations | v3 → v4 avec données, interruption, dates civiles MIGRATION ; chaîne v1 → v4 | `schema_migration_test.dart` |
+| Android | APK debug et release ; release sans permission réseau ; 2 composants exportés (lanceur et récepteur AndroidX protégé par DUMP) | `aapt2` |
+| Vérification sur téléphone | **À faire par le propriétaire** | MANUAL_TESTS_V0.1_LOT4 |
+| CI distante | Non exécutée : push non autorisé | — |
+| Validation humaine | En attente | — |
+
+
+## Definition of Done révisée (6 décembre 2026, ADR-080)
+**Niveau 1 — Validation technique du lot** (obligatoire, bloquante pour la fusion) :
+- critères d'acceptation couverts par des tests automatisés exécutés ;
+- architecture respectée (test des règles de dépendance) ;
+- invariants financiers ;
+- analyse statique sans problème ;
+- migrations testées avec données ;
+- scans de sécurité verts (exceptions valides et non expirées) ;
+- CI verte sur le dernier commit ;
+- documentation et ADR à jour ;
+- autorisation explicite de fusion.
+Les vérifications matérielles indispensables à la sécurité sont faites pendant le lot quand la technique l'exige.
+
+**Niveau 2 — Validation manuelle de la version** (une fois par version, par exemple en fin de V0.1) : recette consolidée sur téléphone réel, exécutée et confirmée par le propriétaire. Un test manuel n'est jamais déclaré réussi sans exécution réelle.
+
+**Niveau 3 — Autorisation de mise en service réelle** : tous les critères de REAL_DATA_READINESS satisfaits et signés (POR).
+
+Application au lot 4 :
+- niveau 1 : tests, migrations et scans verts en local ; CI de la PR en cours ;
+- niveau 2 : reporté à la recette V0.1 (`MANUAL_TESTS_V0.1.md`) ;
+- niveau 3 : sans objet.
