@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -134,5 +137,67 @@ void main() {
       );
       container.dispose();
     }
+  });
+
+  group('Transactions et verrous (deux connexions au même fichier)', () {
+    late Directory dir;
+    late AppDatabase a;
+    late AppDatabase b;
+
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('fa_busy_');
+      final file = File('${dir.path}/busy.db');
+      driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+      a = AppDatabase(NativeDatabase.createInBackground(file));
+      await a.customSelect('SELECT 1').get();
+      b = AppDatabase(NativeDatabase.createInBackground(file));
+      await b.customSelect('SELECT 1').get();
+    });
+    tearDown(() async {
+      await a.close();
+      await b.close();
+      driftRuntimeOptions.dontWarnAboutMultipleDatabases = false;
+      await dir.delete(recursive: true);
+    });
+
+    test('ouverture refusée par un verrou : rejouée, puis réussie', () async {
+      final hold = a.transaction(() async {
+        await a.customStatement('CREATE TABLE held(x)');
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      var runs = 0;
+      await b.transaction(() async {
+        runs++;
+        await b.customStatement('CREATE TABLE after_wait(x)');
+      });
+      await hold;
+      expect(runs, 1, reason: 'l\'action ne s\'exécute qu\'une fois');
+      final tables = await a
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE name IN ('held', 'after_wait')",
+          )
+          .get();
+      expect(tables, hasLength(2));
+    });
+
+    test('erreur pendant l\'action : jamais rejouée, annulée', () async {
+      var runs = 0;
+      await expectLater(
+        b.transaction(() async {
+          runs++;
+          await b.customStatement('CREATE TABLE rolled_back(x)');
+          throw StateError('échec simulé');
+        }),
+        throwsStateError,
+      );
+      expect(runs, 1);
+      final t = await b
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE name = 'rolled_back'",
+          )
+          .get();
+      expect(t, isEmpty);
+    });
   });
 }

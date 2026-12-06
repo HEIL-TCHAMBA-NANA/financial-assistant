@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:drift/isolate.dart' show DriftRemoteException;
 
 import 'package:financial_assistant/core/ids/id_generator.dart';
 
@@ -44,8 +45,48 @@ class AppDatabase extends _$AppDatabase {
 
   static const latestVersion = 6;
 
+  /// Nouvelles tentatives d'ouverture d'une transaction refusée par un
+  /// verrou (SQLITE_BUSY) ; au-delà, l'erreur est remontée.
+  static const busyRetries = 50;
+
   @override
   int get schemaVersion => latestVersion;
+
+  /// Ouverture de transaction résistante aux verrous d'une autre connexion.
+  ///
+  /// La bibliothèque sqlite3mc précompilée n'attend pas réellement malgré
+  /// `busy_timeout` (constaté : échec en quelques millisecondes). Seul
+  /// l'échec du `BEGIN` est rejoué : Drift ouvre la transaction avant
+  /// d'exécuter [action], donc rien n'a été lu ni écrit. Un verrou
+  /// rencontré pendant [action] ou au `COMMIT` est remonté tel quel, après
+  /// annulation par Drift. L'application n'ouvre qu'une connexion : ce cas
+  /// ne concerne que plusieurs connexions au même fichier.
+  @override
+  Future<T> transaction<T>(
+    Future<T> Function() action, {
+    bool requireNew = false,
+  }) async {
+    for (var attempt = 0; ; attempt++) {
+      var started = false;
+      try {
+        return await super.transaction(() {
+          started = true;
+          return action();
+        }, requireNew: requireNew);
+      } on Exception catch (e) {
+        // Connexion en arrière-plan : l'erreur SQLite arrive enveloppée.
+        final cause = e is DriftRemoteException ? e.remoteCause : e;
+        const sqliteBusy = 5;
+        if (started ||
+            cause is! SqliteException ||
+            (cause.resultCode & 0xff) != sqliteBusy ||
+            attempt >= busyRetries) {
+          rethrow;
+        }
+        await Future<void>.delayed(Duration(milliseconds: 2 + attempt * 2));
+      }
+    }
+  }
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
