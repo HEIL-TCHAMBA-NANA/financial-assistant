@@ -11,6 +11,7 @@ import 'package:financial_assistant/features/wallets/application/wallet_reposito
 import 'package:financial_assistant/features/wallets/domain/text_rules.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet_error.dart';
+import 'package:financial_assistant/features/wallets/domain/wallet_lookup.dart';
 
 /// Service des portefeuilles (US-023 à US-031, ADR-072 à ADR-075).
 ///
@@ -19,7 +20,7 @@ import 'package:financial_assistant/features/wallets/domain/wallet_error.dart';
 /// contre-passations. Chaque commande s'exécute dans une unité de travail :
 /// les écritures du registre et les données du module sont validées
 /// ensemble ou pas du tout.
-final class WalletService {
+final class WalletService implements WalletLookup {
   WalletService({
     required this._ledger,
     required WalletRepository repository,
@@ -631,8 +632,13 @@ final class WalletService {
       if (s.balance.isNegative) s,
   ];
 
+  @override
   Future<Wallet> wallet(String ownerId, String walletId) =>
       _wallet(ownerId, walletId);
+
+  @override
+  Future<Wallet?> walletOfAccount(String ownerId, String accountId) =>
+      _repo.walletByAccount(ownerId, accountId);
 
   Future<Money> balance(Wallet wallet) =>
       _ledger.operationalBalanceOf(wallet.ownerId, wallet.accountId);
