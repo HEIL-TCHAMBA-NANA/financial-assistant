@@ -70,3 +70,14 @@ Données fictives uniquement ; commits locaux 732bfc8 et 28a7d09 ; aucun push.
 ## V0.1, lot 3 — portefeuilles (US-023 à US-031) : en cours
 Branche `feature/v0.1-wallet-management`, plan `plans/V0.1-LOT3-WALLETS.md` complété par les décisions du propriétaire du 6 décembre 2026 (« Mission 005 »).
 - 6 décembre 2026 : US-023 à US-031 implémentées (schéma v3, module Wallet délégant au registre, écrans Material 3). 354 tests réussis ; scans OK ; APK release sans permission réseau. ADR-072 à 075. Reste : tests manuels sur téléphone, push et CI après autorisation, validation du propriétaire.
+
+### Lot 3 — compléments (6 décembre 2026)
+- ADR-070 à 075 validés par le propriétaire. PR #3 ouverte ; CI en cours.
+- Comptes WALLET orphelins : détection et affichage, sans modification. Reçus de commandes : atomicité et rejeu sans effet, vérifiés.
+- Tests manuels sur téléphone : **en attente de la confirmation du propriétaire** (ne pas considérer comme réussis).
+- Captures `screenshots/v0.1-lot3/` : **rendu automatisé par tests**, pas des captures d'appareil.
+
+## Réorganisation : Personal Operational Release (ADR-076, 6 décembre 2026)
+- ROADMAP et BACKLOG repriorisés ; critères de mise en service avec données réelles : `REAL_DATA_READINESS.md`.
+- Étude US-142 préliminaire : `studies/US-142-ENCRYPTION-STUDY.md` (essai sqlite3mc concluant sur l'hôte).
+- Plan du lot 4 : `plans/V0.1-LOT4-TRANSACTIONS.md` (non implémenté).

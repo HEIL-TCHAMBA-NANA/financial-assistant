@@ -12,3 +12,9 @@ Décision ADR-053 (5 décembre 2026) : V0.0/V0.1 en données fictives exclusivem
 - Identifiants à source aléatoire cryptographique imposée (ADR-065).
 - Audit des dépendances, couverture et limites : DEVSECOPS.md, section « Audit des dépendances — V0.1 ».
 - Base toujours non chiffrée : données fictives uniquement tant que US-142 n'est pas validé.
+
+
+## Personal Operational Release (6 décembre 2026, ADR-076)
+- Exigences bloquantes avant toute donnée réelle : `REAL_DATA_READINESS.md` (S1 à S13, F1 à F5, H1 à H4).
+- Étude US-142 : `studies/US-142-ENCRYPTION-STUDY.md`. Recommandation provisoire, à valider : SQLite3 Multiple Ciphers via `sqlite3` (déjà présent, sans nouvelle dépendance Dart), clé de 256 bits enveloppée par l'Android Keystore, sauvegarde portable chiffrée par une clé de récupération. Aucune bibliothèque n'est retenue définitivement avant validation.
+- Nouvelles tâches prioritaires : US-145 (signature release), US-146 (clé Keystore), US-147 (recette POR), puis US-114, 111/112, 116, 117 à 119, 121.

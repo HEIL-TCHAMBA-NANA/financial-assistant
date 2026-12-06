@@ -172,3 +172,15 @@ Les contrôles et la génération des SBOM restent actifs à chaque CI.
 | Vérification sur téléphone | **À faire par le propriétaire** (protocole fourni) | MANUAL_TESTS_V0.1_LOT3 |
 | CI distante | Non exécutée : push non encore autorisé pour ce lot | — |
 | Validation humaine | En attente | — |
+
+
+## Précision du 6 décembre 2026 : « 5 critiques » et « 3 critiques »
+Les deux chiffres portent sur les mêmes données :
+- **3 avis critiques distincts** (GHSA-574f, GHSA-9pwp, GHSA-c4c3), ce que couvrent les 3 exceptions ;
+- **5 occurrences critiques**, une occurrence étant un avis sur une version de paquet : GHSA-574f sur bcprov 1.79 ; GHSA-9pwp sur bcprov 1.79 et 1.80.2 ; GHSA-c4c3 sur netty-handler 4.1.93 et 4.1.110.
+Le résumé du scan affiche désormais « 5 occurrences critiques (3 avis critiques) ». Les dates d'expiration restent fixées au 6 janvier 2027, **sans aucun renouvellement automatique**.
+
+## Personal Operational Release : DevSecOps
+- Les tests de la suite complète seront exécutés contre la build chiffrée (sqlite3mc) dès le lot 5.
+- Signature release (US-145) : clé hors dépôt, sauvegardée ; `apksigner verify` en recette.
+- Recette POR (US-147) : protocole manuel complet, exercice de restauration, revue de REAL_DATA_READINESS.

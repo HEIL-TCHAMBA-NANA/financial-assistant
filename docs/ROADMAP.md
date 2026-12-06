@@ -4,3 +4,25 @@ V0.0 fondations et CI; V0.1 moteur comptable, wallets, opérations, historique e
 Jalons bloquants : chiffrement/restauration avant données réelles; contrat sync et tests Dart/Python avant cloud; validation confidentialité fournisseur et tests PRIV avant tout appel réel; web écritures seulement après résolution des conflits multi-clients. V0.0–V1.0 logiciel inchangés. Le numéro 1.1 du dossier n’avance pas le développement.
 
 Précision 5 décembre 2026 : US-142 (étude chiffrement) est un prérequis à tout usage réel, positionnée après V0.1 et avant le jalon MLP; V0.0/V0.1 en données fictives (ADR-053).
+
+
+## Réorganisation du 6 décembre 2026 — Personal Operational Release (ADR-076)
+Objectif : une application **locale, sécurisée et utile au quotidien** au plus tôt, sans supprimer les fonctionnalités futures.
+
+| Étape | Contenu | Statut |
+|---|---|---|
+| V0.1 lots 1 à 3 | Money, registre comptable, portefeuilles | livrés (lot 3 : PR #3, en validation) |
+| V0.1 lot 4 | Revenus, dépenses, remboursements de dépense, catégories, notes, dates réelles, historique paginé, filtres, corrections, contre-passations, hors ligne (US-032 à 041) | plan prêt, en attente de validation |
+| V0.1 lot 5 — Sécurité | Après validation de l'étude US-142 : chiffrement effectif, clé Android Keystore, verrouillage, signature release, contrôles de confidentialité (US-114, US-111/112, US-145, US-116) | étude en cours |
+| V0.2 lot 1 — Enveloppes | 5 enveloppes configurables, politique versionnée, répartition automatique, compensation cumulative des arrondis, initialisation des affectations existantes (US-042 à 045, 049, 144, 148) | à planifier |
+| V0.2 lot 2 — Méthode | Réaffectations, protection de Savings, déficits ; cycle du 9 au 8, budget restant, clôture, reports essentiels, surplus vers Savings (US-047, 048, 051, 019, 052, 054, 055, 058, 059), avancés depuis V0.3 | à planifier |
+| V0.2 lot 3 — Sauvegarde | Sauvegarde chiffrée, restauration (réinstallation, autre appareil), vérification d'intégrité ; tableau de bord minimal (US-117 à 119, 121, 082 minimal) | à planifier |
+| V0.2.1 — Stabilisation | Recette complète sur téléphone, corrections, revue des critères REAL_DATA_READINESS (US-147) | à planifier |
+| **POR** | Mise en service avec données réelles, après signature du propriétaire | jalon |
+| Après la POR | V0.3 rapprochement avancé et analyses ; V0.4 objectifs, créances et dettes, saisonnalité, prévisions ; V0.5 achats et coach ; V1.0 MVP consolidé ; V1.1 backend et sync ; V1.2 IA ; V1.3 RAG ; V1.4 web ; V2.0 patrimoine | inchangé, reporté après la POR |
+
+Dépendances clés :
+- US-142, puis chiffrement et clés (lot 5), puis sauvegarde et restauration (V0.2 lot 3), puis POR ;
+- lot 4 (revenus datés), puis enveloppes et répartition (V0.2 lot 1), puis cycle et clôtures (V0.2 lot 2) ;
+- chaque étape : schéma versionné et migration testée.
+Le jalon MLP (après V0.3) est absorbé par la POR. Aucun calendrier garanti.

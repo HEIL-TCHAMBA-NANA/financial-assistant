@@ -147,6 +147,10 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 ## Ajouts revue du 5 décembre 2026
 - AC-142-01 (US-142): Rapport présentant compatibilité Drift, gestion de clé, restauration appareil neuf, mauvaise clé, corruption, interruption et migration, avec tests exécutés; décision d'ajout de dépendance soumise au propriétaire
 - AC-144-01 (US-144): Règle de compensation spécifiée et validée par le propriétaire; conservation exacte et écart cumulé borné vérifiés par tests de propriétés
+- AC-145-01 (US-145): APK release signé avec une clé dédiée hors dépôt ; `apksigner verify` OK ; clé sauvegardée selon la procédure
+- AC-146-01 (US-146): Clé de base de 256 bits enveloppée par l'Android Keystore ; jamais en clair sur disque ni dans les journaux ; perte ou effacement du Keystore détecté avec message clair et restauration proposée
+- AC-147-01 (US-147): Protocole manuel POR complet OK sur le téléphone réel ; restauration réussie après réinstallation et sur un autre appareil ; REAL_DATA_READINESS entièrement satisfait et signé
+- AC-148-01 (US-148): Positions d'enveloppes initialisées à partir de soldes vérifiés, somme égale à la trésorerie, sans réaffectation ni dîme rétroactive
 - AC-143-01 (US-143): Format documenté; chaque scénario validé structurellement; montants en chaînes décimales bornées; scénarios exécutés par le moteur Dart dès sa story
 
 ## Vérifications de clôture V0.0 (5 décembre 2026)
@@ -179,3 +183,8 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 - AC-030-01 : satisfait (cause recherchée, confirmation et motif exigés ; écriture de gain ou perte séparée ; contrôle obsolète refusé ; atomique).
 - AC-031-01 : satisfait (archivage à solde nul seulement ; historique conservé ; opérations et contre-passations refusées ; réactivation tracée).
 - Vérifications manuelles sur téléphone : à faire par le propriétaire (protocole `MANUAL_TESTS_V0.1_LOT3.md`).
+
+## Compléments du lot 3 (6 décembre 2026)
+- Comptes WALLET orphelins : signalés avec leur solde, sans modification (tests service et interface).
+- ADR-075, reçus : aucun reçu après un échec ; rejeu sans effet (tests).
+- Les vérifications manuelles sur téléphone ne sont pas encore faites ; elles ne seront comptées réussies qu'après confirmation du propriétaire.
