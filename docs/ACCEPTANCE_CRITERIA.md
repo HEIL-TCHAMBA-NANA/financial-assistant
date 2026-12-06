@@ -166,3 +166,16 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 - AC-014-01 : satisfait (rejeu sans seconde écriture ; conflit si le contenu diffère ; 20 demandes concurrentes ; course entre deux connexions sur fichier).
 - AC-016-01 : partiel (balance nulle et soldes égaux à un modèle indépendant sur suites aléatoires ; reste : invariants budgétaires de V0.2).
 - AC-143-01 : satisfait pour `money_add`, `money_sum`, `allocation`, `ledger` et `canonical_hash` (22 scénarios ; 24 après les vérifications complémentaires).
+
+
+## Vérifications V0.1, lot 3 (6 décembre 2026) — tests automatisés exécutés
+- AC-023-01 : satisfait (`wallet_service_test.dart`, `wallet_ui_test.dart` : création par l'interface, libellé Unicode).
+- AC-024-01 : satisfait (ouverture de 40 000 vers OPENING_EQUITY, aucune ligne de produit ; solde nul sans écriture ; négatif refusé ; correction par contre-passation).
+- AC-025-01 : satisfait (trésorerie = portefeuilles actifs ; une carte liée n'ajoute rien ; aucune créance en V0.1).
+- AC-026-01 : satisfait (historique filtré au portefeuille, solde cumulé exact, contrepartie lisible).
+- AC-027-01 : satisfait (transfert de 10 000 : total conservé ; propriété sur suites aléatoires).
+- AC-028-01 : satisfait (frais de 100 : le total baisse de 100 seulement ; frais au départ, à l'arrivée et isolés).
+- AC-029-01 : satisfait (contrôle sans effet comptable, écart affiché).
+- AC-030-01 : satisfait (cause recherchée, confirmation et motif exigés ; écriture de gain ou perte séparée ; contrôle obsolète refusé ; atomique).
+- AC-031-01 : satisfait (archivage à solde nul seulement ; historique conservé ; opérations et contre-passations refusées ; réactivation tracée).
+- Vérifications manuelles sur téléphone : à faire par le propriétaire (protocole `MANUAL_TESTS_V0.1_LOT3.md`).

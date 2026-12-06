@@ -152,3 +152,23 @@ Une exception n'est **pas** une résolution : elle accepte un risque analysé, p
 6. Une nouvelle date de réévaluation n'est fixée qu'après cette analyse, **jamais par prolongation automatique**. Elle est soumise à la validation du propriétaire dans une PR.
 
 Les contrôles et la génération des SBOM restent actifs à chaque CI.
+
+
+### Definition of Done — évaluation V0.1 lot 3 (6 décembre 2026)
+| Critère DoD | État | Preuve |
+|---|---|---|
+| Critères d'acceptation | AC-023-01 à AC-031-01 satisfaits par tests automatisés | ACCEPTANCE_CRITERIA, section lot 3 |
+| Architecture | Respectée : module Wallet sans réimplémentation du registre ; dépendances entre modules par le domaine ; câblage dans `app` | test des règles de dépendance |
+| Tests exécutés | 354 réussis, 1 ignoré (captures à la demande) : unitaires, SQL, intégration, propriétés, contrats, interface | `tool/check.sh` |
+| Invariants financiers | INV-001, 004, 005, 006, 009, 010, 025, 026, 029, 031, 033, 034, 040 vérifiés | tests et scénarios WALLET |
+| Gestion des erreurs | Codes stables, messages français sans valeur, rollback complet testé par interruption | tests wallets |
+| Analyse statique | 0 problème | `flutter analyze --fatal-infos` |
+| Vulnérabilités | Distribuées : aucune connue (71 Dart, 49 Gradle). Compilation : 3 avis critiques sous exception documentée jusqu'au 6 janvier 2027 | `tool/security_scan.sh` |
+| Secrets absents | Oui (20 commits) | Gitleaks et scan maison |
+| Documentation | À jour | ADR-072 à 075, ACCOUNTING_SCHEMA v3, PROGRESS, matrice |
+| Migrations | v2 → v3 testée avec données, interruption, schéma identique à une base neuve | `schema_migration_test.dart` |
+| Régression | Suite complète verte | `tool/check.sh` |
+| Android | APK debug et release compilés ; release sans permission réseau, `allowBackup=false`, composants exportés inchangés | `aapt2` |
+| Vérification sur téléphone | **À faire par le propriétaire** (protocole fourni) | MANUAL_TESTS_V0.1_LOT3 |
+| CI distante | Non exécutée : push non encore autorisé pour ce lot | — |
+| Validation humaine | En attente | — |

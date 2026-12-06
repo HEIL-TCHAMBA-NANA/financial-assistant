@@ -69,3 +69,4 @@ Données fictives uniquement ; commits locaux 732bfc8 et 28a7d09 ; aucun push.
 
 ## V0.1, lot 3 — portefeuilles (US-023 à US-031) : en cours
 Branche `feature/v0.1-wallet-management`, plan `plans/V0.1-LOT3-WALLETS.md` complété par les décisions du propriétaire du 6 décembre 2026 (« Mission 005 »).
+- 6 décembre 2026 : US-023 à US-031 implémentées (schéma v3, module Wallet délégant au registre, écrans Material 3). 354 tests réussis ; scans OK ; APK release sans permission réseau. ADR-072 à 075. Reste : tests manuels sur téléphone, push et CI après autorisation, validation du propriétaire.

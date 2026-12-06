@@ -30,8 +30,10 @@ Priorité en cas de contradiction : corrections audit reprises dans DOMAIN_MODEL
 Les ADR-038–049 remplacent les anciennes orientations cloud/IA contradictoires.
 
 ## Additions du 5 décembre 2026
-ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0), ADR-063 à 069 (V0.1). Scénarios de référence : `../contracts/scenarios/`.
+ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0), ADR-063 à 075 (V0.1). Scénarios de référence : `../contracts/scenarios/`.
 
 - ACCOUNTING_SCHEMA.md : schéma comptable SQLite v2 exact (V0.1, ADR-064 à 069).
 - plans/V0.1-LOT3-WALLETS.md : plan du lot 3 de V0.1 (portefeuilles, US-023 à 031), proposition non implémentée.
 - security/BUILD_VULNERABILITIES.md : analyse des vulnérabilités de l'environnement de compilation (ADR-071).
+- MANUAL_TESTS_V0.1_LOT3.md : protocole de tests manuels sur téléphone (lot 3).
+- screenshots/v0.1-lot3/ : captures des écrans du lot 3 (données fictives).

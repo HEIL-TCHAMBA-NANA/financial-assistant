@@ -162,3 +162,28 @@ OWNER_NOT_FOUND, ACCOUNT_NOT_FOUND, ACCOUNT_ARCHIVED, OWNER_MISMATCH, CURRENCY_M
 - Un seul propriétaire local ; isolation multi-utilisateurs vérifiée par les clés composites, pas encore par une authentification.
 - Les états PENDING_CONFIRMATION, REJECTED et CANCELLED existent dans le schéma mais aucune commande ne les utilise.
 - Pas de chiffrement de la base (US-142) : données fictives uniquement.
+
+
+## Version 3 — portefeuilles (V0.1 lot 3, 6 décembre 2026)
+Source : `mobile/lib/core/database/schema/wallets_v3.drift`. Instantané : `mobile/test/core/schema/schema_v3.sql`. L'instantané v2 est conservé pour fabriquer des bases v2 de test.
+
+| Table | Rôle | Contraintes principales |
+|---|---|---|
+| wallets | emplacement réel, 1–1 avec un compte WALLET | `account_id` UNIQUE ; clé `(account_id, owner_id, currency, account_function)` → index unique `uq_accounts_wallet_ref` ; type parmi 5 ; politique `NON_NEGATIVE` ; libellé de 1 à 60 caractères ; aucun solde |
+| access_instruments | carte liée à un portefeuille | clé `(wallet_id, owner_id)` ; état ACTIVE ou DEACTIVATED (avec date) ; aucun numéro ni secret |
+| wallet_status_events | trace ARCHIVED et REACTIVATED | en ajout seulement |
+| reconciliations | contrôle et ajustement | observé de 0 à 10^15 ; attendu dans ±10^15 ; marqueur d'activité ; MATCHED si et seulement si observé = attendu ; ADJUSTED si et seulement si ajustement, motif et date sont présents ; note seulement si ajusté |
+| command_receipts | idempotence des commandes du module | PK `(owner_id, idempotency_key)`, empreinte SHA-256 ; en ajout seulement |
+
+Cardinalités : portefeuille 1–1 compte ; portefeuille 1–n instruments, contrôles et événements ; contrôle 0..1 ajustement (UNIQUE).
+
+Nouveaux types de transaction : OPENING_BALANCE, TRANSFER, FEE, RECONCILIATION_ADJUSTMENT.
+
+Triggers :
+- `trg_postings_account_active` : aucune ligne sur un compte archivé ;
+- `trg_accounts_wallet_archive_zero` : archivage d'un compte WALLET à solde nul seulement ;
+- `trg_transactions_opening_check` : ouverture = exactement débit WALLET et crédit OPENING_EQUITY, une seule active ;
+- immutabilités : structure des portefeuilles, instruments (seule transition ACTIVE → DEACTIVATED), contrôles (seule transition DIFFERENCE → ADJUSTED, vers un ajustement POSTED), événements, reçus ;
+- aucune suppression.
+
+Migration v2 → v3 testée sur une base v2 réelle, fabriquée depuis l'instantané v2, avec écritures et contre-passation fictives : données conservées, schéma identique à une base neuve, interruption sans effet.

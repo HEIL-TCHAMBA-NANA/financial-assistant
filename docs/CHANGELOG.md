@@ -24,3 +24,6 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 
 ## 1.1.4 — 6 décembre 2026
 - ADR-070 (canonicalisation du texte libre) et ADR-071 (verrouillage, rapport de compilation, SBOM) ; analyse `security/BUILD_VULNERABILITIES.md`.
+
+## 1.1.5 — 6 décembre 2026
+- V0.1 lot 3 : ADR-072 à ADR-075 (portefeuilles, instruments, transferts, rapprochements, schéma v3) ; section v3 d'ACCOUNTING_SCHEMA ; protocole de tests manuels ; captures d'écran.
