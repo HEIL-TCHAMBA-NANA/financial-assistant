@@ -8,13 +8,18 @@ import 'package:financial_assistant/core/database/app_database.dart';
 import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/features/accounting/domain/account.dart';
 import 'package:financial_assistant/features/accounting/domain/commands.dart';
+import 'package:financial_assistant/features/accounting/domain/transaction_kind.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 
 /// Migrations SQLite (docs/ACCOUNTING_SCHEMA.md §8, ADR-066).
 ///
 /// La version 1 (V0.0) n'avait aucune table : une base v1 est une base
 /// vide dont `user_version` vaut 1, exactement ce que V0.0 produisait.
-const _snapshotPath = 'test/core/schema/schema_v2.sql';
+const _snapshotPath = 'test/core/schema/schema_v3.sql';
+
+/// Instantané figé de la version 2 : sert à fabriquer une base v2 réelle
+/// pour tester la migration v2 → v3.
+const _v2SnapshotPath = 'test/core/schema/schema_v2.sql';
 
 /// Ouvre un fichier SQLite sans Drift ni migration, pour préparer ou
 /// inspecter une base telle qu'une ancienne version l'aurait laissée.
@@ -96,32 +101,35 @@ void main() {
     expect(v[0] > 3 || (v[0] == 3 && v[1] >= 37), isTrue, reason: '$v');
   });
 
-  test('base neuve : version 2 et schéma figé par l\'instantané', () async {
-    final db = AppDatabase.inMemory();
-    addTearDown(db.close);
-    final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 2);
-    final snapshot = File(_snapshotPath);
-    final actual = await schemaOfDb(db);
-    if (Platform.environment['UPDATE_SCHEMA_SNAPSHOT'] == '1') {
-      snapshot.writeAsStringSync('$actual\n');
-    }
-    expect(
-      actual,
-      snapshot.readAsStringSync().trimRight(),
-      reason:
-          'Le schéma a changé : toute modification exige une nouvelle '
-          'version et une migration (ADR-066). Instantané : $_snapshotPath',
-    );
-  });
+  test(
+    'base neuve : dernière version et schéma figé par l\'instantané',
+    () async {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), AppDatabase.latestVersion);
+      final snapshot = File(_snapshotPath);
+      final actual = await schemaOfDb(db);
+      if (Platform.environment['UPDATE_SCHEMA_SNAPSHOT'] == '1') {
+        snapshot.writeAsStringSync('$actual\n');
+      }
+      expect(
+        actual,
+        snapshot.readAsStringSync().trimRight(),
+        reason:
+            'Le schéma a changé : toute modification exige une nouvelle '
+            'version et une migration (ADR-066). Instantané : $_snapshotPath',
+      );
+    },
+  );
 
-  test('la version 2 crée toutes les entités du fichier .drift', () {
+  test('les versions 2 et 3 créent toutes les entités des fichiers .drift', () {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
-    expect(
-      db.allSchemaEntities.map((e) => e.entityName).toSet(),
-      AppDatabase.v2Entities.toSet(),
-    );
+    expect(db.allSchemaEntities.map((e) => e.entityName).toSet(), {
+      ...AppDatabase.v2Entities,
+      ...AppDatabase.v3Entities,
+    });
   });
 
   test('données de référence semées par la migration', () async {
@@ -151,61 +159,64 @@ void main() {
     final kinds = await db
         .customSelect('SELECT code FROM transaction_kinds ORDER BY code')
         .get();
-    expect(kinds.map((r) => r.read<String>('code')), [
-      'JOURNAL_ENTRY',
-      'REVERSAL',
-    ]);
+    expect(
+      kinds.map((r) => r.read<String>('code')),
+      [for (final k in TransactionKind.values) k.code]..sort(),
+    );
   });
 
-  test('migration v1 → v2 : schéma identique à une base neuve', () async {
-    await raw(file, 'SELECT 1', setup: ['PRAGMA user_version = 1']);
-    expect(await userVersion(file), 1);
+  test(
+    'migration v1 → dernière version : schéma identique à une base neuve',
+    () async {
+      await raw(file, 'SELECT 1', setup: ['PRAGMA user_version = 1']);
+      expect(await userVersion(file), 1);
 
-    final migrated = AppDatabase(NativeDatabase(file));
-    final migratedSchema = await schemaOfDb(migrated);
-    // Le grand livre fonctionne sur la base migrée (données fictives).
-    final ledger = SqliteAccountingLedger(migrated);
-    final owner = await ledger.createOwner();
-    final generic = await ledger.ensureGenericAccounts(owner, Currency.xaf);
-    final wallet = await ledger.openAccount(
-      ownerId: owner,
-      function: AccountFunction.wallet,
-      currency: Currency.xaf,
-    );
-    await ledger.post(
-      PostEntryCommand(
+      final migrated = AppDatabase(NativeDatabase(file));
+      final migratedSchema = await schemaOfDb(migrated);
+      // Le grand livre fonctionne sur la base migrée (données fictives).
+      final ledger = SqliteAccountingLedger(migrated);
+      final owner = await ledger.createOwner();
+      final generic = await ledger.ensureGenericAccounts(owner, Currency.xaf);
+      final wallet = await ledger.openAccount(
         ownerId: owner,
-        idempotencyKey: 'migration-01',
-        occurredAt: DateTime.utc(2026, 12, 6),
+        function: AccountFunction.wallet,
         currency: Currency.xaf,
-        lines: [
-          PostingLine(
-            accountId: wallet.id,
-            side: PostingSide.debit,
-            amount: Money(537, Currency.xaf),
-          ),
-          PostingLine(
-            accountId: generic[AccountFunction.generalIncome]!.id,
-            side: PostingSide.credit,
-            amount: Money(537, Currency.xaf),
-          ),
-        ],
-      ),
-    );
-    await migrated.close();
-    expect(await userVersion(file), 2);
+      );
+      await ledger.post(
+        PostEntryCommand(
+          ownerId: owner,
+          idempotencyKey: 'migration-01',
+          occurredAt: DateTime.utc(2026, 12, 6),
+          currency: Currency.xaf,
+          lines: [
+            PostingLine(
+              accountId: wallet.id,
+              side: PostingSide.debit,
+              amount: Money(537, Currency.xaf),
+            ),
+            PostingLine(
+              accountId: generic[AccountFunction.generalIncome]!.id,
+              side: PostingSide.credit,
+              amount: Money(537, Currency.xaf),
+            ),
+          ],
+        ),
+      );
+      await migrated.close();
+      expect(await userVersion(file), AppDatabase.latestVersion);
 
-    final fresh = AppDatabase.inMemory();
-    addTearDown(fresh.close);
-    expect(migratedSchema, await schemaOfDb(fresh));
+      final fresh = AppDatabase.inMemory();
+      addTearDown(fresh.close);
+      expect(migratedSchema, await schemaOfDb(fresh));
 
-    // Réouverture : aucune migration rejouée, données conservées.
-    final reopened = AppDatabase(NativeDatabase(file));
-    addTearDown(reopened.close);
-    final balance = await SqliteAccountingLedger(reopened)
-        .balanceOf(owner, wallet.id);
-    expect(balance.minor, BigInt.from(537));
-  });
+      // Réouverture : aucune migration rejouée, données conservées.
+      final reopened = AppDatabase(NativeDatabase(file));
+      addTearDown(reopened.close);
+      final balance = await SqliteAccountingLedger(reopened)
+          .balanceOf(owner, wallet.id);
+      expect(balance.minor, BigInt.from(537));
+    },
+  );
 
   test(
     'objet homonyme préexistant : migration refusée, base intacte',
@@ -263,7 +274,11 @@ void main() {
   test(
     'base d\'une version future : ouverture refusée, rien modifié',
     () async {
-      await raw(file, 'SELECT 1', setup: ['PRAGMA user_version = 3']);
+      await raw(
+        file,
+        'SELECT 1',
+        setup: ['PRAGMA user_version = ${AppDatabase.latestVersion + 1}'],
+      );
       final db = AppDatabase(NativeDatabase(file));
       await expectLater(
         db.customSelect('SELECT 1').get(),
@@ -272,7 +287,7 @@ void main() {
         ),
       );
       await db.close();
-      expect(await userVersion(file), 3);
+      expect(await userVersion(file), AppDatabase.latestVersion + 1);
     },
   );
 
@@ -288,4 +303,188 @@ void main() {
       expect(await schemaOf(executor), viaDrift);
     },
   );
+
+  group('migration v2 → v3 avec données (fictives)', () {
+    const owner = '11111111-1111-4111-8111-111111111111';
+    const wallet = '22222222-2222-4222-8222-222222222222';
+    const income = '33333333-3333-4333-8333-333333333333';
+    const tx1 = '44444444-4444-4444-8444-444444444444';
+    const tx2 = '55555555-5555-4555-8555-555555555555';
+    const e1 = '66666666-6666-4666-8666-666666666666';
+    const e2 = '77777777-7777-4777-8777-777777777777';
+
+    /// Base v2 réelle : schéma figé v2, données de référence v2, puis des
+    /// écritures (dont une contre-passation) passées par les triggers v2.
+    List<String> v2Setup() {
+      final ddl = File(_v2SnapshotPath).readAsStringSync();
+      final statements = [
+        for (final chunk in ddl.split(RegExp(r';\n\n-- ')))
+          chunk
+              .replaceFirst(RegExp(r'^-- [^\n]*\n|^[^\n]*\n'), '')
+              .replaceAll(RegExp(r';\s*$'), ''),
+      ];
+      // Tables d'abord (les index et triggers les référencent).
+      statements.sort(
+        (a, b) => (a.startsWith('CREATE TABLE') ? 0 : 1).compareTo(
+          b.startsWith('CREATE TABLE') ? 0 : 1,
+        ),
+      );
+      String posting(
+        String id,
+        String entry,
+        String acc,
+        int line,
+        String side,
+        int amount,
+      ) =>
+          "INSERT INTO postings VALUES ('$id', '$entry', '$owner', 'XAF', "
+          "'$acc', $line, '$side', $amount)";
+      return [
+        ...statements,
+        "INSERT INTO account_functions VALUES ('WALLET', 'ASSET', 0, 1), "
+            "('GENERAL_INCOME', 'INCOME', 1, 0), "
+            "('GENERAL_EXPENSE', 'EXPENSE', 1, 0), ('FEES', 'EXPENSE', 1, 0), "
+            "('OPENING_EQUITY', 'EQUITY', 1, 0), "
+            "('RECONCILIATION_GAIN', 'INCOME', 1, 0), "
+            "('RECONCILIATION_LOSS', 'EXPENSE', 1, 0)",
+        "INSERT INTO transaction_kinds VALUES ('JOURNAL_ENTRY', 1), "
+            "('REVERSAL', 1)",
+        "INSERT INTO users VALUES ('$owner', 0)",
+        "INSERT INTO accounts VALUES ('$wallet', '$owner', 'ASSET', 'WALLET', "
+            "'XAF', 0, NULL)",
+        "INSERT INTO accounts VALUES ('$income', '$owner', 'INCOME', "
+            "'GENERAL_INCOME', 'XAF', 0, NULL)",
+        "INSERT INTO transactions (id, owner_id, kind, status, idempotency_key, "
+            "payload_hash, occurred_at, recorded_at) VALUES ('$tx1', '$owner', "
+            "'JOURNAL_ENTRY', 'DRAFT', 'v2-key-001', '${'a' * 64}', 1, 1)",
+        "INSERT INTO journal_entries VALUES ('$e1', '$tx1', '$owner', 'XAF')",
+        posting(
+          '88888888-8888-4888-8888-888888888881',
+          e1,
+          wallet,
+          1,
+          'DEBIT',
+          60000,
+        ),
+        posting(
+          '88888888-8888-4888-8888-888888888882',
+          e1,
+          income,
+          2,
+          'CREDIT',
+          60000,
+        ),
+        "UPDATE transactions SET status = 'POSTED', posted_at = 2 "
+            "WHERE id = '$tx1'",
+        "INSERT INTO transactions (id, owner_id, kind, status, idempotency_key, "
+            "payload_hash, occurred_at, recorded_at, reversal_of) VALUES "
+            "('$tx2', '$owner', 'REVERSAL', 'DRAFT', 'v2-key-002', "
+            "'${'b' * 64}', 3, 3, '$tx1')",
+        "INSERT INTO journal_entries VALUES ('$e2', '$tx2', '$owner', 'XAF')",
+        posting(
+          '88888888-8888-4888-8888-888888888883',
+          e2,
+          wallet,
+          1,
+          'CREDIT',
+          60000,
+        ),
+        posting(
+          '88888888-8888-4888-8888-888888888884',
+          e2,
+          income,
+          2,
+          'DEBIT',
+          60000,
+        ),
+        "UPDATE transactions SET status = 'POSTED', posted_at = 4 "
+            "WHERE id = '$tx2'",
+        "UPDATE transactions SET status = 'REVERSED', reversed_at = 4 "
+            "WHERE id = '$tx1'",
+        'PRAGMA user_version = 2',
+      ];
+    }
+
+    test(
+      'base v2 fabriquée = instantané v2 (contrôle du dispositif)',
+      () async {
+        await raw(file, 'SELECT 1', setup: v2Setup());
+        final executor = NativeDatabase(file, enableMigrations: false);
+        await executor.ensureOpen(_Raw());
+        addTearDown(executor.close);
+        expect(
+          await schemaOf(executor),
+          File(_v2SnapshotPath).readAsStringSync().trimRight(),
+        );
+      },
+    );
+
+    test(
+      'données conservées, schéma = base neuve, nouvelles tables vides',
+      () async {
+        await raw(file, 'SELECT 1', setup: v2Setup());
+        final before = await raw(
+          file,
+          'SELECT id, status, reversal_of FROM transactions ORDER BY id',
+        );
+        final db = AppDatabase(NativeDatabase(file));
+        final schema = await schemaOfDb(db);
+        final ledger = SqliteAccountingLedger(db);
+        expect((await ledger.balanceOf(owner, wallet)).minor, BigInt.zero);
+        expect((await ledger.balanceOf(owner, income)).minor, BigInt.zero);
+        for (final t in [
+          'wallets',
+          'access_instruments',
+          'reconciliations',
+          'wallet_status_events',
+          'command_receipts',
+        ]) {
+          final n = await db
+              .customSelect('SELECT count(*) AS n FROM $t')
+              .getSingle();
+          expect(n.read<int>('n'), 0, reason: t);
+        }
+        await db.close();
+        expect(await userVersion(file), 3);
+        expect(
+          await raw(
+            file,
+            'SELECT id, status, reversal_of FROM transactions ORDER BY id',
+          ),
+          before,
+        );
+        final fresh = AppDatabase.inMemory();
+        addTearDown(fresh.close);
+        expect(schema, await schemaOfDb(fresh));
+      },
+    );
+
+    test(
+      'migration v2 → v3 interrompue : base v2 et données intactes',
+      () async {
+        await raw(file, 'SELECT 1', setup: v2Setup());
+        final db = AppDatabase(
+          NativeDatabase(file),
+          onMigrationStep: (v) {
+            if (v == 3) throw StateError('interruption simulée');
+          },
+        );
+        await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));
+        await db.close();
+        expect(await userVersion(file), 2);
+        final executor = NativeDatabase(file, enableMigrations: false);
+        await executor.ensureOpen(_Raw());
+        addTearDown(executor.close);
+        expect(
+          await schemaOf(executor),
+          File(_v2SnapshotPath).readAsStringSync().trimRight(),
+        );
+        final tx = await executor.runSelect(
+          'SELECT count(*) AS n FROM transactions',
+          const [],
+        );
+        expect(tx.single['n'], 2);
+      },
+    );
+  });
 }

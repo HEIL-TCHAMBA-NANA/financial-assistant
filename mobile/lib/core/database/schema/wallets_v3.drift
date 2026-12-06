@@ -1,0 +1,224 @@
+-- Schéma portefeuilles, version 3 de la base (V0.1 lot 3, US-023 à US-031).
+-- Spécification dans docs/ACCOUNTING_SCHEMA.md (section v3), ADR-072 à ADR-075.
+-- Aucun solde n'est stocké. Le solde d'un portefeuille est celui de son compte
+-- WALLET, dérivé des écritures. Messages RAISE = codes stables sans valeur.
+
+import 'accounting_v2.drift';
+
+-- Cible des clés composites portefeuille vers compte (index unique, sans
+-- reconstruire la table accounts).
+CREATE UNIQUE INDEX uq_accounts_wallet_ref
+  ON accounts (id, owner_id, currency, function);
+
+CREATE TABLE wallets (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  -- Relation 1-1 avec un compte WALLET du même propriétaire et de la même devise.
+  account_id TEXT NOT NULL UNIQUE,
+  currency TEXT NOT NULL,
+  account_function TEXT NOT NULL CHECK (account_function = 'WALLET'),
+  type TEXT NOT NULL CHECK (type IN ('CASH', 'MOBILE_MONEY', 'PREPAID_CARD',
+    'BANK_ACCOUNT', 'OTHER')),
+  balance_policy TEXT NOT NULL CHECK (balance_policy = 'NON_NEGATIVE'),
+  -- Libellé Unicode conservé tel que saisi, 1 à 60 caractères.
+  label TEXT NOT NULL CHECK (length(trim(label)) >= 1 AND length(label) <= 60),
+  created_at INTEGER NOT NULL,
+  UNIQUE (id, owner_id),
+  FOREIGN KEY (account_id, owner_id, currency, account_function)
+    REFERENCES accounts (id, owner_id, currency, function)
+) STRICT AS WalletRow;
+
+CREATE INDEX idx_wallets_owner ON wallets (owner_id, created_at);
+
+-- Instrument d'accès (carte liée…) : ni compte ni solde, aucun secret.
+CREATE TABLE access_instruments (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL,
+  wallet_id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('DEBIT_CARD', 'PREPAID_LINKED_CARD',
+    'VIRTUAL_CARD', 'OTHER')),
+  label TEXT NOT NULL CHECK (length(trim(label)) >= 1 AND length(label) <= 60),
+  status TEXT NOT NULL CHECK (status IN ('ACTIVE', 'DEACTIVATED')),
+  created_at INTEGER NOT NULL,
+  deactivated_at INTEGER,
+  CHECK ((status = 'DEACTIVATED') = (deactivated_at IS NOT NULL)),
+  FOREIGN KEY (wallet_id, owner_id) REFERENCES wallets (id, owner_id)
+) STRICT AS AccessInstrumentRow;
+
+CREATE INDEX idx_instruments_wallet ON access_instruments (wallet_id, status);
+
+-- Trace de l'archivage et de la réactivation (l'état courant est porté par
+-- accounts.archived_at, source unique).
+CREATE TABLE wallet_status_events (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL,
+  wallet_id TEXT NOT NULL,
+  event TEXT NOT NULL CHECK (event IN ('ARCHIVED', 'REACTIVATED')),
+  occurred_at INTEGER NOT NULL,
+  FOREIGN KEY (wallet_id, owner_id) REFERENCES wallets (id, owner_id)
+) STRICT AS WalletStatusEventRow;
+
+CREATE INDEX idx_wallet_events ON wallet_status_events (wallet_id, occurred_at);
+
+-- Contrôle de solde (US-029) et ajustement éventuel (US-030).
+CREATE TABLE reconciliations (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL,
+  wallet_id TEXT NOT NULL,
+  observed_minor INTEGER NOT NULL
+    CHECK (observed_minor >= 0 AND observed_minor <= 1000000000000000),
+  expected_minor INTEGER NOT NULL
+    CHECK (expected_minor BETWEEN -1000000000000000 AND 1000000000000000),
+  -- Marqueur d'activité du compte au moment du contrôle (fraîcheur).
+  ledger_marker INTEGER NOT NULL CHECK (ledger_marker >= 0),
+  checked_at INTEGER NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('MATCHED', 'DIFFERENCE', 'ADJUSTED')),
+  reason TEXT CHECK (reason IN ('UNIDENTIFIED_OMISSION', 'COUNTING_ERROR',
+    'UNDETAILED_FEES', 'OTHER')),
+  note TEXT CHECK (note IS NULL OR length(note) <= 280),
+  adjustment_transaction_id TEXT UNIQUE,
+  adjusted_at INTEGER,
+  CHECK ((status = 'MATCHED') = (observed_minor = expected_minor)),
+  CHECK ((status = 'ADJUSTED') = (adjustment_transaction_id IS NOT NULL)),
+  CHECK ((status = 'ADJUSTED') = (reason IS NOT NULL)),
+  CHECK ((status = 'ADJUSTED') = (adjusted_at IS NOT NULL)),
+  CHECK (status = 'ADJUSTED' OR note IS NULL),
+  FOREIGN KEY (wallet_id, owner_id) REFERENCES wallets (id, owner_id),
+  FOREIGN KEY (adjustment_transaction_id, owner_id)
+    REFERENCES transactions (id, owner_id)
+) STRICT AS ReconciliationRow;
+
+CREATE INDEX idx_reconciliations_wallet ON reconciliations (wallet_id, checked_at);
+
+-- Idempotence des commandes qui ne sont pas une simple écriture (création
+-- de portefeuille, archivage, instruments, contrôles, ajustements).
+CREATE TABLE command_receipts (
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  idempotency_key TEXT NOT NULL
+    CHECK (length(idempotency_key) BETWEEN 8 AND 128),
+  command TEXT NOT NULL,
+  payload_hash TEXT NOT NULL
+    CHECK (length(payload_hash) = 64 AND payload_hash NOT GLOB '*[^0-9a-f]*'),
+  result_id TEXT NOT NULL,
+  recorded_at INTEGER NOT NULL,
+  PRIMARY KEY (owner_id, idempotency_key)
+) STRICT AS CommandReceiptRow;
+
+-- Triggers : registre comptable --------------------------------------------
+
+-- Aucune ligne sur un compte archivé (réactivation explicite d'abord).
+CREATE TRIGGER trg_postings_account_active BEFORE INSERT ON postings
+WHEN (SELECT archived_at FROM accounts WHERE id = NEW.account_id) IS NOT NULL
+BEGIN SELECT RAISE(ABORT, 'ACCOUNT_ARCHIVED'); END;
+
+-- Un compte WALLET ne s'archive qu'à solde nul (sommes séparées des débits
+-- et crédits ; un dépassement 64 bits lèverait une erreur, donc un refus).
+CREATE TRIGGER trg_accounts_wallet_archive_zero
+BEFORE UPDATE OF archived_at ON accounts
+WHEN NEW.archived_at IS NOT NULL AND OLD.archived_at IS NULL
+  AND OLD.function = 'WALLET'
+  AND (SELECT coalesce(sum(CASE p.side WHEN 'DEBIT' THEN p.amount_minor END), 0)
+            - coalesce(sum(CASE p.side WHEN 'CREDIT' THEN p.amount_minor END), 0)
+       FROM postings p JOIN journal_entries e ON e.id = p.entry_id
+       JOIN transactions t ON t.id = e.transaction_id
+       WHERE p.account_id = OLD.id AND t.status IN ('POSTED', 'REVERSED')) <> 0
+BEGIN SELECT RAISE(ABORT, 'BALANCE_NOT_ZERO'); END;
+
+-- Ouverture : exactement débit d'un portefeuille / crédit des capitaux
+-- d'ouverture, et au plus une ouverture active (POSTED) par portefeuille.
+CREATE TRIGGER trg_transactions_opening_check BEFORE UPDATE OF status ON transactions
+WHEN NEW.status = 'POSTED' AND OLD.status <> 'POSTED'
+  AND NEW.kind = 'OPENING_BALANCE'
+BEGIN
+  SELECT RAISE(ABORT, 'OPENING_INVALID')
+  WHERE (SELECT count(*) FROM postings p
+         JOIN journal_entries e ON e.id = p.entry_id
+         WHERE e.transaction_id = NEW.id) <> 2
+     OR NOT EXISTS (SELECT 1 FROM postings p
+         JOIN journal_entries e ON e.id = p.entry_id
+         JOIN accounts a ON a.id = p.account_id
+         WHERE e.transaction_id = NEW.id AND p.side = 'DEBIT'
+           AND a.function = 'WALLET')
+     OR NOT EXISTS (SELECT 1 FROM postings p
+         JOIN journal_entries e ON e.id = p.entry_id
+         JOIN accounts a ON a.id = p.account_id
+         WHERE e.transaction_id = NEW.id AND p.side = 'CREDIT'
+           AND a.function = 'OPENING_EQUITY');
+  SELECT RAISE(ABORT, 'OPENING_ALREADY_EXISTS')
+  WHERE EXISTS (
+    SELECT 1 FROM postings p
+    JOIN journal_entries e ON e.id = p.entry_id
+    JOIN accounts a ON a.id = p.account_id
+    WHERE e.transaction_id = NEW.id AND a.function = 'WALLET'
+      AND EXISTS (
+        SELECT 1 FROM postings p2
+        JOIN journal_entries e2 ON e2.id = p2.entry_id
+        JOIN transactions t2 ON t2.id = e2.transaction_id
+        WHERE p2.account_id = p.account_id AND t2.kind = 'OPENING_BALANCE'
+          AND t2.status = 'POSTED' AND t2.id <> NEW.id));
+END;
+
+-- Triggers : portefeuilles ---------------------------------------------------
+
+CREATE TRIGGER trg_wallets_structure_immutable BEFORE UPDATE ON wallets
+WHEN NEW.id IS NOT OLD.id OR NEW.owner_id IS NOT OLD.owner_id
+  OR NEW.account_id IS NOT OLD.account_id OR NEW.currency IS NOT OLD.currency
+  OR NEW.account_function IS NOT OLD.account_function
+  OR NEW.type IS NOT OLD.type OR NEW.balance_policy IS NOT OLD.balance_policy
+  OR NEW.created_at IS NOT OLD.created_at
+BEGIN SELECT RAISE(ABORT, 'WALLET_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_wallets_no_delete BEFORE DELETE ON wallets
+BEGIN SELECT RAISE(ABORT, 'WALLET_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_instruments_insert_active BEFORE INSERT ON access_instruments
+WHEN NEW.status <> 'ACTIVE'
+  OR (SELECT a.archived_at FROM wallets w JOIN accounts a ON a.id = w.account_id
+      WHERE w.id = NEW.wallet_id) IS NOT NULL
+BEGIN SELECT RAISE(ABORT, 'INSTRUMENT_INVALID'); END;
+
+CREATE TRIGGER trg_instruments_update BEFORE UPDATE ON access_instruments
+WHEN NEW.id IS NOT OLD.id OR NEW.owner_id IS NOT OLD.owner_id
+  OR NEW.wallet_id IS NOT OLD.wallet_id OR NEW.kind IS NOT OLD.kind
+  OR NEW.label IS NOT OLD.label OR NEW.created_at IS NOT OLD.created_at
+  OR NOT (OLD.status = 'ACTIVE' AND NEW.status = 'DEACTIVATED')
+BEGIN SELECT RAISE(ABORT, 'INSTRUMENT_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_instruments_no_delete BEFORE DELETE ON access_instruments
+BEGIN SELECT RAISE(ABORT, 'INSTRUMENT_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_wallet_events_no_update BEFORE UPDATE ON wallet_status_events
+BEGIN SELECT RAISE(ABORT, 'EVENT_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_wallet_events_no_delete BEFORE DELETE ON wallet_status_events
+BEGIN SELECT RAISE(ABORT, 'EVENT_IMMUTABLE'); END;
+
+-- Triggers : rapprochements --------------------------------------------------
+
+CREATE TRIGGER trg_reconciliations_insert BEFORE INSERT ON reconciliations
+WHEN NEW.status = 'ADJUSTED'
+BEGIN SELECT RAISE(ABORT, 'RECONCILIATION_INVALID'); END;
+
+-- Seule transition : DIFFERENCE -> ADJUSTED, vers un ajustement validé.
+CREATE TRIGGER trg_reconciliations_update BEFORE UPDATE ON reconciliations
+WHEN NOT (OLD.status = 'DIFFERENCE' AND NEW.status = 'ADJUSTED')
+  OR NEW.id IS NOT OLD.id OR NEW.owner_id IS NOT OLD.owner_id
+  OR NEW.wallet_id IS NOT OLD.wallet_id
+  OR NEW.observed_minor IS NOT OLD.observed_minor
+  OR NEW.expected_minor IS NOT OLD.expected_minor
+  OR NEW.ledger_marker IS NOT OLD.ledger_marker
+  OR NEW.checked_at IS NOT OLD.checked_at
+  OR NOT EXISTS (SELECT 1 FROM transactions t
+                 WHERE t.id = NEW.adjustment_transaction_id
+                   AND t.kind = 'RECONCILIATION_ADJUSTMENT'
+                   AND t.status = 'POSTED')
+BEGIN SELECT RAISE(ABORT, 'RECONCILIATION_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_reconciliations_no_delete BEFORE DELETE ON reconciliations
+BEGIN SELECT RAISE(ABORT, 'RECONCILIATION_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_receipts_no_update BEFORE UPDATE ON command_receipts
+BEGIN SELECT RAISE(ABORT, 'RECEIPT_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_receipts_no_delete BEFORE DELETE ON command_receipts
+BEGIN SELECT RAISE(ABORT, 'RECEIPT_IMMUTABLE'); END;

@@ -1,5 +1,6 @@
 import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/features/accounting/domain/accounting_error.dart';
+import 'package:financial_assistant/features/accounting/domain/transaction_kind.dart';
 
 /// Commandes comptables (US-010, US-012, US-014) et leur charge canonique
 /// (ADR-068). Validation pure, sans accès à la base.
@@ -53,6 +54,7 @@ final class PostEntryCommand {
     required this.occurredAt,
     required this.currency,
     required this.lines,
+    this.kind = TransactionKind.journalEntry,
   });
 
   final String ownerId;
@@ -61,12 +63,19 @@ final class PostEntryCommand {
   final Currency currency;
   final List<PostingLine> lines;
 
+  /// Type de la transaction ; une contre-passation passe par
+  /// [ReverseTransactionCommand], jamais par une écriture directe.
+  final TransactionKind kind;
+
   int get occurredAtMs => _epochMs(occurredAt);
 
   /// Règles indépendantes de la base : clé, 2 à 100 lignes, montants
   /// strictement positifs dans la devise de l'écriture, débits = crédits.
   void validate() {
     _checkKey(idempotencyKey);
+    if (kind == TransactionKind.reversal) {
+      throw const AccountingException(AccountingErrorCode.notReversible);
+    }
     if (lines.length < 2) {
       throw const AccountingException(AccountingErrorCode.tooFewPostings);
     }
@@ -98,7 +107,7 @@ final class PostEntryCommand {
     'command': 'post_journal_entry',
     'version': '1',
     'owner_id': ownerId,
-    'kind': 'JOURNAL_ENTRY',
+    'kind': kind.code,
     'occurred_at_ms': '$occurredAtMs',
     'currency': currency.code,
     'lines': [

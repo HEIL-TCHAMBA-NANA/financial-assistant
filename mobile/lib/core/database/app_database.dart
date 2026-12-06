@@ -10,12 +10,16 @@ part 'app_database.g.dart';
 ///
 /// Versions du schéma (docs/ACCOUNTING_SCHEMA.md) :
 /// - 1 (V0.0) : aucune table;
-/// - 2 (V0.1) : comptabilité en partie double (`schema/accounting_v2.drift`).
+/// - 2 (V0.1) : comptabilité en partie double (`schema/accounting_v2.drift`);
+/// - 3 (V0.1 lot 3) : portefeuilles, instruments, rapprochements
+///   (`schema/wallets_v3.drift`).
 ///
 /// Chaque étape de migration s'exécute dans sa propre transaction SQLite,
 /// `user_version` compris : une migration interrompue laisse la base dans
 /// la version précédente, intacte.
-@DriftDatabase(include: {'schema/accounting_v2.drift'})
+@DriftDatabase(
+  include: {'schema/accounting_v2.drift', 'schema/wallets_v3.drift'},
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this._onMigrationStep});
 
@@ -38,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   /// pour simuler une interruption.
   final void Function(int version)? _onMigrationStep;
 
-  static const latestVersion = 2;
+  static const latestVersion = 3;
 
   @override
   int get schemaVersion => latestVersion;
@@ -72,7 +76,10 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
-  late final Map<int, Future<void> Function(Migrator m)> _steps = {2: _toV2};
+  late final Map<int, Future<void> Function(Migrator m)> _steps = {
+    2: _toV2,
+    3: _toV3,
+  };
 
   /// Entités créées par la version 2, dans l'ordre du fichier `.drift`.
   static const v2Entities = [
@@ -110,20 +117,63 @@ class AppDatabase extends _$AppDatabase {
     'trg_postings_delete_draft_only',
   ];
 
-  Future<void> _toV2(Migrator m) async {
-    // Drift crée avec IF NOT EXISTS : un objet homonyme préexistant serait
-    // conservé en silence avec un schéma faux. On échoue donc d'emblée.
+  /// Crée [names] dans l'ordre. Drift crée avec IF NOT EXISTS : un objet
+  /// homonyme préexistant serait conservé en silence avec un schéma faux.
+  /// On échoue donc d'emblée (SCHEMA_CONFLICT).
+  Future<void> _createEntities(Migrator m, List<String> names) async {
     final clash = await customSelect(
       'SELECT name FROM sqlite_master WHERE name IN '
-      '(${List.filled(v2Entities.length, '?').join(', ')})',
-      variables: [for (final n in v2Entities) Variable(n)],
+      '(${List.filled(names.length, '?').join(', ')})',
+      variables: [for (final n in names) Variable(n)],
     ).get();
     if (clash.isNotEmpty) throw StateError('SCHEMA_CONFLICT');
-
     final byName = {for (final e in allSchemaEntities) e.entityName: e};
-    for (final name in v2Entities) {
+    for (final name in names) {
       await m.create(byName[name]!);
     }
+  }
+
+  /// Entités créées par la version 3, dans l'ordre du fichier `.drift`.
+  static const v3Entities = [
+    'uq_accounts_wallet_ref',
+    'wallets',
+    'idx_wallets_owner',
+    'access_instruments',
+    'idx_instruments_wallet',
+    'wallet_status_events',
+    'idx_wallet_events',
+    'reconciliations',
+    'idx_reconciliations_wallet',
+    'command_receipts',
+    'trg_postings_account_active',
+    'trg_accounts_wallet_archive_zero',
+    'trg_transactions_opening_check',
+    'trg_wallets_structure_immutable',
+    'trg_wallets_no_delete',
+    'trg_instruments_insert_active',
+    'trg_instruments_update',
+    'trg_instruments_no_delete',
+    'trg_wallet_events_no_update',
+    'trg_wallet_events_no_delete',
+    'trg_reconciliations_insert',
+    'trg_reconciliations_update',
+    'trg_reconciliations_no_delete',
+    'trg_receipts_no_update',
+    'trg_receipts_no_delete',
+  ];
+
+  Future<void> _toV3(Migrator m) async {
+    await _createEntities(m, v3Entities);
+    _onMigrationStep?.call(3);
+    // Les données de référence s'étendent par insertion (ADR-066).
+    await customStatement('''
+      INSERT INTO transaction_kinds (code, requires_entry)
+      VALUES ('OPENING_BALANCE', 1), ('TRANSFER', 1), ('FEE', 1),
+             ('RECONCILIATION_ADJUSTMENT', 1)''');
+  }
+
+  Future<void> _toV2(Migrator m) async {
+    await _createEntities(m, v2Entities);
     _onMigrationStep?.call(2);
     // Données de référence (ADR-064) : fonction, famille, singleton, borné.
     await customStatement('''
