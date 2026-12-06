@@ -37,14 +37,22 @@ void main() {
       expect(row.read<int>('foreign_keys'), 1);
     });
 
-    test('ne contient aucune table métier en V0.0', () async {
+    test('contient exactement les tables du schéma v2', () async {
       final rows = await db
           .customSelect(
             "SELECT name FROM sqlite_master WHERE type = 'table' "
-            "AND name NOT LIKE 'sqlite_%'",
+            "AND name NOT LIKE 'sqlite_%' ORDER BY name",
           )
           .get();
-      expect(rows, isEmpty);
+      expect(rows.map((r) => r.read<String>('name')), [
+        'account_functions',
+        'accounts',
+        'journal_entries',
+        'postings',
+        'transaction_kinds',
+        'transactions',
+        'users',
+      ]);
     });
 
     test('deux bases de test ne partagent aucune donnée', () async {

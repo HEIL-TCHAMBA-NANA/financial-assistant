@@ -46,3 +46,11 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// Verrouillage des dépendances distribuées dans l'APK release (ADR-071) :
+// toute dérive par rapport à app/gradle.lockfile fait échouer la résolution.
+// Régénérer après une mise à jour de Flutter, d'AGP ou d'un greffon :
+//   ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --write-locks
+configurations.matching { it.name == "releaseRuntimeClasspath" }.configureEach {
+    resolutionStrategy.activateDependencyLocking()
+}

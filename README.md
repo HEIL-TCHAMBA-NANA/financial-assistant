@@ -20,7 +20,7 @@ mobile/                                  application Flutter Android
 | Dart | 3.13.2 |
 | JDK | OpenJDK 17 |
 | Android SDK | plateformes 31–37, build-tools 36.0.0 |
-| Paquets | drift 2.35, drift_flutter 0.3, flutter_riverpod 3.5, go_router 18.1 (versions exactes : `mobile/pubspec.lock`) |
+| Paquets | drift 2.35, drift_flutter 0.3, flutter_riverpod 3.5, go_router 18.1, uuid 4.6, crypto 3.0 (versions exactes : `mobile/pubspec.lock`) |
 
 ## Commandes
 ```bash

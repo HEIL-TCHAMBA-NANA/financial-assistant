@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "id": "CANON-010",
+  "kind": "canonical_hash",
+  "description": "Texte avec un substitut UTF-16 isol\u00e9 : refus\u00e9.",
+  "references": [
+    "ADR-070",
+    "ADR-068"
+  ],
+  "input": {
+    "payload": {
+      "note": "a\ud800b"
+    },
+    "text_keys": [
+      "note"
+    ]
+  },
+  "expected": {
+    "error": "NON_CANONICAL_VALUE"
+  }
+}

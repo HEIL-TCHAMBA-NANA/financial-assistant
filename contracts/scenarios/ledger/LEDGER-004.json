@@ -1,0 +1,126 @@
+{
+  "format_version": 1,
+  "id": "LEDGER-004",
+  "kind": "ledger",
+  "description": "Idempotence : même clé et même contenu rejoués, contenu différent en conflit.",
+  "references": [
+    "AC-014-01",
+    "INV-010"
+  ],
+  "input": {
+    "currency": "XAF",
+    "accounts": [
+      {
+        "ref": "cash",
+        "function": "WALLET"
+      },
+      {
+        "ref": "momo",
+        "function": "WALLET"
+      },
+      {
+        "ref": "income",
+        "function": "GENERAL_INCOME"
+      },
+      {
+        "ref": "expense",
+        "function": "GENERAL_EXPENSE"
+      },
+      {
+        "ref": "fees",
+        "function": "FEES"
+      },
+      {
+        "ref": "gain",
+        "function": "RECONCILIATION_GAIN"
+      },
+      {
+        "ref": "loss",
+        "function": "RECONCILIATION_LOSS"
+      },
+      {
+        "ref": "opening",
+        "function": "OPENING_EQUITY"
+      }
+    ],
+    "commands": [
+      {
+        "op": "post",
+        "key": "k-idem-0001",
+        "lines": [
+          {
+            "account": "cash",
+            "side": "DEBIT",
+            "amount": "100"
+          },
+          {
+            "account": "income",
+            "side": "CREDIT",
+            "amount": "100"
+          }
+        ]
+      },
+      {
+        "op": "post",
+        "key": "k-idem-0001",
+        "lines": [
+          {
+            "account": "cash",
+            "side": "DEBIT",
+            "amount": "100"
+          },
+          {
+            "account": "income",
+            "side": "CREDIT",
+            "amount": "100"
+          }
+        ]
+      },
+      {
+        "op": "post",
+        "key": "k-idem-0001",
+        "lines": [
+          {
+            "account": "cash",
+            "side": "DEBIT",
+            "amount": "101"
+          },
+          {
+            "account": "income",
+            "side": "CREDIT",
+            "amount": "101"
+          }
+        ]
+      },
+      {
+        "op": "reverse",
+        "key": "k-idem-r001",
+        "target": "k-idem-0001"
+      },
+      {
+        "op": "reverse",
+        "key": "k-idem-r001",
+        "target": "k-idem-0001"
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "POSTED",
+      "REPLAYED",
+      "IDEMPOTENCY_CONFLICT",
+      "POSTED",
+      "REPLAYED"
+    ],
+    "balances": {
+      "cash": "0",
+      "momo": "0",
+      "income": "0",
+      "expense": "0",
+      "fees": "0",
+      "gain": "0",
+      "loss": "0",
+      "opening": "0"
+    }
+  }
+}

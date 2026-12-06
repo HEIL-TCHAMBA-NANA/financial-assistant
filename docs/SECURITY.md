@@ -4,3 +4,11 @@ Menaces : vol, extraction locale, perte de clé, sauvegarde altérée, logs priv
 V1.1 : voir PRIVACY_GATEWAY.md, SYNC_API.md et DEPLOYMENT.md. Séparer comptes DB migration/application, réseau interne, secrets hors Git, sauvegardes hors VPS. Auth web avec cookies Secure/HttpOnly/SameSite et CSRF si sessions; mobile jetons courts et refresh rotatif/révocable, stockage Android Keystore via solution vérifiée. CORS limité aux origines autorisées; aucune confiance dans owner_id fourni par client. Ne pas confondre pseudonymisation et anonymat; consentement explicite et politique fournisseur validée. Les choix précis d’authentification restent à expérimenter.
 
 Décision ADR-053 (5 décembre 2026) : V0.0/V0.1 en données fictives exclusivement. Tâche US-142 : étude chiffrement SQLite (SQLCipher + Drift), clés Android Keystore, sauvegarde, restauration, mauvaise clé, corruption, migrations; dépendance soumise à approbation. Données réelles interdites tant que l'étude n'est pas validée. Journalisation technique (US-006) : événements et métadonnées sur liste blanche uniquement (ADR-058).
+
+
+## V0.1, lot 2 (6 décembre 2026)
+- Intégrité comptable doublée en SQL (ADR-066) : mélange de propriétaires ou de devises impossible par clés composites ; historique validé non modifiable par triggers.
+- Messages d'erreur sans valeur (codes stables), y compris pour les erreurs SQLite résiduelles.
+- Identifiants à source aléatoire cryptographique imposée (ADR-065).
+- Audit des dépendances, couverture et limites : DEVSECOPS.md, section « Audit des dépendances — V0.1 ».
+- Base toujours non chiffrée : données fictives uniquement tant que US-142 n'est pas validé.

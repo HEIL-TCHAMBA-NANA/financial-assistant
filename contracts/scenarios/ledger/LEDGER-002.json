@@ -1,0 +1,80 @@
+{
+  "format_version": 1,
+  "id": "LEDGER-002",
+  "kind": "ledger",
+  "description": "Écriture déséquilibrée refusée, aucun solde modifié.",
+  "references": [
+    "AC-010-01",
+    "INV-001"
+  ],
+  "input": {
+    "currency": "XAF",
+    "accounts": [
+      {
+        "ref": "cash",
+        "function": "WALLET"
+      },
+      {
+        "ref": "momo",
+        "function": "WALLET"
+      },
+      {
+        "ref": "income",
+        "function": "GENERAL_INCOME"
+      },
+      {
+        "ref": "expense",
+        "function": "GENERAL_EXPENSE"
+      },
+      {
+        "ref": "fees",
+        "function": "FEES"
+      },
+      {
+        "ref": "gain",
+        "function": "RECONCILIATION_GAIN"
+      },
+      {
+        "ref": "loss",
+        "function": "RECONCILIATION_LOSS"
+      },
+      {
+        "ref": "opening",
+        "function": "OPENING_EQUITY"
+      }
+    ],
+    "commands": [
+      {
+        "op": "post",
+        "key": "k-unbal-001",
+        "lines": [
+          {
+            "account": "cash",
+            "side": "DEBIT",
+            "amount": "100"
+          },
+          {
+            "account": "income",
+            "side": "CREDIT",
+            "amount": "99"
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "ENTRY_UNBALANCED"
+    ],
+    "balances": {
+      "cash": "0",
+      "momo": "0",
+      "income": "0",
+      "expense": "0",
+      "fees": "0",
+      "gain": "0",
+      "loss": "0",
+      "opening": "0"
+    }
+  }
+}

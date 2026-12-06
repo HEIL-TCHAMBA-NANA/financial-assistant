@@ -53,3 +53,10 @@ JournalEntry possède au moins deux Posting. Transaction validée immuable. Éta
 - Comptes génériques `Income` et `Expenses`; catégories = métadonnées indépendantes des comptes et enveloppes; compte distinct `ReconciliationAdjustment` pour les ajustements (ADR-050).
 - Dépense réelle toujours enregistrable même si le solde devient négatif; portefeuille d'espèces négatif = alerte + demande de rapprochement, jamais de correction automatique (ADR-051).
 - Montant ≤ 10^15 unités minimales en valeur absolue, aucun flottant, dépassement = erreur explicite (ADR-052).
+
+
+## Décisions du 6 décembre 2026
+- Familles comptables (ASSET, LIABILITY, EQUITY, INCOME, EXPENSE) distinctes des fonctions de compte ; FEES appartient à la famille EXPENSE ; ajustements de rapprochement séparés en gain et perte (ADR-064).
+- Money borné (montants, lignes, soldes opérationnels de portefeuilles et d'enveloppes) ; MoneyAggregate exact et non borné pour les agrégats (ADR-063 révisé).
+- Contre-passation : REVERSED seulement si la contre-écriture est POSTED ; l'original reste compté dans les soldes (ADR-067). INV-031 vérifié par trigger et par tests.
+- Alerte de solde négatif aussi pour Mobile Money et cartes prépayées (ADR-051).

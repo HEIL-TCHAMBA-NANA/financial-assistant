@@ -146,6 +146,7 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 
 ## Ajouts revue du 5 décembre 2026
 - AC-142-01 (US-142): Rapport présentant compatibilité Drift, gestion de clé, restauration appareil neuf, mauvaise clé, corruption, interruption et migration, avec tests exécutés; décision d'ajout de dépendance soumise au propriétaire
+- AC-144-01 (US-144): Règle de compensation spécifiée et validée par le propriétaire; conservation exacte et écart cumulé borné vérifiés par tests de propriétés
 - AC-143-01 (US-143): Format documenté; chaque scénario validé structurellement; montants en chaînes décimales bornées; scénarios exécutés par le moteur Dart dès sa story
 
 ## Vérifications de clôture V0.0 (5 décembre 2026)
@@ -154,3 +155,14 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 - AC-127-01 (local) : Gitleaks 8.30.1 détecte un faux jeton dans un dépôt temporaire (1 fuite, code 1); historique du projet : aucune fuite.
 - AC-125-01, AC-128-01, AC-130-01 : non satisfaits faute de dépôt distant; workflow validé par actionlint 1.7.12 et reproduit localement sur un clone propre.
 - Mise à jour 5 décembre 2026 : AC-128-01 et AC-130-01 satisfaits (CI GitHub run 47577216382 : APK debug produit et publié en artefact, résultats réels des étapes). AC-125-01 partiellement : la CI s'exécute sur chaque PR, mais aucune protection de branche n'impose encore son succès avant fusion. AC-126-01 et AC-127-01 exécutés en CI.
+
+
+## Vérifications V0.1, lot 2 (6 décembre 2026) — tests automatisés exécutés
+- AC-009-01 : satisfait (`ledger_test.dart`, groupe US-009 ; famille et fonction valides, propriétaire existant, UUID v4 uniques, comptes génériques uniques par propriétaire et devise).
+- AC-010-01 : satisfait (débit 100 / crédit 100 accepté ; déséquilibre, ligne unique, montant nul ou négatif, plus de 100 lignes, mélange de devises ou de propriétaires refusés, par le service et par SQL direct).
+- AC-011-01 : satisfait (soldes reconstruits exactement depuis les lignes ; aucune colonne de solde ; exactitude au-delà de 10^15 et de 2^63).
+- AC-012-01 : satisfait (contre-écriture exactement inverse, liée à l'original ; original toujours compté ; double contre-passation et contre-passation d'une contre-passation refusées).
+- AC-013-01 : satisfait (interruption injectée à chaque étape d'une écriture et d'une contre-passation : aucune trace, reprise possible).
+- AC-014-01 : satisfait (rejeu sans seconde écriture ; conflit si le contenu diffère ; 20 demandes concurrentes ; course entre deux connexions sur fichier).
+- AC-016-01 : partiel (balance nulle et soldes égaux à un modèle indépendant sur suites aléatoires ; reste : invariants budgétaires de V0.2).
+- AC-143-01 : satisfait pour `money_add`, `money_sum`, `allocation`, `ledger` et `canonical_hash` (22 scénarios ; 24 après les vérifications complémentaires).

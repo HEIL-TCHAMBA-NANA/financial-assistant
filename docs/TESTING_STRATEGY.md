@@ -57,3 +57,25 @@ Compléter par tests PRIV-001–013 et cas limites de SYNC_API; mocks pour toute
 - Générateur de propriétés maison à graine reproductible, cas limites explicites, graine affichée en cas d'échec (ADR-054).
 - Scénarios JSON de référence indépendants du langage dans `contracts/scenarios/`, montants en chaînes décimales (ADR-057).
 - Vérification locale reproductible : `mobile/tool/check.sh` (format, analyse, tests, recherche de secrets, APK debug).
+
+
+## Décisions du 6 décembre 2026 (V0.1, lot 2)
+- Défense SQL testée par SQL direct, sans le service (`test/features/accounting/sql_constraints_test.dart`, 53 cas).
+- Atomicité : interruption injectée (`onStep`) à chaque étape d'une commande ; la base doit rester inchangée et la clé réutilisable.
+- Concurrence : demandes simultanées sur une connexion, et deux connexions sur un même fichier, chacune dans son isolate (comme en production avec drift_flutter).
+- Migrations : base v1 → v2, schéma migré = schéma neuf, instantané versionné du schéma, interruption au milieu de l'étape, objet homonyme, base d'une version future.
+- Agrégations : test au-delà de 2^63 avec preuve du dépassement d'une somme SQLite naïve.
+- Vérification par mutation (exécutée) : solde sans les écritures REVERSED (12 échecs), empreinte ignorée (3 échecs), contre-écriture non inversée (16 échecs).
+
+## Vérifications complémentaires du 6 décembre 2026 (registre comptable)
+| Exigence | Test |
+|---|---|
+| Contre-passations simultanées, même clé | `ledger_test.dart` : « contre-passations concurrentes, même clé : une seule contre-écriture, les autres rejouées » (nouveau) |
+| Contre-passations simultanées, clés différentes | `ledger_test.dart` : « contre-passations concurrentes : une seule réussit » (existant) |
+| Rejeu d'une contre-passation validée | `ledger_test.dart` : « clé d'une contre-passation rejouée après succès » (existant) ; `persistence_test.dart` (après réouverture, nouveau) ; scénario LEDGER-004 |
+| Agrégation par paquets avec écriture concurrente | `aggregation_test.dart` : « lecture pendant une écriture concurrente… » (nouveau) |
+| Agrégations avec débits et crédits | `aggregation_test.dart` : paquets de 1 à 9 000 lignes contre une somme ligne par ligne (nouveau) ; `ledger_test.dart` AC-011-01 et `ledger_property_test.dart` (existants) |
+| Canonicalisation Unicode | `canonical_payload_test.dart`, groupe « Unicode : refusé plutôt que normalisé » (nouveau) ; CANON-004 |
+| Canonicalisation des dates et montants | `canonical_payload_test.dart`, groupe « dates et montants sérialisés », dont l'égalité avec le vecteur Python CANON-001 (nouveau) ; CANON-005 |
+| Résultats conservés après réouverture | `persistence_test.dart` (nouveau) ; `schema_migration_test.dart`, migration puis réouverture (existant) |
+| Limite de 40 chiffres = entrée seulement | `money_test.dart` : « 40 chiffres : limite de lecture seulement, pas de calcul » (nouveau) |

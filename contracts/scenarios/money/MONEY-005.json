@@ -1,0 +1,26 @@
+{
+  "format_version": 1,
+  "id": "MONEY-005",
+  "kind": "money_sum",
+  "description": "Agrégation : intermédiaire hors borne, total revenu dans la borne.",
+  "references": [
+    "ADR-063"
+  ],
+  "input": {
+    "currency": "XAF",
+    "values": [
+      {
+        "amount": "1000000000000000"
+      },
+      {
+        "amount": "1000000000000000"
+      },
+      {
+        "amount": "-1000000000000000"
+      }
+    ]
+  },
+  "expected": {
+    "total": "1000000000000000"
+  }
+}

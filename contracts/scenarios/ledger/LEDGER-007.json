@@ -1,0 +1,98 @@
+{
+  "format_version": 1,
+  "id": "LEDGER-007",
+  "kind": "ledger",
+  "description": "Dépense réelle enregistrée même si le portefeuille devient négatif; écart de rapprochement isolé.",
+  "references": [
+    "ADR-051",
+    "INV-034",
+    "INV-040"
+  ],
+  "input": {
+    "currency": "XAF",
+    "accounts": [
+      {
+        "ref": "cash",
+        "function": "WALLET"
+      },
+      {
+        "ref": "momo",
+        "function": "WALLET"
+      },
+      {
+        "ref": "income",
+        "function": "GENERAL_INCOME"
+      },
+      {
+        "ref": "expense",
+        "function": "GENERAL_EXPENSE"
+      },
+      {
+        "ref": "fees",
+        "function": "FEES"
+      },
+      {
+        "ref": "gain",
+        "function": "RECONCILIATION_GAIN"
+      },
+      {
+        "ref": "loss",
+        "function": "RECONCILIATION_LOSS"
+      },
+      {
+        "ref": "opening",
+        "function": "OPENING_EQUITY"
+      }
+    ],
+    "commands": [
+      {
+        "op": "post",
+        "key": "k-neg-00001",
+        "lines": [
+          {
+            "account": "expense",
+            "side": "DEBIT",
+            "amount": "500"
+          },
+          {
+            "account": "cash",
+            "side": "CREDIT",
+            "amount": "500"
+          }
+        ]
+      },
+      {
+        "op": "post",
+        "key": "k-recon-001",
+        "lines": [
+          {
+            "account": "cash",
+            "side": "DEBIT",
+            "amount": "500"
+          },
+          {
+            "account": "gain",
+            "side": "CREDIT",
+            "amount": "500"
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "POSTED",
+      "POSTED"
+    ],
+    "balances": {
+      "cash": "0",
+      "momo": "0",
+      "income": "0",
+      "expense": "500",
+      "fees": "0",
+      "gain": "500",
+      "loss": "0",
+      "opening": "0"
+    }
+  }
+}

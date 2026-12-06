@@ -23,3 +23,43 @@ Prochaine étape proposée après validation : V0.1, en commençant par US-007/0
 - Dépendances transitives verrouillées sur des versions antérieures (dont `sqlite3` 3.5.2, dernière 3.9.2) : aucune vulnérabilité connue; mise à jour proposée en début de V0.1, avant la première table.
 - Reste ouvert : validation de clôture et autorisation de fusion; points ADR-051, ADR-052, ADR-055; création du dépôt GitHub privé; US-142.
 - CI GitHub (5 décembre 2026) : première exécution réussie sur la PR #1 (run 47577216382, commit 5c1561b, ~8 min) — pub get, `tool/check.sh` (tests, analyse, APK debug), `tool/security_scan.sh`, artefact `apk-debug` publié. Dépôt privé `HEIL-TCHAMBA-NANA/financial-assistant`. Fusion de V0.0 dans `main` autorisée par le propriétaire.
+
+## V0.1 — en cours (branche `feature/v0.1-money-allocation`)
+- Chore : dépendances transitives mises à jour (`sqlite3` 3.5.2 → 3.9.2), tests verts.
+- US-007/US-008 Money et arithmétique : AC-007-01 et AC-008-01 satisfaits; TEST-018, VAL-002 couverts (ADR-063).
+- US-015 Répartition exacte : AC-015-01 satisfait; TEST-001/002/003 couverts.
+- US-016 (partiel) : générateur maison (ADR-054) — propriétés de conservation, borne, commutativité, aller-retour décimal, écart < 1 unité; vérifié par mutation (suppression de la distribution des restes → 6 échecs avec graine et entrée). Équilibre des écritures et idempotence viendront avec US-010/014.
+- US-143 : scénarios MONEY-001–003 et ALLOC-001–005 exécutés par le moteur Dart.
+- Hypothèse provisoire : borne 10^15 appliquée à toute valeur Money (ADR-052, en attente) — remplacée le 6 décembre par ADR-063 révisé.
+- Lot 1 accepté par le propriétaire le 6 décembre 2026, sous réserve des corrections du lot 2.
+
+### V0.1, lot 2 — base comptable (6 décembre 2026, en attente de validation)
+Données fictives uniquement ; commits locaux 732bfc8 et 28a7d09 ; aucun push.
+- Corrections du lot 1 : ADR-063 révisé (Money borné, MoneyAggregate exact non borné) ; compensation cumulative des arrondis non implémentée et sortie en tâche distincte US-144.
+- US-009 comptes (familles et fonctions, ADR-064) : AC-009-01 satisfait.
+- US-010 écritures équilibrées : AC-010-01 satisfait.
+- US-011 soldes dérivés, exacts au-delà de 2^63 (ADR-069) : AC-011-01 satisfait.
+- US-012 contre-passation (ADR-067) : AC-012-01 satisfait.
+- US-013 atomicité (interruption à chaque étape) : AC-013-01 satisfait.
+- US-014 idempotence et concurrence (ADR-068) : AC-014-01 satisfait.
+- US-016 : partiel (balance nulle et modèle indépendant sur suites aléatoires).
+- US-143 : 22 scénarios, 24 après les vérifications complémentaires (money_add, money_sum, allocation, ledger, canonical_hash).
+- Schéma v2 et migrations : ACCOUNTING_SCHEMA.md, ADR-066.
+- Résultats : 221 tests automatisés exécutés et réussis (`tool/check.sh --no-apk`), analyse et formatage propres ; 3 mutations détectées ; test de concurrence entre deux connexions réussi 10 fois sur 10 ; scans OK (voir DEVSECOPS) ; APK release sans permission réseau.
+- Décisions du propriétaire intégrées : ADR-051 (Mobile Money et cartes prépayées), ADR-055 conservé provisoirement, ADR-058 à 060 validés.
+- Reste ouvert : validation d'ADR-061, 062, 066 et 069 ; US-142 ; signature release ; protection de la branche `main` ; scan des dépendances Gradle et natives.
+
+### V0.1, lot 2 — vérifications complémentaires (6 décembre 2026)
+- Lot 2 accepté par le propriétaire sous réserve de ces vérifications.
+- ADR validés : 061 (procédure de mise à jour des scanners ajoutée), 062 (absence de permission réseau ≠ garantie absolue, contrôles complémentaires maintenus), 066 (cardinalité 0..1 documentée comme simplification), 069 (cohérence et déterminisme démontrés).
+- Nouveaux tests : agrégation par paquets (frontières, débits et crédits, écriture concurrente), persistance après réouverture, contre-passations concurrentes avec la même clé, canonicalisation Unicode, des dates et des montants, limite de lecture de 40 chiffres. Correspondance exigences ↔ tests : TESTING_STRATEGY.
+- Seul changement de code de production : taille des paquets paramétrable pour les tests (1 à 9 000, vérifiée aussi en release) et commentaires.
+- Étude Gradle/AndroidX/SBOM réalisée sur une copie du projet : DEVSECOPS. Décisions en attente.
+- Protection de `main` indisponible sur ce dépôt privé sans GitHub Pro (constat API).
+- Plan du lot 3 (US-023 à US-031) : `docs/plans/V0.1-LOT3-WALLETS.md`, non implémenté.
+
+### Clôture du lot 2 et préparation du lot 3 (6 décembre 2026)
+- PR #2 poussée sur autorisation ; CI verte sur a66e782 (run 47613229880, 8 min 12 s, artefact apk-debug).
+- ADR-071 (chaîne d'approvisionnement) : composants distribués verrouillés et bloquants, compilation rapportée avec blocage des alertes critiques non justifiées, SBOM en artefact ; exceptions réévaluées au plus tard le 6 janvier 2027.
+- ADR-070 (texte libre Unicode) : sans normalisation, échappement identique à Python ; scénarios CANON-006 à 011.
+- Lot 3 (US-023 à 031) : plan accepté avec précisions ; implémentation après validation de la clôture du lot 2.

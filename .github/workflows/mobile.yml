@@ -37,3 +37,11 @@ jobs:
           name: apk-debug
           path: mobile/build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 7
+      # Rapports de sécurité et SBOM (ADR-071), publiés même en cas d'échec.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: security-reports
+          path: mobile/build/security/
+          if-no-files-found: ignore
+          retention-days: 30

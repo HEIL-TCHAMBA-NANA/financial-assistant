@@ -1,0 +1,97 @@
+{
+  "format_version": 1,
+  "id": "LEDGER-006",
+  "kind": "ledger",
+  "description": "Solde opérationnel d'un portefeuille borné à 10^15.",
+  "references": [
+    "ADR-063",
+    "VAL-002"
+  ],
+  "input": {
+    "currency": "XAF",
+    "accounts": [
+      {
+        "ref": "cash",
+        "function": "WALLET"
+      },
+      {
+        "ref": "momo",
+        "function": "WALLET"
+      },
+      {
+        "ref": "income",
+        "function": "GENERAL_INCOME"
+      },
+      {
+        "ref": "expense",
+        "function": "GENERAL_EXPENSE"
+      },
+      {
+        "ref": "fees",
+        "function": "FEES"
+      },
+      {
+        "ref": "gain",
+        "function": "RECONCILIATION_GAIN"
+      },
+      {
+        "ref": "loss",
+        "function": "RECONCILIATION_LOSS"
+      },
+      {
+        "ref": "opening",
+        "function": "OPENING_EQUITY"
+      }
+    ],
+    "commands": [
+      {
+        "op": "post",
+        "key": "k-bound-001",
+        "lines": [
+          {
+            "account": "cash",
+            "side": "DEBIT",
+            "amount": "1000000000000000"
+          },
+          {
+            "account": "income",
+            "side": "CREDIT",
+            "amount": "1000000000000000"
+          }
+        ]
+      },
+      {
+        "op": "post",
+        "key": "k-bound-002",
+        "lines": [
+          {
+            "account": "cash",
+            "side": "DEBIT",
+            "amount": "1"
+          },
+          {
+            "account": "income",
+            "side": "CREDIT",
+            "amount": "1"
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "POSTED",
+      "BALANCE_OUT_OF_RANGE"
+    ],
+    "balances": {
+      "cash": "1000000000000000",
+      "momo": "0",
+      "income": "1000000000000000",
+      "expense": "0",
+      "fees": "0",
+      "gain": "0",
+      "loss": "0",
+      "opening": "0"
+    }
+  }
+}

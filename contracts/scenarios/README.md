@@ -17,8 +17,20 @@ Fichiers JSON indépendants du langage, exécutés par le moteur Dart (mobile) p
 Règles :
 - Tout champ `amount` est une **chaîne décimale entière** (`"537"`, `"-1000"`), jamais un nombre JSON; valeur absolue ≤ 10^15 (ADR-052). Un dépassement attendu s'exprime par un résultat `error`, l'entrée restant dans la borne.
 - `allocation` : `rules` dans l'ordre stable de référence, `basis_points` totalisant 10000; la somme attendue égale le montant d'entrée.
-- Codes d'erreur : `CURRENCY_MISMATCH`, `AMOUNT_OUT_OF_RANGE` (liste complétée par les stories).
+- Codes d'erreur : `CURRENCY_MISMATCH`, `AMOUNT_OUT_OF_RANGE`, `INVALID_AMOUNT_FORMAT`, `INVALID_CURRENCY`, `INVALID_BASIS_POINTS`, `NEGATIVE_AMOUNT` (liste complétée par les stories).
 - Données fictives uniquement.
 
 ## État
-V0.0 : format et validation structurelle (`mobile/test/contracts/scenario_format_test.dart`). L'exécution par le moteur Dart commence en V0.1 (US-007/008/015).
+- V0.0 : format et validation structurelle (`mobile/test/contracts/scenario_format_test.dart`).
+- V0.1 : `money_add` et `allocation` exécutés par le moteur Dart (`mobile/test/contracts/scenario_runner_test.dart`). Un `kind` sans exécuteur fait échouer le test : aucun scénario n'est ignoré silencieusement.
+
+## Ajouts V0.1, lot 2 (6 décembre 2026)
+- `money_sum` : `input.values` (montants bornés, devise par défaut `input.currency`) ; `expected.total`, chaîne décimale **non bornée** (agrégat, ADR-063).
+- `ledger` : `input.accounts` (`ref`, `function`), `input.commands` (`op` `post` avec `lines` [`account`, `side`, `amount`, `currency` facultative] ou `reverse` avec `target` = clé de la commande visée), toujours avec une `key`. `expected.results` : un résultat par commande (`POSTED`, `REPLAYED` ou code d'erreur) ; `expected.balances` : solde final de chaque compte, dans le sens normal de sa famille, chaîne décimale non bornée. Chaque scénario part d'une base vide.
+- `canonical_hash` : `input.payload` ; `expected.canonical` (JSON canonique, ADR-068) et `expected.sha256`. Les valeurs attendues ont été calculées par Python (`json.dumps(..., sort_keys=True, separators=(",", ":"), ensure_ascii=True)` puis `hashlib.sha256`).
+- Les champs `amount` restent bornés à 10^15 ; `total` et `balances` sont exacts, au plus 40 chiffres.
+
+## Texte libre (ADR-070, 6 décembre 2026)
+- `canonical_hash` accepte `input.text_keys` : les clés listées portent du texte libre Unicode, conservé sans normalisation et échappé comme `json.dumps(..., ensure_ascii=True)`. Toute autre chaîne est technique, donc ASCII imprimable strict.
+- Erreur partagée : `NON_CANONICAL_VALUE` (non-ASCII dans un champ technique, nombre JSON, substitut UTF-16 isolé). L'implémentation Python doit refuser explicitement le substitut isolé, que `json.dumps` accepterait.
+- Les fichiers de scénarios contenant un substitut isolé sont écrits en ASCII (`\ud800`).

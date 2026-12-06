@@ -10,3 +10,9 @@ Coach : indicateurs séparés (suivi, rapprochement, engagements, achats, progre
 
 ## Précision (ADR-052, 5 décembre 2026)
 Montants entiers ≤ 10^15 en valeur absolue; produits et sommes intermédiaires calculés avec contrôle de dépassement (BigInt si nécessaire) puis revérifiés contre la borne. Aucun float/double. L'algorithme d'allocation calcule floor(amount × bps / 10000) en BigInt.
+
+
+## Décisions du 6 décembre 2026 (V0.1)
+- Solde d'un compte = somme des lignes des écritures POSTED et REVERSED, dans le sens normal de sa famille ; calcul exact par paquets SQLite de 9 000 lignes puis BigInt (ADR-069).
+- Agrégats et totaux : `MoneyAggregate`, sans borne. Soldes de portefeuilles : bornés à ±10^15, toute écriture qui en sortirait est refusée (ADR-063).
+- Compensation cumulative des arrondis (ADR-031) : non implémentée ; tâche US-144 à spécifier et tester (au plus tard V0.2).

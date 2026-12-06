@@ -45,11 +45,12 @@ List<String> findViolations(Map<String, List<String>> importsByFile) {
       if (from.area == 'core' && target != null && target.area != 'core') {
         violations.add('$file -> $import (core ne dépend que de core)');
       }
-      if (from.area != 'features') continue;
-
-      if (from.layer == 'domain' && _frameworkPrefixes.any(import.startsWith)) {
+      final isPure = from.layer == 'domain' || isPureDartPath(file);
+      if (isPure && _frameworkPrefixes.any(import.startsWith)) {
         violations.add('$file -> $import (domain sans framework)');
       }
+      if (from.area != 'features') continue;
+
       if (target == null) continue;
       if (target.area == 'app') {
         violations.add('$file -> $import (features ne dépend pas de app)');
@@ -71,6 +72,12 @@ List<String> findViolations(Map<String, List<String>> importsByFile) {
   });
   return violations;
 }
+
+/// Code transverse soumis aux mêmes contraintes qu'un domaine (Dart pur).
+const pureCorePrefixes = ['core/money/'];
+
+bool isPureDartPath(String path) =>
+    pureCorePrefixes.any(path.startsWith) || _locate(path).layer == 'domain';
 
 final class _Location {
   const _Location(this.area, this.feature, this.layer);

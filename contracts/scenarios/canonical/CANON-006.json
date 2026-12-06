@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "id": "CANON-006",
+  "kind": "canonical_hash",
+  "description": "Libell\u00e9 Unicode pr\u00e9compos\u00e9 (NFC) : conserv\u00e9, \u00e9chapp\u00e9 en \\uXXXX.",
+  "references": [
+    "ADR-070",
+    "ADR-068"
+  ],
+  "input": {
+    "payload": {
+      "command": "create_wallet",
+      "label": "\u00c9pargne \u2013 caisse",
+      "type": "CASH"
+    },
+    "text_keys": [
+      "label"
+    ]
+  },
+  "expected": {
+    "canonical": "{\"command\":\"create_wallet\",\"label\":\"\\u00c9pargne \\u2013 caisse\",\"type\":\"CASH\"}",
+    "sha256": "2f2e8f63d7488f728ccb01dfd45e85c0e3694d17e8a8f2fb8ca4590ef8724948"
+  }
+}

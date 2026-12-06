@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "id": "ALLOC-004",
+  "kind": "allocation",
+  "description": "Points de base ne totalisant pas 10000 : refus.",
+  "references": ["INV-012", "RM-004"],
+  "input": {
+    "amount": "1000",
+    "currency": "XAF",
+    "rules": [
+      {"envelope": "savings", "basis_points": 4000},
+      {"envelope": "personal_usage", "basis_points": 3000}
+    ]
+  },
+  "expected": {"error": "INVALID_BASIS_POINTS"}
+}

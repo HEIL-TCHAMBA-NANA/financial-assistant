@@ -1,0 +1,103 @@
+{
+  "format_version": 1,
+  "id": "LEDGER-003",
+  "kind": "ledger",
+  "description": "Contre-passation exacte puis seconde contre-passation refusée.",
+  "references": [
+    "AC-012-01",
+    "INV-031"
+  ],
+  "input": {
+    "currency": "XAF",
+    "accounts": [
+      {
+        "ref": "cash",
+        "function": "WALLET"
+      },
+      {
+        "ref": "momo",
+        "function": "WALLET"
+      },
+      {
+        "ref": "income",
+        "function": "GENERAL_INCOME"
+      },
+      {
+        "ref": "expense",
+        "function": "GENERAL_EXPENSE"
+      },
+      {
+        "ref": "fees",
+        "function": "FEES"
+      },
+      {
+        "ref": "gain",
+        "function": "RECONCILIATION_GAIN"
+      },
+      {
+        "ref": "loss",
+        "function": "RECONCILIATION_LOSS"
+      },
+      {
+        "ref": "opening",
+        "function": "OPENING_EQUITY"
+      }
+    ],
+    "commands": [
+      {
+        "op": "post",
+        "key": "k-orig-0001",
+        "lines": [
+          {
+            "account": "cash",
+            "side": "DEBIT",
+            "amount": "700"
+          },
+          {
+            "account": "momo",
+            "side": "DEBIT",
+            "amount": "300"
+          },
+          {
+            "account": "income",
+            "side": "CREDIT",
+            "amount": "1000"
+          }
+        ]
+      },
+      {
+        "op": "reverse",
+        "key": "k-rev-00001",
+        "target": "k-orig-0001"
+      },
+      {
+        "op": "reverse",
+        "key": "k-rev-00002",
+        "target": "k-orig-0001"
+      },
+      {
+        "op": "reverse",
+        "key": "k-rev-00003",
+        "target": "k-rev-00001"
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "POSTED",
+      "POSTED",
+      "ALREADY_REVERSED",
+      "NOT_REVERSIBLE"
+    ],
+    "balances": {
+      "cash": "0",
+      "momo": "0",
+      "income": "0",
+      "expense": "0",
+      "fees": "0",
+      "gain": "0",
+      "loss": "0",
+      "opening": "0"
+    }
+  }
+}
