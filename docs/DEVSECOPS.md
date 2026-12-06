@@ -126,3 +126,29 @@ Mesuré le 6 décembre 2026 : l'API GitHub refuse la protection de branche et le
 - Analyse des alertes : `security/BUILD_VULNERABILITIES.md`.
 - Procédure de mise à jour (complément) : après toute mise à jour de Flutter ou d'AGP, régénérer `android/app/gradle.lockfile`, relancer le scan, revoir les exceptions. Une exception ne se prolonge qu'avec une nouvelle analyse datée.
 - Protection de `main` : GitHub gratuit conservé (décision du 6 décembre). Règles : branches dédiées, PR obligatoire, CI réussie sur le dernier commit, validation humaine avant fusion, aucun force push sur `main`, dépôt privé.
+
+## Procédure de réévaluation des exceptions de sécurité (6 décembre 2026)
+Une exception n'est **pas** une résolution : elle accepte un risque analysé, pour une durée limitée. Fichier : `mobile/tool/security/build-vuln-exceptions.json`.
+
+**Contenu obligatoire**, vérifié par `tool/security/supply_chain.dart`. Une exception incomplète, expirée ou couvrant d'autres versions fait échouer la CI.
+- avis (`id`) et versions exactes des paquets (`packages`, `nom@version`) ;
+- périmètre (`scope`) ;
+- `justification`, analyse d'exploitabilité (`exploitability`), mesures compensatoires (`compensating_measures`) ;
+- correction attendue (`fix`) ;
+- date de réévaluation (`reevaluate_by`, au plus un mois).
+
+**Déclencheurs** :
+- chaque mois (avec la mise à jour des scanners) ;
+- toute mise à jour de Flutter, AGP, Kotlin, Gradle ou d'un greffon Android ;
+- l'introduction de tests instrumentés, de Jetifier, d'un cache de build distant ou d'un nouveau mode de signature ;
+- un nouvel avis ou une hausse de gravité sur un composant couvert.
+
+**Étapes** :
+1. Relancer `tool/security_scan.sh` et lire `build/security/build-vulnerabilities.md`.
+2. Pour chaque exception, vérifier qu'une correction est disponible. Si oui, appliquer la mise à jour (AGP, Flutter), régénérer `android/app/gradle.lockfile` et retirer l'exception.
+3. Sinon, refaire l'analyse : exposition (le composant est-il exécuté ?), exploitabilité, mesures compensatoires toujours en place.
+4. Retirer les exceptions devenues sans objet (signalées par le rapport).
+5. Mettre à jour `security/BUILD_VULNERABILITIES.md` (date, constats).
+6. Une nouvelle date de réévaluation n'est fixée qu'après cette analyse, **jamais par prolongation automatique**. Elle est soumise à la validation du propriétaire dans une PR.
+
+Les contrôles et la génération des SBOM restent actifs à chaque CI.

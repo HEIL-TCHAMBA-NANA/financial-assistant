@@ -34,6 +34,8 @@ String exception(String id, String until, {String pkg = 'a:b@1.0'}) =>
         'packages': [pkg],
         'justification':
             'Outil non exécuté dans la chaîne de build, absent de l\'APK.',
+        'exploitability': 'Aucun serveur ni entrée hostile dans la chaîne.',
+        'compensating_measures': 'Scan bloquant des composants distribués.',
         'reevaluate_by': until,
       },
     ]);
@@ -105,6 +107,23 @@ void main() {
       expect(r.blocking, hasLength(2));
       expect(r.blocking, contains(contains('mal formée')));
       expect(r.blocking, contains(contains('critique sans exception')));
+    });
+
+    test('exception sans mesures compensatoires : bloquant', () {
+      final r = evaluateBuildPolicy(
+        osvJson: osv([('GHSA-1', 'a:b', '9.3')]),
+        exceptionsJson: jsonEncode([
+          {
+            'id': 'GHSA-1',
+            'packages': ['a:b@1.0'],
+            'justification': 'Outil non exécuté dans la chaîne de build.',
+            'exploitability': 'Aucune entrée hostile dans la chaîne de build.',
+            'reevaluate_by': '2027-01-06',
+          },
+        ]),
+        today: today,
+      );
+      expect(r.blocking, contains(contains('mal formée')));
     });
 
     test('élevée (< 9.0) : rapportée sans bloquer', () {

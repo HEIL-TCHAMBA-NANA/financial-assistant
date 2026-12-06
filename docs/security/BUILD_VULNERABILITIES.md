@@ -23,7 +23,7 @@ Source : OSV-Scanner 2.7.1 sur `mobile/pubspec.lock` et sur les métadonnées de
 | kotlin-gradle-plugin | 2.0.0, 2.2.20, 2.2.21 (greffon Flutter inclus), 2.4.0 (projet) | 1 | 6.7 | Gradle | Oui | Désérialisation dangereuse du cache de build Kotlin : exige d'écrire dans le cache local (aucun cache distant n'est utilisé), donc un poste déjà compromis | 2.4.20, seulement en bêta | Faible ; mise à jour quand une version stable sera supportée par Flutter |
 
 ## Alertes critiques (CVSS ≥ 9.0) et exceptions
-Exceptions définies dans `mobile/tool/security/build-vuln-exceptions.json`. Chacune vise un avis **et** des versions de paquets précises ; la même faille dans un autre composant reste bloquante. Réévaluation au plus tard le **6 janvier 2027** ; au-delà, la CI échoue.
+Exceptions définies dans `mobile/tool/security/build-vuln-exceptions.json`, chacune avec justification, analyse d'exploitabilité, mesures compensatoires et date d'expiration (champs exigés par la CI). Chacune vise un avis **et** des versions de paquets précises ; la même faille dans un autre composant reste bloquante. Réévaluation au plus tard le **6 janvier 2027** ; au-delà, la CI échoue.
 | Avis | Composant | Exposition | Motif de l'exception |
 |---|---|---|---|
 | GHSA-574f-3g2m-x479 (CVE-2025-14813) | bcprov 1.79 | Unified Test Platform, non exécutée | algorithme GOST inutilisé, composant non exécuté |

@@ -151,11 +151,20 @@ PolicyResult evaluateBuildPolicy({
   for (final e in rawExceptions.cast<Map<String, Object?>>()) {
     final id = e['id'];
     final until = DateTime.tryParse('${e['reevaluate_by']}');
-    final justification = '${e['justification'] ?? ''}'.trim();
+    // Justification, analyse d'exploitabilité et mesures compensatoires
+    // sont toutes exigées (décision du 6 décembre 2026).
+    final texts = [
+      for (final k in [
+        'justification',
+        'exploitability',
+        'compensating_measures',
+      ])
+        '${e[k] ?? ''}'.trim(),
+    ];
     final packages = e['packages'];
     if (id is! String ||
         until == null ||
-        justification.length < 20 ||
+        texts.any((t) => t.length < 20) ||
         packages is! List<Object?> ||
         packages.isEmpty) {
       blocking.add('exception mal formée : $e');
