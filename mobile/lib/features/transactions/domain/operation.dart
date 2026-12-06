@@ -17,6 +17,8 @@ enum OperationErrorCode {
   hasActiveRefunds('HAS_ACTIVE_REFUNDS'),
   notCorrectable('NOT_CORRECTABLE'),
   notCancellable('NOT_CANCELLABLE'),
+  refundCategoryFollowsExpense('REFUND_CATEGORY_FOLLOWS_EXPENSE'),
+  notEditable('NOT_EDITABLE'),
   idempotencyConflict('IDEMPOTENCY_CONFLICT');
 
   const OperationErrorCode(this.code);
@@ -159,4 +161,22 @@ final class OperationDetail {
 
   Money? get remaining =>
       refundable == null || refunded == null ? null : refundable! - refunded!;
+}
+
+/// Trace d'une modification de métadonnée (catégorie ou note), sans effet
+/// comptable (ADR-079).
+final class MetadataChange {
+  const MetadataChange(
+    this.field,
+    this.oldValue,
+    this.newValue,
+    this.changedAt,
+  );
+
+  /// `CATEGORY` ou `NOTE`. Pour une catégorie, les valeurs sont des
+  /// identifiants (libellés résolus par l'interface).
+  final String field;
+  final String? oldValue;
+  final String? newValue;
+  final DateTime changedAt;
 }

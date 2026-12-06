@@ -227,4 +227,26 @@ void main() {
     await tapText(tester, 'Enregistrer');
     expect(find.textContaining('porte déjà ce nom'), findsOneWidget);
   });
+
+  testWidgets('modification de catégorie et de note, tracée', (tester) async {
+    await tester.runAsync(() async {
+      await h.operations.recordExpense(
+        ownerId: owner,
+        idempotencyKey: key(),
+        walletId: cash.id,
+        amount: Money(700, Currency.xaf),
+        occurredAt: past,
+        categoryId: cats['Alimentation']!.id,
+        note: 'Pain',
+      );
+    });
+    await open(tester);
+    await tapText(tester, 'Alimentation');
+    await tap(tester, find.byKey(const Key('edit-metadata')));
+    await tester.enterText(find.byKey(const Key('meta-note')), 'Pain et lait');
+    await tapText(tester, 'Enregistrer');
+    expect(find.textContaining('Pain et lait'), findsWidgets);
+    expect(find.text('Modifications (sans effet comptable)'), findsOneWidget);
+    expect(find.textContaining('Note : Pain → Pain et lait'), findsOneWidget);
+  });
 }

@@ -135,6 +135,44 @@ final class SqliteOperationsRepository implements OperationsRepository {
     ],
   );
 
+  @override
+  Future<void> updateMetadata({
+    required String transactionId,
+    required String? categoryId,
+    required CategoryKind? categoryKind,
+    required String? note,
+    required String? noteSearch,
+  }) => _db.customUpdate(
+    'UPDATE transaction_details SET category_id = ?, category_kind = ?, '
+    'note = ?, note_search = ? WHERE transaction_id = ?',
+    variables: [
+      Variable(categoryId),
+      Variable(categoryKind?.code),
+      Variable(note),
+      Variable(noteSearch),
+      Variable(transactionId),
+    ],
+  );
+
+  @override
+  Future<List<MetadataChange>> metadataChanges(String transactionId) async => [
+    for (final r
+        in await _db
+            .customSelect(
+              'SELECT field, old_value, new_value, changed_at '
+              'FROM transaction_metadata_changes WHERE transaction_id = ? '
+              'ORDER BY id',
+              variables: [Variable(transactionId)],
+            )
+            .get())
+      MetadataChange(
+        r.read<String>('field'),
+        r.read<String?>('old_value'),
+        r.read<String?>('new_value'),
+        _at(r.read<int>('changed_at')),
+      ),
+  ];
+
   // --- Historique (US-037, US-038) ------------------------------------------------
 
   static const _select =

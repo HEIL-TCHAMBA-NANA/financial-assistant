@@ -56,6 +56,7 @@ void main() {
         'transaction_civil_dates',
         'transaction_details',
         'transaction_kinds',
+        'transaction_metadata_changes',
         'transactions',
         'users',
         'wallet_status_events',

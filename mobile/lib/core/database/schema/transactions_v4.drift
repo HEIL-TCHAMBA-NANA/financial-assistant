@@ -62,6 +62,21 @@ CREATE TABLE transaction_details (
   FOREIGN KEY (corrects, owner_id) REFERENCES transactions (id, owner_id)
 ) STRICT AS TransactionDetailRow;
 
+-- Historique des modifications de métadonnées (ajout seulement).
+CREATE TABLE transaction_metadata_changes (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  owner_id TEXT NOT NULL,
+  transaction_id TEXT NOT NULL,
+  field TEXT NOT NULL CHECK (field IN ('CATEGORY', 'NOTE')),
+  old_value TEXT,
+  new_value TEXT,
+  changed_at INTEGER NOT NULL,
+  FOREIGN KEY (transaction_id, owner_id) REFERENCES transactions (id, owner_id)
+) STRICT AS TransactionMetadataChangeRow;
+
+CREATE INDEX idx_metadata_changes_tx
+  ON transaction_metadata_changes (transaction_id, id);
+
 CREATE INDEX idx_details_category ON transaction_details (category_id);
 CREATE INDEX idx_details_refund_of ON transaction_details (refund_of);
 CREATE INDEX idx_transactions_history
@@ -86,9 +101,47 @@ CREATE TRIGGER trg_civil_dates_no_delete BEFORE DELETE ON transaction_civil_date
 WHEN (SELECT status FROM transactions WHERE id = OLD.transaction_id) IS NOT 'DRAFT'
 BEGIN SELECT RAISE(ABORT, 'CIVIL_DATE_IMMUTABLE'); END;
 
--- Détails : écrits une fois, puis figés.
-CREATE TRIGGER trg_details_no_update BEFORE UPDATE ON transaction_details
+-- Détails : liens figés ; catégorie et note modifiables sans contre-passation
+-- (métadonnées, ADR-079), sur une opération active seulement. Chaque
+-- changement est tracé automatiquement (ancienne et nouvelle valeur, date).
+CREATE TRIGGER trg_details_update_check BEFORE UPDATE ON transaction_details
+WHEN NEW.transaction_id IS NOT OLD.transaction_id
+  OR NEW.owner_id IS NOT OLD.owner_id
+  OR NEW.refund_of IS NOT OLD.refund_of
+  OR NEW.corrects IS NOT OLD.corrects
+  OR (SELECT status FROM transactions WHERE id = OLD.transaction_id) <> 'POSTED'
+  OR (NEW.category_kind = 'INCOME' AND (SELECT kind FROM transactions
+      WHERE id = NEW.transaction_id) <> 'INCOME')
+  OR (NEW.category_kind = 'EXPENSE' AND (SELECT kind FROM transactions
+      WHERE id = NEW.transaction_id) NOT IN ('EXPENSE', 'EXPENSE_REFUND'))
 BEGIN SELECT RAISE(ABORT, 'DETAILS_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_details_audit_category AFTER UPDATE OF category_id
+  ON transaction_details
+WHEN NEW.category_id IS NOT OLD.category_id
+BEGIN
+  INSERT INTO transaction_metadata_changes
+    (owner_id, transaction_id, field, old_value, new_value, changed_at)
+  VALUES (NEW.owner_id, NEW.transaction_id, 'CATEGORY', OLD.category_id,
+          NEW.category_id, unixepoch() * 1000);
+END;
+
+CREATE TRIGGER trg_details_audit_note AFTER UPDATE OF note ON transaction_details
+WHEN NEW.note IS NOT OLD.note
+BEGIN
+  INSERT INTO transaction_metadata_changes
+    (owner_id, transaction_id, field, old_value, new_value, changed_at)
+  VALUES (NEW.owner_id, NEW.transaction_id, 'NOTE', OLD.note, NEW.note,
+          unixepoch() * 1000);
+END;
+
+CREATE TRIGGER trg_metadata_changes_no_update
+BEFORE UPDATE ON transaction_metadata_changes
+BEGIN SELECT RAISE(ABORT, 'METADATA_HISTORY_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_metadata_changes_no_delete
+BEFORE DELETE ON transaction_metadata_changes
+BEGIN SELECT RAISE(ABORT, 'METADATA_HISTORY_IMMUTABLE'); END;
 
 CREATE TRIGGER trg_details_no_delete BEFORE DELETE ON transaction_details
 BEGIN SELECT RAISE(ABORT, 'DETAILS_IMMUTABLE'); END;

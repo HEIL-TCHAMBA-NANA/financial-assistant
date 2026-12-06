@@ -63,6 +63,23 @@ final class _Failing implements OperationsRepository {
   }
 
   @override
+  Future<void> updateMetadata({
+    required String transactionId,
+    required String? categoryId,
+    required CategoryKind? categoryKind,
+    required String? note,
+    required String? noteSearch,
+  }) => inner.updateMetadata(
+    transactionId: transactionId,
+    categoryId: categoryId,
+    categoryKind: categoryKind,
+    note: note,
+    noteSearch: noteSearch,
+  );
+  @override
+  Future<List<MetadataChange>> metadataChanges(String id) =>
+      inner.metadataChanges(id);
+  @override
   Future<List<Category>> categories(String o) => inner.categories(o);
   @override
   Future<Category?> category(String o, String id) => inner.category(o, id);
@@ -629,6 +646,133 @@ void main() {
         throwsOp(OperationErrorCode.idempotencyConflict),
       );
     });
+  });
+
+  group('Modification des métadonnées (ADR-079)', () {
+    test(
+      'catégorie et note modifiées sans contre-passation, traçées',
+      () async {
+        final exp = await expense(1200, category: 'Transport', note: 'Taxi');
+        final tx = await sql.count('transactions');
+        await ops.updateMetadata(
+          ownerId: owner,
+          idempotencyKey: key(),
+          transactionId: exp,
+          categoryId: cats['Loisirs']!.id,
+          note: 'Taxi — sortie cinéma',
+        );
+        expect(await sql.count('transactions'), tx, reason: 'aucune écriture');
+        final d = (await ops.detail(owner, exp)).item;
+        expect(d.categoryLabel, 'Loisirs');
+        expect(d.note, 'Taxi — sortie cinéma');
+        final changes = {
+          for (final c in await ops.metadataChanges(exp)) c.field: c,
+        };
+        expect(changes.keys.toSet(), {'CATEGORY', 'NOTE'});
+        expect(changes['CATEGORY']!.oldValue, cats['Transport']!.id);
+        expect(changes['CATEGORY']!.newValue, cats['Loisirs']!.id);
+        expect(changes['NOTE']!.oldValue, 'Taxi');
+        expect(
+          (await ops.history(
+            owner,
+            filter: const HistoryFilter(text: 'cinema'),
+          )).items.single.transactionId,
+          exp,
+        );
+        await expectLater(
+          sql.exec('DELETE FROM transaction_metadata_changes'),
+          throwsSql('METADATA_HISTORY_IMMUTABLE'),
+        );
+      },
+    );
+
+    test(
+      'dépense remboursée : métadonnées modifiables, remboursements '
+      'alignés ; catégorie d\'un remboursement non modifiable seule',
+      () async {
+        final exp = await expense(3000, category: 'Santé');
+        final refund = await ops.recordRefund(
+          ownerId: owner,
+          idempotencyKey: key(),
+          expenseTransactionId: exp,
+          walletId: cash.id,
+          amount: m(1000),
+          occurredAt: day,
+        );
+        await ops.updateMetadata(
+          ownerId: owner,
+          idempotencyKey: key(),
+          transactionId: exp,
+          categoryId: cats['Hygiène']!.id,
+          note: null,
+        );
+        expect((await ops.detail(owner, refund)).item.categoryLabel, 'Hygiène');
+        expect(await ops.metadataChanges(refund), hasLength(1));
+        await expectLater(
+          ops.updateMetadata(
+            ownerId: owner,
+            idempotencyKey: key(),
+            transactionId: refund,
+            categoryId: cats['Santé']!.id,
+            note: null,
+          ),
+          throwsOp(OperationErrorCode.refundCategoryFollowsExpense),
+        );
+        // La note d'un remboursement reste modifiable.
+        await ops.updateMetadata(
+          ownerId: owner,
+          idempotencyKey: key(),
+          transactionId: refund,
+          categoryId: cats['Hygiène']!.id,
+          note: 'Remboursement partiel',
+        );
+        expect(
+          (await ops.detail(owner, refund)).item.note,
+          'Remboursement partiel',
+        );
+      },
+    );
+
+    test(
+      'opération annulée, mauvaise nature, catégorie archivée : refus',
+      () async {
+        final exp = await expense(500);
+        await expectLater(
+          ops.updateMetadata(
+            ownerId: owner,
+            idempotencyKey: key(),
+            transactionId: exp,
+            categoryId: cats['Salaire']!.id,
+            note: null,
+          ),
+          throwsOp(OperationErrorCode.categoryKindMismatch),
+        );
+        await ops.cancel(
+          ownerId: owner,
+          idempotencyKey: key(),
+          transactionId: exp,
+        );
+        await expectLater(
+          ops.updateMetadata(
+            ownerId: owner,
+            idempotencyKey: key(),
+            transactionId: exp,
+            categoryId: null,
+            note: 'x',
+          ),
+          throwsOp(OperationErrorCode.notEditable),
+        );
+        // Défense SQL : liens figés, opération annulée non modifiable.
+        await expectLater(
+          sql.exec(
+            "UPDATE transaction_details SET note = 'y', note_search = 'y' "
+            'WHERE transaction_id = ?',
+            [exp],
+          ),
+          throwsSql('DETAILS_IMMUTABLE'),
+        );
+      },
+    );
   });
 
   group('US-037 / US-038 Historique paginé et filtres', () {

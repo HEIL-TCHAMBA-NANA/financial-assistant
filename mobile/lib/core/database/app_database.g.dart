@@ -2609,6 +2609,478 @@ class TransactionDetailsCompanion
   }
 }
 
+class TransactionMetadataChanges extends Table
+    with TableInfo<TransactionMetadataChanges, TransactionMetadataChangeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  TransactionMetadataChanges(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta(
+    'transactionId',
+  );
+  late final GeneratedColumn<String> transactionId = GeneratedColumn<String>(
+    'transaction_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _fieldMeta = const VerificationMeta('field');
+  late final GeneratedColumn<String> field = GeneratedColumn<String>(
+    'field',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (field IN (\'CATEGORY\', \'NOTE\'))',
+  );
+  static const VerificationMeta _oldValueMeta = const VerificationMeta(
+    'oldValue',
+  );
+  late final GeneratedColumn<String> oldValue = GeneratedColumn<String>(
+    'old_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _newValueMeta = const VerificationMeta(
+    'newValue',
+  );
+  late final GeneratedColumn<String> newValue = GeneratedColumn<String>(
+    'new_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _changedAtMeta = const VerificationMeta(
+    'changedAt',
+  );
+  late final GeneratedColumn<int> changedAt = GeneratedColumn<int>(
+    'changed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    transactionId,
+    field,
+    oldValue,
+    newValue,
+    changedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'transaction_metadata_changes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TransactionMetadataChangeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(
+          data['transaction_id']!,
+          _transactionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_transactionIdMeta);
+    }
+    if (data.containsKey('field')) {
+      context.handle(
+        _fieldMeta,
+        field.isAcceptableOrUnknown(data['field']!, _fieldMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fieldMeta);
+    }
+    if (data.containsKey('old_value')) {
+      context.handle(
+        _oldValueMeta,
+        oldValue.isAcceptableOrUnknown(data['old_value']!, _oldValueMeta),
+      );
+    }
+    if (data.containsKey('new_value')) {
+      context.handle(
+        _newValueMeta,
+        newValue.isAcceptableOrUnknown(data['new_value']!, _newValueMeta),
+      );
+    }
+    if (data.containsKey('changed_at')) {
+      context.handle(
+        _changedAtMeta,
+        changedAt.isAcceptableOrUnknown(data['changed_at']!, _changedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_changedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TransactionMetadataChangeRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TransactionMetadataChangeRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}transaction_id'],
+      )!,
+      field: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}field'],
+      )!,
+      oldValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}old_value'],
+      ),
+      newValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}new_value'],
+      ),
+      changedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}changed_at'],
+      )!,
+    );
+  }
+
+  @override
+  TransactionMetadataChanges createAlias(String alias) {
+    return TransactionMetadataChanges(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'FOREIGN KEY(transaction_id, owner_id)REFERENCES transactions(id, owner_id)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class TransactionMetadataChangeRow extends DataClass
+    implements Insertable<TransactionMetadataChangeRow> {
+  final int id;
+  final String ownerId;
+  final String transactionId;
+  final String field;
+  final String? oldValue;
+  final String? newValue;
+  final int changedAt;
+  const TransactionMetadataChangeRow({
+    required this.id,
+    required this.ownerId,
+    required this.transactionId,
+    required this.field,
+    this.oldValue,
+    this.newValue,
+    required this.changedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['transaction_id'] = Variable<String>(transactionId);
+    map['field'] = Variable<String>(field);
+    if (!nullToAbsent || oldValue != null) {
+      map['old_value'] = Variable<String>(oldValue);
+    }
+    if (!nullToAbsent || newValue != null) {
+      map['new_value'] = Variable<String>(newValue);
+    }
+    map['changed_at'] = Variable<int>(changedAt);
+    return map;
+  }
+
+  TransactionMetadataChangesCompanion toCompanion(bool nullToAbsent) {
+    return TransactionMetadataChangesCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      transactionId: Value(transactionId),
+      field: Value(field),
+      oldValue: oldValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oldValue),
+      newValue: newValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(newValue),
+      changedAt: Value(changedAt),
+    );
+  }
+
+  factory TransactionMetadataChangeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TransactionMetadataChangeRow(
+      id: serializer.fromJson<int>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      transactionId: serializer.fromJson<String>(json['transaction_id']),
+      field: serializer.fromJson<String>(json['field']),
+      oldValue: serializer.fromJson<String?>(json['old_value']),
+      newValue: serializer.fromJson<String?>(json['new_value']),
+      changedAt: serializer.fromJson<int>(json['changed_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'transaction_id': serializer.toJson<String>(transactionId),
+      'field': serializer.toJson<String>(field),
+      'old_value': serializer.toJson<String?>(oldValue),
+      'new_value': serializer.toJson<String?>(newValue),
+      'changed_at': serializer.toJson<int>(changedAt),
+    };
+  }
+
+  TransactionMetadataChangeRow copyWith({
+    int? id,
+    String? ownerId,
+    String? transactionId,
+    String? field,
+    Value<String?> oldValue = const Value.absent(),
+    Value<String?> newValue = const Value.absent(),
+    int? changedAt,
+  }) => TransactionMetadataChangeRow(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    transactionId: transactionId ?? this.transactionId,
+    field: field ?? this.field,
+    oldValue: oldValue.present ? oldValue.value : this.oldValue,
+    newValue: newValue.present ? newValue.value : this.newValue,
+    changedAt: changedAt ?? this.changedAt,
+  );
+  TransactionMetadataChangeRow copyWithCompanion(
+    TransactionMetadataChangesCompanion data,
+  ) {
+    return TransactionMetadataChangeRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      field: data.field.present ? data.field.value : this.field,
+      oldValue: data.oldValue.present ? data.oldValue.value : this.oldValue,
+      newValue: data.newValue.present ? data.newValue.value : this.newValue,
+      changedAt: data.changedAt.present ? data.changedAt.value : this.changedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TransactionMetadataChangeRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('field: $field, ')
+          ..write('oldValue: $oldValue, ')
+          ..write('newValue: $newValue, ')
+          ..write('changedAt: $changedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    transactionId,
+    field,
+    oldValue,
+    newValue,
+    changedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TransactionMetadataChangeRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.transactionId == this.transactionId &&
+          other.field == this.field &&
+          other.oldValue == this.oldValue &&
+          other.newValue == this.newValue &&
+          other.changedAt == this.changedAt);
+}
+
+class TransactionMetadataChangesCompanion
+    extends UpdateCompanion<TransactionMetadataChangeRow> {
+  final Value<int> id;
+  final Value<String> ownerId;
+  final Value<String> transactionId;
+  final Value<String> field;
+  final Value<String?> oldValue;
+  final Value<String?> newValue;
+  final Value<int> changedAt;
+  const TransactionMetadataChangesCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.field = const Value.absent(),
+    this.oldValue = const Value.absent(),
+    this.newValue = const Value.absent(),
+    this.changedAt = const Value.absent(),
+  });
+  TransactionMetadataChangesCompanion.insert({
+    this.id = const Value.absent(),
+    required String ownerId,
+    required String transactionId,
+    required String field,
+    this.oldValue = const Value.absent(),
+    this.newValue = const Value.absent(),
+    required int changedAt,
+  }) : ownerId = Value(ownerId),
+       transactionId = Value(transactionId),
+       field = Value(field),
+       changedAt = Value(changedAt);
+  static Insertable<TransactionMetadataChangeRow> custom({
+    Expression<int>? id,
+    Expression<String>? ownerId,
+    Expression<String>? transactionId,
+    Expression<String>? field,
+    Expression<String>? oldValue,
+    Expression<String>? newValue,
+    Expression<int>? changedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (field != null) 'field': field,
+      if (oldValue != null) 'old_value': oldValue,
+      if (newValue != null) 'new_value': newValue,
+      if (changedAt != null) 'changed_at': changedAt,
+    });
+  }
+
+  TransactionMetadataChangesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? ownerId,
+    Value<String>? transactionId,
+    Value<String>? field,
+    Value<String?>? oldValue,
+    Value<String?>? newValue,
+    Value<int>? changedAt,
+  }) {
+    return TransactionMetadataChangesCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      transactionId: transactionId ?? this.transactionId,
+      field: field ?? this.field,
+      oldValue: oldValue ?? this.oldValue,
+      newValue: newValue ?? this.newValue,
+      changedAt: changedAt ?? this.changedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<String>(transactionId.value);
+    }
+    if (field.present) {
+      map['field'] = Variable<String>(field.value);
+    }
+    if (oldValue.present) {
+      map['old_value'] = Variable<String>(oldValue.value);
+    }
+    if (newValue.present) {
+      map['new_value'] = Variable<String>(newValue.value);
+    }
+    if (changedAt.present) {
+      map['changed_at'] = Variable<int>(changedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TransactionMetadataChangesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('field: $field, ')
+          ..write('oldValue: $oldValue, ')
+          ..write('newValue: $newValue, ')
+          ..write('changedAt: $changedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class JournalEntries extends Table
     with TableInfo<JournalEntries, JournalEntryRow> {
   @override
@@ -6978,6 +7450,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'CREATE INDEX idx_civil_dates_owner ON transaction_civil_dates (owner_id, occurred_on)',
   );
   late final TransactionDetails transactionDetails = TransactionDetails(this);
+  late final TransactionMetadataChanges transactionMetadataChanges =
+      TransactionMetadataChanges(this);
+  late final Index idxMetadataChangesTx = Index(
+    'idx_metadata_changes_tx',
+    'CREATE INDEX idx_metadata_changes_tx ON transaction_metadata_changes (transaction_id, id)',
+  );
   late final Index idxDetailsCategory = Index(
     'idx_details_category',
     'CREATE INDEX idx_details_category ON transaction_details (category_id)',
@@ -7006,9 +7484,25 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'CREATE TRIGGER trg_civil_dates_no_delete BEFORE DELETE ON transaction_civil_dates WHEN (SELECT status FROM transactions WHERE id = OLD.transaction_id) IS NOT \'DRAFT\' BEGIN SELECT RAISE (ABORT, \'CIVIL_DATE_IMMUTABLE\');END',
     'trg_civil_dates_no_delete',
   );
-  late final Trigger trgDetailsNoUpdate = Trigger(
-    'CREATE TRIGGER trg_details_no_update BEFORE UPDATE ON transaction_details BEGIN SELECT RAISE (ABORT, \'DETAILS_IMMUTABLE\');END',
-    'trg_details_no_update',
+  late final Trigger trgDetailsUpdateCheck = Trigger(
+    'CREATE TRIGGER trg_details_update_check BEFORE UPDATE ON transaction_details WHEN NEW.transaction_id IS NOT OLD.transaction_id OR NEW.owner_id IS NOT OLD.owner_id OR NEW.refund_of IS NOT OLD.refund_of OR NEW.corrects IS NOT OLD.corrects OR (SELECT status FROM transactions WHERE id = OLD.transaction_id) <> \'POSTED\' OR(NEW.category_kind = \'INCOME\' AND (SELECT kind FROM transactions WHERE id = NEW.transaction_id) <> \'INCOME\')OR(NEW.category_kind = \'EXPENSE\' AND (SELECT kind FROM transactions WHERE id = NEW.transaction_id) NOT IN (\'EXPENSE\', \'EXPENSE_REFUND\'))BEGIN SELECT RAISE (ABORT, \'DETAILS_IMMUTABLE\');END',
+    'trg_details_update_check',
+  );
+  late final Trigger trgDetailsAuditCategory = Trigger(
+    'CREATE TRIGGER trg_details_audit_category AFTER UPDATE OF category_id ON transaction_details WHEN NEW.category_id IS NOT OLD.category_id BEGIN INSERT INTO transaction_metadata_changes (owner_id, transaction_id, field, old_value, new_value, changed_at) VALUES (NEW.owner_id, NEW.transaction_id, \'CATEGORY\', OLD.category_id, NEW.category_id, unixepoch() * 1000);END',
+    'trg_details_audit_category',
+  );
+  late final Trigger trgDetailsAuditNote = Trigger(
+    'CREATE TRIGGER trg_details_audit_note AFTER UPDATE OF note ON transaction_details WHEN NEW.note IS NOT OLD.note BEGIN INSERT INTO transaction_metadata_changes (owner_id, transaction_id, field, old_value, new_value, changed_at) VALUES (NEW.owner_id, NEW.transaction_id, \'NOTE\', OLD.note, NEW.note, unixepoch() * 1000);END',
+    'trg_details_audit_note',
+  );
+  late final Trigger trgMetadataChangesNoUpdate = Trigger(
+    'CREATE TRIGGER trg_metadata_changes_no_update BEFORE UPDATE ON transaction_metadata_changes BEGIN SELECT RAISE (ABORT, \'METADATA_HISTORY_IMMUTABLE\');END',
+    'trg_metadata_changes_no_update',
+  );
+  late final Trigger trgMetadataChangesNoDelete = Trigger(
+    'CREATE TRIGGER trg_metadata_changes_no_delete BEFORE DELETE ON transaction_metadata_changes BEGIN SELECT RAISE (ABORT, \'METADATA_HISTORY_IMMUTABLE\');END',
+    'trg_metadata_changes_no_delete',
   );
   late final Trigger trgDetailsNoDelete = Trigger(
     'CREATE TRIGGER trg_details_no_delete BEFORE DELETE ON transaction_details BEGIN SELECT RAISE (ABORT, \'DETAILS_IMMUTABLE\');END',
@@ -7224,6 +7718,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     transactionCivilDates,
     idxCivilDatesOwner,
     transactionDetails,
+    transactionMetadataChanges,
+    idxMetadataChangesTx,
     idxDetailsCategory,
     idxDetailsRefundOf,
     idxTransactionsHistory,
@@ -7231,7 +7727,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     trgCategoriesNoDelete,
     trgCivilDatesNoUpdate,
     trgCivilDatesNoDelete,
-    trgDetailsNoUpdate,
+    trgDetailsUpdateCheck,
+    trgDetailsAuditCategory,
+    trgDetailsAuditNote,
+    trgMetadataChangesNoUpdate,
+    trgMetadataChangesNoDelete,
     trgDetailsNoDelete,
     journalEntries,
     accountFunctions,
@@ -7324,6 +7824,38 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       on: TableUpdateQuery.onTableName(
         'transaction_details',
         limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transaction_details',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [
+        TableUpdate('transaction_metadata_changes', kind: UpdateKind.insert),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transaction_details',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [
+        TableUpdate('transaction_metadata_changes', kind: UpdateKind.insert),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transaction_metadata_changes',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transaction_metadata_changes',
+        limitUpdateKind: UpdateKind.delete,
       ),
       result: [],
     ),
@@ -9849,6 +10381,268 @@ typedef $TransactionDetailsProcessedTableManager =
         BaseReferences<_$AppDatabase, TransactionDetails, TransactionDetailRow>,
       ),
       TransactionDetailRow,
+      PrefetchHooks Function()
+    >;
+typedef $TransactionMetadataChangesCreateCompanionBuilder =
+    TransactionMetadataChangesCompanion Function({
+      Value<int> id,
+      required String ownerId,
+      required String transactionId,
+      required String field,
+      Value<String?> oldValue,
+      Value<String?> newValue,
+      required int changedAt,
+    });
+typedef $TransactionMetadataChangesUpdateCompanionBuilder =
+    TransactionMetadataChangesCompanion Function({
+      Value<int> id,
+      Value<String> ownerId,
+      Value<String> transactionId,
+      Value<String> field,
+      Value<String?> oldValue,
+      Value<String?> newValue,
+      Value<int> changedAt,
+    });
+
+class $TransactionMetadataChangesFilterComposer
+    extends Composer<_$AppDatabase, TransactionMetadataChanges> {
+  $TransactionMetadataChangesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get transactionId => $composableBuilder(
+    column: $table.transactionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get field => $composableBuilder(
+    column: $table.field,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get oldValue => $composableBuilder(
+    column: $table.oldValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get newValue => $composableBuilder(
+    column: $table.newValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $TransactionMetadataChangesOrderingComposer
+    extends Composer<_$AppDatabase, TransactionMetadataChanges> {
+  $TransactionMetadataChangesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get transactionId => $composableBuilder(
+    column: $table.transactionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get field => $composableBuilder(
+    column: $table.field,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get oldValue => $composableBuilder(
+    column: $table.oldValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get newValue => $composableBuilder(
+    column: $table.newValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $TransactionMetadataChangesAnnotationComposer
+    extends Composer<_$AppDatabase, TransactionMetadataChanges> {
+  $TransactionMetadataChangesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get transactionId => $composableBuilder(
+    column: $table.transactionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get field =>
+      $composableBuilder(column: $table.field, builder: (column) => column);
+
+  GeneratedColumn<String> get oldValue =>
+      $composableBuilder(column: $table.oldValue, builder: (column) => column);
+
+  GeneratedColumn<String> get newValue =>
+      $composableBuilder(column: $table.newValue, builder: (column) => column);
+
+  GeneratedColumn<int> get changedAt =>
+      $composableBuilder(column: $table.changedAt, builder: (column) => column);
+}
+
+class $TransactionMetadataChangesTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          TransactionMetadataChanges,
+          TransactionMetadataChangeRow,
+          $TransactionMetadataChangesFilterComposer,
+          $TransactionMetadataChangesOrderingComposer,
+          $TransactionMetadataChangesAnnotationComposer,
+          $TransactionMetadataChangesCreateCompanionBuilder,
+          $TransactionMetadataChangesUpdateCompanionBuilder,
+          (
+            TransactionMetadataChangeRow,
+            BaseReferences<
+              _$AppDatabase,
+              TransactionMetadataChanges,
+              TransactionMetadataChangeRow
+            >,
+          ),
+          TransactionMetadataChangeRow,
+          PrefetchHooks Function()
+        > {
+  $TransactionMetadataChangesTableManager(
+    _$AppDatabase db,
+    TransactionMetadataChanges table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $TransactionMetadataChangesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $TransactionMetadataChangesOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $TransactionMetadataChangesAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> transactionId = const Value.absent(),
+                Value<String> field = const Value.absent(),
+                Value<String?> oldValue = const Value.absent(),
+                Value<String?> newValue = const Value.absent(),
+                Value<int> changedAt = const Value.absent(),
+              }) => TransactionMetadataChangesCompanion(
+                id: id,
+                ownerId: ownerId,
+                transactionId: transactionId,
+                field: field,
+                oldValue: oldValue,
+                newValue: newValue,
+                changedAt: changedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String ownerId,
+                required String transactionId,
+                required String field,
+                Value<String?> oldValue = const Value.absent(),
+                Value<String?> newValue = const Value.absent(),
+                required int changedAt,
+              }) => TransactionMetadataChangesCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                transactionId: transactionId,
+                field: field,
+                oldValue: oldValue,
+                newValue: newValue,
+                changedAt: changedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    TransactionMetadataChanges,
+                    TransactionMetadataChangeRow
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    TransactionMetadataChanges,
+                    TransactionMetadataChangeRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $TransactionMetadataChangesProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      TransactionMetadataChanges,
+      TransactionMetadataChangeRow,
+      $TransactionMetadataChangesFilterComposer,
+      $TransactionMetadataChangesOrderingComposer,
+      $TransactionMetadataChangesAnnotationComposer,
+      $TransactionMetadataChangesCreateCompanionBuilder,
+      $TransactionMetadataChangesUpdateCompanionBuilder,
+      (
+        TransactionMetadataChangeRow,
+        BaseReferences<
+          _$AppDatabase,
+          TransactionMetadataChanges,
+          TransactionMetadataChangeRow
+        >,
+      ),
+      TransactionMetadataChangeRow,
       PrefetchHooks Function()
     >;
 typedef $JournalEntriesCreateCompanionBuilder =
@@ -12424,6 +13218,11 @@ class $AppDatabaseManager {
       $TransactionCivilDatesTableManager(_db, _db.transactionCivilDates);
   $TransactionDetailsTableManager get transactionDetails =>
       $TransactionDetailsTableManager(_db, _db.transactionDetails);
+  $TransactionMetadataChangesTableManager get transactionMetadataChanges =>
+      $TransactionMetadataChangesTableManager(
+        _db,
+        _db.transactionMetadataChanges,
+      );
   $JournalEntriesTableManager get journalEntries =>
       $JournalEntriesTableManager(_db, _db.journalEntries);
   $AccountFunctionsTableManager get accountFunctions =>

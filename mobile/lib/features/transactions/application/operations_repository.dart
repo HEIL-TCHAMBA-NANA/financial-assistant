@@ -34,6 +34,17 @@ abstract interface class OperationsRepository implements ReceiptStore {
     String? corrects,
   });
 
+  /// Modifie catégorie et note (la trace est écrite par trigger).
+  Future<void> updateMetadata({
+    required String transactionId,
+    required String? categoryId,
+    required CategoryKind? categoryKind,
+    required String? note,
+    required String? noteSearch,
+  });
+
+  Future<List<MetadataChange>> metadataChanges(String transactionId);
+
   /// Page d'historique (ordre et curseur déterministes).
   Future<HistoryPage> history(
     String ownerId,

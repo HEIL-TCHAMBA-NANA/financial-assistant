@@ -393,6 +393,94 @@ final class OperationsService {
     },
   );
 
+  // --- Métadonnées (ADR-079, précision du 6 décembre 2026) ------------------
+
+  /// Modifie la catégorie et la note d'une opération active, **sans**
+  /// contre-passation : ce ne sont pas des faits comptables. Chaque
+  /// changement est tracé (ancienne valeur, nouvelle valeur, date). Un
+  /// montant, une date ou un portefeuille se corrigent par [correct].
+  ///
+  /// Un remboursement suit toujours la catégorie de sa dépense : changer la
+  /// catégorie d'une dépense met à jour celle de ses remboursements actifs,
+  /// dans la même transaction.
+  Future<void> updateMetadata({
+    required String ownerId,
+    required String idempotencyKey,
+    required String transactionId,
+    required String? categoryId,
+    required String? note,
+  }) async {
+    _checkNote(note);
+    await _idempotent(
+      ownerId,
+      idempotencyKey,
+      {
+        'command': 'update_operation_metadata',
+        'version': '1',
+        'owner_id': ownerId,
+        'transaction_id': transactionId,
+        'category_id': categoryId ?? '',
+        'note': CanonicalText(note ?? ''),
+      },
+      () async {
+        final item = await _repo.item(ownerId, transactionId);
+        if (item == null ||
+            item.isCancelled ||
+            !const {
+              TransactionKind.income,
+              TransactionKind.expense,
+              TransactionKind.expenseRefund,
+            }.contains(item.kind)) {
+          throw const OperationException(OperationErrorCode.notEditable);
+        }
+        final kind = OperationKind.values.firstWhere(
+          (k) => k.transactionKind == item.kind,
+        );
+        if (kind == OperationKind.expenseRefund &&
+            categoryId != item.categoryId) {
+          throw const OperationException(
+            OperationErrorCode.refundCategoryFollowsExpense,
+          );
+        }
+        if (categoryId != null && categoryId != item.categoryId) {
+          final c = await _category(ownerId, categoryId);
+          if (c.kind != _categoryKindFor(kind)) {
+            throw const OperationException(
+              OperationErrorCode.categoryKindMismatch,
+            );
+          }
+          if (c.archived) {
+            throw const OperationException(OperationErrorCode.categoryArchived);
+          }
+        }
+        final categoryKind = categoryId == null ? null : _categoryKindFor(kind);
+        await _repo.updateMetadata(
+          transactionId: transactionId,
+          categoryId: categoryId,
+          categoryKind: categoryKind,
+          note: note,
+          noteSearch: note == null ? null : searchKey(note),
+        );
+        if (kind == OperationKind.expense && categoryId != item.categoryId) {
+          for (final r in await _repo.refundsOf(ownerId, transactionId)) {
+            if (r.isCancelled) continue;
+            await _repo.updateMetadata(
+              transactionId: r.transactionId,
+              categoryId: categoryId,
+              categoryKind: categoryKind,
+              note: r.note,
+              noteSearch: r.note == null ? null : searchKey(r.note!),
+            );
+          }
+        }
+        return transactionId;
+      },
+    );
+  }
+
+  Future<List<MetadataChange>> metadataChanges(String transactionId) =>
+      _repo.metadataChanges(transactionId);
+
   // --- Consultation (US-037, US-038) ------------------------------------------
 
   Future<HistoryPage> history(

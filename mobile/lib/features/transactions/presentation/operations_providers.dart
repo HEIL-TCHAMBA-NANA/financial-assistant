@@ -44,3 +44,9 @@ final operationDetailProvider = FutureProvider.family<OperationDetail, String>((
 /// Après une commande : toutes les vues (de tous les modules) se rechargent.
 void refreshAll(WidgetRef ref) =>
     ref.read(dataRevisionProvider.notifier).bump();
+
+final metadataChangesProvider =
+    FutureProvider.family<List<MetadataChange>, String>((ref, id) {
+      ref.watch(dataRevisionProvider);
+      return ref.watch(operationsServiceProvider).metadataChanges(id);
+    });

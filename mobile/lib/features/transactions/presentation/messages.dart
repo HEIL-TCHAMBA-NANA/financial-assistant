@@ -31,6 +31,11 @@ String operationErrorMessage(Object error) => switch (error) {
       'Seuls un revenu, une dépense ou un remboursement actifs se corrigent.',
     OperationErrorCode.notCancellable =>
       'Cette opération ne peut pas être annulée.',
+    OperationErrorCode.refundCategoryFollowsExpense =>
+      'La catégorie d\'un remboursement suit celle de la dépense : '
+          'modifiez la dépense d\'origine.',
+    OperationErrorCode.notEditable =>
+      'Seule une opération active (revenu, dépense, remboursement) se modifie.',
     OperationErrorCode.idempotencyConflict =>
       'Cette demande a déjà servi à une autre opération. Recommencez.',
   },

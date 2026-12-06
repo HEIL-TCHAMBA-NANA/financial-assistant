@@ -13,6 +13,9 @@ CREATE INDEX idx_details_refund_of ON transaction_details (refund_of);
 -- index idx_instruments_wallet
 CREATE INDEX idx_instruments_wallet ON access_instruments (wallet_id, status);
 
+-- index idx_metadata_changes_tx
+CREATE INDEX idx_metadata_changes_tx ON transaction_metadata_changes (transaction_id, id);
+
 -- index idx_postings_account
 CREATE INDEX idx_postings_account ON postings (account_id, entry_id);
 
@@ -73,6 +76,9 @@ CREATE TABLE "transaction_details" ("transaction_id" TEXT NOT NULL PRIMARY KEY, 
 -- table transaction_kinds
 CREATE TABLE "transaction_kinds" ("code" TEXT NOT NULL PRIMARY KEY, "requires_entry" INTEGER NOT NULL CHECK (requires_entry IN (0, 1))) STRICT;
 
+-- table transaction_metadata_changes
+CREATE TABLE "transaction_metadata_changes" ("id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, "owner_id" TEXT NOT NULL, "transaction_id" TEXT NOT NULL, "field" TEXT NOT NULL CHECK (field IN ('CATEGORY', 'NOTE')), "old_value" TEXT, "new_value" TEXT, "changed_at" INTEGER NOT NULL, FOREIGN KEY(transaction_id, owner_id)REFERENCES transactions(id, owner_id)) STRICT;
+
 -- table transactions
 CREATE TABLE "transactions" ("id" TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36), "owner_id" TEXT NOT NULL REFERENCES users(id), "kind" TEXT NOT NULL REFERENCES transaction_kinds(code), "status" TEXT NOT NULL CHECK (status IN ('DRAFT', 'PENDING_CONFIRMATION', 'POSTED', 'REJECTED', 'CANCELLED', 'REVERSED')), "idempotency_key" TEXT NOT NULL CHECK (length(idempotency_key) BETWEEN 8 AND 128), "payload_hash" TEXT NOT NULL CHECK (length(payload_hash) = 64 AND payload_hash NOT GLOB '*[^0-9a-f]*'), "occurred_at" INTEGER NOT NULL, "recorded_at" INTEGER NOT NULL, "posted_at" INTEGER, "reversed_at" INTEGER, "reversal_of" TEXT, UNIQUE(owner_id, idempotency_key), UNIQUE(id, owner_id), UNIQUE(reversal_of), FOREIGN KEY(reversal_of, owner_id)REFERENCES transactions(id, owner_id), CHECK((kind = 'REVERSAL')=(reversal_of IS NOT NULL)), CHECK(reversal_of IS NULL OR reversal_of <> id), CHECK((status IN ('POSTED', 'REVERSED'))=(posted_at IS NOT NULL)), CHECK((status = 'REVERSED')=(reversed_at IS NOT NULL))) STRICT;
 
@@ -115,14 +121,20 @@ CREATE TRIGGER trg_civil_dates_no_delete BEFORE DELETE ON transaction_civil_date
 -- trigger trg_civil_dates_no_update
 CREATE TRIGGER trg_civil_dates_no_update BEFORE UPDATE ON transaction_civil_dates BEGIN SELECT RAISE (ABORT, 'CIVIL_DATE_IMMUTABLE');END;
 
+-- trigger trg_details_audit_category
+CREATE TRIGGER trg_details_audit_category AFTER UPDATE OF category_id ON transaction_details WHEN NEW.category_id IS NOT OLD.category_id BEGIN INSERT INTO transaction_metadata_changes (owner_id, transaction_id, field, old_value, new_value, changed_at) VALUES (NEW.owner_id, NEW.transaction_id, 'CATEGORY', OLD.category_id, NEW.category_id, unixepoch() * 1000);END;
+
+-- trigger trg_details_audit_note
+CREATE TRIGGER trg_details_audit_note AFTER UPDATE OF note ON transaction_details WHEN NEW.note IS NOT OLD.note BEGIN INSERT INTO transaction_metadata_changes (owner_id, transaction_id, field, old_value, new_value, changed_at) VALUES (NEW.owner_id, NEW.transaction_id, 'NOTE', OLD.note, NEW.note, unixepoch() * 1000);END;
+
 -- trigger trg_details_insert_check
 CREATE TRIGGER trg_details_insert_check BEFORE INSERT ON transaction_details BEGIN SELECT RAISE (ABORT, 'DETAILS_INVALID') WHERE (SELECT status FROM transactions WHERE id = NEW.transaction_id) NOT IN ('POSTED') OR(NEW.category_kind = 'INCOME' AND (SELECT kind FROM transactions WHERE id = NEW.transaction_id) <> 'INCOME')OR(NEW.category_kind = 'EXPENSE' AND (SELECT kind FROM transactions WHERE id = NEW.transaction_id) NOT IN ('EXPENSE', 'EXPENSE_REFUND'))OR((NEW.refund_of IS NOT NULL)<>((SELECT kind FROM transactions WHERE id = NEW.transaction_id) = 'EXPENSE_REFUND'));SELECT RAISE (ABORT, 'REFUND_TARGET_INVALID') WHERE NEW.refund_of IS NOT NULL AND NOT EXISTS (SELECT 1 FROM transactions AS t WHERE t.id = NEW.refund_of AND t.kind = 'EXPENSE' AND t.status = 'POSTED');SELECT RAISE (ABORT, 'REFUND_EXCEEDS_REMAINING') WHERE NEW.refund_of IS NOT NULL AND((SELECT coalesce(sum(p.amount_minor), 0) FROM postings AS p JOIN journal_entries AS e ON e.id = p.entry_id JOIN transactions AS t ON t.id = e.transaction_id JOIN accounts AS a ON a.id = p.account_id WHERE a.function = 'GENERAL_EXPENSE' AND p.side = 'CREDIT' AND t.status = 'POSTED' AND t.kind = 'EXPENSE_REFUND' AND(t.id = NEW.transaction_id OR t.id IN (SELECT d.transaction_id FROM transaction_details AS d WHERE d.refund_of = NEW.refund_of))) > (SELECT coalesce(sum(p.amount_minor), 0) FROM postings AS p JOIN journal_entries AS e ON e.id = p.entry_id JOIN accounts AS a ON a.id = p.account_id WHERE e.transaction_id = NEW.refund_of AND a.function = 'GENERAL_EXPENSE' AND p.side = 'DEBIT'));END;
 
 -- trigger trg_details_no_delete
 CREATE TRIGGER trg_details_no_delete BEFORE DELETE ON transaction_details BEGIN SELECT RAISE (ABORT, 'DETAILS_IMMUTABLE');END;
 
--- trigger trg_details_no_update
-CREATE TRIGGER trg_details_no_update BEFORE UPDATE ON transaction_details BEGIN SELECT RAISE (ABORT, 'DETAILS_IMMUTABLE');END;
+-- trigger trg_details_update_check
+CREATE TRIGGER trg_details_update_check BEFORE UPDATE ON transaction_details WHEN NEW.transaction_id IS NOT OLD.transaction_id OR NEW.owner_id IS NOT OLD.owner_id OR NEW.refund_of IS NOT OLD.refund_of OR NEW.corrects IS NOT OLD.corrects OR (SELECT status FROM transactions WHERE id = OLD.transaction_id) <> 'POSTED' OR(NEW.category_kind = 'INCOME' AND (SELECT kind FROM transactions WHERE id = NEW.transaction_id) <> 'INCOME')OR(NEW.category_kind = 'EXPENSE' AND (SELECT kind FROM transactions WHERE id = NEW.transaction_id) NOT IN ('EXPENSE', 'EXPENSE_REFUND'))BEGIN SELECT RAISE (ABORT, 'DETAILS_IMMUTABLE');END;
 
 -- trigger trg_entries_delete_draft_only
 CREATE TRIGGER trg_entries_delete_draft_only BEFORE DELETE ON journal_entries WHEN (SELECT status FROM transactions WHERE id = OLD.transaction_id) IS NOT 'DRAFT' BEGIN SELECT RAISE (ABORT, 'TRANSACTION_NOT_DRAFT');END;
@@ -141,6 +153,12 @@ CREATE TRIGGER trg_instruments_no_delete BEFORE DELETE ON access_instruments BEG
 
 -- trigger trg_instruments_update
 CREATE TRIGGER trg_instruments_update BEFORE UPDATE ON access_instruments WHEN NEW.id IS NOT OLD.id OR NEW.owner_id IS NOT OLD.owner_id OR NEW.wallet_id IS NOT OLD.wallet_id OR NEW.kind IS NOT OLD.kind OR NEW.label IS NOT OLD.label OR NEW.created_at IS NOT OLD.created_at OR NOT(OLD.status = 'ACTIVE' AND NEW.status = 'DEACTIVATED')BEGIN SELECT RAISE (ABORT, 'INSTRUMENT_IMMUTABLE');END;
+
+-- trigger trg_metadata_changes_no_delete
+CREATE TRIGGER trg_metadata_changes_no_delete BEFORE DELETE ON transaction_metadata_changes BEGIN SELECT RAISE (ABORT, 'METADATA_HISTORY_IMMUTABLE');END;
+
+-- trigger trg_metadata_changes_no_update
+CREATE TRIGGER trg_metadata_changes_no_update BEFORE UPDATE ON transaction_metadata_changes BEGIN SELECT RAISE (ABORT, 'METADATA_HISTORY_IMMUTABLE');END;
 
 -- trigger trg_postings_account_active
 CREATE TRIGGER trg_postings_account_active BEFORE INSERT ON postings WHEN (SELECT archived_at FROM accounts WHERE id = NEW.account_id) IS NOT NULL BEGIN SELECT RAISE (ABORT, 'ACCOUNT_ARCHIVED');END;
