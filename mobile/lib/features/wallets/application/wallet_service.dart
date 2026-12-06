@@ -1,4 +1,5 @@
 import 'package:financial_assistant/core/database/unit_of_work.dart';
+import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/core/ids/id_generator.dart';
 import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/features/accounting/domain/account.dart';
@@ -20,7 +21,7 @@ import 'package:financial_assistant/features/wallets/domain/wallet_lookup.dart';
 /// contre-passations. Chaque commande s'exécute dans une unité de travail :
 /// les écritures du registre et les données du module sont validées
 /// ensemble ou pas du tout.
-final class WalletService implements WalletLookup {
+final class WalletService implements WalletLookup, OwnerSession {
   WalletService({
     required this._ledger,
     required WalletRepository repository,
@@ -43,6 +44,7 @@ final class WalletService implements WalletLookup {
 
   /// Propriétaire local et comptes génériques XAF, créés à la première
   /// ouverture ; idempotent.
+  @override
   Future<String> bootstrap() => _uow.run(() async {
     final owner = await _ledger.findSoleOwner() ?? await _ledger.createOwner();
     await _ledger.ensureGenericAccounts(owner, currency);
@@ -635,6 +637,12 @@ final class WalletService implements WalletLookup {
   @override
   Future<Wallet> wallet(String ownerId, String walletId) =>
       _wallet(ownerId, walletId);
+
+  @override
+  Future<List<Wallet>> activeWallets(String ownerId) async => [
+    for (final w in await _repo.wallets(ownerId))
+      if (!w.archived) w,
+  ];
 
   @override
   Future<Wallet?> walletOfAccount(String ownerId, String accountId) =>

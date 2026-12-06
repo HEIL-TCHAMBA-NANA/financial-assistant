@@ -12,8 +12,6 @@ import 'package:financial_assistant/features/transactions/domain/operation.dart'
 import 'package:financial_assistant/features/transactions/presentation/labels.dart';
 import 'package:financial_assistant/features/transactions/presentation/messages.dart';
 import 'package:financial_assistant/features/transactions/presentation/operations_providers.dart';
-import 'package:financial_assistant/features/wallets/presentation/wallet_providers.dart'
-    show activeWalletsProvider;
 
 /// Historique de toutes les opérations (US-037, US-038) : chargement
 /// progressif par curseur, filtres et recherche sans accents.
@@ -126,7 +124,7 @@ class _HistoryState extends ConsumerState<HistoryScreen> {
   }
 
   Future<void> _openFilters() async {
-    final wallets = await ref.read(activeWalletsProvider.future);
+    final wallets = await ref.read(walletChoicesProvider.future);
     final categories = await ref.read(categoriesProvider.future);
     if (!mounted) return;
     await showModalBottomSheet<void>(
@@ -185,11 +183,8 @@ class _HistoryState extends ConsumerState<HistoryScreen> {
                     ),
                     items: [
                       const DropdownMenuItem(child: Text('Tous')),
-                      for (final s in wallets)
-                        DropdownMenuItem(
-                          value: s.wallet.id,
-                          child: Text(s.wallet.label),
-                        ),
+                      for (final w in wallets)
+                        DropdownMenuItem(value: w.id, child: Text(w.label)),
                     ],
                     onChanged: (v) => update(() => _walletId = v),
                   ),

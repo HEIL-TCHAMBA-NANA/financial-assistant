@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:financial_assistant/app/app.dart';
 import 'package:financial_assistant/core/database/app_database.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
+import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 import 'package:financial_assistant/features/transactions/application/operations_service.dart';
 import 'package:financial_assistant/features/transactions/infrastructure/sqlite_operations_repository.dart';
@@ -36,6 +37,7 @@ final class WalletUiHarness {
   Widget app() => ProviderScope(
     overrides: [
       walletServiceProvider.overrideWithValue(service),
+      ownerSessionProvider.overrideWithValue(service),
       operationsServiceProvider.overrideWithValue(operations),
     ],
     child: const FinancialAssistantApp(),

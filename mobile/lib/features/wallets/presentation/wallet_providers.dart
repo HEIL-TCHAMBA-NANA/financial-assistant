@@ -1,5 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:financial_assistant/core/session.dart';
+import 'package:financial_assistant/core/ui/data_revision.dart';
+
+export 'package:financial_assistant/core/session.dart' show ownerProvider;
+
 import 'package:financial_assistant/core/money/money.dart';
 
 import 'package:financial_assistant/features/wallets/application/wallet_service.dart';
@@ -11,12 +16,8 @@ final walletServiceProvider = Provider<WalletService>(
   (ref) => throw UnimplementedError('walletServiceProvider non fourni'),
 );
 
-/// Propriétaire local, créé à la première ouverture (hors ligne).
-final ownerProvider = FutureProvider<String>(
-  (ref) => ref.watch(walletServiceProvider).bootstrap(),
-);
-
 final activeWalletsProvider = FutureProvider<List<WalletSummary>>((ref) async {
+  ref.watch(dataRevisionProvider);
   final owner = await ref.watch(ownerProvider.future);
   return ref.watch(walletServiceProvider).walletSummaries(owner);
 });
@@ -25,6 +26,7 @@ final activeWalletsProvider = FutureProvider<List<WalletSummary>>((ref) async {
 final orphanAccountsProvider = FutureProvider<List<OrphanWalletAccount>>((
   ref,
 ) async {
+  ref.watch(dataRevisionProvider);
   final owner = await ref.watch(ownerProvider.future);
   return ref.watch(walletServiceProvider).orphanWalletAccounts(owner);
 });
@@ -32,6 +34,7 @@ final orphanAccountsProvider = FutureProvider<List<OrphanWalletAccount>>((
 final archivedWalletsProvider = FutureProvider<List<WalletSummary>>((
   ref,
 ) async {
+  ref.watch(dataRevisionProvider);
   final owner = await ref.watch(ownerProvider.future);
   return ref
       .watch(walletServiceProvider)
@@ -42,6 +45,7 @@ final walletDetailProvider = FutureProvider.family<WalletDetail, String>((
   ref,
   walletId,
 ) async {
+  ref.watch(dataRevisionProvider);
   final owner = await ref.watch(ownerProvider.future);
   final s = ref.watch(walletServiceProvider);
   final wallet = await s.wallet(owner, walletId);
@@ -57,6 +61,7 @@ final walletDetailProvider = FutureProvider.family<WalletDetail, String>((
 
 /// À appeler après toute commande : toutes les vues se rechargent.
 void refreshWallets(WidgetRef ref) {
+  ref.read(dataRevisionProvider.notifier).bump();
   ref
     ..invalidate(activeWalletsProvider)
     ..invalidate(orphanAccountsProvider)

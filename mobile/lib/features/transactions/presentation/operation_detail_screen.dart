@@ -10,8 +10,6 @@ import 'package:financial_assistant/features/transactions/domain/operation.dart'
 import 'package:financial_assistant/features/transactions/presentation/labels.dart';
 import 'package:financial_assistant/features/transactions/presentation/messages.dart';
 import 'package:financial_assistant/features/transactions/presentation/operations_providers.dart';
-import 'package:financial_assistant/features/wallets/presentation/wallet_providers.dart'
-    show refreshWallets;
 
 /// Détail d'une opération : trois dates, catégorie, note, liens et actions
 /// (rembourser, corriger, annuler) — US-034, US-039, US-040.
@@ -43,8 +41,7 @@ class OperationDetailScreen extends ConsumerWidget {
             idempotencyKey: 'ui-${const SecureUuidGenerator().newId()}',
             transactionId: it.transactionId,
           );
-      refreshWallets(ref);
-      ref.invalidate(operationDetailProvider);
+      refreshAll(ref);
       if (context.mounted) showMessage(context, 'Opération annulée.');
     } on Exception catch (e) {
       if (context.mounted) showMessage(context, operationErrorMessage(e));

@@ -7,6 +7,9 @@ abstract interface class WalletLookup {
   /// Portefeuille du propriétaire ; WALLET_NOT_FOUND sinon.
   Future<Wallet> wallet(String ownerId, String walletId);
 
+  /// Portefeuilles actifs du propriétaire.
+  Future<List<Wallet>> activeWallets(String ownerId);
+
   /// Portefeuille relié à ce compte, ou `null` (compte générique…).
   Future<Wallet?> walletOfAccount(String ownerId, String accountId);
 }

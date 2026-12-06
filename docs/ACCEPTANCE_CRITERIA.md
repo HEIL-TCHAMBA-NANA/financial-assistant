@@ -188,3 +188,16 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 - Comptes WALLET orphelins : signalés avec leur solde, sans modification (tests service et interface).
 - ADR-075, reçus : aucun reçu après un échec ; rejeu sans effet (tests).
 - Les vérifications manuelles sur téléphone ne sont pas encore faites ; elles ne seront comptées réussies qu'après confirmation du propriétaire.
+
+## Vérifications V0.1, lot 4 (6 décembre 2026) — tests automatisés exécutés
+- AC-032-01 : satisfait (revenu rejoué sans double effet ; tests de service, d'interface, TXN-001).
+- AC-033-01 : satisfait (dépense enregistrée même négative, après confirmation ; frais séparés).
+- AC-034-01 : satisfait (remboursement : ni revenu ni répartition ; partiels et multiples plafonnés ; TXN-002).
+- AC-035-01 : satisfait (catégorie valide ou « non classée » ; archivée conservée dans l'historique).
+- AC-036-01 : satisfait (note Unicode persistée ; jamais journalisée).
+- AC-037-01 : satisfait (ordre déterministe, types distingués, pagination sans omission ni doublon).
+- AC-038-01 : satisfait (filtres période, portefeuille, type, catégorie ; recherche sans accents).
+- AC-039-01 : satisfait (contre-passation et remplacement atomiques, liens ; TXN-003).
+- AC-040-01 : satisfait (annulation conservant l'historique).
+- AC-041-01 : satisfait automatiquement (aucune permission ni dépendance réseau) ; vérification manuelle en mode avion à faire par le propriétaire.
+- Les tests manuels du lot 4 ne sont pas encore faits ; ils ne seront comptés réussis qu'après confirmation du propriétaire.

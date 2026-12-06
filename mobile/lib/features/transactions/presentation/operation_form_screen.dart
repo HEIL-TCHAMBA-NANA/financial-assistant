@@ -9,10 +9,7 @@ import 'package:financial_assistant/features/transactions/domain/category.dart';
 import 'package:financial_assistant/features/transactions/domain/operation.dart';
 import 'package:financial_assistant/features/transactions/presentation/messages.dart';
 import 'package:financial_assistant/features/transactions/presentation/operations_providers.dart';
-import 'package:financial_assistant/features/wallets/application/wallet_service.dart'
-    show WalletSummary;
-import 'package:financial_assistant/features/wallets/presentation/wallet_providers.dart'
-    show activeWalletsProvider, refreshWallets;
+import 'package:financial_assistant/features/wallets/domain/wallet.dart';
 
 /// Formulaire d'opération : nouveau revenu ou dépense, remboursement d'une
 /// dépense, ou correction (US-032 à US-036, US-039). La date réelle se
@@ -173,8 +170,7 @@ class _FormState extends ConsumerState<OperationFormScreen> {
           confirmNegativeBalance: confirmNegative,
         );
       }
-      refreshWallets(ref);
-      ref.invalidate(operationDetailProvider);
+      refreshAll(ref);
       if (!mounted) return;
       popWithMessage(context, 'Opération enregistrée.');
     } on OperationException catch (e) {
@@ -204,8 +200,7 @@ class _FormState extends ConsumerState<OperationFormScreen> {
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) => _prefill());
-    final wallets =
-        ref.watch(activeWalletsProvider).value ?? const <WalletSummary>[];
+    final wallets = ref.watch(walletChoicesProvider).value ?? const <Wallet>[];
     final categories =
         ref.watch(categoriesProvider).value ?? const <Category>[];
     final kindForCategory = _kind == OperationKind.income
@@ -258,16 +253,13 @@ class _FormState extends ConsumerState<OperationFormScreen> {
           DropdownButtonFormField<String>(
             key: const Key('op-wallet'),
             isExpanded: true,
-            initialValue: wallets.any((s) => s.wallet.id == _walletId)
+            initialValue: wallets.any((w) => w.id == _walletId)
                 ? _walletId
                 : null,
             decoration: const InputDecoration(labelText: 'Portefeuille'),
             items: [
-              for (final s in wallets)
-                DropdownMenuItem(
-                  value: s.wallet.id,
-                  child: Text(s.wallet.label),
-                ),
+              for (final w in wallets)
+                DropdownMenuItem(value: w.id, child: Text(w.label)),
             ],
             onChanged: (v) => setState(() => _walletId = v),
           ),

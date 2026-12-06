@@ -185,3 +185,7 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | ADR-075 (reçus, orphelins) | `wallet_service_test.dart` (groupes « Reçus de commandes » et « Comptes WALLET orphelins »), `wallet_ui_test.dart` |
 | ADR-076 / POR | `REAL_DATA_READINESS.md`, ROADMAP, BACKLOG (US-145 à 148) |
 | US-142 (étude) | `studies/US-142-ENCRYPTION-STUDY.md` |
+| US-032 à US-040 | `test/features/transactions/operations_service_test.dart`, `operations_ui_test.dart`, scénarios TXN-001 à 004 |
+| US-041 | `test/app/android_manifest_test.dart`, contrôle `aapt2` de l'APK release, protocole manuel en mode avion |
+| ADR-077 (dates) | `ledger_test.dart` (« Lot 4 : dates »), `schema_migration_test.dart` (v3 → v4), TXN-001/004 |
+| ADR-078 / ADR-079 | tests du service des opérations, défense SQL des remboursements |

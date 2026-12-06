@@ -1,5 +1,6 @@
 import 'package:financial_assistant/core/database/database_provider.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
+import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 import 'package:financial_assistant/features/transactions/application/operations_service.dart';
 import 'package:financial_assistant/features/transactions/infrastructure/sqlite_operations_repository.dart';
@@ -18,6 +19,7 @@ final appOverrides = [
       unitOfWork: DriftUnitOfWork(db),
     );
   }),
+  ownerSessionProvider.overrideWith((ref) => ref.watch(walletServiceProvider)),
   operationsServiceProvider.overrideWith((ref) {
     final db = ref.watch(appDatabaseProvider);
     return OperationsService(

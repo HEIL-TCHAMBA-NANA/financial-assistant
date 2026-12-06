@@ -68,6 +68,10 @@ final class OperationsService {
     }
   });
 
+  /// Portefeuilles actifs proposés à la saisie (port du module Wallet).
+  Future<List<Wallet>> activeWallets(String ownerId) =>
+      _wallets.activeWallets(ownerId);
+
   Future<List<Category>> categories(String ownerId) =>
       _repo.categories(ownerId);
 
