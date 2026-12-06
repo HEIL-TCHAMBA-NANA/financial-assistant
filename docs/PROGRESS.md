@@ -63,3 +63,9 @@ Données fictives uniquement ; commits locaux 732bfc8 et 28a7d09 ; aucun push.
 - ADR-071 (chaîne d'approvisionnement) : composants distribués verrouillés et bloquants, compilation rapportée avec blocage des alertes critiques non justifiées, SBOM en artefact ; exceptions réévaluées au plus tard le 6 janvier 2027.
 - ADR-070 (texte libre Unicode) : sans normalisation, échappement identique à Python ; scénarios CANON-006 à 011.
 - Lot 3 (US-023 à 031) : plan accepté avec précisions ; implémentation après validation de la clôture du lot 2.
+
+## V0.1, lot 2 — clôturé et fusionné (6 décembre 2026)
+- Clôture technique validée par le propriétaire. PR #2 fusionnée dans `main` (commit 934bd03) après vérification : dernier commit 712b01f, CI verte (run 47658830794 : 274 tests, scans OK), aucun conflit, arbre propre, exceptions de sécurité complètes (justification, exploitabilité, mesures compensatoires, expiration au 6 janvier 2027).
+
+## V0.1, lot 3 — portefeuilles (US-023 à US-031) : en cours
+Branche `feature/v0.1-wallet-management`, plan `plans/V0.1-LOT3-WALLETS.md` complété par les décisions du propriétaire du 6 décembre 2026 (« Mission 005 »).
