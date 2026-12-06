@@ -1,0 +1,19 @@
+{
+  "format_version": 1,
+  "id": "CANON-011",
+  "kind": "canonical_hash",
+  "description": "Unicode dans un champ technique (non d\u00e9clar\u00e9 texte) : refus\u00e9.",
+  "references": [
+    "ADR-070",
+    "ADR-068"
+  ],
+  "input": {
+    "payload": {
+      "label": "\u00c9pargne"
+    },
+    "text_keys": []
+  },
+  "expected": {
+    "error": "NON_CANONICAL_VALUE"
+  }
+}

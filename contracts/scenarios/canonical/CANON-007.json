@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "id": "CANON-007",
+  "kind": "canonical_hash",
+  "description": "M\u00eame libell\u00e9 en NFD : aucune normalisation, empreinte diff\u00e9rente de CANON-006.",
+  "references": [
+    "ADR-070",
+    "ADR-068"
+  ],
+  "input": {
+    "payload": {
+      "command": "create_wallet",
+      "label": "E\u0301pargne \u2013 caisse",
+      "type": "CASH"
+    },
+    "text_keys": [
+      "label"
+    ]
+  },
+  "expected": {
+    "canonical": "{\"command\":\"create_wallet\",\"label\":\"E\\u0301pargne \\u2013 caisse\",\"type\":\"CASH\"}",
+    "sha256": "ea7c47912efb57dc19baf007cb8f84742731e837ea67fa5e523526fad4ee2369"
+  }
+}

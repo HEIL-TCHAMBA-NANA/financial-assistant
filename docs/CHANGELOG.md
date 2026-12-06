@@ -21,3 +21,6 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 - ADR-061, 062, 066 et 069 validés par le propriétaire ; ADR-062 précisé (pas de garantie absolue) ; ADR-063 et 068 précisés (limite de lecture de 40 chiffres ; Unicode refusé, dates et montants canoniques).
 - DEVSECOPS : procédure de mise à jour des scanners ; étude de couverture Gradle/AndroidX et SBOM ; constat sur la protection de branche.
 - Plan du lot 3 de V0.1 (portefeuilles).
+
+## 1.1.4 — 6 décembre 2026
+- ADR-070 (canonicalisation du texte libre) et ADR-071 (verrouillage, rapport de compilation, SBOM) ; analyse `security/BUILD_VULNERABILITIES.md`.

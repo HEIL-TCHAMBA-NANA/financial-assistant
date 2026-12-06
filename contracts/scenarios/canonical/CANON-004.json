@@ -2,14 +2,16 @@
   "format_version": 1,
   "id": "CANON-004",
   "kind": "canonical_hash",
-  "description": "Caractère non ASCII (é en NFD) refusé, jamais normalisé ni échappé.",
+  "description": "Caractère non ASCII (é en NFD) dans un champ technique : refusé, jamais normalisé.",
   "references": [
-    "ADR-068"
+    "ADR-068",
+    "ADR-070"
   ],
   "input": {
     "payload": {
       "note": "é"
-    }
+    },
+    "text_keys": []
   },
   "expected": {
     "error": "NON_CANONICAL_VALUE"

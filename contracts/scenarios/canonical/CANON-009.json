@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "id": "CANON-009",
+  "kind": "canonical_hash",
+  "description": "Contr\u00f4les dans un texte : formes courtes, \\u0000 et DEL \u00e9chapp\u00e9s.",
+  "references": [
+    "ADR-070",
+    "ADR-068"
+  ],
+  "input": {
+    "payload": {
+      "note": "ligne 1\nligne 2\t\"x\" \\ \u0000\u007f\u2028"
+    },
+    "text_keys": [
+      "note"
+    ]
+  },
+  "expected": {
+    "canonical": "{\"note\":\"ligne 1\\nligne 2\\t\\\"x\\\" \\\\ \\u0000\\u007f\\u2028\"}",
+    "sha256": "363ac08b9ed3cce2acb9e7bd95e1ee51bbc8bd6b53c9a76ef616f47cebac2cfd"
+  }
+}

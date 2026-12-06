@@ -93,7 +93,13 @@ Future<Object?> _runAllocation(_Json input) async {
 }
 
 Future<Object?> _runCanonicalHash(_Json input) async {
-  final payload = _canonicalInput(input['payload']!)! as Map<String, Object>;
+  // Les clés listées dans `text_keys` portent du texte libre (ADR-070).
+  final textKeys = {
+    for (final k in (input['text_keys'] as List<Object?>? ?? const []))
+      k! as String,
+  };
+  final payload =
+      _canonicalInput(input['payload']!, textKeys)! as Map<String, Object>;
   try {
     return {
       'canonical': canonicalJson(payload),
@@ -106,13 +112,18 @@ Future<Object?> _runCanonicalHash(_Json input) async {
 }
 
 /// JSON décodé → structure typée attendue par `canonicalJson`.
-Object? _canonicalInput(Object? v) => switch (v) {
-  Map<String, Object?>() => <String, Object>{
-    for (final e in v.entries) e.key: _canonicalInput(e.value)!,
-  },
-  List<Object?>() => <Object>[for (final x in v) _canonicalInput(x)!],
-  _ => v,
-};
+Object? _canonicalInput(Object? v, Set<String> textKeys, [String? key]) =>
+    switch (v) {
+      Map<String, Object?>() => <String, Object>{
+        for (final e in v.entries)
+          e.key: _canonicalInput(e.value, textKeys, e.key)!,
+      },
+      List<Object?>() => <Object>[
+        for (final x in v) _canonicalInput(x, textKeys, key)!,
+      ],
+      String() when textKeys.contains(key) => CanonicalText(v),
+      _ => v,
+    };
 
 /// Rejoue une suite de commandes sur une base en mémoire neuve; renvoie le
 /// résultat de chaque commande et le solde final de chaque compte.

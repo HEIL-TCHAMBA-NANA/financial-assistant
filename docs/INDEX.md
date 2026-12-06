@@ -34,3 +34,4 @@ ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0),
 
 - ACCOUNTING_SCHEMA.md : schéma comptable SQLite v2 exact (V0.1, ADR-064 à 069).
 - plans/V0.1-LOT3-WALLETS.md : plan du lot 3 de V0.1 (portefeuilles, US-023 à 031), proposition non implémentée.
+- security/BUILD_VULNERABILITIES.md : analyse des vulnérabilités de l'environnement de compilation (ADR-071).

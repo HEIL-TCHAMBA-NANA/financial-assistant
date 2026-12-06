@@ -29,3 +29,8 @@ Règles :
 - `ledger` : `input.accounts` (`ref`, `function`), `input.commands` (`op` `post` avec `lines` [`account`, `side`, `amount`, `currency` facultative] ou `reverse` avec `target` = clé de la commande visée), toujours avec une `key`. `expected.results` : un résultat par commande (`POSTED`, `REPLAYED` ou code d'erreur) ; `expected.balances` : solde final de chaque compte, dans le sens normal de sa famille, chaîne décimale non bornée. Chaque scénario part d'une base vide.
 - `canonical_hash` : `input.payload` ; `expected.canonical` (JSON canonique, ADR-068) et `expected.sha256`. Les valeurs attendues ont été calculées par Python (`json.dumps(..., sort_keys=True, separators=(",", ":"), ensure_ascii=True)` puis `hashlib.sha256`).
 - Les champs `amount` restent bornés à 10^15 ; `total` et `balances` sont exacts, au plus 40 chiffres.
+
+## Texte libre (ADR-070, 6 décembre 2026)
+- `canonical_hash` accepte `input.text_keys` : les clés listées portent du texte libre Unicode, conservé sans normalisation et échappé comme `json.dumps(..., ensure_ascii=True)`. Toute autre chaîne est technique, donc ASCII imprimable strict.
+- Erreur partagée : `NON_CANONICAL_VALUE` (non-ASCII dans un champ technique, nombre JSON, substitut UTF-16 isolé). L'implémentation Python doit refuser explicitement le substitut isolé, que `json.dumps` accepterait.
+- Les fichiers de scénarios contenant un substitut isolé sont écrits en ASCII (`\ud800`).

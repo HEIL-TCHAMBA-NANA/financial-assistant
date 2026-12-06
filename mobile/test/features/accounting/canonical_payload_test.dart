@@ -226,4 +226,50 @@ void main() {
       expect(payloadHash(cmd.canonicalPayload()), expected['sha256']);
     });
   });
+
+  group('texte libre (CanonicalText, ADR-070)', () {
+    String text(String v) => canonicalJson(CanonicalText(v));
+
+    test('Unicode conservé sans normalisation, échappé comme Python', () {
+      const nfc = '\u00e9';
+      const nfd = 'e\u0301';
+      expect(text(nfc), r'"\u00e9"');
+      expect(text(nfd), r'"e\u0301"');
+      expect(text('\u{1F4B0}'), r'"\ud83d\udcb0"');
+      expect(text(nfc), isNot(text(nfd)), reason: 'NFC différent de NFD');
+    });
+
+    test('contrôles : formes courtes, DEL et U+2028 échappés', () {
+      expect(text('\b\f\n\r\t'), r'"\b\f\n\r\t"');
+      expect(text('\u0000\u001f\u007f\u2028'), r'"\u0000\u001f\u007f\u2028"');
+      expect(text(r'a"b\c'), r'"a\"b\\c"');
+    });
+
+    test('sortie strictement ASCII', () {
+      final out = text('\u00c9pargne \u2013 caisse \u{1F4B0} \u0645\u062d');
+      expect(out.codeUnits.every((u) => u >= 0x20 && u <= 0x7E), isTrue);
+    });
+
+    test('substituts isolés refusés (haut, bas, inversés)', () {
+      for (final bad in [
+        String.fromCharCode(0xD800),
+        String.fromCharCode(0xDC00),
+        'a${String.fromCharCode(0xD800)}b',
+        String.fromCharCodes([0xDC00, 0xD800]),
+      ]) {
+        expect(() => text(bad), throwsArgumentError);
+      }
+    });
+
+    test('le texte n\'élargit pas les champs techniques', () {
+      expect(() => canonicalJson('\u00e9'), throwsArgumentError);
+      expect(
+        canonicalJson(<String, Object>{
+          'id': 'abc',
+          'label': const CanonicalText('Caisse n\u00b01'),
+        }),
+        r'{"id":"abc","label":"Caisse n\u00b01"}',
+      );
+    });
+  });
 }

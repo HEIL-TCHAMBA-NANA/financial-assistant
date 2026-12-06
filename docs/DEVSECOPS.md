@@ -114,3 +114,15 @@ Mesuré le 6 décembre 2026 : l'API GitHub refuse la protection de branche et le
 1. GitHub Pro, payant : exiger les vérifications « mobile » réussies et une PR avant fusion. Accord requis.
 2. Rendre le dépôt public : non recommandé (données de conception privées).
 3. Sans coût : discipline actuelle (fusion uniquement par PR après CI verte et accord explicite) et vérification avant fusion de l'état des checks (`gh pr checks`). Un hook local ne protège pas côté serveur.
+
+
+## Mise en œuvre du 6 décembre 2026 (ADR-071)
+- `tool/security_scan.sh` :
+  1. Gitleaks ;
+  2. composants distribués, bloquant (71 paquets Dart et 49 composants Gradle) ;
+  3. compilation : rapport, et blocage des alertes critiques sans exception (101 alertes, 55 avis, 3 avis critiques sous exception jusqu'au 6 janvier 2027) ;
+  4. deux SBOM CycloneDX (120 composants distribués, 652 de compilation).
+  Sorties dans `mobile/build/security/`, publiées par la CI (`security-reports`, 30 jours).
+- Analyse des alertes : `security/BUILD_VULNERABILITIES.md`.
+- Procédure de mise à jour (complément) : après toute mise à jour de Flutter ou d'AGP, régénérer `android/app/gradle.lockfile`, relancer le scan, revoir les exceptions. Une exception ne se prolonge qu'avec une nouvelle analyse datée.
+- Protection de `main` : GitHub gratuit conservé (décision du 6 décembre). Règles : branches dédiées, PR obligatoire, CI réussie sur le dernier commit, validation humaine avant fusion, aucun force push sur `main`, dépôt privé.

@@ -177,3 +177,5 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | ADR-069 (cohérence) | `test/features/accounting/aggregation_test.dart` |
 | Persistance | `test/features/accounting/persistence_test.dart` |
 | ADR-068 (Unicode, dates, montants) | `canonical_payload_test.dart`, CANON-004/005 |
+| ADR-070 | `canonical_payload_test.dart` (texte libre), CANON-006–011 |
+| ADR-071 | `test/tool/supply_chain_test.dart`, `tool/security_scan.sh`, CI `security-reports` |
