@@ -184,3 +184,8 @@ Le résumé du scan affiche désormais « 5 occurrences critiques (3 avis critiq
 - Les tests de la suite complète seront exécutés contre la build chiffrée (sqlite3mc) dès le lot 5.
 - Signature release (US-145) : clé hors dépôt, sauvegardée ; `apksigner verify` en recette.
 - Recette POR (US-147) : protocole manuel complet, exercice de restauration, revue de REAL_DATA_READINESS.
+
+### Definition of Done — lot 3 : mise à jour du 6 décembre 2026
+- Vérification sur téléphone : **réussie, confirmée par l'utilisateur** (tests manuels).
+- CI distante : verte sur 0d8771d (PR #3) ; CI de `main` après fusion : voir PROGRESS.
+- Validation humaine : obtenue ; fusion autorisée et réalisée.

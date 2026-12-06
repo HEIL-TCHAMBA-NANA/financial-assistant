@@ -182,7 +182,7 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 - AC-029-01 : satisfait (contrôle sans effet comptable, écart affiché).
 - AC-030-01 : satisfait (cause recherchée, confirmation et motif exigés ; écriture de gain ou perte séparée ; contrôle obsolète refusé ; atomique).
 - AC-031-01 : satisfait (archivage à solde nul seulement ; historique conservé ; opérations et contre-passations refusées ; réactivation tracée).
-- Vérifications manuelles sur téléphone : à faire par le propriétaire (protocole `MANUAL_TESTS_V0.1_LOT3.md`).
+- Vérifications manuelles sur téléphone : **réussies, confirmées par l'utilisateur le 6 décembre 2026** (protocole `MANUAL_TESTS_V0.1_LOT3.md`).
 
 ## Compléments du lot 3 (6 décembre 2026)
 - Comptes WALLET orphelins : signalés avec leur solde, sans modification (tests service et interface).

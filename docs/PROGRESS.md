@@ -81,3 +81,10 @@ Branche `feature/v0.1-wallet-management`, plan `plans/V0.1-LOT3-WALLETS.md` comp
 - ROADMAP et BACKLOG repriorisés ; critères de mise en service avec données réelles : `REAL_DATA_READINESS.md`.
 - Étude US-142 préliminaire : `studies/US-142-ENCRYPTION-STUDY.md` (essai sqlite3mc concluant sur l'hôte).
 - Plan du lot 4 : `plans/V0.1-LOT4-TRANSACTIONS.md` (non implémenté).
+
+## V0.1, lot 3 — clôturé et fusionné (6 décembre 2026)
+- **Tests manuels Android réussis, confirmés par l'utilisateur** sur son téléphone, avec des données fictives (protocole `MANUAL_TESTS_V0.1_LOT3.md`).
+- Lot 3 validé définitivement. PR #3 fusionnée dans `main` (commit bc2e18c) après vérification : dernier commit 0d8771d, CI verte (run 47668791908 : 361 tests, scans OK), exceptions valides jusqu'au 6 janvier 2027, aucun conflit, arbre propre.
+
+## V0.1, lot 4 — opérations (US-032 à US-041) : en cours
+Branche `feature/v0.1-transaction-management`. Décisions de la « Mission 008 » appliquées ; questions restantes présentées avant les règles concernées.
