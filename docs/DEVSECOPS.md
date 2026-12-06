@@ -189,3 +189,14 @@ Le résumé du scan affiche désormais « 5 occurrences critiques (3 avis critiq
 - Vérification sur téléphone : **réussie, confirmée par l'utilisateur** (tests manuels).
 - CI distante : verte sur 0d8771d (PR #3) ; CI de `main` après fusion : voir PROGRESS.
 - Validation humaine : obtenue ; fusion autorisée et réalisée.
+
+### Mise à jour sqlite3 3.9.2 → 3.9.3 (6 décembre 2026, commit distinct)
+- Disponibilité officielle vérifiée sur pub.dev : publication le 6 décembre 2026 à 14 h 13 UTC ; SHA-256 de l'archive (8efa54b1…) identique à celui annoncé par pub.dev et à celui de `pubspec.lock`.
+- Notes de version :
+  - *control flow guards* appliqués aux bibliothèques précompilées de toutes les cibles (Android et Linux l'avaient déjà) ;
+  - fonctions inutilisées retirées des binaires (surface réduite) ;
+  - SQLCipher 4.21.0 ;
+  - corrections (abonnements à la fermeture, décodeur `jsonb`).
+- Justification : durcissement et corrections, sans changement d'API.
+- Mise à jour limitée à `sqlite3` (`flutter pub upgrade sqlite3`) : une seule dépendance modifiée.
+- Non-régression : `tool/check.sh --no-apk`, 361 tests réussis, analyse propre.
