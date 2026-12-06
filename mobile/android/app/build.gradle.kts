@@ -1,7 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Clé de signature release (US-145) : android/key.properties, hors dépôt.
+val keyProperties = Properties()
+val keyPropertiesFile: File = rootProject.file("key.properties")
+val hasReleaseKey = keyPropertiesFile.exists()
+if (hasReleaseKey) {
+    keyPropertiesFile.inputStream().use { stream -> keyProperties.load(stream) }
 }
 
 android {
@@ -48,12 +58,6 @@ android {
     // de production est créée par le propriétaire, hors dépôt. Sans
     // android/key.properties, l'APK release est signé avec la clé de debug :
     // il ne doit alors servir qu'aux tests, jamais avec des données réelles.
-    val keyProperties = java.util.Properties()
-    val keyPropertiesFile = rootProject.file("key.properties")
-    val hasReleaseKey = keyPropertiesFile.exists()
-    if (hasReleaseKey) {
-        keyPropertiesFile.inputStream().use { keyProperties.load(it) }
-    }
     signingConfigs {
         if (hasReleaseKey) {
             create("release") {

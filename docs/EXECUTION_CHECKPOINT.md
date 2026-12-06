@@ -37,6 +37,7 @@ Ordre : A clôture du lot 4 → B V0.1 lot 5 (sécurité) → C clôture techniq
 
 ## Tests matériels (non exécutés)
 M1 à M7 du plan du lot 5 : **aucun n'a été exécuté** ; le téléphone n'était pas détecté par adb.
+Décision du propriétaire (6 décembre 2026) : **toutes les vérifications sur téléphone (M1 à M7 et recette fonctionnelle) sont regroupées dans un test général à la fin de V0.2.1**, téléphone branché. Jusque-là, elles restent « non exécutées ».
 
 ## Risques ouverts
 - Exceptions de sécurité de compilation : échéance **6 janvier 2027** ; toute prolongation exige le propriétaire.
