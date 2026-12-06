@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:financial_assistant/app/app.dart';
+import 'package:financial_assistant/core/database/app_database.dart';
+import 'package:financial_assistant/core/database/unit_of_work.dart';
+import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
+import 'package:financial_assistant/features/wallets/application/wallet_service.dart';
+import 'package:financial_assistant/features/wallets/infrastructure/sqlite_wallet_repository.dart';
+import 'package:financial_assistant/features/wallets/presentation/wallet_providers.dart';
+
+/// Application complète sur une base en mémoire (données fictives).
+final class WalletUiHarness {
+  WalletUiHarness() : db = AppDatabase.inMemory() {
+    service = WalletService(
+      ledger: SqliteAccountingLedger(db),
+      repository: SqliteWalletRepository(db),
+      unitOfWork: DriftUnitOfWork(db),
+    );
+  }
+
+  final AppDatabase db;
+  late final WalletService service;
+
+  Widget app() => ProviderScope(
+    overrides: [walletServiceProvider.overrideWithValue(service)],
+    child: const FinancialAssistantApp(),
+  );
+
+  /// Les accès SQLite sont de vraies E/S : on les laisse s'exécuter hors
+  /// de l'horloge simulée, puis on redessine.
+  /// Écran de téléphone (411 × 914 points logiques, densité 2,625).
+  static void phoneSize(WidgetTester tester) {
+    tester.view
+      ..physicalSize = const Size(1080, 2400)
+      ..devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+  }
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pumpAndSettle();
+    }
+  }
+
+  Future<void> close() => db.close();
+}

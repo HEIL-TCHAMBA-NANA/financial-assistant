@@ -1,19 +1,19 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:financial_assistant/app/app.dart';
+import '../support/wallet_ui_harness.dart';
 
-/// AC-001-01 : test smoke de démarrage.
+/// AC-001-01 : l'application démarre, hors ligne, sur la liste des
+/// portefeuilles (vide à la première ouverture).
 void main() {
-  testWidgets("l'application démarre sur l'écran des fondations", (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const ProviderScope(child: FinancialAssistantApp()),
-    );
-    await tester.pumpAndSettle();
+  testWidgets('l\'application démarre sur les portefeuilles', (tester) async {
+    final h = WalletUiHarness();
+    addTearDown(h.close);
+    await tester.pumpWidget(h.app());
+    await h.settle(tester);
 
-    expect(find.text('Financial Assistant'), findsOneWidget);
-    expect(find.textContaining('aucune donnée financière'), findsOneWidget);
+    expect(find.text('Portefeuilles'), findsOneWidget);
+    expect(find.textContaining('données fictives'), findsOneWidget);
+    expect(find.text('Trésorerie'), findsOneWidget);
+    expect(find.textContaining('Aucun portefeuille'), findsOneWidget);
   });
 }
