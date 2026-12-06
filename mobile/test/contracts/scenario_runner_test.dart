@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:financial_assistant/core/database/app_database.dart';
+import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/money/allocation.dart';
 import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/features/accounting/domain/account.dart';
@@ -11,6 +12,10 @@ import 'package:financial_assistant/features/accounting/domain/accounting_error.
 import 'package:financial_assistant/features/accounting/domain/canonical_payload.dart';
 import 'package:financial_assistant/features/accounting/domain/commands.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
+import 'package:financial_assistant/features/wallets/application/wallet_service.dart';
+import 'package:financial_assistant/features/wallets/domain/wallet.dart';
+import 'package:financial_assistant/features/wallets/domain/wallet_error.dart';
+import 'package:financial_assistant/features/wallets/infrastructure/sqlite_wallet_repository.dart';
 
 /// Exécution des scénarios de référence par le moteur Dart (ADR-057).
 /// Chaque `kind` doit avoir un exécuteur : un scénario n'est jamais ignoré.
@@ -22,6 +27,7 @@ final Map<String, Future<Object?> Function(_Json input)> _runners = {
   'allocation': _runAllocation,
   'ledger': _runLedger,
   'canonical_hash': _runCanonicalHash,
+  'wallet_ops': _runWalletOps,
 };
 
 void main() {
@@ -188,6 +194,155 @@ Future<Object?> _runLedger(_Json input) async {
         for (final e in accounts.entries)
           e.key: (await ledger.balanceOf(owner, e.value.id)).toDecimalString(),
       },
+    };
+  } finally {
+    await db.close();
+  }
+}
+
+/// Suite de commandes de portefeuilles sur une base neuve ; résultat par
+/// commande (`OK`, statut d'un contrôle, ou code d'erreur), soldes finaux,
+/// trésorerie et portefeuilles en alerte.
+Future<Object?> _runWalletOps(_Json input) async {
+  final db = AppDatabase.inMemory();
+  try {
+    final s = WalletService(
+      ledger: SqliteAccountingLedger(db),
+      repository: SqliteWalletRepository(db),
+      unitOfWork: DriftUnitOfWork(db),
+    );
+    final owner = await s.bootstrap();
+    final currency = Currency(input['currency']! as String);
+    final when = DateTime.utc(2026, 12, 6, 10);
+    final wallets = <String, String>{};
+    final checks = <String, String>{};
+    final results = <String>[];
+    Money money(Object? v) => Money.parse(v! as String, currency);
+    for (final c in (input['commands']! as List<Object?>).cast<_Json>()) {
+      final key = c['key']! as String;
+      final confirm = c['confirm_negative'] == true;
+      try {
+        switch (c['op']) {
+          case 'create_wallet':
+            final w = await s.createWallet(
+              ownerId: owner,
+              idempotencyKey: key,
+              label: c['label']! as String,
+              type: WalletType.fromCode(c['type']! as String),
+              occurredAt: when,
+              opening: c['opening'] == null ? null : money(c['opening']),
+            );
+            wallets[c['ref']! as String] = w.id;
+            results.add('OK');
+          case 'transfer':
+            await s.transfer(
+              ownerId: owner,
+              idempotencyKey: key,
+              sourceWalletId: wallets[c['from']]!,
+              destinationWalletId: wallets[c['to']]!,
+              amount: money(c['amount']),
+              fee: money(c['fee']),
+              feeMode: c['fee_mode'] == 'DEDUCTED_AT_DESTINATION'
+                  ? TransferFeeMode.deductedAtDestination
+                  : TransferFeeMode.addedAtSource,
+              occurredAt: when,
+              confirmNegativeBalance: confirm,
+            );
+            results.add('OK');
+          case 'fee':
+            await s.recordFee(
+              ownerId: owner,
+              idempotencyKey: key,
+              walletId: wallets[c['wallet']]!,
+              fee: money(c['fee']),
+              occurredAt: when,
+              confirmNegativeBalance: confirm,
+            );
+            results.add('OK');
+          case 'record_opening':
+            await s.recordOpening(
+              ownerId: owner,
+              idempotencyKey: key,
+              walletId: wallets[c['wallet']]!,
+              amount: money(c['amount']),
+              occurredAt: when,
+            );
+            results.add('OK');
+          case 'reverse_opening':
+            await s.reverseOpening(
+              ownerId: owner,
+              idempotencyKey: key,
+              walletId: wallets[c['wallet']]!,
+              occurredAt: when,
+            );
+            results.add('OK');
+          case 'check':
+            final r = await s.checkBalance(
+              ownerId: owner,
+              idempotencyKey: key,
+              walletId: wallets[c['wallet']]!,
+              observed: money(c['observed']),
+            );
+            checks[c['ref']! as String] = r.id;
+            results.add(r.status.code);
+          case 'adjust':
+            await s.adjustBalance(
+              ownerId: owner,
+              idempotencyKey: key,
+              reconciliationId: checks[c['check']]!,
+              reason: AdjustmentReason.fromCode(c['reason']! as String),
+              causeReviewed: c['cause_reviewed'] == true,
+              confirmed: c['confirmed'] == true,
+              note: c['note'] as String?,
+            );
+            results.add('OK');
+          case 'archive':
+            await s.archiveWallet(
+              ownerId: owner,
+              idempotencyKey: key,
+              walletId: wallets[c['wallet']]!,
+            );
+            results.add('OK');
+          case 'reactivate':
+            await s.reactivateWallet(
+              ownerId: owner,
+              idempotencyKey: key,
+              walletId: wallets[c['wallet']]!,
+            );
+            results.add('OK');
+          case 'add_instrument':
+            await s.addInstrument(
+              ownerId: owner,
+              idempotencyKey: key,
+              walletId: wallets[c['wallet']]!,
+              kind: InstrumentKind.fromCode(c['kind']! as String),
+              label: c['label']! as String,
+            );
+            results.add('OK');
+          default:
+            throw StateError('opération inconnue : ${c['op']}');
+        }
+      } on WalletException catch (e) {
+        results.add(e.code.code);
+      } on AccountingException catch (e) {
+        results.add(e.code.code);
+      }
+    }
+    final alerts = {
+      for (final a in await s.walletsNeedingReconciliation(owner)) a.wallet.id,
+    };
+    return {
+      'results': results,
+      'balances': {
+        for (final e in wallets.entries)
+          e.key: (await s.balance(await s.wallet(owner, e.value)))
+              .toDecimalString(),
+      },
+      'treasury': (await s.treasury(owner)).toDecimalString(),
+      'alerts': [
+        for (final e in wallets.entries)
+          if (alerts.contains(e.value)) e.key,
+      ],
     };
   } finally {
     await db.close();

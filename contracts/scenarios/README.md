@@ -34,3 +34,18 @@ Règles :
 - `canonical_hash` accepte `input.text_keys` : les clés listées portent du texte libre Unicode, conservé sans normalisation et échappé comme `json.dumps(..., ensure_ascii=True)`. Toute autre chaîne est technique, donc ASCII imprimable strict.
 - Erreur partagée : `NON_CANONICAL_VALUE` (non-ASCII dans un champ technique, nombre JSON, substitut UTF-16 isolé). L'implémentation Python doit refuser explicitement le substitut isolé, que `json.dumps` accepterait.
 - Les fichiers de scénarios contenant un substitut isolé sont écrits en ASCII (`\ud800`).
+
+## Portefeuilles (`wallet_ops`, V0.1 lot 3)
+- `input.commands` : suite d'opérations sur une base neuve, chacune avec une `key` :
+  - `create_wallet` (`ref`, `label`, `type`, `opening` facultatif) ;
+  - `transfer` (`from`, `to`, `amount`, `fee`, `fee_mode` `ADDED_AT_SOURCE` | `DEDUCTED_AT_DESTINATION`, `confirm_negative`) ;
+  - `fee` (`wallet`, `fee`, `confirm_negative`) ;
+  - `record_opening`, `reverse_opening` ;
+  - `check` (`wallet`, `observed`, `ref`) ;
+  - `adjust` (`check`, `reason`, `cause_reviewed`, `confirmed`, `note`) ;
+  - `archive`, `reactivate` ;
+  - `add_instrument` (`wallet`, `kind`, `label`).
+- `expected.results` : `OK`, le statut d'un contrôle (`MATCHED`, `DIFFERENCE`) ou un code d'erreur.
+- `expected.balances` : solde final de chaque portefeuille créé.
+- `expected.treasury` : somme des portefeuilles actifs.
+- `expected.alerts` : portefeuilles actifs à solde négatif.

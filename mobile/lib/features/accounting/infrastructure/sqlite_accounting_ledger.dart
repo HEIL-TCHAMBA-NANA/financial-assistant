@@ -5,11 +5,12 @@ import 'package:financial_assistant/core/database/app_database.dart'
     show AppDatabase;
 import 'package:financial_assistant/core/ids/id_generator.dart';
 import 'package:financial_assistant/core/money/money.dart';
-import 'package:financial_assistant/features/accounting/application/accounting_ledger.dart';
+import 'package:financial_assistant/features/accounting/domain/accounting_ledger.dart';
 import 'package:financial_assistant/features/accounting/domain/account.dart';
 import 'package:financial_assistant/features/accounting/domain/accounting_error.dart';
 import 'package:financial_assistant/features/accounting/domain/canonical_payload.dart';
 import 'package:financial_assistant/features/accounting/domain/commands.dart';
+import 'package:financial_assistant/features/accounting/domain/transaction_kind.dart';
 
 /// Étapes d'une commande où un test peut injecter une interruption.
 enum LedgerStep {
@@ -112,6 +113,161 @@ final class SqliteAccountingLedger implements AccountingLedger {
     }),
   );
 
+  @override
+  Future<void> reactivateAccount(String ownerId, String accountId) => _guard(
+    () => _db.transaction(() async {
+      final account = await _loadAccount(ownerId, accountId);
+      if (!account.archived) return;
+      await _db.customUpdate(
+        'UPDATE accounts SET archived_at = NULL WHERE id = ?',
+        variables: [Variable(accountId)],
+      );
+    }),
+  );
+
+  @override
+  Future<CommandResult?> findByIdempotencyKey(String ownerId, String key) =>
+      _guard(() async {
+        final row = await _db
+            .customSelect(
+              'SELECT t.id, e.id AS entry_id FROM transactions t '
+              'JOIN journal_entries e ON e.transaction_id = t.id '
+              'WHERE t.owner_id = ? AND t.idempotency_key = ?',
+              variables: [Variable(ownerId), Variable(key)],
+            )
+            .getSingleOrNull();
+        return row == null
+            ? null
+            : CommandResult(
+                transactionId: row.read<String>('id'),
+                entryId: row.read<String>('entry_id'),
+                replayed: true,
+              );
+      });
+
+  @override
+  Future<String?> findSoleOwner() async {
+    final rows = await _db
+        .customSelect('SELECT id FROM users ORDER BY created_at, id LIMIT 2')
+        .get();
+    if (rows.length > 1) {
+      // V0.1 : un seul propriétaire local ; plusieurs = état inattendu.
+      throw const AccountingException(AccountingErrorCode.integrityViolation);
+    }
+    return rows.isEmpty ? null : rows.single.read<String>('id');
+  }
+
+  @override
+  Future<List<Account>> accountsWithFunction(
+    String ownerId,
+    AccountFunction function,
+  ) => _guard(() async {
+    final rows = await _db
+        .customSelect(
+          'SELECT id, currency, archived_at FROM accounts '
+          'WHERE owner_id = ? AND function = ? ORDER BY created_at, id',
+          variables: [Variable(ownerId), Variable(function.code)],
+        )
+        .get();
+    return [
+      for (final r in rows)
+        Account(
+          id: r.read<String>('id'),
+          ownerId: ownerId,
+          function: function,
+          currency: Currency(r.read<String>('currency')),
+          archived: r.read<int?>('archived_at') != null,
+        ),
+    ];
+  });
+
+  @override
+  Future<Account> account(String ownerId, String accountId) =>
+      _guard(() => _loadAccount(ownerId, accountId));
+
+  @override
+  Future<int> activityMarker(String ownerId, String accountId) =>
+      _guard(() async {
+        await _loadAccount(ownerId, accountId);
+        final row = await _db
+            .customSelect(
+              'SELECT count(*) AS n FROM postings p '
+              'JOIN journal_entries e ON e.id = p.entry_id '
+              'JOIN transactions t ON t.id = e.transaction_id '
+              "WHERE p.account_id = ? AND t.status IN ('POSTED', 'REVERSED')",
+              variables: [Variable(accountId)],
+            )
+            .getSingle();
+        return row.read<int>('n');
+      });
+
+  @override
+  Future<List<LedgerHistoryItem>> history(String ownerId, String accountId) =>
+      _guard(() async {
+        final account = await _loadAccount(ownerId, accountId);
+        final normal = account.family.debitNormal
+            ? PostingSide.debit.code
+            : PostingSide.credit.code;
+        // Effet net par transaction (une écriture compte au plus 100
+        // lignes bornées : la somme par transaction ne déborde pas).
+        final rows = await _db
+            .customSelect(
+              'SELECT t.id, t.kind, t.status, t.occurred_at, t.recorded_at, '
+              't.reversal_of, r.id AS reversed_by, '
+              'sum(CASE p.side WHEN ? THEN p.amount_minor '
+              'ELSE -p.amount_minor END) AS net, '
+              '(SELECT group_concat(DISTINCT o.account_id) FROM postings o '
+              ' WHERE o.entry_id = e.id AND o.account_id <> ?) AS others '
+              'FROM postings p '
+              'JOIN journal_entries e ON e.id = p.entry_id '
+              'JOIN transactions t ON t.id = e.transaction_id '
+              'LEFT JOIN transactions r ON r.reversal_of = t.id '
+              "AND r.status = 'POSTED' "
+              'WHERE p.account_id = ? '
+              "AND t.status IN ('POSTED', 'REVERSED') "
+              'GROUP BY t.id '
+              'ORDER BY t.occurred_at, t.recorded_at, t.id',
+              variables: [
+                Variable(normal),
+                Variable(accountId),
+                Variable(accountId),
+              ],
+            )
+            .get();
+        var running = MoneyAggregate.zero(account.currency);
+        return [
+          for (final r in rows)
+            () {
+              final amount = MoneyAggregate(
+                BigInt.from(r.read<int>('net')),
+                account.currency,
+              );
+              running = running + amount;
+              final others = r.read<String?>('others');
+              return LedgerHistoryItem(
+                transactionId: r.read<String>('id'),
+                kind: TransactionKind.fromCode(r.read<String>('kind')),
+                status: r.read<String>('status'),
+                occurredAt: DateTime.fromMillisecondsSinceEpoch(
+                  r.read<int>('occurred_at'),
+                  isUtc: true,
+                ),
+                recordedAt: DateTime.fromMillisecondsSinceEpoch(
+                  r.read<int>('recorded_at'),
+                  isUtc: true,
+                ),
+                amount: amount,
+                balanceAfter: running,
+                counterpartAccountIds: others == null || others.isEmpty
+                    ? const []
+                    : (others.split(',')..sort()),
+                reversalOf: r.read<String?>('reversal_of'),
+                reversedBy: r.read<String?>('reversed_by'),
+              );
+            }(),
+        ];
+      });
+
   Future<Account> _insertAccount(
     String ownerId,
     AccountFunction function,
@@ -213,7 +369,7 @@ final class SqliteAccountingLedger implements AccountingLedger {
         final existing = await _claimKey(
           id: transactionId,
           ownerId: command.ownerId,
-          kind: 'JOURNAL_ENTRY',
+          kind: command.kind.code,
           key: command.idempotencyKey,
           hash: hash,
           occurredAtMs: command.occurredAtMs,
@@ -321,6 +477,17 @@ final class SqliteAccountingLedger implements AccountingLedger {
               variables: [Variable(entryId)],
             )
             .get();
+        // Un compte archivé doit être réactivé explicitement avant toute
+        // contre-passation qui le toucherait (décision du 6 décembre 2026).
+        final touched = <Account>[
+          for (final id in {
+            for (final l in lines) l.read<String>('account_id'),
+          })
+            await _loadAccount(command.ownerId, id),
+        ];
+        if (touched.any((a) => a.archived)) {
+          throw const AccountingException(AccountingErrorCode.accountArchived);
+        }
         final reversalEntryId = await _insertEntry(
           reversalId,
           command.ownerId,
@@ -334,12 +501,6 @@ final class SqliteAccountingLedger implements AccountingLedger {
               ),
           ],
         );
-        final touched = <Account>[
-          for (final id in {
-            for (final l in lines) l.read<String>('account_id'),
-          })
-            await _loadAccount(command.ownerId, id),
-        ];
         await _checkBoundedBalances(reversalId, touched);
         await _markPosted(reversalId);
         final marked = await _db.customUpdate(

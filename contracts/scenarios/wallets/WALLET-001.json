@@ -1,0 +1,44 @@
+{
+  "format_version": 1,
+  "id": "WALLET-001",
+  "kind": "wallet_ops",
+  "description": "Création avec et sans ouverture ; trésorerie = somme des portefeuilles.",
+  "references": [
+    "AC-023-01",
+    "AC-024-01",
+    "AC-025-01"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-w001-a",
+        "ref": "cash",
+        "label": "Caisse",
+        "type": "CASH",
+        "opening": "40000"
+      },
+      {
+        "op": "create_wallet",
+        "key": "k-w001-b",
+        "ref": "momo",
+        "label": "Orange Money",
+        "type": "MOBILE_MONEY",
+        "opening": "0"
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK"
+    ],
+    "balances": {
+      "cash": "40000",
+      "momo": "0"
+    },
+    "treasury": "40000",
+    "alerts": []
+  }
+}

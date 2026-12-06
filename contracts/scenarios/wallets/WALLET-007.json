@@ -1,0 +1,99 @@
+{
+  "format_version": 1,
+  "id": "WALLET-007",
+  "kind": "wallet_ops",
+  "description": "Contrôle devenu obsolète après des écritures, même à solde final identique : ajustement refusé ; nouveau contrôle ajustable.",
+  "references": [
+    "AC-029-01",
+    "AC-030-01",
+    "ADR-074"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-w007-a",
+        "ref": "cash",
+        "label": "Caisse",
+        "type": "CASH",
+        "opening": "10000"
+      },
+      {
+        "op": "create_wallet",
+        "key": "k-w007-b",
+        "ref": "momo",
+        "label": "MoMo",
+        "type": "MOBILE_MONEY"
+      },
+      {
+        "op": "check",
+        "key": "k-w007-c1",
+        "wallet": "cash",
+        "observed": "9000",
+        "ref": "c1"
+      },
+      {
+        "op": "transfer",
+        "key": "k-w007-t1",
+        "from": "cash",
+        "to": "momo",
+        "amount": "500",
+        "fee": "0",
+        "fee_mode": "ADDED_AT_SOURCE",
+        "confirm_negative": false
+      },
+      {
+        "op": "transfer",
+        "key": "k-w007-t2",
+        "from": "momo",
+        "to": "cash",
+        "amount": "500",
+        "fee": "0",
+        "fee_mode": "ADDED_AT_SOURCE",
+        "confirm_negative": false
+      },
+      {
+        "op": "adjust",
+        "key": "k-w007-j1",
+        "check": "c1",
+        "reason": "COUNTING_ERROR",
+        "cause_reviewed": true,
+        "confirmed": true
+      },
+      {
+        "op": "check",
+        "key": "k-w007-c2",
+        "wallet": "cash",
+        "observed": "9000",
+        "ref": "c2"
+      },
+      {
+        "op": "adjust",
+        "key": "k-w007-j2",
+        "check": "c2",
+        "reason": "COUNTING_ERROR",
+        "cause_reviewed": true,
+        "confirmed": true
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "DIFFERENCE",
+      "OK",
+      "OK",
+      "STALE_RECONCILIATION",
+      "DIFFERENCE",
+      "OK"
+    ],
+    "balances": {
+      "cash": "9000",
+      "momo": "0"
+    },
+    "treasury": "9000",
+    "alerts": []
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "format_version": 1,
+  "id": "WALLET-008",
+  "kind": "wallet_ops",
+  "description": "Ajustement : cause recherchée et confirmation exigées ; contrôle concordant non ajustable.",
+  "references": [
+    "AC-030-01",
+    "INV-040"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-w008-a",
+        "ref": "cash",
+        "label": "Caisse",
+        "type": "CASH",
+        "opening": "10000"
+      },
+      {
+        "op": "check",
+        "key": "k-w008-c0",
+        "wallet": "cash",
+        "observed": "10000",
+        "ref": "c0"
+      },
+      {
+        "op": "adjust",
+        "key": "k-w008-j0",
+        "check": "c0",
+        "reason": "OTHER",
+        "cause_reviewed": true,
+        "confirmed": true
+      },
+      {
+        "op": "check",
+        "key": "k-w008-c1",
+        "wallet": "cash",
+        "observed": "10300",
+        "ref": "c1"
+      },
+      {
+        "op": "adjust",
+        "key": "k-w008-j1",
+        "check": "c1",
+        "reason": "OTHER",
+        "cause_reviewed": false,
+        "confirmed": true
+      },
+      {
+        "op": "adjust",
+        "key": "k-w008-j2",
+        "check": "c1",
+        "reason": "OTHER",
+        "cause_reviewed": true,
+        "confirmed": false
+      },
+      {
+        "op": "adjust",
+        "key": "k-w008-j3",
+        "check": "c1",
+        "reason": "OTHER",
+        "cause_reviewed": true,
+        "confirmed": true,
+        "note": "Pièce retrouvée — vérifié"
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "MATCHED",
+      "RECONCILIATION_NOT_ADJUSTABLE",
+      "DIFFERENCE",
+      "CAUSE_REVIEW_REQUIRED",
+      "ADJUSTMENT_NOT_CONFIRMED",
+      "OK"
+    ],
+    "balances": {
+      "cash": "10300"
+    },
+    "treasury": "10300",
+    "alerts": []
+  }
+}

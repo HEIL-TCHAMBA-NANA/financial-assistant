@@ -179,3 +179,9 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | ADR-068 (Unicode, dates, montants) | `canonical_payload_test.dart`, CANON-004/005 |
 | ADR-070 | `canonical_payload_test.dart` (texte libre), CANON-006–011 |
 | ADR-071 | `test/tool/supply_chain_test.dart`, `tool/security_scan.sh`, CI `security-reports` |
+| US-023 à US-031 | `test/features/wallets/wallet_service_test.dart`, `wallets_sql_test.dart`, `wallet_property_test.dart`, `wallet_ui_test.dart`, scénarios WALLET-001 à 009 |
+| ADR-072 à ADR-075 | idem ; `test/core/schema_migration_test.dart` (v2 → v3) ; instantané `schema_v3.sql` |
+| Interface (lot 3) | `test/features/wallets/wallet_ui_test.dart`, `test/app/smoke_test.dart`, captures `docs/screenshots/v0.1-lot3/` |
+| ADR-075 (reçus, orphelins) | `wallet_service_test.dart` (groupes « Reçus de commandes » et « Comptes WALLET orphelins »), `wallet_ui_test.dart` |
+| ADR-076 / POR | `REAL_DATA_READINESS.md`, ROADMAP, BACKLOG (US-145 à 148) |
+| US-142 (étude) | `studies/US-142-ENCRYPTION-STUDY.md` |

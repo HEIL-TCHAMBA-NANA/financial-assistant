@@ -113,7 +113,7 @@ void main() {
     expect(await snapshot(ledger), before);
     expect(await statuses(db), statusBefore);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 2);
+    expect(version.read<int>('user_version'), AppDatabase.latestVersion);
 
     // Idempotence conservée : rejeux reconnus, conflit détecté.
     final replay = await ledger.post(big);

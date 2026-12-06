@@ -1,0 +1,65 @@
+{
+  "format_version": 1,
+  "id": "WALLET-003",
+  "kind": "wallet_ops",
+  "description": "Transfert avec frais retenus à l'arrivée ; transfert sans frais conserve le total.",
+  "references": [
+    "AC-027-01",
+    "TEST-004",
+    "TEST-005"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-w003-a",
+        "ref": "cash",
+        "label": "Caisse",
+        "type": "CASH",
+        "opening": "50000"
+      },
+      {
+        "op": "create_wallet",
+        "key": "k-w003-b",
+        "ref": "momo",
+        "label": "MoMo",
+        "type": "MOBILE_MONEY"
+      },
+      {
+        "op": "transfer",
+        "key": "k-w003-t",
+        "from": "cash",
+        "to": "momo",
+        "amount": "10000",
+        "fee": "150",
+        "fee_mode": "DEDUCTED_AT_DESTINATION",
+        "confirm_negative": false
+      },
+      {
+        "op": "transfer",
+        "key": "k-w003-u",
+        "from": "momo",
+        "to": "cash",
+        "amount": "850",
+        "fee": "0",
+        "fee_mode": "ADDED_AT_SOURCE",
+        "confirm_negative": false
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "OK",
+      "OK"
+    ],
+    "balances": {
+      "cash": "40850",
+      "momo": "9000"
+    },
+    "treasury": "49850",
+    "alerts": []
+  }
+}

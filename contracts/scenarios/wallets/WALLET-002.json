@@ -1,0 +1,54 @@
+{
+  "format_version": 1,
+  "id": "WALLET-002",
+  "kind": "wallet_ops",
+  "description": "Transfert avec frais ajoutés au départ : seuls les frais réduisent la trésorerie.",
+  "references": [
+    "AC-027-01",
+    "AC-028-01",
+    "TEST-005"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-w002-a",
+        "ref": "cash",
+        "label": "Caisse",
+        "type": "CASH",
+        "opening": "50000"
+      },
+      {
+        "op": "create_wallet",
+        "key": "k-w002-b",
+        "ref": "momo",
+        "label": "MoMo",
+        "type": "MOBILE_MONEY"
+      },
+      {
+        "op": "transfer",
+        "key": "k-w002-t",
+        "from": "cash",
+        "to": "momo",
+        "amount": "10000",
+        "fee": "100",
+        "fee_mode": "ADDED_AT_SOURCE",
+        "confirm_negative": false
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "OK"
+    ],
+    "balances": {
+      "cash": "39900",
+      "momo": "10000"
+    },
+    "treasury": "49900",
+    "alerts": []
+  }
+}

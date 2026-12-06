@@ -1,0 +1,61 @@
+{
+  "format_version": 1,
+  "id": "WALLET-004",
+  "kind": "wallet_ops",
+  "description": "Frais rendant un portefeuille négatif : confirmation exigée, puis enregistrement et alerte, sans correction automatique.",
+  "references": [
+    "ADR-051",
+    "ADR-072",
+    "INV-034"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-w004-a",
+        "ref": "cash",
+        "label": "Caisse",
+        "type": "CASH",
+        "opening": "1000"
+      },
+      {
+        "op": "create_wallet",
+        "key": "k-w004-b",
+        "ref": "momo",
+        "label": "MoMo",
+        "type": "MOBILE_MONEY"
+      },
+      {
+        "op": "fee",
+        "key": "k-w004-f",
+        "wallet": "momo",
+        "fee": "50",
+        "confirm_negative": false
+      },
+      {
+        "op": "fee",
+        "key": "k-w004-f",
+        "wallet": "momo",
+        "fee": "50",
+        "confirm_negative": true
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "NEGATIVE_BALANCE_CONFIRMATION_REQUIRED",
+      "OK"
+    ],
+    "balances": {
+      "cash": "1000",
+      "momo": "-50"
+    },
+    "treasury": "950",
+    "alerts": [
+      "momo"
+    ]
+  }
+}

@@ -6,10 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:financial_assistant/core/database/app_database.dart';
 import 'package:financial_assistant/core/money/money.dart';
-import 'package:financial_assistant/features/accounting/application/accounting_ledger.dart';
+import 'package:financial_assistant/features/accounting/domain/accounting_ledger.dart';
 import 'package:financial_assistant/features/accounting/domain/account.dart';
 import 'package:financial_assistant/features/accounting/domain/accounting_error.dart';
 import 'package:financial_assistant/features/accounting/domain/commands.dart';
+import 'package:financial_assistant/features/accounting/domain/transaction_kind.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 
 import '../../support/accounting_fixture.dart';
@@ -733,6 +734,93 @@ void main() {
       expect(
         (await ledgerB.balanceOf(ownerA, walletA.id)).minor,
         BigInt.from(100),
+      );
+    });
+  });
+
+  group('Extensions du lot 3', () {
+    late Account income;
+    setUp(() => income = g(AccountFunction.generalIncome));
+
+    test('propriétaire unique retrouvé', () async {
+      expect(await ledger.findSoleOwner(), owner);
+    });
+
+    test('contre-passation refusée sur un compte archivé, permise après '
+        'réactivation explicite', () async {
+      final tx = await ledger.post(entry([dr(momo, 100), cr(income, 100)]));
+      // Solde ramené à zéro pour pouvoir archiver.
+      await ledger.post(entry([dr(cash, 100), cr(momo, 100)]));
+      await ledger.archiveAccount(owner, momo.id);
+      await expectLater(
+        ledger.reverse(reversal(tx.transactionId)),
+        throwsAccounting(AccountingErrorCode.accountArchived),
+      );
+      expect(await sql.count('transactions'), 2);
+      await ledger.reactivateAccount(owner, momo.id);
+      await ledger.reverse(reversal(tx.transactionId));
+      expect(await balance(momo), BigInt.from(-100));
+    });
+
+    test(
+      'marqueur d\'activité : croît à chaque écriture, même à solde égal',
+      () async {
+        final m0 = await ledger.activityMarker(owner, cash.id);
+        await ledger.post(entry([dr(cash, 50), cr(income, 50)]));
+        await ledger.post(entry([dr(income, 50), cr(cash, 50)]));
+        expect(await balance(cash), BigInt.zero);
+        expect(await ledger.activityMarker(owner, cash.id), m0 + 2);
+      },
+    );
+
+    test(
+      'type de transaction enregistré ; contre-passation directe interdite',
+      () async {
+        final r = await ledger.post(
+          PostEntryCommand(
+            ownerId: owner,
+            idempotencyKey: key(),
+            occurredAt: when,
+            currency: xaf,
+            kind: TransactionKind.transfer,
+            lines: [dr(momo, 10), cr(cash, 10)],
+          ),
+        );
+        final row = await sql.select(
+          'SELECT kind FROM transactions WHERE id = ?',
+          [r.transactionId],
+        );
+        expect(row.single.read<String>('kind'), 'TRANSFER');
+        await expectLater(
+          ledger.post(
+            PostEntryCommand(
+              ownerId: owner,
+              idempotencyKey: key(),
+              occurredAt: when,
+              currency: xaf,
+              kind: TransactionKind.reversal,
+              lines: [dr(momo, 10), cr(cash, 10)],
+            ),
+          ),
+          throwsAccounting(AccountingErrorCode.notReversible),
+        );
+      },
+    );
+
+    test('historique : ordre déterministe, solde cumulé, liens', () async {
+      final a = await ledger.post(entry([dr(cash, 1000), cr(income, 1000)]));
+      await ledger.post(entry([dr(momo, 300), cr(cash, 300)]));
+      final rev = await ledger.reverse(reversal(a.transactionId));
+      final h = await ledger.history(owner, cash.id);
+      expect(h.map((i) => i.amount.minor.toInt()), [1000, -300, -1000]);
+      expect(h.map((i) => i.balanceAfter.minor.toInt()), [1000, 700, -300]);
+      expect(h[0].status, 'REVERSED');
+      expect(h[0].reversedBy, rev.transactionId);
+      expect(h[2].reversalOf, a.transactionId);
+      expect(h[1].counterpartAccountIds, [momo.id]);
+      expect(
+        (await ledger.balanceOf(owner, cash.id)).minor,
+        h.last.balanceAfter.minor,
       );
     });
   });

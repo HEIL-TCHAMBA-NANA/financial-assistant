@@ -443,9 +443,21 @@ void main() {
         f.exec('DELETE FROM accounts WHERE id = ?', [wallet]),
         throwsSql('ACCOUNT_IN_USE'),
       );
+      // Schéma v3 : un portefeuille ne s'archive qu'à solde nul.
+      await expectLater(
+        f.exec('UPDATE accounts SET archived_at = 5 WHERE id = ?', [wallet]),
+        throwsSql('BALANCE_NOT_ZERO'),
+      );
+      // Un compte de produits utilisé reste archivable ; l'archivage d'un
+      // compte, puis toute nouvelle ligne sur lui, est refusée.
       await f.exec('UPDATE accounts SET archived_at = 5 WHERE id = ?', [
-        wallet,
+        income,
       ]);
+      final (_, entry) = await f.draft(owner);
+      await expectLater(
+        f.posting(entry, owner, income, 1, 'CREDIT', 1),
+        throwsSql('ACCOUNT_ARCHIVED'),
+      );
     });
 
     test('compte inutilisé : structure encore modifiable', () async {

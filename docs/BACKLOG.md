@@ -194,4 +194,27 @@ Les versions et dépendances suivent ROADMAP. Les critères sont dans ACCEPTANCE
 ## Ajouts revue du 5 décembre 2026
 - US-142: Étude chiffrement SQLite, clés, sauvegarde/restauration et migrations (EPIC-015/016, bloque données réelles, ADR-053)
 - US-143: Scénarios financiers JSON de référence (EPIC-017, ADR-057)
-- US-144: Compensation cumulative des écarts d'arrondi entre répartitions — spécifier puis tester (EPIC-002, ADR-031, ADR-063 ; au plus tard V0.2)
+- US-144: Compensation cumulative des écarts d'arrondi entre répartitions — spécifier puis tester (EPIC-002, ADR-031, ADR-063 ; au plus tard V0.2) — **POR**
+- US-145: Signature release Android : clé dédiée hors dépôt, sauvegarde de la clé, vérification `apksigner` (EPIC-017) — **POR, bloquant**
+- US-146: Clé de chiffrement de la base protégée par Android Keystore (génération, enveloppement, rotation, perte) (EPIC-015, après US-142) — **POR, bloquant**
+- US-147: Recette Personal Operational Release : protocole manuel complet sur téléphone, exercice de restauration, revue REAL_DATA_READINESS (EPIC-017) — **POR, bloquant**
+- US-148: Initialisation des affectations existantes (positions d'enveloppes à partir des soldes vérifiés, sans réaffectation ni dîme rétroactive) (EPIC-006) — **POR**
+
+
+## Priorités Personal Operational Release (6 décembre 2026, ADR-076)
+**Obligatoires pour la POR.**
+- Finance :
+  - US-023 à 031 (livrées) ;
+  - US-032 à 041 ;
+  - US-017 à 019 (profil, devise, cycle) ;
+  - US-042 à 045, 047, 048, 049, 051, 144, 148 (enveloppes) ;
+  - US-052, 054, 055, 058, 059 (cycle et clôture essentiels, avancés depuis V0.3) ;
+  - US-082 (tableau de bord minimal).
+- Sécurité et fiabilité (bloquantes) :
+  - US-142, 114, 146 (étude, chiffrement, clés) ;
+  - US-111, 112 (verrouillage) ;
+  - US-116 (permissions et confidentialité) ;
+  - US-117, 118, 119, 121 (sauvegarde chiffrée et restauration vérifiée) ;
+  - US-129 (migrations), US-145 (signature), US-147 (recette).
+
+**Reportées après la POR (conservées).** US-046 (sous-enveloppes), 050 (alternatives), 053, 056, 057, 060 ; EPIC-008 à 014 sauf US-082 ; US-113, 115, 120 ; EPIC-018 et suivants (backend, sync, IA, RAG, web).

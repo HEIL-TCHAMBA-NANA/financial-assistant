@@ -37,7 +37,7 @@ void main() {
       expect(row.read<int>('foreign_keys'), 1);
     });
 
-    test('contient exactement les tables du schéma v2', () async {
+    test('contient exactement les tables du schéma courant (v3)', () async {
       final rows = await db
           .customSelect(
             "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -45,13 +45,18 @@ void main() {
           )
           .get();
       expect(rows.map((r) => r.read<String>('name')), [
+        'access_instruments',
         'account_functions',
         'accounts',
+        'command_receipts',
         'journal_entries',
         'postings',
+        'reconciliations',
         'transaction_kinds',
         'transactions',
         'users',
+        'wallet_status_events',
+        'wallets',
       ]);
     });
 

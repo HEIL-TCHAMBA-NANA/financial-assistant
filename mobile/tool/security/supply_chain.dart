@@ -225,12 +225,17 @@ PolicyResult evaluateBuildPolicy({
     }
   }
   final distinct = {for (final f in findings) f.id}.length;
-  final critical = unique.values
+  // Une « occurrence » = un avis sur une version de paquet ; plusieurs
+  // occurrences peuvent relever du même avis (ex. 2 versions de netty).
+  final criticalFindings = unique.values
       .where((f) => f.severity >= criticalThreshold)
-      .length;
+      .toList();
+  final critical = criticalFindings.length;
+  final criticalAdvisories = {for (final f in criticalFindings) f.id}.length;
   final summary =
       'Environnement de compilation : ${findings.length} alertes, '
-      '$distinct avis distincts, $critical critiques, '
+      '$distinct avis distincts, $critical occurrences critiques '
+      '($criticalAdvisories avis critiques), '
       '${exceptions.length} exceptions, '
       '${blocking.isEmpty ? 'aucun motif bloquant' : '${blocking.length} motif(s) bloquant(s)'}.\n'
       '${blocking.map((b) => '  - $b\n').join()}';
