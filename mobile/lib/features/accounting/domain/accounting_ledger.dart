@@ -35,6 +35,12 @@ abstract interface class AccountingLedger {
   /// [AccountingErrorCode.ownerMismatch] sinon.
   Future<Account> account(String ownerId, String accountId);
 
+  /// Comptes du propriétaire ayant cette fonction (lecture seule).
+  Future<List<Account>> accountsWithFunction(
+    String ownerId,
+    AccountFunction function,
+  );
+
   Future<void> archiveAccount(String ownerId, String accountId);
 
   /// Réactive un compte archivé (aucun effet s'il est actif).

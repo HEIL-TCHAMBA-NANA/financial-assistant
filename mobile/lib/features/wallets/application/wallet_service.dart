@@ -678,6 +678,27 @@ final class WalletService {
     return out;
   }
 
+  /// Comptes WALLET sans portefeuille (créés par un ancien schéma, ex. v2) :
+  /// signalés avec leur solde pour qu'aucun fonds ne disparaisse en silence
+  /// de l'interface. Rien n'est converti ni modifié automatiquement.
+  Future<List<OrphanWalletAccount>> orphanWalletAccounts(String ownerId) async {
+    final out = <OrphanWalletAccount>[];
+    for (final a in await _ledger.accountsWithFunction(
+      ownerId,
+      AccountFunction.wallet,
+    )) {
+      if (await _repo.walletByAccount(ownerId, a.id) != null) continue;
+      out.add(
+        OrphanWalletAccount(
+          a.id,
+          await _ledger.balanceOf(ownerId, a.id),
+          archived: a.archived,
+        ),
+      );
+    }
+    return out;
+  }
+
   Future<List<AccessInstrument>> instruments(String walletId) =>
       _repo.instruments(walletId);
 
@@ -809,4 +830,17 @@ final class WalletHistoryEntry {
 
   /// Sortie d'un transfert dont le montant débité inclut des frais.
   final bool includesFees;
+}
+
+/// Compte WALLET hérité, sans portefeuille : solde exact, jamais masqué.
+final class OrphanWalletAccount {
+  const OrphanWalletAccount(
+    this.accountId,
+    this.balance, {
+    this.archived = false,
+  });
+
+  final String accountId;
+  final MoneyAggregate balance;
+  final bool archived;
 }

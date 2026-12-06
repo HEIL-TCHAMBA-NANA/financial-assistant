@@ -21,6 +21,14 @@ final activeWalletsProvider = FutureProvider<List<WalletSummary>>((ref) async {
   return ref.watch(walletServiceProvider).walletSummaries(owner);
 });
 
+/// Comptes hérités sans portefeuille (anciens schémas), toujours affichés.
+final orphanAccountsProvider = FutureProvider<List<OrphanWalletAccount>>((
+  ref,
+) async {
+  final owner = await ref.watch(ownerProvider.future);
+  return ref.watch(walletServiceProvider).orphanWalletAccounts(owner);
+});
+
 final archivedWalletsProvider = FutureProvider<List<WalletSummary>>((
   ref,
 ) async {
@@ -51,6 +59,7 @@ final walletDetailProvider = FutureProvider.family<WalletDetail, String>((
 void refreshWallets(WidgetRef ref) {
   ref
     ..invalidate(activeWalletsProvider)
+    ..invalidate(orphanAccountsProvider)
     ..invalidate(archivedWalletsProvider)
     ..invalidate(walletDetailProvider);
 }

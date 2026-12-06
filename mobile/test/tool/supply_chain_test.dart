@@ -126,6 +126,16 @@ void main() {
       expect(r.blocking, contains(contains('mal formée')));
     });
 
+    test('résumé : occurrences critiques distinguées des avis critiques', () {
+      final r = evaluateBuildPolicy(
+        osvJson: File('test/tool/osv_build_fixture.json').readAsStringSync(),
+        exceptionsJson: File('tool/security/build-vuln-exceptions.json')
+            .readAsStringSync(),
+        today: today,
+      );
+      expect(r.summary, contains('5 occurrences critiques (3 avis critiques)'));
+    });
+
     test('élevée (< 9.0) : rapportée sans bloquer', () {
       final r = evaluateBuildPolicy(
         osvJson: osv([('GHSA-3', 'e:f', '8.99')]),

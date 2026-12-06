@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:financial_assistant/core/money/money.dart';
+import 'package:financial_assistant/features/accounting/domain/account.dart';
+import 'package:financial_assistant/features/accounting/domain/commands.dart';
+import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
 import 'package:financial_assistant/features/wallets/presentation/format.dart';
 
@@ -229,5 +232,45 @@ void main() {
     await tester.enterText(find.byKey(const Key('prompt-amount')), '45000');
     await tapText(tester, 'Enregistrer');
     expect(find.text(fcfa(45000)), findsWidgets);
+  });
+
+  testWidgets('compte hérité sans portefeuille : signalé avec son solde', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final ledger = SqliteAccountingLedger(h.db);
+      final orphan = await ledger.openAccount(
+        ownerId: owner,
+        function: AccountFunction.wallet,
+        currency: Currency.xaf,
+      );
+      final income = (await ledger.ensureGenericAccounts(
+        owner,
+        Currency.xaf,
+      ))[AccountFunction.generalIncome]!;
+      await ledger.post(
+        PostEntryCommand(
+          ownerId: owner,
+          idempotencyKey: 'orphan-ui-1',
+          occurredAt: when,
+          currency: Currency.xaf,
+          lines: [
+            PostingLine(
+              accountId: orphan.id,
+              side: PostingSide.debit,
+              amount: Money(7500, Currency.xaf),
+            ),
+            PostingLine(
+              accountId: income.id,
+              side: PostingSide.credit,
+              amount: Money(7500, Currency.xaf),
+            ),
+          ],
+        ),
+      );
+    });
+    await open(tester);
+    expect(find.byKey(const Key('orphan-accounts')), findsOneWidget);
+    expect(find.textContaining(fcfa(7500)), findsOneWidget);
   });
 }

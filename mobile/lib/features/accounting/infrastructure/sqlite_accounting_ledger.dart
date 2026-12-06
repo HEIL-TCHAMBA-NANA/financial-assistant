@@ -158,6 +158,30 @@ final class SqliteAccountingLedger implements AccountingLedger {
   }
 
   @override
+  Future<List<Account>> accountsWithFunction(
+    String ownerId,
+    AccountFunction function,
+  ) => _guard(() async {
+    final rows = await _db
+        .customSelect(
+          'SELECT id, currency, archived_at FROM accounts '
+          'WHERE owner_id = ? AND function = ? ORDER BY created_at, id',
+          variables: [Variable(ownerId), Variable(function.code)],
+        )
+        .get();
+    return [
+      for (final r in rows)
+        Account(
+          id: r.read<String>('id'),
+          ownerId: ownerId,
+          function: function,
+          currency: Currency(r.read<String>('currency')),
+          archived: r.read<int?>('archived_at') != null,
+        ),
+    ];
+  });
+
+  @override
   Future<Account> account(String ownerId, String accountId) =>
       _guard(() => _loadAccount(ownerId, accountId));
 

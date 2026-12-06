@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:financial_assistant/core/database/app_database.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/money/money.dart';
+import 'package:financial_assistant/features/accounting/domain/account.dart';
 import 'package:financial_assistant/features/accounting/domain/accounting_error.dart';
 import 'package:financial_assistant/features/accounting/domain/commands.dart';
 import 'package:financial_assistant/features/accounting/domain/transaction_kind.dart';
@@ -1120,6 +1121,209 @@ void main() {
       expect(b.adjustmentTransactionId, a.adjustmentTransactionId);
       expect(await bal(w), 900);
     });
+  });
+
+  group('Comptes WALLET orphelins (anciens schémas)', () {
+    test('détectés avec leur solde, jamais modifiés ni masqués', () async {
+      // Compte WALLET créé directement dans le registre, comme en v2.
+      final orphan = await ledger.openAccount(
+        ownerId: owner,
+        function: AccountFunction.wallet,
+        currency: xaf,
+      );
+      final income = (await ledger.ensureGenericAccounts(
+        owner,
+        xaf,
+      ))[AccountFunction.generalIncome]!;
+      await ledger.post(
+        PostEntryCommand(
+          ownerId: owner,
+          idempotencyKey: key(),
+          occurredAt: when,
+          currency: xaf,
+          lines: [
+            PostingLine(
+              accountId: orphan.id,
+              side: PostingSide.debit,
+              amount: m(7500),
+            ),
+            PostingLine(
+              accountId: income.id,
+              side: PostingSide.credit,
+              amount: m(7500),
+            ),
+          ],
+        ),
+      );
+      await create('Caisse', opening: 1000);
+      final tx = await sql.count('transactions');
+      final orphans = await service.orphanWalletAccounts(owner);
+      expect(orphans.single.accountId, orphan.id);
+      expect(orphans.single.balance.minor, BigInt.from(7500));
+      expect(await sql.count('transactions'), tx, reason: 'aucune écriture');
+      expect(await sql.count('wallets'), 1, reason: 'aucune conversion');
+    });
+
+    test('aucun orphelin dans une base normale', () async {
+      await create('Caisse', opening: 1000);
+      expect(await service.orphanWalletAccounts(owner), isEmpty);
+    });
+  });
+
+  group('Reçus de commandes (ADR-075)', () {
+    Future<Map<String, int>> counts() async => {
+      for (final t in [
+        'wallets',
+        'accounts',
+        'transactions',
+        'postings',
+        'access_instruments',
+        'reconciliations',
+        'wallet_status_events',
+        'command_receipts',
+      ])
+        t: await sql.count(t),
+    };
+
+    test('échec avant ou au moment du reçu : ni effet ni reçu', () async {
+      final w = await create('Caisse', opening: 1000);
+      final r = await service.checkBalance(
+        ownerId: owner,
+        idempotencyKey: key(),
+        walletId: w.id,
+        observed: m(900),
+      );
+      final before = await counts();
+      for (final step in ['markAdjusted', 'claimReceipt']) {
+        repo.failOn = step;
+        await expectLater(
+          service.adjustBalance(
+            ownerId: owner,
+            idempotencyKey: 'receipt-fail-1',
+            reconciliationId: r.id,
+            reason: AdjustmentReason.other,
+            causeReviewed: true,
+            confirmed: true,
+          ),
+          throwsStateError,
+          reason: step,
+        );
+        expect(await counts(), before, reason: step);
+      }
+      repo.failOn = null;
+      final done = await service.adjustBalance(
+        ownerId: owner,
+        idempotencyKey: 'receipt-fail-1',
+        reconciliationId: r.id,
+        reason: AdjustmentReason.other,
+        causeReviewed: true,
+        confirmed: true,
+      );
+      expect(done.status, ReconciliationStatus.adjusted);
+    });
+
+    test('échec métier : aucun reçu, la clé reste libre', () async {
+      final w = await create('Caisse', opening: 1000);
+      final receipts = await sql.count('command_receipts');
+      await expectLater(
+        service.archiveWallet(
+          ownerId: owner,
+          idempotencyKey: 'receipt-fail-2',
+          walletId: w.id,
+        ),
+        throwsWallet(WalletErrorCode.balanceNotZero),
+      );
+      expect(await sql.count('command_receipts'), receipts);
+    });
+
+    test(
+      'rejeu de chaque commande du module : aucun effet supplémentaire',
+      () async {
+        final w = await service.createWallet(
+          ownerId: owner,
+          idempotencyKey: 'replay-create',
+          label: 'Caisse',
+          type: WalletType.cash,
+          occurredAt: when,
+          opening: m(1000),
+        );
+        final empty = await service.createWallet(
+          ownerId: owner,
+          idempotencyKey: 'replay-create-2',
+          label: 'Vide',
+          type: WalletType.other,
+          occurredAt: when,
+        );
+        final card = await service.addInstrument(
+          ownerId: owner,
+          idempotencyKey: 'replay-card',
+          walletId: w.id,
+          kind: InstrumentKind.debitCard,
+          label: 'Carte',
+        );
+        final check = await service.checkBalance(
+          ownerId: owner,
+          idempotencyKey: 'replay-check',
+          walletId: w.id,
+          observed: m(950),
+        );
+        final commands = <Future<Object?> Function()>[
+          () => service.createWallet(
+            ownerId: owner,
+            idempotencyKey: 'replay-create',
+            label: 'Caisse',
+            type: WalletType.cash,
+            occurredAt: when,
+            opening: m(1000),
+          ),
+          () => service.addInstrument(
+            ownerId: owner,
+            idempotencyKey: 'replay-card',
+            walletId: w.id,
+            kind: InstrumentKind.debitCard,
+            label: 'Carte',
+          ),
+          () => service.deactivateInstrument(
+            ownerId: owner,
+            idempotencyKey: 'replay-deactivate',
+            instrumentId: card.id,
+          ),
+          () => service.checkBalance(
+            ownerId: owner,
+            idempotencyKey: 'replay-check',
+            walletId: w.id,
+            observed: m(950),
+          ),
+          () => service.adjustBalance(
+            ownerId: owner,
+            idempotencyKey: 'replay-adjust',
+            reconciliationId: check.id,
+            reason: AdjustmentReason.countingError,
+            causeReviewed: true,
+            confirmed: true,
+          ),
+          () => service.archiveWallet(
+            ownerId: owner,
+            idempotencyKey: 'replay-archive',
+            walletId: empty.id,
+          ),
+          () => service.reactivateWallet(
+            ownerId: owner,
+            idempotencyKey: 'replay-reactivate',
+            walletId: empty.id,
+          ),
+        ];
+        for (final c in commands) {
+          await c();
+        }
+        final after = await counts();
+        for (final c in commands) {
+          await c();
+          expect(await counts(), after, reason: 'rejeu sans effet');
+        }
+        expect(await bal(w), 950);
+      },
+    );
   });
 
   test(

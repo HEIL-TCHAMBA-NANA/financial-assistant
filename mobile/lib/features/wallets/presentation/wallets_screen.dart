@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:financial_assistant/core/money/money.dart';
+import 'package:financial_assistant/features/wallets/presentation/format.dart';
 import 'package:financial_assistant/features/wallets/presentation/messages.dart';
 import 'package:financial_assistant/features/wallets/presentation/wallet_providers.dart';
 import 'package:financial_assistant/features/wallets/presentation/widgets.dart';
@@ -14,6 +15,7 @@ class WalletsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final wallets = ref.watch(activeWalletsProvider);
+    final orphans = ref.watch(orphanAccountsProvider).value ?? const [];
     return Scaffold(
       appBar: AppBar(
         title: const Text('Portefeuilles'),
@@ -73,6 +75,24 @@ class WalletsScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
+                    if (orphans.isNotEmpty)
+                      Card(
+                        margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                        color: Theme.of(context).colorScheme.secondaryContainer,
+                        child: ListTile(
+                          key: const Key('orphan-accounts'),
+                          leading: const Icon(Icons.info_outline),
+                          title: Text(
+                            '${orphans.length} compte(s) hérité(s) sans portefeuille',
+                          ),
+                          subtitle: Text(
+                            'Solde total : ${formatXaf(orphans.fold(BigInt.zero, (t, o) => t + o.balance.minor))}. '
+                            'Issus d\'une ancienne version, ils ne sont pas '
+                            'comptés dans la trésorerie ci-dessus et ne sont '
+                            'jamais modifiés automatiquement.',
+                          ),
+                        ),
+                      ),
                     for (final s in negative)
                       Card(
                         margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
