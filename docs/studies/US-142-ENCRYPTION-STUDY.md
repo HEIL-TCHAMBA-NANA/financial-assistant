@@ -31,7 +31,7 @@ Statut : **étude préliminaire du 6 décembre 2026**, à valider par le propri�
 | `sqlcipher_export` | **Indisponible** dans sqlite3mc (propre à SQLCipher) |
 | Sauvegarde portable | **OK** par `VACUUM INTO 'fichier'` (copie chiffrée avec la même clé), puis `PRAGMA rekey` de la copie avec la clé de sauvegarde ; la copie se rouvre avec cette seule clé |
 | URI `file:...?key=` dans `VACUUM INTO` | Non disponible (URI désactivées) : sans importance, l'approche précédente suffit |
-| Compilation Android release | voir §8 |
+| Compilation Android release | OK (§8) |
 
 **Recommandation provisoire : option A** (sqlite3mc), sous réserve de l'essai Android sur ton téléphone (§8).
 
@@ -95,7 +95,11 @@ Statut : **étude préliminaire du 6 décembre 2026**, à valider par le propri�
 - APK release : taille, permissions, présence de sqlite3mc dans `libsqlite3.so`.
 
 ## 8. Essai de compilation Android (copie jetable)
-Résultat à compléter quand la compilation sera terminée : téléchargement des binaires sqlite3mc Android, taille de l'APK et présence de la bibliothèque. Le test sur ton téléphone reste à faire (lot 5).
+Compilation release réussie, le 6 décembre 2026, avec `source: sqlite3mc` :
+- binaires téléchargés par le hook et vérifiés par SHA-256 ;
+- `libsqlite3mc.so` embarquée pour arm64-v8a (2,0 Mo), armeabi-v7a (2,1 Mo) et x86_64 (2,2 Mo), à la place de `libsqlite3.so` ; les routines ChaCha20 y sont présentes ;
+- APK release : 60,7 Mo contre 59,5 Mo sans chiffrement (**+1,2 Mo**).
+**Non encore vérifié** : exécution sur un appareil réel, en particulier ton téléphone MediaTek. Ce sera fait au lot 5, après validation de l'étude.
 
 ## 9. Décisions demandées
 1. Moteur : **sqlite3mc** (recommandé) ou SQLCipher ?
