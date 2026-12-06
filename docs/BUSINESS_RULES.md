@@ -36,3 +36,19 @@
 - RM-035: Conseils selon données valeurs et connaissances
 
 Les corrections d’audit dans DOMAIN_MODEL et FINANCIAL_ALGORITHMS précisent ces règles. Les déficits sont visibles, jamais effacés artificiellement.
+
+## Décisions du propriétaire du 6 décembre 2026 (V0.2 lot 2, plan `plans/V0.2-LOT2-CYCLE.md`)
+- **RM-015 et RM-016 précisées (D-1) :**
+  - à la clôture, la totalité des restes positifs de Personal Usage et de Personal Help est proposée vers Savings ;
+  - le propriétaire peut conserver une part pour les besoins immédiats ;
+  - rien n'est versé sans sa validation ;
+  - Help et Tithe ne changent pas.
+- **Déficit à la clôture (D-2) :** il est reporté tel quel et reste visible ; la clôture n'est pas bloquée et rien n'est compensé automatiquement.
+- **Opération tardive (D-3) :**
+  - elle est comptée dans le cycle ouvert et marquée avec son cycle d'origine ;
+  - le bilan clôturé reste intact, et un bilan révisé est affiché à côté ;
+  - aucun cycle n'est rouvert.
+- **RM-017 précisée (D-4) :**
+  - toute sortie de Savings ou de ses sous-enveloppes vers l'extérieur de Savings exige une justification tracée ;
+  - les mouvements internes à Savings ne sont pas concernés ;
+  - une dérogation n'est pas une dette et n'empêche jamais d'enregistrer une dépense réelle.
