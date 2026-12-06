@@ -15,7 +15,10 @@ import 'package:financial_assistant/features/accounting/infrastructure/sqlite_ac
 ///
 /// La version 1 (V0.0) n'avait aucune table : une base v1 est une base
 /// vide dont `user_version` vaut 1, exactement ce que V0.0 produisait.
-const _snapshotPath = 'test/core/schema/schema_v3.sql';
+const _snapshotPath = 'test/core/schema/schema_v4.sql';
+
+/// Instantané figé de la version 3 (base v3 réelle pour v3 → v4).
+const _v3SnapshotPath = 'test/core/schema/schema_v3.sql';
 
 /// Instantané figé de la version 2 : sert à fabriquer une base v2 réelle
 /// pour tester la migration v2 → v3.
@@ -129,6 +132,7 @@ void main() {
     expect(db.allSchemaEntities.map((e) => e.entityName).toSet(), {
       ...AppDatabase.v2Entities,
       ...AppDatabase.v3Entities,
+      ...AppDatabase.v4Entities,
     });
   });
 
@@ -304,7 +308,7 @@ void main() {
     },
   );
 
-  group('migration v2 → v3 avec données (fictives)', () {
+  group('migration v2 → dernière version avec données (fictives)', () {
     const owner = '11111111-1111-4111-8111-111111111111';
     const wallet = '22222222-2222-4222-8222-222222222222';
     const income = '33333333-3333-4333-8333-333333333333';
@@ -438,6 +442,8 @@ void main() {
           'reconciliations',
           'wallet_status_events',
           'command_receipts',
+          'categories',
+          'transaction_details',
         ]) {
           final n = await db
               .customSelect('SELECT count(*) AS n FROM $t')
@@ -445,7 +451,7 @@ void main() {
           expect(n.read<int>('n'), 0, reason: t);
         }
         await db.close();
-        expect(await userVersion(file), 3);
+        expect(await userVersion(file), AppDatabase.latestVersion);
         expect(
           await raw(
             file,
@@ -486,5 +492,185 @@ void main() {
         expect(tx.single['n'], 2);
       },
     );
+  });
+
+  group('migration v3 → v4 avec données (fictives)', () {
+    const owner = '11111111-1111-4111-8111-111111111111';
+    const wallet = '22222222-2222-4222-8222-222222222222';
+    const equity = '33333333-3333-4333-8333-333333333333';
+    const walletRow = '99999999-9999-4999-8999-999999999999';
+    const tx1 = '44444444-4444-4444-8444-444444444444';
+    const tx2 = '55555555-5555-4555-8555-555555555555';
+    const e1 = '66666666-6666-4666-8666-666666666666';
+    const e2 = '77777777-7777-4777-8777-777777777777';
+    // 5 décembre 2026 23:30 UTC = 6 décembre 00:30 à Douala.
+    const lateEvening = 1796513400000;
+
+    List<String> v3Setup() {
+      final ddl = File(_v3SnapshotPath).readAsStringSync();
+      final statements =
+          [
+            for (final chunk in ddl.split(RegExp(r';\n\n-- ')))
+              chunk
+                  .replaceFirst(RegExp(r'^-- [^\n]*\n|^[^\n]*\n'), '')
+                  .replaceAll(RegExp(r';\s*$'), ''),
+          ]..sort(
+            (a, b) => (a.startsWith('CREATE TABLE') ? 0 : 1).compareTo(
+              b.startsWith('CREATE TABLE') ? 0 : 1,
+            ),
+          );
+      String posting(
+        String id,
+        String entry,
+        String acc,
+        int line,
+        String side,
+        int amount,
+      ) =>
+          "INSERT INTO postings VALUES ('$id', '$entry', '$owner', 'XAF', "
+          "'$acc', $line, '$side', $amount)";
+      return [
+        ...statements,
+        "INSERT INTO account_functions VALUES ('WALLET', 'ASSET', 0, 1), "
+            "('GENERAL_INCOME', 'INCOME', 1, 0), "
+            "('GENERAL_EXPENSE', 'EXPENSE', 1, 0), ('FEES', 'EXPENSE', 1, 0), "
+            "('OPENING_EQUITY', 'EQUITY', 1, 0), "
+            "('RECONCILIATION_GAIN', 'INCOME', 1, 0), "
+            "('RECONCILIATION_LOSS', 'EXPENSE', 1, 0)",
+        "INSERT INTO transaction_kinds VALUES ('JOURNAL_ENTRY', 1), "
+            "('REVERSAL', 1), ('OPENING_BALANCE', 1), ('TRANSFER', 1), "
+            "('FEE', 1), ('RECONCILIATION_ADJUSTMENT', 1)",
+        "INSERT INTO users VALUES ('$owner', 0)",
+        "INSERT INTO accounts VALUES ('$wallet', '$owner', 'ASSET', 'WALLET', "
+            "'XAF', 0, NULL)",
+        "INSERT INTO accounts VALUES ('$equity', '$owner', 'EQUITY', "
+            "'OPENING_EQUITY', 'XAF', 0, NULL)",
+        "INSERT INTO wallets VALUES ('$walletRow', '$owner', '$wallet', 'XAF', "
+            "'WALLET', 'CASH', 'NON_NEGATIVE', 'Caisse fictive', 0)",
+        "INSERT INTO transactions (id, owner_id, kind, status, idempotency_key, "
+            "payload_hash, occurred_at, recorded_at) VALUES ('$tx1', '$owner', "
+            "'OPENING_BALANCE', 'DRAFT', 'v3-key-001', '${'a' * 64}', "
+            "$lateEvening, $lateEvening)",
+        "INSERT INTO journal_entries VALUES ('$e1', '$tx1', '$owner', 'XAF')",
+        posting(
+          '88888888-8888-4888-8888-888888888881',
+          e1,
+          wallet,
+          1,
+          'DEBIT',
+          40000,
+        ),
+        posting(
+          '88888888-8888-4888-8888-888888888882',
+          e1,
+          equity,
+          2,
+          'CREDIT',
+          40000,
+        ),
+        "UPDATE transactions SET status = 'POSTED', posted_at = 2 "
+            "WHERE id = '$tx1'",
+        "INSERT INTO transactions (id, owner_id, kind, status, idempotency_key, "
+            "payload_hash, occurred_at, recorded_at, reversal_of) VALUES "
+            "('$tx2', '$owner', 'REVERSAL', 'DRAFT', 'v3-key-002', "
+            "'${'b' * 64}', 3, 3, '$tx1')",
+        "INSERT INTO journal_entries VALUES ('$e2', '$tx2', '$owner', 'XAF')",
+        posting(
+          '88888888-8888-4888-8888-888888888883',
+          e2,
+          wallet,
+          1,
+          'CREDIT',
+          40000,
+        ),
+        posting(
+          '88888888-8888-4888-8888-888888888884',
+          e2,
+          equity,
+          2,
+          'DEBIT',
+          40000,
+        ),
+        "UPDATE transactions SET status = 'POSTED', posted_at = 4 "
+            "WHERE id = '$tx2'",
+        "UPDATE transactions SET status = 'REVERSED', reversed_at = 4 "
+            "WHERE id = '$tx1'",
+        'PRAGMA user_version = 3',
+      ];
+    }
+
+    test(
+      'base v3 fabriquée = instantané v3 (contrôle du dispositif)',
+      () async {
+        await raw(file, 'SELECT 1', setup: v3Setup());
+        final executor = NativeDatabase(file, enableMigrations: false);
+        await executor.ensureOpen(_Raw());
+        addTearDown(executor.close);
+        expect(
+          await schemaOf(executor),
+          File(_v3SnapshotPath).readAsStringSync().trimRight(),
+        );
+      },
+    );
+
+    test('données conservées, dates civiles calculées et marquées MIGRATION', () async {
+      await raw(file, 'SELECT 1', setup: v3Setup());
+      final before = await raw(
+        file,
+        'SELECT id, kind, status, occurred_at, reversal_of FROM transactions '
+        'ORDER BY id',
+      );
+      final db = AppDatabase(NativeDatabase(file));
+      final schema = await schemaOfDb(db);
+      final dates = await db
+          .customSelect(
+            'SELECT transaction_id, occurred_on, time_zone, source '
+            'FROM transaction_civil_dates ORDER BY transaction_id',
+          )
+          .get();
+      expect(dates.map((r) => r.read<String>('source')).toSet(), {'MIGRATION'});
+      expect(
+        dates.first.read<String>('occurred_on'),
+        '2026-12-06',
+        reason: '23:30 UTC = 00:30 à Douala, jour suivant',
+      );
+      expect(dates.first.read<String>('time_zone'), 'Africa/Douala');
+      final w = await db.customSelect('SELECT label FROM wallets').getSingle();
+      expect(w.read<String>('label'), 'Caisse fictive');
+      await db.close();
+      expect(await userVersion(file), 4);
+      expect(
+        await raw(
+          file,
+          'SELECT id, kind, status, occurred_at, reversal_of FROM transactions '
+          'ORDER BY id',
+        ),
+        before,
+        reason: 'aucune écriture modifiée',
+      );
+      final fresh = AppDatabase.inMemory();
+      addTearDown(fresh.close);
+      expect(schema, await schemaOfDb(fresh));
+    });
+
+    test('migration v3 → v4 interrompue : base v3 intacte', () async {
+      await raw(file, 'SELECT 1', setup: v3Setup());
+      final db = AppDatabase(
+        NativeDatabase(file),
+        onMigrationStep: (v) {
+          if (v == 4) throw StateError('interruption simulée');
+        },
+      );
+      await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));
+      await db.close();
+      expect(await userVersion(file), 3);
+      final executor = NativeDatabase(file, enableMigrations: false);
+      await executor.ensureOpen(_Raw());
+      addTearDown(executor.close);
+      expect(
+        await schemaOf(executor),
+        File(_v3SnapshotPath).readAsStringSync().trimRight(),
+      );
+    });
   });
 }

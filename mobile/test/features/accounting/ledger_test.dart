@@ -824,4 +824,82 @@ void main() {
       );
     });
   });
+
+  group('Lot 4 : dates (US-032 à 041)', () {
+    late Account income;
+    setUp(() => income = g(AccountFunction.generalIncome));
+
+    test(
+      'date civile figée en Africa/Douala, écrite avec l\'écriture',
+      () async {
+        // 5 décembre 23:30 UTC = 6 décembre 00:30 à Douala.
+        final r = await ledger.post(
+          PostEntryCommand(
+            ownerId: owner,
+            idempotencyKey: key(),
+            occurredAt: DateTime.utc(2026, 12, 5, 23, 30),
+            currency: xaf,
+            lines: [dr(cash, 10), cr(income, 10)],
+          ),
+        );
+        final row = (await sql.select(
+          'SELECT occurred_on, time_zone, source FROM transaction_civil_dates '
+          'WHERE transaction_id = ?',
+          [r.transactionId],
+        )).single;
+        expect(row.read<String>('occurred_on'), '2026-12-06');
+        expect(row.read<String>('time_zone'), 'Africa/Douala');
+        expect(row.read<String>('source'), 'ENTRY');
+        await expectLater(
+          sql.exec(
+            "UPDATE transaction_civil_dates SET occurred_on = '2026-12-05'",
+          ),
+          throwsSql('CIVIL_DATE_IMMUTABLE'),
+        );
+        final h = (await ledger.history(owner, cash.id)).single;
+        expect(h.occurredOn, '2026-12-06');
+        expect(
+          h.recordedAt.isAfter(h.occurredAt),
+          isTrue,
+          reason: 'saisie postérieure, jamais falsifiée',
+        );
+      },
+    );
+
+    test('opération passée acceptée ; date future refusée', () async {
+      await ledger.post(
+        PostEntryCommand(
+          ownerId: owner,
+          idempotencyKey: key(),
+          occurredAt: DateTime.utc(2025, 1, 15),
+          currency: xaf,
+          lines: [dr(cash, 10), cr(income, 10)],
+        ),
+      );
+      await expectLater(
+        ledger.post(
+          PostEntryCommand(
+            ownerId: owner,
+            idempotencyKey: key(),
+            occurredAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+            currency: xaf,
+            lines: [dr(cash, 10), cr(income, 10)],
+          ),
+        ),
+        throwsAccounting(AccountingErrorCode.futureDate),
+      );
+      final tx = await ledger.post(entry([dr(cash, 5), cr(income, 5)]));
+      await expectLater(
+        ledger.reverse(
+          ReverseTransactionCommand(
+            ownerId: owner,
+            idempotencyKey: key(),
+            transactionId: tx.transactionId,
+            occurredAt: DateTime.now().toUtc().add(const Duration(days: 1)),
+          ),
+        ),
+        throwsAccounting(AccountingErrorCode.futureDate),
+      );
+    });
+  });
 }

@@ -165,6 +165,9 @@ class WalletDetailScreen extends ConsumerWidget {
             : 'Ajustement de rapprochement (perte)',
       TransactionKind.reversal => 'Contre-passation',
       TransactionKind.journalEntry => 'Écriture ($other)',
+      TransactionKind.income => 'Revenu',
+      TransactionKind.expense => 'Dépense',
+      TransactionKind.expenseRefund => 'Remboursement de dépense',
     };
   }
 
