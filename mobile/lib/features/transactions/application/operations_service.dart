@@ -7,6 +7,7 @@ import 'package:financial_assistant/features/accounting/domain/accounting_ledger
 import 'package:financial_assistant/features/accounting/domain/canonical_payload.dart';
 import 'package:financial_assistant/features/accounting/domain/commands.dart';
 import 'package:financial_assistant/features/accounting/domain/transaction_kind.dart';
+import 'package:financial_assistant/features/budget/domain/budget_register.dart';
 import 'package:financial_assistant/features/transactions/application/operations_repository.dart';
 import 'package:financial_assistant/features/transactions/domain/category.dart';
 import 'package:financial_assistant/features/transactions/domain/operation.dart';
@@ -20,9 +21,11 @@ import 'package:financial_assistant/features/wallets/domain/wallet_lookup.dart';
 /// refus des dates futures) et au module Wallet (portefeuilles). Chaque
 /// commande est atomique : reçu, écritures et métadonnées dans une même
 /// transaction SQLite ; un rejeu ne produit aucun effet supplémentaire.
+/// Le registre budgétaire est écrit dans la même transaction (INV-014).
 final class OperationsService {
   OperationsService({
     required this._ledger,
+    required this._budget,
     required this._wallets,
     required OperationsRepository repository,
     required UnitOfWork unitOfWork,
@@ -33,6 +36,7 @@ final class OperationsService {
        _clock = clock ?? (() => DateTime.now().toUtc());
 
   final AccountingLedger _ledger;
+  final BudgetRegister _budget;
   final WalletLookup _wallets;
   final OperationsRepository _repo;
   final UnitOfWork _uow;
@@ -179,6 +183,7 @@ final class OperationsService {
     required DateTime occurredAt,
     String? categoryId,
     String? note,
+    String? earmarkedEnvelopeId,
   }) => _recordOrdinary(
     ownerId: ownerId,
     key: idempotencyKey,
@@ -188,6 +193,7 @@ final class OperationsService {
     occurredAt: occurredAt,
     categoryId: categoryId,
     note: note,
+    envelopeId: earmarkedEnvelopeId,
   );
 
   /// Dépense réelle : jamais bloquée ; solde négatif = confirmation
@@ -203,6 +209,7 @@ final class OperationsService {
     String? note,
     Money? fee,
     bool confirmNegativeBalance = false,
+    String? envelopeId,
   }) => _recordOrdinary(
     ownerId: ownerId,
     key: idempotencyKey,
@@ -214,6 +221,7 @@ final class OperationsService {
     note: note,
     fee: fee,
     confirmNegative: confirmNegativeBalance,
+    envelopeId: envelopeId,
   );
 
   /// Remboursement d'une dépense ordinaire (US-034) : diminue la charge, ni
@@ -264,6 +272,7 @@ final class OperationsService {
         categoryKind: expense.categoryId == null ? null : CategoryKind.expense,
         note: note,
         refundOf: expenseTransactionId,
+        budgetRule: LikeTransaction(expenseTransactionId),
       );
     });
   }
@@ -284,6 +293,7 @@ final class OperationsService {
     String? note,
     Money? fee,
     bool confirmNegativeBalance = false,
+    String? envelopeId,
   }) async {
     _checkAmount(amount);
     _checkNote(note);
@@ -298,6 +308,9 @@ final class OperationsService {
       'occurred_at_ms': '${occurredAt.toUtc().millisecondsSinceEpoch}',
       'category_id': categoryId ?? '',
       'note': CanonicalText(note ?? ''),
+      // Clé présente seulement si choisie : les reçus antérieurs restent
+      // valides.
+      'envelope_id': ?envelopeId,
     };
     return _idempotent(ownerId, idempotencyKey, payload, () async {
       final original = await _repo.item(ownerId, transactionId);
@@ -314,13 +327,25 @@ final class OperationsService {
       final kind = OperationKind.values.firstWhere(
         (k) => k.transactionKind == original.kind,
       );
-      await _ledger.reverse(
+      // Affectation du remplacement : celle choisie, sinon celle de
+      // l'original (lue avant la contre-passation).
+      final rule = kind == OperationKind.expenseRefund
+          ? LikeTransaction(original.refundOf!)
+          : envelopeId != null
+          ? ToEnvelope(envelopeId)
+          : await _budget.ruleOf(ownerId, transactionId) ?? _defaultRule(kind);
+      final reversal = await _ledger.reverse(
         ReverseTransactionCommand(
           ownerId: ownerId,
           idempotencyKey: 'op:$idempotencyKey:rev',
           transactionId: transactionId,
           occurredAt: _clock(),
         ),
+      );
+      await _budget.recordReversal(
+        ownerId: ownerId,
+        reversalTransactionId: reversal.transactionId,
+        originalTransactionId: transactionId,
       );
       if (kind == OperationKind.expenseRefund) {
         // Plafond recalculé après l'annulation de l'original (même transaction).
@@ -349,6 +374,7 @@ final class OperationsService {
         refundOf: original.refundOf,
         corrects: transactionId,
         checkCategory: kind != OperationKind.expenseRefund,
+        budgetRule: rule,
       );
     });
   }
@@ -388,6 +414,11 @@ final class OperationsService {
           transactionId: transactionId,
           occurredAt: _clock(),
         ),
+      );
+      await _budget.recordReversal(
+        ownerId: ownerId,
+        reversalTransactionId: r.transactionId,
+        originalTransactionId: transactionId,
       );
       return r.transactionId;
     },
@@ -520,6 +551,7 @@ final class OperationsService {
     String? note,
     Money? fee,
     bool confirmNegative = false,
+    String? envelopeId,
   }) async {
     _checkAmount(amount);
     _checkNote(note);
@@ -536,6 +568,7 @@ final class OperationsService {
       'occurred_at_ms': '${occurredAt.toUtc().millisecondsSinceEpoch}',
       'category_id': categoryId ?? '',
       'note': CanonicalText(note ?? ''),
+      'envelope_id': ?envelopeId,
     };
     return _idempotent(ownerId, key, payload, () async {
       return _postOrdinary(
@@ -550,9 +583,19 @@ final class OperationsService {
         note: note,
         fee: fee,
         confirmNegative: confirmNegative,
+        budgetRule: envelopeId != null
+            ? ToEnvelope(envelopeId)
+            : _defaultRule(kind),
       );
     });
   }
+
+  /// Affectation par défaut : revenu libre réparti selon la politique
+  /// (RM-003, RM-011) ; dépense sur Personal Usage (H-2).
+  static BudgetRule _defaultRule(OperationKind kind) => switch (kind) {
+    OperationKind.income => const ByPolicy(),
+    _ => const ToEnvelope(),
+  };
 
   /// Écriture et métadonnées d'une opération ordinaire.
   Future<String> _postOrdinary({
@@ -570,6 +613,7 @@ final class OperationsService {
     String? refundOf,
     String? corrects,
     bool checkCategory = true,
+    required BudgetRule budgetRule,
   }) async {
     if (categoryId != null && checkCategory) {
       final c = await _category(ownerId, categoryId);
@@ -647,6 +691,11 @@ final class OperationsService {
       noteSearch: note == null ? null : searchKey(note),
       refundOf: refundOf,
       corrects: corrects,
+    );
+    await _budget.recordTransaction(
+      ownerId: ownerId,
+      transactionId: posted.transactionId,
+      rule: budgetRule,
     );
     return posted.transactionId;
   }

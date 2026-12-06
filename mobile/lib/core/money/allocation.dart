@@ -58,3 +58,83 @@ List<Money> allocateByBasisPoints(Money amount, List<int> basisPoints) {
 
 /// 100 % exprimé en points de base.
 const totalBasisPoints = 10000;
+
+/// Résultat d'une répartition avec report des restes (US-144).
+final class CarryAllocation {
+  const CarryAllocation(this.shares, this.residuals, {required this.fellBack});
+
+  final List<Money> shares;
+
+  /// Restes reportés, en dix-millièmes d'unité : |reste| < 10000 et somme
+  /// nulle.
+  final List<int> residuals;
+
+  /// Vrai si les garanties ne pouvaient pas être tenues : la répartition
+  /// simple a été appliquée et les restes remis à zéro.
+  final bool fellBack;
+}
+
+/// Compensation cumulative des arrondis par report des restes (US-144,
+/// ADR-031, ADR-083) — **expérimentale, désactivée par défaut** jusqu'à la
+/// validation du propriétaire (AC-144-01).
+///
+/// Chaque enveloppe garde son reste exact r_i (dix-millièmes d'unité). Pour
+/// un nouveau montant, sa part exacte devient e_i = montant × bps_i + r_i ;
+/// part de base = floor(e_i / 10000), ramenée à 0 si négative ; les unités
+/// restantes vont aux plus grands restes, ordre stable ; nouveau reste
+/// r_i = e_i − 10000 × part_i.
+///
+/// Garanties : somme des parts = montant ; parts ≥ 0 ; |r_i| < 10000 et
+/// Σ r_i = 0, donc l'écart cumulé de chaque enveloppe à sa part exacte
+/// reste strictement inférieur à 1 unité. Si une garantie ne peut pas être
+/// tenue (cas limites), repli sur [allocateByBasisPoints] et restes à zéro
+/// ([CarryAllocation.fellBack]).
+CarryAllocation allocateWithCarry(
+  Money amount,
+  List<int> basisPoints,
+  List<int> residuals,
+) {
+  final plain = allocateByBasisPoints(amount, basisPoints);
+  CarryAllocation fallback() => CarryAllocation(
+    plain,
+    List<int>.filled(basisPoints.length, 0),
+    fellBack: true,
+  );
+  if (residuals.length != basisPoints.length ||
+      residuals.any((r) => r <= -totalBasisPoints || r >= totalBasisPoints) ||
+      residuals.fold<int>(0, (t, r) => t + r) != 0) {
+    return fallback();
+  }
+  final unit = BigInt.from(totalBasisPoints);
+  final exact = [
+    for (var i = 0; i < basisPoints.length; i++)
+      BigInt.from(amount.minor) * BigInt.from(basisPoints[i]) +
+          BigInt.from(residuals[i]),
+  ];
+  final shares = <int>[];
+  for (final e in exact) {
+    final f = e.isNegative ? -((-e + unit - BigInt.one) ~/ unit) : e ~/ unit;
+    shares.add(f.isNegative ? 0 : f.toInt());
+  }
+  final leftover = amount.minor - shares.fold<int>(0, (t, s) => t + s);
+  if (leftover < 0 || leftover > basisPoints.length) return fallback();
+  int remainderOf(int i) => (exact[i] - unit * BigInt.from(shares[i])).toInt();
+  final order = List<int>.generate(basisPoints.length, (i) => i)
+    ..sort((a, b) {
+      final byRemainder = remainderOf(b).compareTo(remainderOf(a));
+      return byRemainder != 0 ? byRemainder : a.compareTo(b);
+    });
+  for (var k = 0; k < leftover; k++) {
+    shares[order[k]] += 1;
+  }
+  final next = [for (var i = 0; i < shares.length; i++) remainderOf(i)];
+  if (next.any((r) => r <= -totalBasisPoints || r >= totalBasisPoints) ||
+      next.fold<int>(0, (t, r) => t + r) != 0) {
+    return fallback();
+  }
+  return CarryAllocation(
+    [for (final s in shares) Money(s, amount.currency)],
+    next,
+    fellBack: false,
+  );
+}

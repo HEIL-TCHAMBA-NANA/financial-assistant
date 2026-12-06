@@ -9,6 +9,7 @@ import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/money/allocation.dart';
 import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/core/security/recovery_key.dart';
+import 'package:financial_assistant/features/budget/infrastructure/sqlite_budget_store.dart';
 import 'package:financial_assistant/features/accounting/domain/account.dart';
 import 'package:financial_assistant/features/accounting/domain/accounting_error.dart';
 import 'package:financial_assistant/features/accounting/domain/canonical_payload.dart';
@@ -257,6 +258,7 @@ Future<Object?> _runWalletOps(_Json input) async {
   try {
     final s = WalletService(
       ledger: SqliteAccountingLedger(db),
+      budget: SqliteBudgetStore(db),
       repository: SqliteWalletRepository(db),
       unitOfWork: DriftUnitOfWork(db),
     );
@@ -406,11 +408,13 @@ Future<Object?> _runOperations(_Json input) async {
     final ledger = SqliteAccountingLedger(db);
     final wallets = WalletService(
       ledger: ledger,
+      budget: SqliteBudgetStore(db),
       repository: SqliteWalletRepository(db),
       unitOfWork: DriftUnitOfWork(db),
     );
     final ops = OperationsService(
       ledger: ledger,
+      budget: SqliteBudgetStore(db),
       wallets: wallets,
       repository: SqliteOperationsRepository(db),
       unitOfWork: DriftUnitOfWork(db),

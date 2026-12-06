@@ -8,6 +8,7 @@ import 'package:financial_assistant/features/accounting/domain/accounting_ledger
 import 'package:financial_assistant/features/accounting/domain/canonical_payload.dart';
 import 'package:financial_assistant/features/accounting/domain/commands.dart';
 import 'package:financial_assistant/features/accounting/domain/transaction_kind.dart';
+import 'package:financial_assistant/features/budget/domain/budget_register.dart';
 import 'package:financial_assistant/features/wallets/application/wallet_repository.dart';
 import 'package:financial_assistant/features/wallets/domain/text_rules.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
@@ -20,10 +21,11 @@ import 'package:financial_assistant/features/wallets/domain/wallet_lookup.dart';
 /// idempotence des écritures, soldes, archivage des comptes,
 /// contre-passations. Chaque commande s'exécute dans une unité de travail :
 /// les écritures du registre et les données du module sont validées
-/// ensemble ou pas du tout.
+/// ensemble ou pas du tout, registre budgétaire compris (INV-014).
 final class WalletService implements WalletLookup, OwnerSession {
   WalletService({
     required this._ledger,
+    required this._budget,
     required WalletRepository repository,
     required UnitOfWork unitOfWork,
     this._ids = const SecureUuidGenerator(),
@@ -33,6 +35,7 @@ final class WalletService implements WalletLookup, OwnerSession {
        _clock = clock ?? (() => DateTime.now().toUtc());
 
   final AccountingLedger _ledger;
+  final BudgetRegister _budget;
   final WalletRepository _repo;
   final UnitOfWork _uow;
   final IdGenerator _ids;
@@ -48,6 +51,7 @@ final class WalletService implements WalletLookup, OwnerSession {
   Future<String> bootstrap() => _uow.run(() async {
     final owner = await _ledger.findSoleOwner() ?? await _ledger.createOwner();
     await _ledger.ensureGenericAccounts(owner, currency);
+    await _budget.ensureDefaults(owner);
     return owner;
   });
 
@@ -152,7 +156,7 @@ final class WalletService implements WalletLookup, OwnerSession {
     if (opening == null) {
       throw const WalletException(WalletErrorCode.noActiveOpening);
     }
-    return _ledger.reverse(
+    final reversal = await _ledger.reverse(
       ReverseTransactionCommand(
         ownerId: ownerId,
         idempotencyKey: idempotencyKey,
@@ -160,6 +164,12 @@ final class WalletService implements WalletLookup, OwnerSession {
         occurredAt: occurredAt,
       ),
     );
+    await _budget.recordReversal(
+      ownerId: ownerId,
+      reversalTransactionId: reversal.transactionId,
+      originalTransactionId: opening,
+    );
+    return reversal;
   });
 
   Future<CommandResult> _postOpening(
@@ -172,25 +182,31 @@ final class WalletService implements WalletLookup, OwnerSession {
       wallet.ownerId,
       AccountFunction.openingEquity,
     );
-    return _ledger.post(
-      PostEntryCommand(
-        ownerId: wallet.ownerId,
-        idempotencyKey: key,
-        occurredAt: occurredAt,
-        currency: currency,
-        kind: TransactionKind.openingBalance,
-        lines: [
-          PostingLine(
-            accountId: wallet.accountId,
-            side: PostingSide.debit,
-            amount: amount,
-          ),
-          PostingLine(
-            accountId: equity,
-            side: PostingSide.credit,
-            amount: amount,
-          ),
-        ],
+    // Ouverture : position non affectée (ADR-027), répartie ensuite par
+    // l'utilisateur (US-148).
+    return _withBudget(
+      wallet.ownerId,
+      const Unassigned(),
+      _ledger.post(
+        PostEntryCommand(
+          ownerId: wallet.ownerId,
+          idempotencyKey: key,
+          occurredAt: occurredAt,
+          currency: currency,
+          kind: TransactionKind.openingBalance,
+          lines: [
+            PostingLine(
+              accountId: wallet.accountId,
+              side: PostingSide.debit,
+              amount: amount,
+            ),
+            PostingLine(
+              accountId: equity,
+              side: PostingSide.credit,
+              amount: amount,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -221,6 +237,8 @@ final class WalletService implements WalletLookup, OwnerSession {
     required DateTime occurredAt,
     TransferFeeMode feeMode = TransferFeeMode.addedAtSource,
     bool confirmNegativeBalance = false,
+    String? envelopeId,
+    String? feeEnvelopeId,
   }) => _ledgerCommand(ownerId, idempotencyKey, (replay) async {
     if (sourceWalletId == destinationWalletId) {
       throw const WalletException(WalletErrorCode.sameWallet);
@@ -255,31 +273,39 @@ final class WalletService implements WalletLookup, OwnerSession {
       await _checkNegative(source, debitedMoney, confirmNegativeBalance);
     }
     final fees = await _generic(ownerId, AccountFunction.fees);
-    return _ledger.post(
-      PostEntryCommand(
-        ownerId: ownerId,
-        idempotencyKey: idempotencyKey,
-        occurredAt: occurredAt,
-        currency: currency,
-        kind: TransactionKind.transfer,
-        lines: [
-          PostingLine(
-            accountId: source.accountId,
-            side: PostingSide.credit,
-            amount: debitedMoney,
-          ),
-          PostingLine(
-            accountId: destination.accountId,
-            side: PostingSide.debit,
-            amount: Money(received, currency),
-          ),
-          if (feeMinor > 0)
+    final rule = TransferRule(
+      envelopeId: envelopeId,
+      feeEnvelopeId: feeEnvelopeId,
+    );
+    return _withBudget(
+      ownerId,
+      rule,
+      _ledger.post(
+        PostEntryCommand(
+          ownerId: ownerId,
+          idempotencyKey: idempotencyKey,
+          occurredAt: occurredAt,
+          currency: currency,
+          kind: TransactionKind.transfer,
+          lines: [
             PostingLine(
-              accountId: fees,
-              side: PostingSide.debit,
-              amount: Money(feeMinor, currency),
+              accountId: source.accountId,
+              side: PostingSide.credit,
+              amount: debitedMoney,
             ),
-        ],
+            PostingLine(
+              accountId: destination.accountId,
+              side: PostingSide.debit,
+              amount: Money(received, currency),
+            ),
+            if (feeMinor > 0)
+              PostingLine(
+                accountId: fees,
+                side: PostingSide.debit,
+                amount: Money(feeMinor, currency),
+              ),
+          ],
+        ),
       ),
     );
   });
@@ -292,6 +318,7 @@ final class WalletService implements WalletLookup, OwnerSession {
     required Money fee,
     required DateTime occurredAt,
     bool confirmNegativeBalance = false,
+    String? envelopeId,
   }) => _ledgerCommand(ownerId, idempotencyKey, (replay) async {
     final wallet = await _wallet(ownerId, walletId);
     if (!fee.isPositive || fee.currency != currency) {
@@ -302,21 +329,25 @@ final class WalletService implements WalletLookup, OwnerSession {
       await _checkNegative(wallet, fee, confirmNegativeBalance);
     }
     final fees = await _generic(ownerId, AccountFunction.fees);
-    return _ledger.post(
-      PostEntryCommand(
-        ownerId: ownerId,
-        idempotencyKey: idempotencyKey,
-        occurredAt: occurredAt,
-        currency: currency,
-        kind: TransactionKind.fee,
-        lines: [
-          PostingLine(accountId: fees, side: PostingSide.debit, amount: fee),
-          PostingLine(
-            accountId: wallet.accountId,
-            side: PostingSide.credit,
-            amount: fee,
-          ),
-        ],
+    return _withBudget(
+      ownerId,
+      ToEnvelope(envelopeId),
+      _ledger.post(
+        PostEntryCommand(
+          ownerId: ownerId,
+          idempotencyKey: idempotencyKey,
+          occurredAt: occurredAt,
+          currency: currency,
+          kind: TransactionKind.fee,
+          lines: [
+            PostingLine(accountId: fees, side: PostingSide.debit, amount: fee),
+            PostingLine(
+              accountId: wallet.accountId,
+              side: PostingSide.credit,
+              amount: fee,
+            ),
+          ],
+        ),
       ),
     );
   });
@@ -455,6 +486,12 @@ final class WalletService implements WalletLookup, OwnerSession {
             ),
           ],
         ),
+      );
+      // Écart de rapprochement : position non affectée (H-5).
+      await _budget.recordTransaction(
+        ownerId: ownerId,
+        transactionId: posted.transactionId,
+        rule: const Unassigned(),
       );
       await _repo.markAdjusted(
         reconciliationId: r.id,
@@ -761,6 +798,22 @@ final class WalletService implements WalletLookup, OwnerSession {
 
   Future<String> _generic(String ownerId, AccountFunction f) async =>
       (await _ledger.ensureGenericAccounts(ownerId, currency))[f]!.id;
+
+  /// Écriture comptable puis son mouvement budgétaire, dans l'unité de
+  /// travail en cours (idempotent en rejeu).
+  Future<CommandResult> _withBudget(
+    String ownerId,
+    BudgetRule rule,
+    Future<CommandResult> posting,
+  ) async {
+    final posted = await posting;
+    await _budget.recordTransaction(
+      ownerId: ownerId,
+      transactionId: posted.transactionId,
+      rule: rule,
+    );
+    return posted;
+  }
 
   /// Commande réalisée par une écriture du registre. En rejeu (clé déjà
   /// connue du registre), les vérifications dépendant de l'état courant

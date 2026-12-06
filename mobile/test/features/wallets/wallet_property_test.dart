@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:financial_assistant/core/database/app_database.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/money/money.dart';
+import 'package:financial_assistant/features/budget/infrastructure/sqlite_budget_store.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 import 'package:financial_assistant/features/wallets/application/wallet_service.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
@@ -22,6 +23,7 @@ void main() {
       try {
         final s = WalletService(
           ledger: SqliteAccountingLedger(db),
+          budget: SqliteBudgetStore(db),
           repository: SqliteWalletRepository(db),
           unitOfWork: DriftUnitOfWork(db),
         );

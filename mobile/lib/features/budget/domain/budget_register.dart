@@ -1,0 +1,105 @@
+/// Comment affecter les mouvements de portefeuille d'une écriture comptable
+/// (plan V0.2 lot 1, §3 ; ADR-083). Les montants ne sont jamais fournis :
+/// le registre les déduit des écritures, donc les positions restent égales
+/// aux soldes par construction.
+sealed class BudgetRule {
+  const BudgetRule();
+}
+
+/// Tout vers la position non affectée (ouverture, ajustement).
+final class Unassigned extends BudgetRule {
+  const Unassigned();
+}
+
+/// Tout vers une enveloppe (dépense, frais, fonds affectés). Sans
+/// enveloppe désignée : Personal Usage (hypothèse H-2 du plan).
+final class ToEnvelope extends BudgetRule {
+  const ToEnvelope([this.envelopeId]);
+
+  final String? envelopeId;
+}
+
+/// Revenu libre : répartition selon la politique active (un seul
+/// portefeuille, mouvement positif).
+final class ByPolicy extends BudgetRule {
+  const ByPolicy();
+}
+
+/// Transfert : le montant reçu quitte [envelopeId] dans le portefeuille
+/// source et rejoint la même enveloppe dans le portefeuille de destination
+/// (H-4) ; le reste du mouvement de la source (frais) est imputé à
+/// [feeEnvelopeId], par défaut la même enveloppe. Sans enveloppe désignée :
+/// Personal Usage (H-2).
+final class TransferRule extends BudgetRule {
+  const TransferRule({this.envelopeId, this.feeEnvelopeId});
+
+  final String? envelopeId;
+  final String? feeEnvelopeId;
+}
+
+/// Remboursement : enveloppe de la dépense d'origine.
+final class LikeTransaction extends BudgetRule {
+  const LikeTransaction(this.transactionId);
+
+  final String transactionId;
+}
+
+/// Erreurs du registre budgétaire.
+enum BudgetErrorCode {
+  envelopeNotFound('ENVELOPE_NOT_FOUND'),
+  envelopeArchived('ENVELOPE_ARCHIVED'),
+  ruleMismatch('BUDGET_RULE_MISMATCH'),
+  noActivePolicy('NO_ACTIVE_POLICY'),
+  invalidPolicy('INVALID_POLICY'),
+  invalidAmount('INVALID_AMOUNT'),
+  sameEnvelope('SAME_ENVELOPE'),
+  envelopeNotEmpty('ENVELOPE_NOT_EMPTY'),
+  invalidLabel('INVALID_LABEL'),
+  idempotencyConflict('IDEMPOTENCY_CONFLICT'),
+  inconsistent('BUDGET_INCONSISTENT');
+
+  const BudgetErrorCode(this.code);
+
+  final String code;
+}
+
+final class BudgetException implements Exception {
+  const BudgetException(this.code);
+
+  final BudgetErrorCode code;
+
+  @override
+  String toString() => 'BudgetException(${code.code})';
+}
+
+/// Port du registre budgétaire, utilisé par les modules portefeuilles et
+/// opérations **dans leur unité de travail** (INV-014) : un échec annule
+/// aussi l'écriture comptable.
+abstract interface class BudgetRegister {
+  /// Enveloppes principales, sous-enveloppes de Savings par défaut et
+  /// politique initiale (4000/3000/1000/1000/1000) ; idempotent.
+  Future<void> ensureDefaults(String ownerId);
+
+  /// Règle avec laquelle [transactionId] a été affectée, ou `null` si elle
+  /// n'a pas de mouvement budgétaire (antérieure au registre) : sert de
+  /// valeur par défaut à une correction.
+  Future<BudgetRule?> ruleOf(String ownerId, String transactionId);
+
+  /// Lignes budgétaires de la transaction [transactionId], déduites de ses
+  /// écritures sur des portefeuilles. Idempotent : sans effet si la
+  /// transaction a déjà son mouvement.
+  Future<void> recordTransaction({
+    required String ownerId,
+    required String transactionId,
+    required BudgetRule rule,
+  });
+
+  /// Contre-passation : lignes exactement opposées à celles de
+  /// [originalTransactionId] ; position non affectée si l'original n'avait
+  /// pas de mouvement (antérieur au registre).
+  Future<void> recordReversal({
+    required String ownerId,
+    required String reversalTransactionId,
+    required String originalTransactionId,
+  });
+}
