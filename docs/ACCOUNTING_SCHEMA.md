@@ -209,3 +209,5 @@ Trigger : `trg_transactions_refunded_not_reversible` (une dépense avec rembours
 Nouveaux types : INCOME, EXPENSE, EXPENSE_REFUND.
 
 Migration v3 → v4 testée sur une base v3 réelle (portefeuille, ouverture contre-passée) : données conservées, dates civiles calculées et marquées MIGRATION, interruption sans effet.
+
+Complément v4 (6 décembre 2026, avant fusion, aucun appareil en v4) : table `transaction_metadata_changes` (ajout seulement, alimentée par triggers à chaque changement de catégorie ou de note : ancienne et nouvelle valeur, date) ; `transaction_details` modifiable pour la catégorie et la note seulement, sur une opération POSTED, avec liens figés et nature de catégorie vérifiée.

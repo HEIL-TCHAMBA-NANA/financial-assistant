@@ -96,3 +96,8 @@ Branche `feature/v0.1-transaction-management`. Décisions de la « Mission 008 �
   - Résultats : 401 tests réussis (2 ignorés : captures à la demande) ; analyse propre ; scans OK ; APK release sans permission réseau.
 - Restent : tests manuels du lot 4 sur téléphone (protocole `MANUAL_TESTS_V0.1_LOT4.md`), push et CI (autorisation requise), validation du propriétaire.
 - Plan du lot 5 (sécurité) : `plans/V0.1-LOT5-SECURITY.md`, non implémenté.
+
+### Lot 4 — précisions du propriétaire intégrées (6 décembre 2026)
+- ADR-077 à 079 validés. Métadonnées (catégorie, note) modifiables sans contre-passation, avec trace ; catégories des remboursements alignées sur la dépense. 405 tests réussis.
+- Nouvelle stratégie de validation (ADR-080) : validation technique par lot, recette manuelle par version, autorisation de mise en service distincte. Les tests manuels du lot 4 sont reportés à la recette consolidée de V0.1 (`MANUAL_TESTS_V0.1.md`).
+- Lot 5 préparé : étude des bibliothèques, ADR-081 (proposé), plan actualisé, tests matériels M1 à M7 identifiés. Non commencé.

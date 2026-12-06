@@ -198,6 +198,7 @@ Les versions et dépendances suivent ROADMAP. Les critères sont dans ACCEPTANCE
 - US-145: Signature release Android : clé dédiée hors dépôt, sauvegarde de la clé, vérification `apksigner` (EPIC-017) — **POR, bloquant**
 - US-146: Clé de chiffrement de la base protégée par Android Keystore (génération, enveloppement, rotation, perte) (EPIC-015, après US-142) — **POR, bloquant**
 - US-147: Recette Personal Operational Release : protocole manuel complet sur téléphone, exercice de restauration, revue REAL_DATA_READINESS (EPIC-017) — **POR, bloquant**
+- US-149: Remboursement explicite de frais financiers : diminution du compte FEES, sans créer de revenu, avec lien vers l'opération d'origine (EPIC-005, demande du 6 décembre 2026, après la POR sauf besoin)
 - US-148: Initialisation des affectations existantes (positions d'enveloppes à partir des soldes vérifiés, sans réaffectation ni dîme rétroactive) (EPIC-006) — **POR**
 
 

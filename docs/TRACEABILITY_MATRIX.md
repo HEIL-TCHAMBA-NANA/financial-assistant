@@ -189,3 +189,5 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | US-041 | `test/app/android_manifest_test.dart`, contrôle `aapt2` de l'APK release, protocole manuel en mode avion |
 | ADR-077 (dates) | `ledger_test.dart` (« Lot 4 : dates »), `schema_migration_test.dart` (v3 → v4), TXN-001/004 |
 | ADR-078 / ADR-079 | tests du service des opérations, défense SQL des remboursements |
+| ADR-079 (métadonnées) | `operations_service_test.dart` (« Modification des métadonnées »), `operations_ui_test.dart` |
+| ADR-080 | DEVSECOPS (DoD révisée), `MANUAL_TESTS_V0.1.md` |

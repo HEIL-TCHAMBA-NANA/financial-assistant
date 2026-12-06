@@ -26,3 +26,6 @@ Dépendances clés :
 - lot 4 (revenus datés), puis enveloppes et répartition (V0.2 lot 1), puis cycle et clôtures (V0.2 lot 2) ;
 - chaque étape : schéma versionné et migration testée.
 Le jalon MLP (après V0.3) est absorbé par la POR. Aucun calendrier garanti.
+
+
+Mise à jour du 6 décembre 2026 (ADR-080) : chaque lot reçoit une validation technique, avec CI et autorisation de fusion. La recette manuelle se fait **une fois par version**, pour V0.1 en fin de lot 5. La POR V0.2.1 reste l'objectif prioritaire ; REAL_DATA_READINESS reste bloquant.

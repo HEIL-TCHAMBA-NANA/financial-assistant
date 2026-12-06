@@ -219,3 +219,26 @@ Le résumé du scan affiche désormais « 5 occurrences critiques (3 avis critiq
 | Vérification sur téléphone | **À faire par le propriétaire** | MANUAL_TESTS_V0.1_LOT4 |
 | CI distante | Non exécutée : push non autorisé | — |
 | Validation humaine | En attente | — |
+
+
+## Definition of Done révisée (6 décembre 2026, ADR-080)
+**Niveau 1 — Validation technique du lot** (obligatoire, bloquante pour la fusion) :
+- critères d'acceptation couverts par des tests automatisés exécutés ;
+- architecture respectée (test des règles de dépendance) ;
+- invariants financiers ;
+- analyse statique sans problème ;
+- migrations testées avec données ;
+- scans de sécurité verts (exceptions valides et non expirées) ;
+- CI verte sur le dernier commit ;
+- documentation et ADR à jour ;
+- autorisation explicite de fusion.
+Les vérifications matérielles indispensables à la sécurité sont faites pendant le lot quand la technique l'exige.
+
+**Niveau 2 — Validation manuelle de la version** (une fois par version, par exemple en fin de V0.1) : recette consolidée sur téléphone réel, exécutée et confirmée par le propriétaire. Un test manuel n'est jamais déclaré réussi sans exécution réelle.
+
+**Niveau 3 — Autorisation de mise en service réelle** : tous les critères de REAL_DATA_READINESS satisfaits et signés (POR).
+
+Application au lot 4 :
+- niveau 1 : tests, migrations et scans verts en local ; CI de la PR en cours ;
+- niveau 2 : reporté à la recette V0.1 (`MANUAL_TESTS_V0.1.md`) ;
+- niveau 3 : sans objet.

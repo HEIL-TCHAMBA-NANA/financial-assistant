@@ -150,6 +150,7 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 - AC-145-01 (US-145): APK release signé avec une clé dédiée hors dépôt ; `apksigner verify` OK ; clé sauvegardée selon la procédure
 - AC-146-01 (US-146): Clé de base de 256 bits enveloppée par l'Android Keystore ; jamais en clair sur disque ni dans les journaux ; perte ou effacement du Keystore détecté avec message clair et restauration proposée
 - AC-147-01 (US-147): Protocole manuel POR complet OK sur le téléphone réel ; restauration réussie après réinstallation et sur un autre appareil ; REAL_DATA_READINESS entièrement satisfait et signé
+- AC-149-01 (US-149): Remboursement de frais : diminution de FEES, lien vers l'opération d'origine, aucun revenu créé, plafond égal aux frais d'origine
 - AC-148-01 (US-148): Positions d'enveloppes initialisées à partir de soldes vérifiés, somme égale à la trésorerie, sans réaffectation ni dîme rétroactive
 - AC-143-01 (US-143): Format documenté; chaque scénario validé structurellement; montants en chaînes décimales bornées; scénarios exécutés par le moteur Dart dès sa story
 
@@ -200,4 +201,5 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 - AC-039-01 : satisfait (contre-passation et remplacement atomiques, liens ; TXN-003).
 - AC-040-01 : satisfait (annulation conservant l'historique).
 - AC-041-01 : satisfait automatiquement (aucune permission ni dépendance réseau) ; vérification manuelle en mode avion à faire par le propriétaire.
-- Les tests manuels du lot 4 ne sont pas encore faits ; ils ne seront comptés réussis qu'après confirmation du propriétaire.
+- Tests manuels du lot 4 : **reportés à la recette consolidée de V0.1** (ADR-080, `MANUAL_TESTS_V0.1.md`) ; non exécutés à ce jour.
+- Métadonnées modifiables avec trace (ADR-079, précision) : tests de service et d'interface.
