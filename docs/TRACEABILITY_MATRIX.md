@@ -197,3 +197,18 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | ADR-081 (réglages, schéma v5) | `test/core/security/security_store_test.dart`, `schema_migration_test.dart` (v4 → v5), instantané `schema_v5.sql` |
 | ADR-081 (variantes, FLAG_SECURE, extraction) | `test/app/android_manifest_test.dart`, contrôle `aapt2` |
 | ADR-082 | `EXECUTION_CHECKPOINT.md`, PROGRESS |
+
+## V0.2 lot 1 — enveloppes (ADR-083)
+| Élément | Tests |
+|---|---|
+| US-042 (enveloppes, libellés) | `budget_test.dart` (défauts, renommage), `budget_ui_test.dart` |
+| US-043 / AC-043-01 (total 10 000) | `budget_test.dart` (politique invalide), triggers v6, ENV-004, `budget_ui_test.dart` (politique) |
+| US-044 / AC-044-01 (60 000 → 24 000/18 000/6 000/6 000/6 000) | `budget_test.dart`, ENV-001 |
+| US-045 / AC-045-01 (soldes dérivés) | propriété « positions = soldes », `overview` (contrôle d'écart), ENV-001 à 004 |
+| US-047 / AC-047-01, US-148 / AC-148-01 (réaffectation, initialisation) | `budget_test.dart` (US-148), migration v5 → v6, ENV-003/004, `budget_ui_test.dart` |
+| US-049 / AC-049-01 (versions non rétroactives) | `budget_test.dart`, ENV-004, `budget_ui_test.dart` |
+| US-144 / AC-144-01 (compensation cumulative) | `budget_test.dart` (200 revenus) — **désactivée, validation du propriétaire requise** |
+| RM-018 (sous-enveloppes de Savings) | `budget_test.dart` (total Savings, archivage refusé si non vide), `budget_ui_test.dart` |
+| INV-014 (atomicité comptable/budgétaire) | `budget_test.dart` (`_FailingRegister`) |
+| H-1 à H-5 (hypothèses d'affectation) | ENV-002, ENV-003, `budget_test.dart` — **à valider par le propriétaire** |
+| Verrous SQLite | `app_database_test.dart`, `ledger_test.dart` (deux connexions) |

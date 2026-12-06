@@ -219,3 +219,8 @@ Les versions et dépendances suivent ROADMAP. Les critères sont dans ACCEPTANCE
   - US-129 (migrations), US-145 (signature), US-147 (recette).
 
 **Reportées après la POR (conservées).** US-046 (sous-enveloppes), 050 (alternatives), 053, 056, 057, 060 ; EPIC-008 à 014 sauf US-082 ; US-113, 115, 120 ; EPIC-018 et suivants (backend, sync, IA, RAG, web).
+
+## Avancement V0.2 lot 1 (6 décembre 2026, ADR-083)
+- **Implémentés et testés automatiquement :** US-042, 043, 044, 045, 047, 049 et 148, ainsi que les sous-enveloppes de Savings (RM-018, demandées par la mission POR ; US-046 générale reste reportée).
+- **US-144 :** implémentée et testée, mais désactivée en attendant la validation du propriétaire.
+- **Restent pour la POR :** US-048 et US-051 (V0.2 lot 2).

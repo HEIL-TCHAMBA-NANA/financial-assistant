@@ -111,3 +111,22 @@ PR #4 fusionnée le 6 décembre 2026 (merge 71325f5) après vérification : comm
 ### V0.1, lot 5 — sécurité (branche `feature/v0.1-security`)
 - Implémenté et testé automatiquement : chiffrement sqlite3mc ChaCha20-Poly1305, portier de base (refus nets), clé de base dans le Keystore, `local_auth`, verrouillage (délais, écran éteint, fermeture), cycle de vie des données déchiffrées, clé de récupération (format Crockford, confirmation), réglages, schéma v5, variantes dev/prod, FLAG_SECURE, `dataExtractionRules`.
 - **Non testé sur appareil réel** : M1 à M7 (recette `MANUAL_TESTS_V0.1.md`, partie D).
+
+### V0.1, lot 5 — fusionné
+PR #5 fusionnée le 6 décembre 2026 (merge 5a205f8, tête af495ea validée par la CI). La CI de `main` après fusion a échoué une fois sur le test de concurrence à deux connexions (run 47704072241) ; relancée, elle est verte. Cause trouvée et corrigée dans le lot suivant (sqlite3mc n'honore pas `busy_timeout`).
+
+### V0.2, lot 1 — enveloppes et répartition (branche `feature/v0.2-envelopes`)
+- **Implémenté et testé automatiquement :**
+  - registre budgétaire v6 (ADR-083) ;
+  - 5 enveloppes et sous-enveloppes de Savings ;
+  - politique versionnée et répartition automatique des revenus libres ;
+  - revenus affectés ;
+  - affectation de chaque opération dans la même transaction que l'écriture ;
+  - initialisation des soldes existants (non affectés) et réaffectation ;
+  - déficits affichés ;
+  - onglet Enveloppes, politique et champ Enveloppe dans les formulaires ;
+  - scénarios ENV-001 à 004.
+- **Compensation cumulative des arrondis :** implémentée mais désactivée, en attente du propriétaire (AC-144-01).
+- **Résultats :** 509 tests réussis (2 ignorés) ; analyse propre.
+- **Non testé sur appareil réel** (test général prévu à la fin de V0.2.1).
+- **Décisions à valider à la recette :** hypothèses H-1 à H-5.

@@ -79,3 +79,18 @@ Compléter par tests PRIV-001–013 et cas limites de SYNC_API; mocks pour toute
 | Canonicalisation des dates et montants | `canonical_payload_test.dart`, groupe « dates et montants sérialisés », dont l'égalité avec le vecteur Python CANON-001 (nouveau) ; CANON-005 |
 | Résultats conservés après réouverture | `persistence_test.dart` (nouveau) ; `schema_migration_test.dart`, migration puis réouverture (existant) |
 | Limite de 40 chiffres = entrée seulement | `money_test.dart` : « 40 chiffres : limite de lecture seulement, pas de calcul » (nouveau) |
+
+## V0.2 lot 1 — enveloppes (6 décembre 2026)
+- `test/features/budget/budget_test.dart` :
+  - répartition AC-044-01 et plus forts restes ;
+  - affectation de chaque type d'opération ;
+  - atomicité par échec injecté du registre ;
+  - rejeu et conflit ;
+  - immuabilité ;
+  - non-rétroactivité de la politique ;
+  - compensation cumulative sur 200 revenus ;
+  - propriété « positions = soldes » sur des suites aléatoires ;
+  - migration v5 → v6 sur fichier.
+- `test/features/budget/budget_ui_test.dart` : onglet Enveloppes, réaffectation, revenu standard ou affecté, dépense sur enveloppe, politique, sous-enveloppes.
+- Scénarios partagés `contracts/scenarios/envelopes/ENV-001` à `004`, avec des attendus calculés à la main.
+- Concurrence : `test/core/app_database_test.dart` (« Transactions et verrous »). Le test à deux connexions de `ledger_test.dart` échouait sous charge (13 sur 18). Après correction, 0 échec sur 24 exécutions en parallèle.
