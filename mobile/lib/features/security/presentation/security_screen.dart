@@ -54,7 +54,7 @@ class SecurityScreen extends ConsumerWidget {
     );
     return Scaffold(
       appBar: AppBar(title: const Text('Réglages')),
-      bottomNavigationBar: const AppNavigationBar(current: 2),
+      bottomNavigationBar: const AppNavigationBar(current: 3),
       body: ListView(
         children: [
           const FictitiousDataBanner(),

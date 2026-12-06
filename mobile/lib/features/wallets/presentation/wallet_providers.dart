@@ -7,6 +7,7 @@ export 'package:financial_assistant/core/session.dart' show ownerProvider;
 
 import 'package:financial_assistant/core/money/money.dart';
 
+import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/wallets/application/wallet_service.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
 
@@ -15,6 +16,18 @@ import 'package:financial_assistant/features/wallets/domain/wallet.dart';
 final walletServiceProvider = Provider<WalletService>(
   (ref) => throw UnimplementedError('walletServiceProvider non fourni'),
 );
+
+/// Enveloppes actives proposées pour un transfert ou des frais (V0.2 lot 1).
+final walletEnvelopeChoicesProvider = FutureProvider<List<Envelope>>((
+  ref,
+) async {
+  ref.watch(dataRevisionProvider);
+  final owner = await ref.watch(ownerProvider.future);
+  return [
+    for (final e in await ref.watch(walletServiceProvider).envelopes(owner))
+      if (!e.archived) e,
+  ];
+});
 
 final activeWalletsProvider = FutureProvider<List<WalletSummary>>((ref) async {
   ref.watch(dataRevisionProvider);

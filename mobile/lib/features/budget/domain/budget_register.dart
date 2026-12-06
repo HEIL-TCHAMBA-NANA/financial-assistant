@@ -1,3 +1,5 @@
+import 'package:financial_assistant/features/budget/domain/envelope.dart';
+
 /// Comment affecter les mouvements de portefeuille d'une écriture comptable
 /// (plan V0.2 lot 1, §3 ; ADR-083). Les montants ne sont jamais fournis :
 /// le registre les déduit des écritures, donc les positions restent égales
@@ -76,6 +78,10 @@ final class BudgetException implements Exception {
 /// opérations **dans leur unité de travail** (INV-014) : un échec annule
 /// aussi l'écriture comptable.
 abstract interface class BudgetRegister {
+  /// Enveloppes (actives et archivées) dans l'ordre d'affichage : sert au
+  /// choix d'enveloppe dans les formulaires des autres modules.
+  Future<List<Envelope>> envelopes(String ownerId);
+
   /// Enveloppes principales, sous-enveloppes de Savings par défaut et
   /// politique initiale (4000/3000/1000/1000/1000) ; idempotent.
   Future<void> ensureDefaults(String ownerId);

@@ -7,7 +7,7 @@ class AppNavigationBar extends StatelessWidget {
 
   final int current;
 
-  static const routes = ['/', '/operations', '/settings'];
+  static const routes = ['/', '/envelopes', '/operations', '/settings'];
 
   @override
   Widget build(BuildContext context) => NavigationBar(
@@ -20,6 +20,11 @@ class AppNavigationBar extends StatelessWidget {
         icon: Icon(Icons.account_balance_wallet_outlined),
         selectedIcon: Icon(Icons.account_balance_wallet),
         label: 'Portefeuilles',
+      ),
+      NavigationDestination(
+        icon: Icon(Icons.pie_chart_outline),
+        selectedIcon: Icon(Icons.pie_chart),
+        label: 'Enveloppes',
       ),
       NavigationDestination(
         icon: Icon(Icons.receipt_long_outlined),

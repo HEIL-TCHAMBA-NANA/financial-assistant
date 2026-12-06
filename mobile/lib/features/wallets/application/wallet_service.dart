@@ -9,6 +9,7 @@ import 'package:financial_assistant/features/accounting/domain/canonical_payload
 import 'package:financial_assistant/features/accounting/domain/commands.dart';
 import 'package:financial_assistant/features/accounting/domain/transaction_kind.dart';
 import 'package:financial_assistant/features/budget/domain/budget_register.dart';
+import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/wallets/application/wallet_repository.dart';
 import 'package:financial_assistant/features/wallets/domain/text_rules.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
@@ -674,6 +675,10 @@ final class WalletService implements WalletLookup, OwnerSession {
   @override
   Future<Wallet> wallet(String ownerId, String walletId) =>
       _wallet(ownerId, walletId);
+
+  /// Enveloppes proposées à la saisie (port du module Budget).
+  Future<List<Envelope>> envelopes(String ownerId) =>
+      _budget.envelopes(ownerId);
 
   @override
   Future<List<Wallet>> activeWallets(String ownerId) async => [

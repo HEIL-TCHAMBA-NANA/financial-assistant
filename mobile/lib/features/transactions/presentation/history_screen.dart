@@ -260,7 +260,7 @@ class _HistoryState extends ConsumerState<HistoryScreen> {
         ),
       ],
     ),
-    bottomNavigationBar: const AppNavigationBar(current: 1),
+    bottomNavigationBar: const AppNavigationBar(current: 2),
     floatingActionButton: FloatingActionButton.extended(
       onPressed: () async {
         await context.push('/operations/new');

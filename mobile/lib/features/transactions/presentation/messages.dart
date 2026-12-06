@@ -1,4 +1,5 @@
 import 'package:financial_assistant/features/accounting/domain/accounting_error.dart';
+import 'package:financial_assistant/features/budget/domain/budget_register.dart';
 import 'package:financial_assistant/features/transactions/domain/operation.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet_error.dart';
 
@@ -53,5 +54,12 @@ String operationErrorMessage(Object error) => switch (error) {
       'Cette demande a déjà servi à une autre opération. Recommencez.',
     _ => 'Opération refusée (${code.code}).',
   },
+  BudgetException(code: BudgetErrorCode.envelopeArchived) =>
+    'Cette enveloppe est archivée. Choisissez-en une autre.',
+  BudgetException(code: BudgetErrorCode.envelopeNotFound) =>
+    'Enveloppe introuvable.',
+  BudgetException() =>
+    'Le registre budgétaire a refusé l\'opération. Aucune donnée n\'a été '
+        'modifiée.',
   _ => 'Une erreur inattendue est survenue. Aucune donnée n\'a été modifiée.',
 };

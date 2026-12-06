@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:financial_assistant/core/ids/id_generator.dart';
 import 'package:financial_assistant/core/money/money.dart';
+import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/wallets/application/wallet_service.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet_error.dart';
@@ -33,6 +34,14 @@ class _MoveMoneyState extends ConsumerState<MoveMoneyScreen> {
   _Mode _mode = _Mode.transfer;
   TransferFeeMode _feeMode = TransferFeeMode.addedAtSource;
   String? _destination;
+
+  /// Enveloppe source du transfert, reportée à l'identique sur la
+  /// destination (H-4) ; enveloppe des frais isolés (H-2). `null` :
+  /// Personal Usage.
+  String? _envelopeId;
+
+  /// Enveloppe des frais d'un transfert ; `null` : la même que le montant.
+  String? _feeEnvelopeId;
   bool _busy = false;
   String? _error;
 
@@ -95,6 +104,8 @@ class _MoveMoneyState extends ConsumerState<MoveMoneyScreen> {
           feeMode: _feeMode,
           occurredAt: _occurredAt,
           confirmNegativeBalance: confirmNegative,
+          envelopeId: _envelopeId,
+          feeEnvelopeId: _feeEnvelopeId,
         );
       } else {
         await s.recordFee(
@@ -104,6 +115,7 @@ class _MoveMoneyState extends ConsumerState<MoveMoneyScreen> {
           fee: amount,
           occurredAt: _occurredAt,
           confirmNegativeBalance: confirmNegative,
+          envelopeId: _envelopeId,
         );
       }
       refreshWallets(ref);
@@ -151,6 +163,14 @@ class _MoveMoneyState extends ConsumerState<MoveMoneyScreen> {
       for (final s in list)
         if (s.wallet.id == widget.walletId) s,
     ].firstOrNull;
+    final envelopes =
+        ref.watch(walletEnvelopeChoicesProvider).value ?? const <Envelope>[];
+    String name(Envelope e) => e.isMain ? e.label : 'Savings › ${e.label}';
+    final usage = envelopes
+        .where((e) => e.code == EnvelopeCode.personalUsage)
+        .firstOrNull;
+    final defaultLabel = '${usage?.label ?? 'Personal Usage'} (par défaut)';
+    final hasFee = (_feeValue?.minor ?? 0) > 0;
     return Scaffold(
       appBar: AppBar(title: const Text('Transfert ou frais')),
       body: ListView(
@@ -232,6 +252,44 @@ class _MoveMoneyState extends ConsumerState<MoveMoneyScreen> {
               ),
             ),
           ],
+          DropdownButtonFormField<String?>(
+            key: const Key('move-envelope'),
+            isExpanded: true,
+            initialValue: envelopes.any((e) => e.id == _envelopeId)
+                ? _envelopeId
+                : null,
+            decoration: InputDecoration(
+              labelText: 'Enveloppe',
+              helperText: _mode == _Mode.transfer
+                  ? 'Le montant quitte cette enveloppe à la source et la '
+                        'retrouve à la destination.'
+                  : null,
+              helperMaxLines: 2,
+            ),
+            items: [
+              DropdownMenuItem(child: Text(defaultLabel)),
+              for (final e in envelopes)
+                DropdownMenuItem(value: e.id, child: Text(name(e))),
+            ],
+            onChanged: (v) => setState(() => _envelopeId = v),
+          ),
+          if (_mode == _Mode.transfer && hasFee)
+            DropdownButtonFormField<String?>(
+              key: const Key('move-fee-envelope'),
+              isExpanded: true,
+              initialValue: envelopes.any((e) => e.id == _feeEnvelopeId)
+                  ? _feeEnvelopeId
+                  : null,
+              decoration: const InputDecoration(
+                labelText: 'Enveloppe des frais',
+              ),
+              items: [
+                const DropdownMenuItem(child: Text('Même enveloppe')),
+                for (final e in envelopes)
+                  DropdownMenuItem(value: e.id, child: Text(name(e))),
+              ],
+              onChanged: (v) => setState(() => _feeEnvelopeId = v),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(_preview()),

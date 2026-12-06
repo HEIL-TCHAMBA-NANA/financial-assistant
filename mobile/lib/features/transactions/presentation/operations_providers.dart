@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/transactions/application/operations_service.dart';
 import 'package:financial_assistant/features/transactions/domain/category.dart';
 import 'package:financial_assistant/features/transactions/domain/operation.dart';
@@ -24,6 +25,16 @@ final walletChoicesProvider = FutureProvider<List<Wallet>>((ref) async {
   ref.watch(dataRevisionProvider);
   final owner = await ref.watch(operationsOwnerProvider.future);
   return ref.watch(operationsServiceProvider).activeWallets(owner);
+});
+
+/// Enveloppes actives proposées à la saisie (V0.2 lot 1).
+final envelopeChoicesProvider = FutureProvider<List<Envelope>>((ref) async {
+  ref.watch(dataRevisionProvider);
+  final owner = await ref.watch(operationsOwnerProvider.future);
+  return [
+    for (final e in await ref.watch(operationsServiceProvider).envelopes(owner))
+      if (!e.archived) e,
+  ];
 });
 
 final categoriesProvider = FutureProvider<List<Category>>((ref) async {

@@ -9,6 +9,9 @@ import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/money/allocation.dart';
 import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/core/security/recovery_key.dart';
+import 'package:financial_assistant/features/budget/application/budget_service.dart';
+import 'package:financial_assistant/features/budget/domain/budget_register.dart';
+import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_budget_store.dart';
 import 'package:financial_assistant/features/accounting/domain/account.dart';
 import 'package:financial_assistant/features/accounting/domain/accounting_error.dart';
@@ -35,6 +38,7 @@ final Map<String, Future<Object?> Function(_Json input)> _runners = {
   'canonical_hash': _runCanonicalHash,
   'wallet_ops': _runWalletOps,
   'operations': _runOperations,
+  'envelopes': _runEnvelopes,
   'recovery_key_encode': _runRecoveryEncode,
   'recovery_key_parse': _runRecoveryParse,
 };
@@ -517,6 +521,201 @@ Future<Object?> _runOperations(_Json input) async {
       'expense_total': await total(AccountFunction.generalExpense),
       'fees_total': await total(AccountFunction.fees),
       'occurred_on': dates,
+    };
+  } finally {
+    await db.close();
+  }
+}
+
+/// Enveloppes et répartition (V0.2 lot 1, ADR-083). Une enveloppe se
+/// désigne par son code (`SAVINGS`…) ou, pour une sous-enveloppe, par
+/// `SAVINGS/<libellé>` ; `null` désigne la position non affectée ou, selon
+/// la commande, le choix par défaut.
+Future<Object?> _runEnvelopes(_Json input) async {
+  final db = AppDatabase.inMemory();
+  try {
+    final ledger = SqliteAccountingLedger(db);
+    final store = SqliteBudgetStore(db);
+    final wallets = WalletService(
+      ledger: ledger,
+      budget: store,
+      repository: SqliteWalletRepository(db),
+      unitOfWork: DriftUnitOfWork(db),
+    );
+    final ops = OperationsService(
+      ledger: ledger,
+      budget: store,
+      wallets: wallets,
+      repository: SqliteOperationsRepository(db),
+      unitOfWork: DriftUnitOfWork(db),
+    );
+    final budget = BudgetService(
+      repository: store,
+      ledger: ledger,
+      wallets: wallets,
+      unitOfWork: DriftUnitOfWork(db),
+    );
+    final owner = await wallets.bootstrap();
+    final currency = Currency(input['currency']! as String);
+    Money money(Object? v) => Money.parse(v! as String, currency);
+    Money? optMoney(Object? v) => v == null ? null : money(v);
+    final at = DateTime.utc(2026, 12, 2, 10);
+    String name(Envelope e) => e.isMain ? e.code.code : 'SAVINGS/${e.label}';
+    Future<String?> env(Object? ref) async {
+      if (ref == null) return null;
+      for (final e in await store.envelopes(owner)) {
+        if (name(e) == ref) return e.id;
+      }
+      throw StateError('enveloppe inconnue : $ref');
+    }
+
+    final walletIds = <String, String>{};
+    final txs = <String, String>{};
+    final results = <String>[];
+    for (final c in (input['commands']! as List<Object?>).cast<_Json>()) {
+      final key = c['key']! as String;
+      try {
+        switch (c['op']) {
+          case 'create_wallet':
+            walletIds[c['ref']! as String] = (await wallets.createWallet(
+              ownerId: owner,
+              idempotencyKey: key,
+              label: c['label']! as String,
+              type: WalletType.fromCode(c['type']! as String),
+              occurredAt: DateTime.utc(2026, 12, 1),
+              opening: optMoney(c['opening']),
+            )).id;
+          case 'income':
+            txs[c['ref']! as String] = await ops.recordIncome(
+              ownerId: owner,
+              idempotencyKey: key,
+              walletId: walletIds[c['wallet']]!,
+              amount: money(c['amount']),
+              occurredAt: at,
+              earmarkedEnvelopeId: await env(c['earmarked']),
+            );
+          case 'expense':
+            txs[c['ref']! as String] = await ops.recordExpense(
+              ownerId: owner,
+              idempotencyKey: key,
+              walletId: walletIds[c['wallet']]!,
+              amount: money(c['amount']),
+              fee: optMoney(c['fee']),
+              occurredAt: at,
+              envelopeId: await env(c['envelope']),
+              confirmNegativeBalance: c['confirm_negative'] == true,
+            );
+          case 'refund':
+            txs[c['ref']! as String] = await ops.recordRefund(
+              ownerId: owner,
+              idempotencyKey: key,
+              expenseTransactionId: txs[c['expense']]!,
+              walletId: walletIds[c['wallet']]!,
+              amount: money(c['amount']),
+              occurredAt: at,
+            );
+          case 'correct':
+            txs[c['ref']! as String] = await ops.correct(
+              ownerId: owner,
+              idempotencyKey: key,
+              transactionId: txs[c['target']]!,
+              walletId: walletIds[c['wallet']]!,
+              amount: money(c['amount']),
+              occurredAt: at,
+              envelopeId: await env(c['envelope']),
+            );
+          case 'cancel':
+            await ops.cancel(
+              ownerId: owner,
+              idempotencyKey: key,
+              transactionId: txs[c['target']]!,
+            );
+          case 'transfer':
+            await wallets.transfer(
+              ownerId: owner,
+              idempotencyKey: key,
+              sourceWalletId: walletIds[c['from']]!,
+              destinationWalletId: walletIds[c['to']]!,
+              amount: money(c['amount']),
+              fee: optMoney(c['fee']),
+              feeMode: c['fee_mode'] == 'DEDUCTED_AT_DESTINATION'
+                  ? TransferFeeMode.deductedAtDestination
+                  : TransferFeeMode.addedAtSource,
+              occurredAt: at,
+              envelopeId: await env(c['envelope']),
+              feeEnvelopeId: await env(c['fee_envelope']),
+              confirmNegativeBalance: c['confirm_negative'] == true,
+            );
+          case 'fee':
+            await wallets.recordFee(
+              ownerId: owner,
+              idempotencyKey: key,
+              walletId: walletIds[c['wallet']]!,
+              fee: money(c['fee']),
+              occurredAt: at,
+              envelopeId: await env(c['envelope']),
+              confirmNegativeBalance: c['confirm_negative'] == true,
+            );
+          case 'reallocate':
+            await budget.reallocate(
+              ownerId: owner,
+              idempotencyKey: key,
+              walletId: walletIds[c['wallet']]!,
+              fromEnvelopeId: await env(c['from']),
+              toEnvelopeId: await env(c['to']),
+              amount: money(c['amount']),
+            );
+          case 'change_policy':
+            final rules = (c['rules']! as Map<String, Object?>);
+            await budget.changePolicy(
+              ownerId: owner,
+              idempotencyKey: key,
+              basisPoints: {
+                for (final MapEntry(:key, :value) in rules.entries)
+                  (await env(key))!: value! as int,
+              },
+            );
+          default:
+            throw StateError('opération inconnue : ${c['op']}');
+        }
+        results.add('OK');
+      } on BudgetException catch (e) {
+        results.add(e.code.code);
+      } on OperationException catch (e) {
+        results.add(e.code.code);
+      } on WalletException catch (e) {
+        results.add(e.code.code);
+      } on AccountingException catch (e) {
+        results.add(e.code.code);
+      }
+    }
+    final o = await budget.overview(owner);
+    final byId = {for (final b in o.envelopes) b.envelope.id: b.envelope};
+    final positions = <String, Map<String, String>>{};
+    for (final MapEntry(key: ref, value: id) in walletIds.entries) {
+      final p = <String, String>{};
+      final u = o.unassigned[id];
+      if (u != null && u.minor != BigInt.zero) {
+        p['UNASSIGNED'] = u.toDecimalString();
+      }
+      for (final b in o.envelopes) {
+        final v = b.byWallet[id];
+        if (v != null && v.minor != BigInt.zero) {
+          p[name(byId[b.envelope.id]!)] = v.toDecimalString();
+        }
+      }
+      positions[ref] = p;
+    }
+    return {
+      'results': results,
+      'balances': {
+        for (final e in walletIds.entries)
+          e.key: (await wallets.balance(await wallets.wallet(owner, e.value)))
+              .toDecimalString(),
+      },
+      'positions': positions,
+      'savings_total': o.savingsTotal.toDecimalString(),
+      'consistent': o.inconsistentWallets.isEmpty,
     };
   } finally {
     await db.close();

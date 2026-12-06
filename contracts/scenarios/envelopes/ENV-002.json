@@ -1,0 +1,115 @@
+{
+  "format_version": 1,
+  "id": "ENV-002",
+  "kind": "envelopes",
+  "description": "Revenu affecté, dépense par défaut sur Personal Usage avec frais, dépense sur Tithe, remboursement vers l'enveloppe d'origine, annulation miroir, correction d'un revenu réparti ; clé réutilisée avec une autre enveloppe refusée.",
+  "references": [
+    "US-044",
+    "RM-012",
+    "H-1",
+    "H-2",
+    "H-3",
+    "INV-014",
+    "INV-031",
+    "ADR-083"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-e002-w",
+        "ref": "cash",
+        "label": "Cash",
+        "type": "CASH"
+      },
+      {
+        "op": "income",
+        "key": "k-e002-g",
+        "ref": "gift",
+        "wallet": "cash",
+        "amount": "5000",
+        "earmarked": "HELP"
+      },
+      {
+        "op": "income",
+        "key": "k-e002-i",
+        "ref": "inc",
+        "wallet": "cash",
+        "amount": "10000"
+      },
+      {
+        "op": "expense",
+        "key": "k-e002-e1",
+        "ref": "e1",
+        "wallet": "cash",
+        "amount": "2000",
+        "fee": "100"
+      },
+      {
+        "op": "expense",
+        "key": "k-e002-e2",
+        "ref": "e2",
+        "wallet": "cash",
+        "amount": "500",
+        "envelope": "TITHE"
+      },
+      {
+        "op": "expense",
+        "key": "k-e002-e2",
+        "ref": "e2b",
+        "wallet": "cash",
+        "amount": "500",
+        "envelope": "HELP"
+      },
+      {
+        "op": "refund",
+        "key": "k-e002-r1",
+        "ref": "r1",
+        "expense": "e1",
+        "wallet": "cash",
+        "amount": "300"
+      },
+      {
+        "op": "cancel",
+        "key": "k-e002-c2",
+        "target": "e2"
+      },
+      {
+        "op": "correct",
+        "key": "k-e002-x",
+        "ref": "inc2",
+        "target": "inc",
+        "wallet": "cash",
+        "amount": "20000"
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "IDEMPOTENCY_CONFLICT",
+      "OK",
+      "OK",
+      "OK"
+    ],
+    "balances": {
+      "cash": "23200"
+    },
+    "positions": {
+      "cash": {
+        "SAVINGS": "8000",
+        "PERSONAL_USAGE": "4200",
+        "PERSONAL_HELP": "2000",
+        "HELP": "7000",
+        "TITHE": "2000"
+      }
+    },
+    "savings_total": "8000",
+    "consistent": true
+  }
+}

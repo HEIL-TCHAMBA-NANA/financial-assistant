@@ -5,6 +5,7 @@ import 'package:financial_assistant/core/ids/id_generator.dart';
 import 'package:financial_assistant/core/time/civil_time_zone.dart';
 import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/core/ui/widgets.dart';
+import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/transactions/domain/category.dart';
 import 'package:financial_assistant/features/transactions/domain/operation.dart';
 import 'package:financial_assistant/features/transactions/presentation/messages.dart';
@@ -36,6 +37,13 @@ class _FormState extends ConsumerState<OperationFormScreen> {
   OperationKind _kind = OperationKind.expense;
   String? _walletId;
   String? _categoryId;
+
+  /// Enveloppe choisie : dépense (Personal Usage par défaut, H-2), revenu
+  /// affecté (H-1) ; en correction, `null` garde l'affectation d'origine.
+  String? _envelopeId;
+
+  /// Revenu : affecté entièrement à une enveloppe plutôt que réparti.
+  bool _earmarked = false;
   DateTime _day = DateTime.now();
   DateTime? _fixedOccurredAt;
   bool _busy = false;
@@ -124,6 +132,19 @@ class _FormState extends ConsumerState<OperationFormScreen> {
       final owner = await ref.read(operationsOwnerProvider.future);
       final s = ref.read(operationsServiceProvider);
       final at = _occurredAt();
+      final envelopeId = _kind == OperationKind.income && !_earmarked
+          ? null
+          : _envelopeId;
+      if (_kind == OperationKind.income &&
+          _earmarked &&
+          envelopeId == null &&
+          !_isCorrection) {
+        setState(() {
+          _busy = false;
+          _error = 'Choisissez l\'enveloppe des fonds affectés.';
+        });
+        return;
+      }
       if (_isCorrection) {
         await s.correct(
           ownerId: owner,
@@ -136,6 +157,7 @@ class _FormState extends ConsumerState<OperationFormScreen> {
           note: note,
           fee: _kind == OperationKind.expense ? fee : null,
           confirmNegativeBalance: confirmNegative,
+          envelopeId: _kind == OperationKind.expenseRefund ? null : envelopeId,
         );
       } else if (_isRefund) {
         await s.recordRefund(
@@ -156,6 +178,7 @@ class _FormState extends ConsumerState<OperationFormScreen> {
           occurredAt: at,
           categoryId: _categoryId,
           note: note,
+          earmarkedEnvelopeId: envelopeId,
         );
       } else {
         await s.recordExpense(
@@ -168,6 +191,7 @@ class _FormState extends ConsumerState<OperationFormScreen> {
           note: note,
           fee: fee,
           confirmNegativeBalance: confirmNegative,
+          envelopeId: envelopeId,
         );
       }
       refreshAll(ref);
@@ -197,12 +221,76 @@ class _FormState extends ConsumerState<OperationFormScreen> {
     }
   }
 
+  /// Champ « Enveloppe » (plan V0.2 lot 1, §3 et §6). Un remboursement suit
+  /// toujours l'enveloppe de la dépense : pas de choix.
+  List<Widget> _envelopeFields(List<Envelope> envelopes) {
+    if (_isRefund || _kind == OperationKind.expenseRefund) return const [];
+    final isIncome = _kind == OperationKind.income;
+    String name(Envelope e) => e.isMain ? e.label : 'Savings › ${e.label}';
+    final personalUsage = envelopes
+        .where((e) => e.code == EnvelopeCode.personalUsage)
+        .firstOrNull;
+    final dropdown = DropdownButtonFormField<String?>(
+      key: const Key('op-envelope'),
+      isExpanded: true,
+      initialValue: envelopes.any((e) => e.id == _envelopeId)
+          ? _envelopeId
+          : null,
+      decoration: const InputDecoration(labelText: 'Enveloppe'),
+      items: [
+        DropdownMenuItem(
+          child: Text(
+            _isCorrection
+                ? 'Comme l\'opération d\'origine'
+                : isIncome
+                ? 'Choisir une enveloppe'
+                : '${personalUsage?.label ?? 'Personal Usage'} (par défaut)',
+          ),
+        ),
+        for (final e in envelopes)
+          DropdownMenuItem(value: e.id, child: Text(name(e))),
+      ],
+      onChanged: (v) => setState(() => _envelopeId = v),
+    );
+    if (!isIncome) return [dropdown];
+    return [
+      const SizedBox(height: 12),
+      SegmentedButton<bool>(
+        key: const Key('op-income-mode'),
+        segments: const [
+          ButtonSegment(value: false, label: Text('Répartition standard')),
+          ButtonSegment(value: true, label: Text('Fonds affectés')),
+        ],
+        selected: {_earmarked},
+        onSelectionChanged: (s) => setState(() {
+          _earmarked = s.first;
+          if (!_earmarked) _envelopeId = null;
+        }),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(
+          _earmarked
+              ? 'Don destiné à un usage précis : tout le montant va à '
+                    'l\'enveloppe choisie, sans répartition.'
+              : _isCorrection
+              ? 'Le revenu corrigé garde l\'affectation de l\'origine.'
+              : 'Le revenu est réparti selon la politique en vigueur.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ),
+      if (_earmarked) dropdown,
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) => _prefill());
     final wallets = ref.watch(walletChoicesProvider).value ?? const <Wallet>[];
     final categories =
         ref.watch(categoriesProvider).value ?? const <Category>[];
+    final envelopes =
+        ref.watch(envelopeChoicesProvider).value ?? const <Envelope>[];
     final kindForCategory = _kind == OperationKind.income
         ? CategoryKind.income
         : CategoryKind.expense;
@@ -237,6 +325,8 @@ class _FormState extends ConsumerState<OperationFormScreen> {
               onSelectionChanged: (s) => setState(() {
                 _kind = s.first;
                 _categoryId = null;
+                _envelopeId = null;
+                _earmarked = false;
               }),
             ),
           if (_isRefund)
@@ -298,6 +388,7 @@ class _FormState extends ConsumerState<OperationFormScreen> {
               ],
               onChanged: (v) => setState(() => _categoryId = v),
             ),
+          ..._envelopeFields(envelopes),
           ListTile(
             key: const Key('op-date'),
             contentPadding: EdgeInsets.zero,

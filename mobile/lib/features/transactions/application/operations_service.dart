@@ -8,6 +8,7 @@ import 'package:financial_assistant/features/accounting/domain/canonical_payload
 import 'package:financial_assistant/features/accounting/domain/commands.dart';
 import 'package:financial_assistant/features/accounting/domain/transaction_kind.dart';
 import 'package:financial_assistant/features/budget/domain/budget_register.dart';
+import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/transactions/application/operations_repository.dart';
 import 'package:financial_assistant/features/transactions/domain/category.dart';
 import 'package:financial_assistant/features/transactions/domain/operation.dart';
@@ -71,6 +72,10 @@ final class OperationsService {
       }
     }
   });
+
+  /// Enveloppes proposées à la saisie (port du module Budget).
+  Future<List<Envelope>> envelopes(String ownerId) =>
+      _budget.envelopes(ownerId);
 
   /// Portefeuilles actifs proposés à la saisie (port du module Wallet).
   Future<List<Wallet>> activeWallets(String ownerId) =>

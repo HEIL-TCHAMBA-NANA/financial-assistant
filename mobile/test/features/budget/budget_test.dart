@@ -126,6 +126,9 @@ final class _FailingRegister implements BudgetRegister {
   Future<void> ensureDefaults(String ownerId) => _inner.ensureDefaults(ownerId);
 
   @override
+  Future<List<Envelope>> envelopes(String ownerId) => _inner.envelopes(ownerId);
+
+  @override
   Future<BudgetRule?> ruleOf(String ownerId, String transactionId) =>
       _inner.ruleOf(ownerId, transactionId);
 
