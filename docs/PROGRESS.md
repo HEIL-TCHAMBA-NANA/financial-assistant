@@ -30,5 +30,21 @@ Prochaine étape proposée après validation : V0.1, en commençant par US-007/0
 - US-015 Répartition exacte : AC-015-01 satisfait; TEST-001/002/003 couverts.
 - US-016 (partiel) : générateur maison (ADR-054) — propriétés de conservation, borne, commutativité, aller-retour décimal, écart < 1 unité; vérifié par mutation (suppression de la distribution des restes → 6 échecs avec graine et entrée). Équilibre des écritures et idempotence viendront avec US-010/014.
 - US-143 : scénarios MONEY-001–003 et ALLOC-001–005 exécutés par le moteur Dart.
-- Hypothèse provisoire : borne 10^15 appliquée à toute valeur Money (ADR-052, en attente).
-- Prochaine étape : US-009–014 (comptes, écritures, soldes dérivés, contrepassation, atomicité, idempotence) — premier schéma SQL, à présenter avant implémentation.
+- Hypothèse provisoire : borne 10^15 appliquée à toute valeur Money (ADR-052, en attente) — remplacée le 6 décembre par ADR-063 révisé.
+- Lot 1 accepté par le propriétaire le 6 décembre 2026, sous réserve des corrections du lot 2.
+
+### V0.1, lot 2 — base comptable (6 décembre 2026, en attente de validation)
+Données fictives uniquement ; commits locaux 732bfc8 et 28a7d09 ; aucun push.
+- Corrections du lot 1 : ADR-063 révisé (Money borné, MoneyAggregate exact non borné) ; compensation cumulative des arrondis non implémentée et sortie en tâche distincte US-144.
+- US-009 comptes (familles et fonctions, ADR-064) : AC-009-01 satisfait.
+- US-010 écritures équilibrées : AC-010-01 satisfait.
+- US-011 soldes dérivés, exacts au-delà de 2^63 (ADR-069) : AC-011-01 satisfait.
+- US-012 contre-passation (ADR-067) : AC-012-01 satisfait.
+- US-013 atomicité (interruption à chaque étape) : AC-013-01 satisfait.
+- US-014 idempotence et concurrence (ADR-068) : AC-014-01 satisfait.
+- US-016 : partiel (balance nulle et modèle indépendant sur suites aléatoires).
+- US-143 : 25 scénarios (money_add, money_sum, allocation, ledger, canonical_hash).
+- Schéma v2 et migrations : ACCOUNTING_SCHEMA.md, ADR-066.
+- Résultats : 221 tests automatisés exécutés et réussis (`tool/check.sh --no-apk`), analyse et formatage propres ; 3 mutations détectées ; test de concurrence entre deux connexions réussi 10 fois sur 10 ; scans OK (voir DEVSECOPS) ; APK release sans permission réseau.
+- Décisions du propriétaire intégrées : ADR-051 (Mobile Money et cartes prépayées), ADR-055 conservé provisoirement, ADR-058 à 060 validés.
+- Reste ouvert : validation d'ADR-061, 062, 066 et 069 ; US-142 ; signature release ; protection de la branche `main` ; scan des dépendances Gradle et natives.
