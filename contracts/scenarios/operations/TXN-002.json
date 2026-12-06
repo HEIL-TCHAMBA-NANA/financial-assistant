@@ -1,0 +1,79 @@
+{
+  "format_version": 1,
+  "id": "TXN-002",
+  "kind": "operations",
+  "description": "Remboursements partiels et multiples plafonnés ; ni revenu ni frais remboursés.",
+  "references": [
+    "AC-034-01",
+    "ADR-078",
+    "INV-022"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-t002-w",
+        "ref": "cash",
+        "label": "Cash",
+        "type": "CASH",
+        "opening": "20000"
+      },
+      {
+        "op": "expense",
+        "key": "k-t002-e",
+        "ref": "exp",
+        "wallet": "cash",
+        "amount": "10000",
+        "fee": "200",
+        "occurred_at_ms": "1796551200000",
+        "confirm_negative": false,
+        "category": "Santé"
+      },
+      {
+        "op": "refund",
+        "key": "k-t002-r1",
+        "ref": "r1",
+        "expense": "exp",
+        "wallet": "cash",
+        "amount": "4000",
+        "occurred_at_ms": "1796551200000"
+      },
+      {
+        "op": "refund",
+        "key": "k-t002-r2",
+        "ref": "r2",
+        "expense": "exp",
+        "wallet": "cash",
+        "amount": "6000",
+        "occurred_at_ms": "1796551200000"
+      },
+      {
+        "op": "refund",
+        "key": "k-t002-r3",
+        "ref": "r3",
+        "expense": "exp",
+        "wallet": "cash",
+        "amount": "1",
+        "occurred_at_ms": "1796551200000"
+      }
+    ],
+    "check_dates": []
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "REFUND_EXCEEDS_REMAINING"
+    ],
+    "balances": {
+      "cash": "19800"
+    },
+    "income_total": "0",
+    "expense_total": "0",
+    "fees_total": "200",
+    "occurred_on": {}
+  }
+}

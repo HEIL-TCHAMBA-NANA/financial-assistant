@@ -1,0 +1,84 @@
+{
+  "format_version": 1,
+  "id": "TXN-004",
+  "kind": "operations",
+  "description": "Opération passée acceptée sans falsifier la saisie ; date future refusée ; dépense négative confirmée.",
+  "references": [
+    "ADR-077",
+    "ADR-051"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-t004-w",
+        "ref": "cash",
+        "label": "Cash",
+        "type": "CASH",
+        "opening": "100"
+      },
+      {
+        "op": "expense",
+        "key": "k-t004-p",
+        "ref": "old",
+        "wallet": "cash",
+        "amount": "50",
+        "fee": "0",
+        "occurred_at_ms": "1736935200000",
+        "confirm_negative": false
+      },
+      {
+        "op": "expense",
+        "key": "k-t004-f",
+        "ref": "fut",
+        "wallet": "cash",
+        "amount": "10",
+        "fee": "0",
+        "occurred_at_ms": "4102444800000",
+        "confirm_negative": false
+      },
+      {
+        "op": "expense",
+        "key": "k-t004-n",
+        "ref": "neg",
+        "wallet": "cash",
+        "amount": "500",
+        "fee": "0",
+        "occurred_at_ms": "1796551200000",
+        "confirm_negative": false
+      },
+      {
+        "op": "expense",
+        "key": "k-t004-n",
+        "ref": "neg2",
+        "wallet": "cash",
+        "amount": "500",
+        "fee": "0",
+        "occurred_at_ms": "1796551200000",
+        "confirm_negative": true
+      }
+    ],
+    "check_dates": [
+      "old"
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "FUTURE_DATE",
+      "NEGATIVE_BALANCE_CONFIRMATION_REQUIRED",
+      "OK"
+    ],
+    "balances": {
+      "cash": "-450"
+    },
+    "income_total": "0",
+    "expense_total": "550",
+    "fees_total": "0",
+    "occurred_on": {
+      "old": "2025-01-15"
+    }
+  }
+}

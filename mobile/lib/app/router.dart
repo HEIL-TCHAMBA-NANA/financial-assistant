@@ -1,5 +1,10 @@
 import 'package:go_router/go_router.dart';
 
+import 'package:financial_assistant/features/transactions/presentation/categories_screen.dart';
+import 'package:financial_assistant/features/transactions/presentation/history_screen.dart';
+import 'package:financial_assistant/features/transactions/presentation/operation_detail_screen.dart';
+import 'package:financial_assistant/features/transactions/presentation/operation_form_screen.dart';
+
 import 'package:financial_assistant/features/wallets/presentation/archived_wallets_screen.dart';
 import 'package:financial_assistant/features/wallets/presentation/create_wallet_screen.dart';
 import 'package:financial_assistant/features/wallets/presentation/instruments_screen.dart';
@@ -8,10 +13,37 @@ import 'package:financial_assistant/features/wallets/presentation/reconcile_scre
 import 'package:financial_assistant/features/wallets/presentation/wallet_detail_screen.dart';
 import 'package:financial_assistant/features/wallets/presentation/wallets_screen.dart';
 
-/// Routes de l'application. V0.1 lot 3 : portefeuilles (écrans minimaux).
+/// Routes de l'application : portefeuilles (lot 3) et opérations (lot 4).
 GoRouter buildRouter() => GoRouter(
   routes: [
     GoRoute(path: '/', builder: (context, state) => const WalletsScreen()),
+    GoRoute(
+      path: '/operations',
+      builder: (context, state) => const HistoryScreen(),
+    ),
+    GoRoute(
+      path: '/operations/new',
+      builder: (context, state) => const OperationFormScreen(),
+    ),
+    GoRoute(
+      path: '/operations/:id',
+      builder: (context, state) =>
+          OperationDetailScreen(transactionId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/operations/:id/refund',
+      builder: (context, state) =>
+          OperationFormScreen(refundOf: state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: '/operations/:id/correct',
+      builder: (context, state) =>
+          OperationFormScreen(correctId: state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: '/categories',
+      builder: (context, state) => const CategoriesScreen(),
+    ),
     GoRoute(
       path: '/wallets/new',
       builder: (context, state) => const CreateWalletScreen(),

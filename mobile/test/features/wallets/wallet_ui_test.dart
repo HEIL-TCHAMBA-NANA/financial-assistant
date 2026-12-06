@@ -6,7 +6,7 @@ import 'package:financial_assistant/features/accounting/domain/account.dart';
 import 'package:financial_assistant/features/accounting/domain/commands.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
-import 'package:financial_assistant/features/wallets/presentation/format.dart';
+import 'package:financial_assistant/core/ui/format.dart';
 
 import '../../support/wallet_ui_harness.dart';
 

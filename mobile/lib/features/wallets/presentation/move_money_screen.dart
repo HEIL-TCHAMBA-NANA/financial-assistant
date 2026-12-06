@@ -6,7 +6,7 @@ import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/features/wallets/application/wallet_service.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet_error.dart';
-import 'package:financial_assistant/features/wallets/presentation/format.dart';
+import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/features/wallets/presentation/messages.dart';
 import 'package:financial_assistant/features/wallets/presentation/wallet_providers.dart';
 import 'package:financial_assistant/features/wallets/presentation/widgets.dart';

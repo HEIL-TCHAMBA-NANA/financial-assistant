@@ -11,7 +11,8 @@ void main() {
     await tester.pumpWidget(h.app());
     await h.settle(tester);
 
-    expect(find.text('Portefeuilles'), findsOneWidget);
+    expect(find.text('Portefeuilles'), findsWidgets);
+    expect(find.text('Opérations'), findsOneWidget, reason: 'navigation');
     expect(find.textContaining('données fictives'), findsOneWidget);
     expect(find.text('Trésorerie'), findsOneWidget);
     expect(find.textContaining('Aucun portefeuille'), findsOneWidget);

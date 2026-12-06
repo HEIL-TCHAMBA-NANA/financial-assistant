@@ -8,7 +8,7 @@ import 'package:financial_assistant/core/ids/id_generator.dart';
 import 'package:financial_assistant/features/accounting/domain/transaction_kind.dart';
 import 'package:financial_assistant/features/wallets/application/wallet_service.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
-import 'package:financial_assistant/features/wallets/presentation/format.dart';
+import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/features/wallets/presentation/messages.dart';
 import 'package:financial_assistant/features/wallets/presentation/wallet_providers.dart';
 import 'package:financial_assistant/features/wallets/presentation/widgets.dart';
@@ -311,6 +311,8 @@ class WalletDetailScreen extends ConsumerWidget {
                   ' · solde ${formatXaf(e.item.balanceAfter.minor)}',
                 ),
                 trailing: AmountText(e.item.amount.minor, isMovement: true),
+                onTap: () =>
+                    context.push('/operations/${e.item.transactionId}'),
               ),
             for (final ev in d.events)
               ListTile(
