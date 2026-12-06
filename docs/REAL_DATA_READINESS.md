@@ -47,3 +47,21 @@ Le propriétaire signe, dans PROGRESS.md, une entrée datée : « Données réel
 
 ## 5. Hors critères (non requis pour la POR)
 Backend, synchronisation, IA, RAG, web, objectifs, créances et dettes complètes, coach.
+
+## État des critères (mis à jour le 6 décembre 2026, fin d'implémentation du lot 5)
+Légende : **I** implémenté, **A** testé automatiquement, **CI** validé par la CI, **D** testé sur appareil réel, **V** validé par le propriétaire.
+| Critère | État |
+|---|---|
+| S1 | Étude présentée ; plan accepté par la mission POR (ADR-081, ADR-082) — V |
+| S2 | I, A (fichier, journal, WAL, altération) ; D à faire (recette S1–S3) |
+| S3 | I, A (clé aléatoire, relecture, refus sans clé, mauvaise clé, `toString` masqué) ; revue du Keystore sur appareil à faire (M1) |
+| S4 | I, A (session, délais, écran éteint) ; D à faire (recette S4–S7) |
+| S5 | Clé de récupération : I, A ; sauvegarde chiffrée : V0.2 lot 3 |
+| S6, S7 | V0.2 lot 3 |
+| S8 | Mauvaise clé et fichier corrompu sur la base : A ; sauvegarde : V0.2 lot 3 |
+| S9 | Procédure à préparer ; clé de production à créer par le propriétaire |
+| S10 | I, A (manifeste, `dataExtractionRules`) ; contrôle `aapt2` de l'APK prod au jalon |
+| S11 | A (TechLog ; clés masquées) |
+| S12 | I (FLAG_SECURE natif hors dev), A (source) ; D à faire (recette S9–S10) |
+| S13 | Exceptions valides jusqu'au 6 janvier 2027 ; CI du lot 5 à venir |
+| F1 à F5, H1 à H4 | À évaluer à V0.2.1 |

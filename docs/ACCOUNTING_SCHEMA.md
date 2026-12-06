@@ -211,3 +211,10 @@ Nouveaux types : INCOME, EXPENSE, EXPENSE_REFUND.
 Migration v3 → v4 testée sur une base v3 réelle (portefeuille, ouverture contre-passée) : données conservées, dates civiles calculées et marquées MIGRATION, interruption sans effet.
 
 Complément v4 (6 décembre 2026, avant fusion, aucun appareil en v4) : table `transaction_metadata_changes` (ajout seulement, alimentée par triggers à chaque changement de catégorie ou de note : ancienne et nouvelle valeur, date) ; `transaction_details` modifiable pour la catégorie et la note seulement, sur une opération POSTED, avec liens figés et nature de catégorie vérifiée.
+
+## Version 5 — sécurité (V0.1 lot 5, 6 décembre 2026)
+Fichier `mobile/lib/core/database/schema/security_v5.drift` ; instantané `mobile/test/core/schema/schema_v5.sql`. Aucune table comptable modifiée.
+- `app_settings (name, value, updated_at)` : réglages de l'appareil ; seul `lock_timeout_seconds` est accepté (CHECK). Une valeur inconnue est lue comme le délai par défaut (1 min), jamais plus long.
+- `recovery_keys (id, key_material BLOB 32 octets, fingerprint 16 hex, created_at, confirmed_at, retired_at)` : une seule clé active (index unique partiel) ; matériel et empreinte immuables ; confirmation et retrait écrits une seule fois ; aucune suppression (`RECOVERY_KEY_IMMUTABLE`).
+- Toute la base est chiffrée (ADR-081) : ces tables ne sont jamais lisibles sans la clé de base.
+- Migration v4 → v5 testée sur instantané, avec données (base dev en clair convertie puis migrée) et interrompue (base v4 intacte).

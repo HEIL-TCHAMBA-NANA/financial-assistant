@@ -191,3 +191,9 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | ADR-078 / ADR-079 | tests du service des opérations, défense SQL des remboursements |
 | ADR-079 (métadonnées) | `operations_service_test.dart` (« Modification des métadonnées »), `operations_ui_test.dart` |
 | ADR-080 | DEVSECOPS (DoD révisée), `MANUAL_TESTS_V0.1.md` |
+| ADR-081 (chiffrement, portier) | `test/core/security/encrypted_database_test.dart` |
+| ADR-081 (clé de récupération) | `test/core/security/recovery_key_test.dart`, scénarios RECOVERY-001 à 004 |
+| ADR-081 (session, verrouillage) | `test/app/session_controller_test.dart`, `test/app/secure_root_test.dart` |
+| ADR-081 (réglages, schéma v5) | `test/core/security/security_store_test.dart`, `schema_migration_test.dart` (v4 → v5), instantané `schema_v5.sql` |
+| ADR-081 (variantes, FLAG_SECURE, extraction) | `test/app/android_manifest_test.dart`, contrôle `aapt2` |
+| ADR-082 | `EXECUTION_CHECKPOINT.md`, PROGRESS |

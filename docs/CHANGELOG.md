@@ -30,3 +30,7 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 
 ## 1.1.6 — 6 décembre 2026
 - ADR-076 Personal Operational Release ; REAL_DATA_READINESS ; ROADMAP et BACKLOG repriorisés (US-145 à 148) ; étude US-142 préliminaire ; plan du lot 4.
+
+## 1.2.0 — 6 décembre 2026 (V0.1 lot 5)
+- ADR-081 accepté, avec addendum d'implémentation ; ADR-082 (autonomie encadrée jusqu'à la POR).
+- Base chiffrée, verrouillage, clé de récupération, variantes dev/prod ; schéma v5 ; `EXECUTION_CHECKPOINT.md`.
