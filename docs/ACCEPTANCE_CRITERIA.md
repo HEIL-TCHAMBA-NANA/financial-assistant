@@ -165,4 +165,4 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 - AC-013-01 : satisfait (interruption injectée à chaque étape d'une écriture et d'une contre-passation : aucune trace, reprise possible).
 - AC-014-01 : satisfait (rejeu sans seconde écriture ; conflit si le contenu diffère ; 20 demandes concurrentes ; course entre deux connexions sur fichier).
 - AC-016-01 : partiel (balance nulle et soldes égaux à un modèle indépendant sur suites aléatoires ; reste : invariants budgétaires de V0.2).
-- AC-143-01 : satisfait pour `money_add`, `money_sum`, `allocation`, `ledger` et `canonical_hash` (25 scénarios).
+- AC-143-01 : satisfait pour `money_add`, `money_sum`, `allocation`, `ledger` et `canonical_hash` (22 scénarios ; 24 après les vérifications complémentaires).

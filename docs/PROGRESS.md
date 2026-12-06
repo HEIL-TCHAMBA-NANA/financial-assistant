@@ -43,7 +43,7 @@ Données fictives uniquement ; commits locaux 732bfc8 et 28a7d09 ; aucun push.
 - US-013 atomicité (interruption à chaque étape) : AC-013-01 satisfait.
 - US-014 idempotence et concurrence (ADR-068) : AC-014-01 satisfait.
 - US-016 : partiel (balance nulle et modèle indépendant sur suites aléatoires).
-- US-143 : 25 scénarios (money_add, money_sum, allocation, ledger, canonical_hash).
+- US-143 : 22 scénarios, 24 après les vérifications complémentaires (money_add, money_sum, allocation, ledger, canonical_hash).
 - Schéma v2 et migrations : ACCOUNTING_SCHEMA.md, ADR-066.
 - Résultats : 221 tests automatisés exécutés et réussis (`tool/check.sh --no-apk`), analyse et formatage propres ; 3 mutations détectées ; test de concurrence entre deux connexions réussi 10 fois sur 10 ; scans OK (voir DEVSECOPS) ; APK release sans permission réseau.
 - Décisions du propriétaire intégrées : ADR-051 (Mobile Money et cartes prépayées), ADR-055 conservé provisoirement, ADR-058 à 060 validés.
