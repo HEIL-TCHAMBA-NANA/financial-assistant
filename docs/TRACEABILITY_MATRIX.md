@@ -164,3 +164,13 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | US-015 | `test/core/money/allocation_test.dart`, scénarios ALLOC-001–005 |
 | US-016 (partiel) | propriétés `forAll` (`test/support/gen.dart`) |
 | ADR-052 / ADR-063 | `test/architecture/no_float_money_test.dart` |
+| US-009 | `test/features/accounting/ledger_test.dart` (US-009), `sql_constraints_test.dart` (comptes) |
+| US-010 | `ledger_test.dart` (US-010), `sql_constraints_test.dart`, LEDGER-001/002/008 |
+| US-011 | `ledger_test.dart` (US-011), LEDGER-001/005/006 |
+| US-012 | `ledger_test.dart` (US-012), `sql_constraints_test.dart` (contre-passation), LEDGER-003 |
+| US-013 | `ledger_test.dart` (US-013, interruptions) |
+| US-014 | `ledger_test.dart` (US-014), `canonical_payload_test.dart`, LEDGER-004, CANON-001–003 |
+| US-016 (partiel) | `ledger_property_test.dart` (INV-001, INV-004, INV-031) |
+| ADR-063 / ADR-069 | `money_test.dart` (MoneyAggregate), `ledger_test.dart` (agrégations), MONEY-004–006 |
+| ADR-065 | `test/core/ids/id_generator_test.dart` |
+| ADR-066 (migrations) | `test/core/schema_migration_test.dart`, instantané `test/core/schema/schema_v2.sql` |

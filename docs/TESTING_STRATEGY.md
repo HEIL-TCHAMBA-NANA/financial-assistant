@@ -57,3 +57,12 @@ Compléter par tests PRIV-001–013 et cas limites de SYNC_API; mocks pour toute
 - Générateur de propriétés maison à graine reproductible, cas limites explicites, graine affichée en cas d'échec (ADR-054).
 - Scénarios JSON de référence indépendants du langage dans `contracts/scenarios/`, montants en chaînes décimales (ADR-057).
 - Vérification locale reproductible : `mobile/tool/check.sh` (format, analyse, tests, recherche de secrets, APK debug).
+
+
+## Décisions du 6 décembre 2026 (V0.1, lot 2)
+- Défense SQL testée par SQL direct, sans le service (`test/features/accounting/sql_constraints_test.dart`, 53 cas).
+- Atomicité : interruption injectée (`onStep`) à chaque étape d'une commande ; la base doit rester inchangée et la clé réutilisable.
+- Concurrence : demandes simultanées sur une connexion, et deux connexions sur un même fichier, chacune dans son isolate (comme en production avec drift_flutter).
+- Migrations : base v1 → v2, schéma migré = schéma neuf, instantané versionné du schéma, interruption au milieu de l'étape, objet homonyme, base d'une version future.
+- Agrégations : test au-delà de 2^63 avec preuve du dépassement d'une somme SQLite naïve.
+- Vérification par mutation (exécutée) : solde sans les écritures REVERSED (12 échecs), empreinte ignorée (3 échecs), contre-écriture non inversée (16 échecs).

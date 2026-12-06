@@ -7,3 +7,6 @@ Django REST API versionnée /api/v1/. Mobile local d’abord; outbox durable cr�
 - Tests : timeout après commit, double push, ordre inversé, dépendance rejetée, coupure réseau, deux appareils, cross-owner, version non supportée, reprise et reconstruction des soldes. Aucun serveur requis pour le MVP local.
 
 Décision ADR-052 (5 décembre 2026) : tout montant monétaire est sérialisé en chaîne décimale entière (ex. `"537"`), jamais en nombre JSON.
+
+
+Décision ADR-068 (6 décembre 2026) : l'empreinte d'une opération est le SHA-256 de sa représentation canonique (JSON compact, clés triées, chaînes ASCII, montants et dates en chaînes décimales), identique en Dart et en Python (`json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=True)`). Vecteurs partagés : `contracts/scenarios/canonical/`.

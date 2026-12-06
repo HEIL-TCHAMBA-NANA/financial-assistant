@@ -12,3 +12,7 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 ## 1.1.1 — 5 décembre 2026
 - Revue en lecture seule du dossier v1.1 et décisions du propriétaire : ADR-050 à 057 (comptes génériques, soldes négatifs, précision monétaire, données fictives et étude chiffrement, générateur de propriétés, identifiants Android, monorepo, scénarios JSON).
 - Ajout US-142, US-143 et critères associés. Aucune décision antérieure supprimée.
+
+## 1.1.2 — 6 décembre 2026
+- Décisions du propriétaire : ADR-063 révisé (Money borné, agrégats exacts non bornés), ADR-064 (familles et fonctions de comptes, Fees en EXPENSE, gain et perte de rapprochement), ADR-065 (UUID v4, paquet uuid), ADR-067 (contre-passation), ADR-068 (idempotence et charge canonique) ; ADR-051 (Mobile Money et cartes prépayées), ADR-055 (conservé provisoirement), ADR-058 à 060 validés.
+- Ajout ACCOUNTING_SCHEMA.md, ADR-066 (schéma et défense SQL), ADR-069 (agrégations exactes), US-144 et AC-144-01.

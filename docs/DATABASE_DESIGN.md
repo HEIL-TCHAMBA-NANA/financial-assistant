@@ -35,3 +35,11 @@ Même sémantique métier et UUID que SQLite; migrations Django distinctes, fixt
 - `accounts.type` inclura au minimum : ASSET (portefeuille), EQUITY (ouverture), INCOME (générique), EXPENSES (générique), RECONCILIATION_ADJUSTMENT; créances/dettes à leur jalon (ADR-050). `categories` reste une table de métadonnées référencée par `transactions`, sans lien avec `postings`.
 - `amount_minor` : INTEGER SQLite, contrainte CHECK de borne 10^15 (ADR-052). Aucune colonne REAL pour l'argent.
 - V0.0 crée uniquement l'infrastructure de base (connexion, base en mémoire pour les tests); aucune table métier avant V0.1.
+
+
+## Décisions du 6 décembre 2026 — schéma comptable v2 (V0.1)
+- Schéma exact, contraintes, index, cardinalités, transitions et triggers : voir ACCOUNTING_SCHEMA.md (ADR-064 à ADR-069). Il remplace, pour les tables comptables, la liste indicative ci-dessus.
+- `accounts.type` est remplacé par le couple famille + fonction (ADR-064) : ASSET, LIABILITY, EQUITY, INCOME, EXPENSE ; fonctions WALLET, GENERAL_INCOME, GENERAL_EXPENSE, FEES, OPENING_EQUITY, RECONCILIATION_GAIN, RECONCILIATION_LOSS.
+- Une ligne (posting) a le propriétaire et la devise de son écriture et de son compte, ce qu'imposent des clés étrangères composites.
+- `amount_minor` : `INTEGER` en table `STRICT`, de 1 à 10^15, le sens portant le signe. Les soldes ne sont pas stockés et sont calculés exactement au-delà de 2^63 (ADR-069).
+- `transactions.payload_hash` (SHA-256 de la charge canonique) et UNIQUE(reversal_of) ajoutés ; une transaction porte 0 ou 1 écriture.

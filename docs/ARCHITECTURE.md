@@ -23,3 +23,7 @@ Structure cible : mobile/, backend/, web/, infra/, contracts/, docs/. Créer uni
 
 ## Organisation du dépôt (ADR-056, 5 décembre 2026)
 Monorepo : `CLAUDE.md`, `README.md`, `docs/` à la racine; Flutter dans `mobile/`; scénarios dans `contracts/`. Remplace la possibilité de garder Flutter à la racine. `backend/`, `web/`, `infra/` créés seulement à leur jalon. Dans `mobile/lib/` : `app/` (bootstrap, routage), `core/` (transverse); `features/<module>/` créé uniquement par la story qui en a besoin.
+
+
+## Module comptable (V0.1, 6 décembre 2026)
+`lib/features/accounting/` : `domain` (familles et fonctions, commandes, charge canonique, erreurs ; Dart pur), `application` (port `AccountingLedger`), `infrastructure` (`SqliteAccountingLedger`, Drift). Schéma dans `lib/core/database/schema/accounting_v2.drift` ; identifiants dans `lib/core/ids`. Aucune interface utilisateur en V0.1.

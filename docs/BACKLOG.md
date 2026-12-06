@@ -194,3 +194,4 @@ Les versions et dépendances suivent ROADMAP. Les critères sont dans ACCEPTANCE
 ## Ajouts revue du 5 décembre 2026
 - US-142: Étude chiffrement SQLite, clés, sauvegarde/restauration et migrations (EPIC-015/016, bloque données réelles, ADR-053)
 - US-143: Scénarios financiers JSON de référence (EPIC-017, ADR-057)
+- US-144: Compensation cumulative des écarts d'arrondi entre répartitions — spécifier puis tester (EPIC-002, ADR-031, ADR-063 ; au plus tard V0.2)
