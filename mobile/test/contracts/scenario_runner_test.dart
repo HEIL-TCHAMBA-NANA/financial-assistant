@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,6 +8,7 @@ import 'package:financial_assistant/core/database/app_database.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/money/allocation.dart';
 import 'package:financial_assistant/core/money/money.dart';
+import 'package:financial_assistant/core/security/recovery_key.dart';
 import 'package:financial_assistant/features/accounting/domain/account.dart';
 import 'package:financial_assistant/features/accounting/domain/accounting_error.dart';
 import 'package:financial_assistant/features/accounting/domain/canonical_payload.dart';
@@ -32,7 +34,50 @@ final Map<String, Future<Object?> Function(_Json input)> _runners = {
   'canonical_hash': _runCanonicalHash,
   'wallet_ops': _runWalletOps,
   'operations': _runOperations,
+  'recovery_key_encode': _runRecoveryEncode,
+  'recovery_key_parse': _runRecoveryParse,
 };
+
+Uint8List _hex(String h) => Uint8List.fromList([
+  for (var i = 0; i < h.length; i += 2)
+    int.parse(h.substring(i, i + 2), radix: 16),
+]);
+
+Future<Object?> _runRecoveryEncode(_Json input) async {
+  final k = RecoveryKey(_hex(input['key_hex']! as String));
+  return {
+    'encoded': k.encoded,
+    'display': k.display,
+    'fingerprint': k.fingerprint,
+  };
+}
+
+Future<Object?> _runRecoveryParse(_Json input) async => {
+  'results': [
+    for (final text in (input['cases']! as List).cast<String>())
+      switch (_tryParse(text)) {
+        final RecoveryKey k => {'key_hex': k.hex},
+        InvalidCharacter(:final position) => {
+          'error': 'INVALID_CHARACTER',
+          'position': position,
+        },
+        WrongLength(:final actual) => {
+          'error': 'WRONG_LENGTH',
+          'length': actual,
+        },
+        ChecksumMismatch() => {'error': 'CHECKSUM_MISMATCH'},
+        _ => throw StateError('unreachable'),
+      },
+  ],
+};
+
+Object _tryParse(String text) {
+  try {
+    return RecoveryKey.parse(text);
+  } on RecoveryKeyError catch (e) {
+    return e;
+  }
+}
 
 void main() {
   final files =

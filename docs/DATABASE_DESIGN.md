@@ -43,3 +43,8 @@ Même sémantique métier et UUID que SQLite; migrations Django distinctes, fixt
 - Une ligne (posting) a le propriétaire et la devise de son écriture et de son compte, ce qu'imposent des clés étrangères composites.
 - `amount_minor` : `INTEGER` en table `STRICT`, de 1 à 10^15, le sens portant le signe. Les soldes ne sont pas stockés et sont calculés exactement au-delà de 2^63 (ADR-069).
 - `transactions.payload_hash` (SHA-256 de la charge canonique) et UNIQUE(reversal_of) ajoutés ; une transaction porte 0 ou 1 écriture.
+
+## Décisions du 6 décembre 2026 — schéma v5 et chiffrement (V0.1 lot 5)
+- Base SQLite entièrement chiffrée par SQLite3 Multiple Ciphers (ChaCha20-Poly1305), clé de 256 bits hors base (Android Keystore via `flutter_secure_storage`), ADR-081.
+- Un fichier par environnement : `financial_assistant_dev.sqlite`, `financial_assistant_prod.sqlite`, dans le bac à sable de la variante Android.
+- Tables `app_settings` et `recovery_keys` (détail : ACCOUNTING_SCHEMA, version 5).

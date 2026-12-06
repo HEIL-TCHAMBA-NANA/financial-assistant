@@ -242,3 +242,9 @@ Application au lot 4 :
 - niveau 1 : tests, migrations et scans verts en local ; CI de la PR en cours ;
 - niveau 2 : reporté à la recette V0.1 (`MANUAL_TESTS_V0.1.md`) ;
 - niveau 3 : sans objet.
+
+## V0.1, lot 5 (6 décembre 2026)
+- Deux variantes Android : `dev` et `prod`. `tool/check.sh` compile `--flavor dev` ; le verrou Gradle couvre `devReleaseRuntimeClasspath` et `prodReleaseRuntimeClasspath` (identiques), tous deux vérifiés par `tool/security_scan.sh`.
+- Le démon Gradle est arrêté à la fin de `check.sh` et de `security_scan.sh` (aucun processus résiduel).
+- Contrôle de l'APK release prod à chaque jalon : `aapt2 dump badging app-prod-release.apk` (permissions attendues, toutes normales ou internes : `USE_BIOMETRIC` et `USE_FINGERPRINT` ajoutées par androidx.biometric, `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` interne à androidx ; **aucune permission réseau** — vérifié le 6 décembre 2026 sur `app-prod-release.apk`, 63,3 Mo) ; `dataExtractionRules` et `allowBackup=false` dans le manifeste fusionné.
+- Nouvelles dépendances distribuées : `flutter_secure_storage` 11.2.0, `local_auth` 3.0.2 (versions figées) et leurs composants Android (androidx.biometric, Tink…), analysés par OSV dans le périmètre bloquant.

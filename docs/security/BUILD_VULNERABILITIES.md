@@ -41,3 +41,6 @@ Exceptions définies dans `mobile/tool/security/build-vuln-exceptions.json`, cha
 
 ## Action corrective principale
 Presque toutes les corrections arrivent avec une version plus récente d'AGP (et de sa Unified Test Platform). Proposition, à valider : évaluer la dernière version d'AGP compatible avec Flutter 3.47 lors de la prochaine mise à jour de Flutter, puis régénérer le verrou Gradle.
+
+## 6 décembre 2026 — extension validée (lot 5)
+BouncyCastle `bcprov-jdk18on` **1.81** apparaît dans l'environnement de compilation après l'ajout de `local_auth` (absent de l'APK : scan distribué propre). Une tentative d'alignement sur 1.85 dans les scripts de compilation des plugins n'a pas retiré la 1.81 et a été annulée. Le propriétaire a **validé l'extension** des exceptions GHSA-574f-3g2m-x479 et GHSA-9pwp-9qqc-pr26 à cette version (ADR-082), **sans prolongation** : échéance inchangée au 6 janvier 2027.

@@ -1,0 +1,18 @@
+{
+  "format_version": 1,
+  "id": "RECOVERY-002",
+  "kind": "recovery_key_encode",
+  "description": "Clé entièrement nulle.",
+  "references": [
+    "ADR-081",
+    "plans/V0.1-LOT5-SECURITY.md §3"
+  ],
+  "input": {
+    "key_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "expected": {
+    "encoded": "0000000000000000000000000000000000000000000000000006CT0",
+    "display": "00000-00000-00000-00000-00000-00000-00000-00000-00000-00000-06CT0",
+    "fingerprint": "050ee8df80584e37"
+  }
+}

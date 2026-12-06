@@ -1,8 +1,5 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
-import 'package:drift_flutter/drift_flutter.dart';
-
-import 'package:financial_assistant/core/config/app_environment.dart';
 
 part 'app_database.g.dart';
 
@@ -14,7 +11,9 @@ part 'app_database.g.dart';
 /// - 3 (V0.1 lot 3) : portefeuilles, instruments, rapprochements
 ///   (`schema/wallets_v3.drift`);
 /// - 4 (V0.1 lot 4) : opérations datées, catégories, notes, remboursements,
-///   corrections (`schema/transactions_v4.drift`).
+///   corrections (`schema/transactions_v4.drift`);
+/// - 5 (V0.1 lot 5) : réglages et clés de récupération, dans la base
+///   chiffrée (`schema/security_v5.drift`).
 ///
 /// Chaque étape de migration s'exécute dans sa propre transaction SQLite,
 /// `user_version` compris : une migration interrompue laisse la base dans
@@ -24,21 +23,11 @@ part 'app_database.g.dart';
     'schema/accounting_v2.drift',
     'schema/wallets_v3.drift',
     'schema/transactions_v4.drift',
+    'schema/security_v5.drift',
   },
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this._onMigrationStep});
-
-  /// Ouvre la base adaptée à l'environnement.
-  ///
-  /// `test` : toujours en mémoire, jamais de fichier (AC-005-01).
-  /// `dev` : fichier distinct `financial_assistant_dev`, données fictives.
-  factory AppDatabase.forEnvironment(AppEnvironment env) => switch (env) {
-    AppEnvironment.test => AppDatabase.inMemory(),
-    AppEnvironment.dev => AppDatabase(
-      driftDatabase(name: 'financial_assistant_dev'),
-    ),
-  };
 
   /// Base volatile isolée, utilisée par les tests.
   factory AppDatabase.inMemory() => AppDatabase(NativeDatabase.memory());
@@ -48,7 +37,7 @@ class AppDatabase extends _$AppDatabase {
   /// pour simuler une interruption.
   final void Function(int version)? _onMigrationStep;
 
-  static const latestVersion = 4;
+  static const latestVersion = 5;
 
   @override
   int get schemaVersion => latestVersion;
@@ -86,6 +75,7 @@ class AppDatabase extends _$AppDatabase {
     2: _toV2,
     3: _toV3,
     4: _toV4,
+    5: _toV5,
   };
 
   /// Entités créées par la version 2, dans l'ordre du fichier `.drift`.
@@ -194,6 +184,20 @@ class AppDatabase extends _$AppDatabase {
     'trg_details_insert_check',
     'trg_transactions_refunded_not_reversible',
   ];
+
+  /// Entités créées par la version 5, dans l'ordre du fichier `.drift`.
+  static const v5Entities = [
+    'app_settings',
+    'recovery_keys',
+    'uq_recovery_keys_active',
+    'trg_recovery_keys_update',
+    'trg_recovery_keys_no_delete',
+  ];
+
+  Future<void> _toV5(Migrator m) async {
+    await _createEntities(m, v5Entities);
+    _onMigrationStep?.call(5);
+  }
 
   Future<void> _toV4(Migrator m) async {
     await _createEntities(m, v4Entities);

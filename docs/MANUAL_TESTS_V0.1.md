@@ -1,11 +1,14 @@
 # Recette consolidée V0.1 (lots 3, 4 et 5) — validation manuelle de la version
 
-Statut : préparée le 6 décembre 2026 (ADR-080). À exécuter **une seule fois**, sur téléphone réel, à la fin du lot 5. Les cas de sécurité (partie D) seront précisés une fois le lot 5 implémenté.
+Statut : préparée le 6 décembre 2026 (ADR-080), partie D précisée après l'implémentation du lot 5. Avec la mission POR (ADR-082), elle est intégrée à la **recette globale de V0.2.1** ; elle peut aussi être exécutée seule, sur téléphone réel.
 Elle remplace `MANUAL_TESTS_V0.1_LOT4.md` ; `MANUAL_TESTS_V0.1_LOT3.md` est déjà validé.
 **Données fictives uniquement**, celles du tableau ci-dessous. Résultat de chaque cas : OK ou KO, avec une capture pour un KO.
 
 ## Préparation
-- Installe l'APK de la version **dev** (fourni à la fin du lot 5) par-dessus la version du lot 3 : c'est la migration v3 → dernière version.
+- La variante dev porte désormais son propre identifiant (`com.cloudnana.financialassistant.dev`, nom « Financial Assistant DEV », icône à bandeau DEV) : elle **ne met pas à jour** l'installation du lot 3, qui reste à part.
+- **Désinstalle l'ancienne version du lot 3** (« Financial Assistant », données fictives) avant d'installer la variante prod : sinon l'installation prod sera refusée (signature différente).
+- Installe l'APK **dev**, puis l'APK **prod** (fournis à la fin du lot).
+- Le téléphone doit avoir un verrouillage d'écran (code, schéma ou empreinte).
 - Active le **mode avion** pour les parties A à C.
 - Garde à portée une feuille pour noter la clé de récupération fictive (partie D).
 
@@ -52,7 +55,7 @@ Les montants sont en FCFA et les dates dans le mois courant. Le « jour J » est
 ## B. Persistance et migrations
 | N° | Action | Attendu |
 |---|---|---|
-| B1 | Ouvrir après la mise à jour du lot 3 | Les portefeuilles du lot 3 sont présents ; leurs opérations sont datées dans l'historique |
+| B1 | Mettre à jour la variante dev par un APK dev plus récent (fourni lors d'un lot suivant) | Données présentes, toujours chiffrées. La migration v3/v4 → v5 et la conversion en base chiffrée sont testées automatiquement |
 | B2 | Fermer complètement l'application, rouvrir | Tout est identique |
 | B3 | Redémarrer le téléphone, rouvrir | Tout est identique |
 
@@ -62,18 +65,23 @@ Les montants sont en FCFA et les dates dans le mois courant. Le « jour J » est
 | C1 | Parties A et B en mode avion | Tout fonctionne |
 | C2 | Quitter le mode avion | Aucune différence de comportement |
 
-## D. Sécurité (lot 5) — à compléter après implémentation
+## D. Sécurité (lot 5)
+Tests matériels M1 à M7 du plan du lot 5 inclus. À faire sur la variante **prod**, sauf mention contraire.
 | N° | Action | Attendu |
 |---|---|---|
-| S1 | Premier lancement de la version **prod** | Authentification demandée ; base créée chiffrée ; aucune donnée dev visible |
-| S2 | Arrière-plan 30 s, puis 70 s | 30 s : pas de verrouillage ; 70 s : authentification |
-| S3 | Éteindre l'écran, rallumer | Authentification |
-| S4 | Fermer complètement, rouvrir ; redémarrer | Authentification |
-| S5 | Réglage du délai : immédiatement, 30 s, 1 min, 2 min, 5 min | Chaque valeur respectée ; aucune option « jamais » en prod |
-| S6 | Afficher la clé de récupération | Authentification ; 11 groupes de 5 caractères ; confirmation de 2 groupes |
-| S7 | Applications récentes et tentative de capture en prod | Écran masqué ; capture bloquée |
-| S8 | Même chose en dev | Capture possible |
-| S9 | Versions dev et prod installées côte à côte | Données séparées ; la dev n'affiche jamais les données prod |
-| S10 | Changer le verrouillage de l'appareil (ajouter une empreinte) | Comportement conforme au lot 5 (à préciser) |
+| S1 | Premier lancement de la prod | Demande d'authentification (empreinte ou code) ; puis liste des portefeuilles vide ; aucune donnée dev (M1, M6) |
+| S2 | Saisir D1 à D3 ; fermer complètement ; rouvrir | Authentification ; données présentes (clé relue depuis le Keystore, M1) |
+| S3 | Redémarrer le téléphone, rouvrir | Authentification ; données présentes (M1) |
+| S4 | Annuler la demande d'authentification | « Authentification annulée ou refusée » ; bouton Déverrouiller ; aucune donnée visible (M3) |
+| S5 | Arrière-plan 30 s, revenir ; puis arrière-plan 70 s, revenir | 30 s : pas de demande ; 70 s : authentification (délai par défaut 1 min, M4) |
+| S6 | Éteindre l'écran 5 s, rallumer et revenir | Authentification (M4) |
+| S7 | Réglages → Verrouillage en arrière-plan → 30 secondes | Authentification demandée avant l'enregistrement ; arrière-plan 35 s → authentification ; aucune option « jamais » |
+| S8 | Réglages → Clé de récupération | Authentification ; 11 groupes de 5 caractères ; « J'ai noté la clé » ; saisie de 2 groupes demandés ; un groupe faux est refusé ; statut « Notée et confirmée ». **Clé fictive : ne la conserve pas comme une vraie** |
+| S9 | Applications récentes ; tentative de capture d'écran ; partage d'écran | Prod : aperçu masqué, capture bloquée (M5) |
+| S10 | Même chose sur la variante dev | Capture possible |
+| S11 | Dev et prod installées côte à côte ; créer « Caisse DEV » en dev | La prod ne l'affiche jamais ; deux icônes et noms distincts (M6) |
+| S12 | Ajouter une empreinte digitale dans les réglages Android, puis rouvrir la prod | Données toujours accessibles (M7) |
+| S13 | Retirer puis remettre le verrouillage d'écran Android, rouvrir la prod | Noter le comportement exact (M7 : la clé peut devenir illisible ; dans ce cas l'écran « clé n'est plus disponible » doit s'afficher, sans base recréée) |
+| S14 | Après toute la recette, fermer et rouvrir la prod | Écran principal en moins de 2 s après l'authentification ; navigation fluide (M2, ARM) |
 
 Envoie la liste OK/KO. La version n'est validée qu'après ta confirmation (ADR-080).

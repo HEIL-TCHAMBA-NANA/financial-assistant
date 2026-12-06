@@ -1,8 +1,11 @@
 [
   {
     "id": "GHSA-574f-3g2m-x479",
-    "packages": ["org.bouncycastle:bcprov-jdk18on@1.79"],
-    "scope": "Unified Test Platform d'AGP (configurations _internal-unified-test-platform-*), outillage des tests instrumentés sur appareil",
+    "packages": [
+      "org.bouncycastle:bcprov-jdk18on@1.79",
+      "org.bouncycastle:bcprov-jdk18on@1.81"
+    ],
+    "scope": "Unified Test Platform d'AGP (configurations _internal-unified-test-platform-*), outillage des tests instrumentés sur appareil ; 1.81 : outillage de compilation résolu depuis l'ajout de local_auth (lot 5), absent de l'APK — extension validée par le propriétaire le 6 décembre 2026 (ADR-082), même échéance",
     "justification": "Composant de l'outillage de tests instrumentés, résolu par Gradle mais jamais chargé : aucun test instrumenté n'est lancé, ni localement ni en CI. Absent de l'APK.",
     "exploitability": "Réutilisation du flux de clé du chiffrement GOST 28147 en mode CTR après 255 blocs. Il faudrait un code qui chiffre avec GOST dans la chaîne de build : aucun. Non exploitable dans notre contexte.",
     "compensating_measures": "Aucun test instrumenté (connectedAndroidTest) ; en introduire impose de réévaluer cette exception. Absence dans l'APK vérifiée à chaque CI par le scan bloquant des composants distribués. Dépendances téléchargées en HTTPS depuis Google Maven et Maven Central. Réévaluation mensuelle (DEVSECOPS).",
@@ -11,8 +14,12 @@
   },
   {
     "id": "GHSA-9pwp-9qqc-pr26",
-    "packages": ["org.bouncycastle:bcprov-jdk18on@1.79", "org.bouncycastle:bcprov-jdk18on@1.80.2"],
-    "scope": "1.79 : Unified Test Platform (jamais exécutée). 1.80.2 : AGP 9.1.0 (apkzlib, builder, sdk-common), EXÉCUTÉ à chaque compilation pour signer l'APK",
+    "packages": [
+      "org.bouncycastle:bcprov-jdk18on@1.79",
+      "org.bouncycastle:bcprov-jdk18on@1.80.2",
+      "org.bouncycastle:bcprov-jdk18on@1.81"
+    ],
+    "scope": "1.79 : Unified Test Platform (jamais exécutée). 1.80.2 : AGP 9.1.0 (apkzlib, builder, sdk-common), EXÉCUTÉ à chaque compilation pour signer l'APK ; 1.81 : outillage de compilation résolu depuis l'ajout de local_auth (lot 5), absent de l'APK — extension validée par le propriétaire le 6 décembre 2026 (ADR-082), même échéance",
     "justification": "La version 1.80.2 est exécutée par AGP pour signer l'APK ; aucune version d'AGP compatible avec Flutter 3.47 n'embarque encore bcprov 1.85.",
     "exploitability": "Contournement des contraintes de noms (rfc822Name, URI avec point final) lors d'une validation de chemin de certificats PKIX. La signature d'APK lit le certificat de notre propre magasin de clés et ne valide aucune chaîne fournie par un tiers avec contraintes de noms. Exploitation impossible sans contrôler notre magasin de clés, auquel cas la chaîne de build serait déjà compromise.",
     "compensating_measures": "Magasins de clés exclus de Git (.gitignore *.jks, *.keystore, *.p12, key.properties) et recherche de secrets par Gitleaks à chaque CI. Compilation uniquement sur le poste du propriétaire et sur des runners GitHub éphémères. Aucun cache de build distant. Clé de signature release dédiée encore à créer (point ouvert), hors dépôt. Réévaluation mensuelle et à chaque mise à jour d'AGP.",
@@ -21,7 +28,10 @@
   },
   {
     "id": "GHSA-c4c3-7fpv-j4q5",
-    "packages": ["io.netty:netty-handler@4.1.93.Final", "io.netty:netty-handler@4.1.110.Final"],
+    "packages": [
+      "io.netty:netty-handler@4.1.93.Final",
+      "io.netty:netty-handler@4.1.110.Final"
+    ],
     "scope": "Unified Test Platform d'AGP (transport gRPC vers l'appareil de test)",
     "justification": "Composant de l'outillage de tests instrumentés, résolu par Gradle mais jamais chargé : aucun test instrumenté n'est lancé. Absent de l'APK.",
     "exploitability": "Contournement du routage SNI d'un serveur TLS Netty par un ClientHello fragmenté. Il faudrait un serveur TLS Netty joignable par un attaquant : la chaîne de build n'en lance aucun. Non exploitable dans notre contexte.",

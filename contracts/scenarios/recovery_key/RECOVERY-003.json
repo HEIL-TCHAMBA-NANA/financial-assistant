@@ -1,0 +1,18 @@
+{
+  "format_version": 1,
+  "id": "RECOVERY-003",
+  "kind": "recovery_key_encode",
+  "description": "Clé entièrement à FF.",
+  "references": [
+    "ADR-081",
+    "plans/V0.1-LOT5-SECURITY.md §3"
+  ],
+  "input": {
+    "key_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  },
+  "expected": {
+    "encoded": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZTZ5G",
+    "display": "ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZTZ5G",
+    "fingerprint": "5fc17014e0777270"
+  }
+}

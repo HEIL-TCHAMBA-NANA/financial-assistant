@@ -101,3 +101,13 @@ Branche `feature/v0.1-transaction-management`. Décisions de la « Mission 008 �
 - ADR-077 à 079 validés. Métadonnées (catégorie, note) modifiables sans contre-passation, avec trace ; catégories des remboursements alignées sur la dépense. 405 tests réussis.
 - Nouvelle stratégie de validation (ADR-080) : validation technique par lot, recette manuelle par version, autorisation de mise en service distincte. Les tests manuels du lot 4 sont reportés à la recette consolidée de V0.1 (`MANUAL_TESTS_V0.1.md`).
 - Lot 5 préparé : étude des bibliothèques, ADR-081 (proposé), plan actualisé, tests matériels M1 à M7 identifiés. Non commencé.
+
+## Mission globale POR (ADR-082, 6 décembre 2026)
+Autonomie encadrée jusqu'à V0.2.1. Suivi détaillé : `EXECUTION_CHECKPOINT.md`.
+
+### V0.1, lot 4 — fusionné
+PR #4 fusionnée le 6 décembre 2026 (merge 71325f5) après vérification : commit 2b46fc5 validé par la CI (run 47687733661), aucun conflit, exceptions valides jusqu'au 6 janvier 2027. Tests manuels du lot 4 : **non exécutés**, intégrés à la recette consolidée.
+
+### V0.1, lot 5 — sécurité (branche `feature/v0.1-security`)
+- Implémenté et testé automatiquement : chiffrement sqlite3mc ChaCha20-Poly1305, portier de base (refus nets), clé de base dans le Keystore, `local_auth`, verrouillage (délais, écran éteint, fermeture), cycle de vie des données déchiffrées, clé de récupération (format Crockford, confirmation), réglages, schéma v5, variantes dev/prod, FLAG_SECURE, `dataExtractionRules`.
+- **Non testé sur appareil réel** : M1 à M7 (recette `MANUAL_TESTS_V0.1.md`, partie D).

@@ -15,7 +15,10 @@ import 'package:financial_assistant/features/accounting/infrastructure/sqlite_ac
 ///
 /// La version 1 (V0.0) n'avait aucune table : une base v1 est une base
 /// vide dont `user_version` vaut 1, exactement ce que V0.0 produisait.
-const _snapshotPath = 'test/core/schema/schema_v4.sql';
+const _snapshotPath = 'test/core/schema/schema_v5.sql';
+
+/// Instantané figé de la version 4 (base v4 réelle pour v4 → v5).
+const _v4SnapshotPath = 'test/core/schema/schema_v4.sql';
 
 /// Instantané figé de la version 3 (base v3 réelle pour v3 → v4).
 const _v3SnapshotPath = 'test/core/schema/schema_v3.sql';
@@ -56,6 +59,22 @@ Future<List<Map<String, Object?>>> raw(
 
 Future<int> userVersion(File file) async =>
     (await raw(file, 'PRAGMA user_version')).single['user_version']! as int;
+
+/// Instructions d'un instantané, tables d'abord (l'instantané est trié par
+/// nom ; les clés étrangères ne sont pas vérifiées à la création).
+List<String> snapshotStatements(String path) {
+  final ddl = File(path).readAsStringSync();
+  return [
+    for (final chunk in ddl.split(RegExp(r';\n\n-- ')))
+      chunk
+          .replaceFirst(RegExp(r'^-- [^\n]*\n|^[^\n]*\n'), '')
+          .replaceAll(RegExp(r';\s*$'), ''),
+  ]..sort(
+    (a, b) => (a.startsWith('CREATE TABLE') ? 0 : 1).compareTo(
+      b.startsWith('CREATE TABLE') ? 0 : 1,
+    ),
+  );
+}
 
 /// Schéma normalisé : type, nom et SQL de chaque objet, triés.
 Future<String> schemaOf(QueryExecutor executor) async {
@@ -126,13 +145,14 @@ void main() {
     },
   );
 
-  test('les versions 2 et 3 créent toutes les entités des fichiers .drift', () {
+  test('les versions 2 à 5 créent toutes les entités des fichiers .drift', () {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     expect(db.allSchemaEntities.map((e) => e.entityName).toSet(), {
       ...AppDatabase.v2Entities,
       ...AppDatabase.v3Entities,
       ...AppDatabase.v4Entities,
+      ...AppDatabase.v5Entities,
     });
   });
 
@@ -507,18 +527,7 @@ void main() {
     const lateEvening = 1796513400000;
 
     List<String> v3Setup() {
-      final ddl = File(_v3SnapshotPath).readAsStringSync();
-      final statements =
-          [
-            for (final chunk in ddl.split(RegExp(r';\n\n-- ')))
-              chunk
-                  .replaceFirst(RegExp(r'^-- [^\n]*\n|^[^\n]*\n'), '')
-                  .replaceAll(RegExp(r';\s*$'), ''),
-          ]..sort(
-            (a, b) => (a.startsWith('CREATE TABLE') ? 0 : 1).compareTo(
-              b.startsWith('CREATE TABLE') ? 0 : 1,
-            ),
-          );
+      final statements = snapshotStatements(_v3SnapshotPath);
       String posting(
         String id,
         String entry,
@@ -638,7 +647,7 @@ void main() {
       final w = await db.customSelect('SELECT label FROM wallets').getSingle();
       expect(w.read<String>('label'), 'Caisse fictive');
       await db.close();
-      expect(await userVersion(file), 4);
+      expect(await userVersion(file), AppDatabase.latestVersion);
       expect(
         await raw(
           file,
@@ -671,6 +680,51 @@ void main() {
         await schemaOf(executor),
         File(_v3SnapshotPath).readAsStringSync().trimRight(),
       );
+    });
+  });
+
+  group('migration v4 → v5', () {
+    late Directory dir;
+    late File file;
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('fa_v5_');
+      file = File('${dir.path}/v4.sqlite');
+    });
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    List<String> v4Setup() => [
+      ...snapshotStatements(_v4SnapshotPath),
+      'PRAGMA user_version = 4',
+    ];
+
+    test('base v4 (instantané) → v5 : tables de sécurité ajoutées, schéma '
+        'identique à une base neuve', () async {
+      await raw(file, 'SELECT 1', setup: v4Setup());
+      final db = AppDatabase(NativeDatabase(file));
+      final schema = await schemaOfDb(db);
+      await db.close();
+      expect(await userVersion(file), 5);
+      final fresh = AppDatabase.inMemory();
+      addTearDown(fresh.close);
+      expect(schema, await schemaOfDb(fresh));
+    });
+
+    test('migration v4 → v5 interrompue : base v4 intacte', () async {
+      await raw(file, 'SELECT 1', setup: v4Setup());
+      final db = AppDatabase(
+        NativeDatabase(file),
+        onMigrationStep: (v) {
+          if (v == 5) throw StateError('interruption simulée');
+        },
+      );
+      await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));
+      await db.close();
+      expect(await userVersion(file), 4);
+      final tables = await raw(
+        file,
+        "SELECT name FROM sqlite_master WHERE name = 'recovery_keys'",
+      );
+      expect(tables, isEmpty);
     });
   });
 }

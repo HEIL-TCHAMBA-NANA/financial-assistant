@@ -20,3 +20,17 @@ Décision ADR-053 (5 décembre 2026) : V0.0/V0.1 en données fictives exclusivem
 - Nouvelles tâches prioritaires : US-145 (signature release), US-146 (clé Keystore), US-147 (recette POR), puis US-114, 111/112, 116, 117 à 119, 121.
 
 - 6 décembre 2026 : ADR-081 (architecture de sécurité locale, proposée) et plan du lot 5 actualisé : sqlite3mc ; flutter_secure_storage (AES-GCM, Android Keystore, StrongBox, SDK minimal 24) ; local_auth (flutter.dev) ; clé de récupération de 256 bits en base32 de Crockford (11 groupes de 5, somme de contrôle SHA-256 sur 16 bits) ; tests matériels M1 à M7. Aucune dépendance ajoutée avant accord.
+
+## V0.1, lot 5 — sécurité locale (6 décembre 2026, ADR-081, ADR-082)
+État : **implémenté et testé automatiquement** ; non testé sur appareil réel (M1 à M7 à faire) ; non autorisé pour des données réelles.
+- **Chiffrement** : SQLite3 Multiple Ciphers, ChaCha20-Poly1305, clé de 256 bits (`PRAGMA hexkey`) posée avant toute lecture ; moteur vérifié ; `temp_store = MEMORY` ; `quick_check` à l'ouverture. Prouvé par tests sur fichier réel : en-tête et contenu illisibles, journal et WAL chiffrés, aucun fichier temporaire, mauvaise clé et octet altéré refusés sans modification du fichier.
+- **Clés** : clé de base aléatoire (`Random.secure()`), conservée par `flutter_secure_storage` (AES-GCM, clé enveloppée RSA-OAEP Keystore), relue après écriture ; jamais journalisée (`toString` masqué) ; `resetOnError: false`. Clé de récupération de 256 bits dans la base chiffrée, affichée après authentification.
+- **Refus nets** : clé absente pour une base existante (`KEY_MISSING`), coffre illisible, base illisible, base en clair en production : aucune base de remplacement créée, aucun fichier modifié.
+- **Verrouillage** : `local_auth` (biométrie ou code de l'appareil) au démarrage, après le délai en arrière-plan (défaut 1 min ; 0, 30 s, 1, 2, 5 min ; aucune désactivation), à l'extinction de l'écran, à la fermeture ; avant l'affichage de la clé de récupération et toute modification des réglages de sécurité. Production sans verrouillage d'écran sur l'appareil : accès refusé.
+- **Données déchiffrées** : base fermée et conteneur Riverpod détruit au verrouillage.
+- **Environnements** : variantes `dev` et `prod`, identifiants distincts ; FLAG_SECURE pour toute variante autre que dev ; `dataExtractionRules` excluant tout.
+
+### Risques résiduels
+- Clé de base non liée à l'authentification (choix pour éviter l'invalidation à l'ajout d'une empreinte) : un attaquant disposant d'un accès root sur le téléphone pourrait obtenir la clé.
+- Les chaînes Dart (clé hexadécimale transmise à SQLite) ne sont pas effacées de façon garantie de la mémoire ; elles disparaissent avec l'isolat de la base à sa fermeture.
+- Tant que la restauration (V0.2 lot 3) n'existe pas, la perte du Keystore rend la base illisible.

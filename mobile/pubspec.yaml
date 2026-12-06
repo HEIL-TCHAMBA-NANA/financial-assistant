@@ -10,11 +10,16 @@ dependencies:
   flutter:
     sdk: flutter
   drift: ^2.35.4
-  drift_flutter: ^0.3.1
   flutter_riverpod: ^3.5.0
   go_router: ^18.1.5
   uuid: ^4.6.0
   crypto: ^3.0.6
+  # Lot 5 (ADR-081) : versions figées ; toute mise à jour majeure est testée
+  # sur une base fictive existante (plan du lot 5, §1).
+  flutter_secure_storage: 11.2.0
+  local_auth: 3.0.2
+  # Déjà présent (dépendance de drift_flutter) : emplacement du fichier de base.
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:
@@ -25,3 +30,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+# SQLite3 Multiple Ciphers (ADR-081) : chiffrement ChaCha20-Poly1305 de la base.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc

@@ -15,6 +15,8 @@ const _kinds = {
   'allocation',
   'ledger',
   'canonical_hash',
+  'recovery_key_encode',
+  'recovery_key_parse',
 };
 const _errors = {
   'CURRENCY_MISMATCH',

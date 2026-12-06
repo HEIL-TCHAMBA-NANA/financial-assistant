@@ -30,5 +30,7 @@ tool/check.sh            # secrets, format, analyse, tests, APK debug
 tool/check.sh --no-apk   # idem sans compilation Android
 tool/security_scan.sh    # Gitleaks + OSV-Scanner (Docker requis)
 dart run build_runner build   # après modification d'une table Drift
-flutter run --dart-define=APP_ENV=dev   # données fictives uniquement
+flutter run --flavor dev   # variante dev (données fictives), base chiffrée
+flutter run --flavor dev --dart-define=DEV_DB_ENCRYPTED=false   # dev en clair (diagnostic)
+flutter build apk --release --flavor prod   # variante prod (FLAG_SECURE, chiffrement imposé)
 ```
