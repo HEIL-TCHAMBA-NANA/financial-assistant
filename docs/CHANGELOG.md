@@ -16,3 +16,8 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 ## 1.1.2 — 6 décembre 2026
 - Décisions du propriétaire : ADR-063 révisé (Money borné, agrégats exacts non bornés), ADR-064 (familles et fonctions de comptes, Fees en EXPENSE, gain et perte de rapprochement), ADR-065 (UUID v4, paquet uuid), ADR-067 (contre-passation), ADR-068 (idempotence et charge canonique) ; ADR-051 (Mobile Money et cartes prépayées), ADR-055 (conservé provisoirement), ADR-058 à 060 validés.
 - Ajout ACCOUNTING_SCHEMA.md, ADR-066 (schéma et défense SQL), ADR-069 (agrégations exactes), US-144 et AC-144-01.
+
+## 1.1.3 — 6 décembre 2026
+- ADR-061, 062, 066 et 069 validés par le propriétaire ; ADR-062 précisé (pas de garantie absolue) ; ADR-063 et 068 précisés (limite de lecture de 40 chiffres ; Unicode refusé, dates et montants canoniques).
+- DEVSECOPS : procédure de mise à jour des scanners ; étude de couverture Gradle/AndroidX et SBOM ; constat sur la protection de branche.
+- Plan du lot 3 de V0.1 (portefeuilles).

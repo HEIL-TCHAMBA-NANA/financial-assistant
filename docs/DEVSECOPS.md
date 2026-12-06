@@ -58,3 +58,59 @@ Vérification après la mise à jour : 33 tests verts, analyse propre.
 - **Non couverts** : la bibliothèque C SQLite embarquée (`libsqlite3.so` ; une alerte SQLite n'apparaîtrait que via l'avis du paquet `sqlite3`), le moteur Flutter (`libflutter.so`), les dépendances Gradle et AndroidX de l'APK, le JDK et le SDK Android. Ces composants demandent une veille manuelle (notes de version de SQLite, Flutter et AndroidX) ou un scanner Gradle à ajouter (proposition : OSV sur un export des dépendances Gradle, à décider).
 - Gitleaks ne voit que l'historique Git, pas les fichiers non suivis ; `scan_secrets.sh` couvre l'arbre de travail.
 - **L'absence de vulnérabilité détectée ne prouve pas l'absence de vulnérabilité** : elle signifie seulement qu'aucun avis public ne correspond aux versions exactes analysées, à la date du scan.
+
+## Procédure de mise à jour des scanners et des actions (ADR-061, 6 décembre 2026)
+Fréquence : une fois par mois, et immédiatement lors d'un avis de sécurité visant un scanner, une action ou leur image.
+1. **Repérer les versions** : notes de publication officielles (github.com/gitleaks/gitleaks/releases, github.com/google/osv-scanner/releases, pages des actions GitHub utilisées). Lire le journal des modifications, en particulier les changements de comportement, de format de sortie et de code de sortie.
+2. **Obtenir le digest** depuis le registre officiel uniquement : `docker buildx imagetools inspect <image>:<version>` (index multi-architecture). Pour une action GitHub : SHA du commit pointé par l'étiquette de version, relevé sur le dépôt officiel (`git ls-remote https://github.com/<owner>/<action> refs/tags/<version>`).
+3. **Mettre à jour** `mobile/tool/security_scan.sh` (digest et version en commentaire) ou `.github/workflows/mobile.yml` (SHA et version en commentaire), sur une branche dédiée.
+4. **Prouver que la détection fonctionne encore** :
+   - Gitleaks : un faux jeton dans un dépôt jetable doit être détecté ;
+   - OSV : un fichier de verrouillage de démonstration contenant une version connue comme vulnérable (par exemple `org.bouncycastle:bcprov-jdk18on:1.79`) doit produire une alerte ;
+   - le scan normal du dépôt doit rester vert, ou ses écarts doivent être expliqués.
+5. **Fail closed** : vérifier qu'un échec réseau fait toujours échouer le scan (par exemple, conteneur lancé avec `--network none`).
+6. **Tracer** : PR avec ancienne et nouvelle version, digest, résultats des étapes 4 et 5 ; mention dans PROGRESS.
+Mise à jour automatique (Dependabot pour les actions) : possible plus tard, gratuite, mais chaque PR suivrait la même vérification ; non activée sans accord.
+
+## Étude : couverture Gradle/AndroidX et SBOM (6 décembre 2026)
+### Capacités des outils existants (mesurées)
+- OSV-Scanner 2.7.1, image déjà épinglée, lit nativement `gradle.lockfile` et `gradle/verification-metadata.xml` (Maven), et produit des SBOM CycloneDX 1.4 à 1.7 et SPDX 2.3 (`--format`, `--all-packages`). Aucun nouvel outil n'est nécessaire.
+- Gradle (déjà présent) sait produire, sans greffon :
+  - `--write-verification-metadata sha256` : liste et somme SHA-256 de **toutes** les dépendances résolues, outillage de build compris ;
+  - le verrouillage des dépendances (`dependencyLocking`, fichier `gradle.lockfile`) pour une configuration choisie, par exemple `releaseRuntimeClasspath`.
+
+### Essai sur une copie du projet (dépôt non modifié)
+- Métadonnées de vérification : 441 composants Maven.
+- Analyse OSV (Dart + Maven) : **24 paquets affectés, 95 alertes, toutes dans l'outillage de compilation**. Exemples : netty, bouncycastle, commons-lang3, httpclient, jose4j, jdom2 (dépendances de l'Android Gradle Plugin et de ses outils de test), et `kotlin-gradle-plugin`.
+- Classpath d'exécution release (`:app:dependencies --configuration releaseRuntimeClasspath`) : 79 composants (AndroidX, Kotlin stdlib, artefacts du moteur Flutter, modules jni) ; **aucun n'est concerné par une alerte**.
+- SBOM CycloneDX 1.6 : 545 composants (441 Maven, 104 pub), avec purl. Limites : pas de distinction build/exécution, pas de licences, bibliothèques natives absentes.
+
+### Options
+| Option | Provenance | Couverture | Coût de maintenance | Recommandation |
+|---|---|---|---|---|
+| A. Verrouillage Gradle de `releaseRuntimeClasspath` + OSV existant, **bloquant** | Gradle et OSV (déjà utilisés) | ce qui est réellement embarqué dans l'APK | régénérer le verrou (`--write-locks`) à chaque mise à jour de Flutter, AGP ou greffon ; petit fichier versionné | **oui, étape 1** |
+| B. Métadonnées de vérification Gradle + OSV, **en rapport non bloquant** | idem | tout l'outillage de build (441 composants) | régénération à chaque mise à jour ; fichier d'environ 200 Ko ; alertes de build à trier | oui, étape 2, en rapport seulement |
+| B'. Les mêmes métadonnées **versionnées et appliquées** par Gradle | idem | intégrité : chaque artefact téléchargé est vérifié par SHA-256 | échecs de build à chaque mise à jour tant que le fichier n'est pas régénéré | plus tard, décision séparée |
+| C. SBOM CycloneDX par OSV (`security_scan.sh --sbom`), artefact de CI | OSV existant | pub + Maven | quasi nul | **oui**, avec la portée exacte indiquée dans le SBOM |
+| D. Greffon CycloneDX Gradle (OWASP, Apache-2.0) | nouveau greffon de build | SBOM Gradle avec portées et licences | nouvelle dépendance de build à épingler et suivre | non pour l'instant (accord requis) |
+| E. Trivy (Aqua Security, Apache-2.0) ou Syft/Grype (Anchore, Apache-2.0), en conteneur | nouvelles images | second avis (autres bases), SBOM | une image de plus à épingler et mettre à jour | non : redondant avec OSV à ce stade |
+| F. OWASP Dependency-Check | nouvel outil | Maven via NVD | lourd, lent, clé d'API NVD recommandée | non |
+| G. Alertes Dependabot de GitHub | service GitHub, gratuit | pub et Gradle (fichiers de build) | alertes à trier ; envoie la liste des dépendances à GitHub, qui héberge déjà le code | possible, accord requis |
+
+Tous ces outils sont gratuits ; aucun service payant n'est nécessaire.
+
+### Non couverts par toutes ces options
+- `libsqlite3.so` (SQLite 3.54.1) et `libflutter.so` (moteur Flutter) : veille manuelle sur les notes de version et avis de sécurité de SQLite et de Flutter, versions consignées à chaque jalon.
+- JDK et SDK Android de la machine de build.
+
+### Politique proposée pour les alertes de build
+Les 95 alertes portent sur des outils exécutés à la compilation, pas sur l'application livrée. Proposition :
+- les rapporter (option B) sans bloquer ;
+- les réduire en suivant les mises à jour de Flutter et AGP ;
+- ne jamais les ignorer sans exception documentée (identifiant, motif, date d'expiration).
+
+### Protection de la branche `main`
+Mesuré le 6 décembre 2026 : l'API GitHub refuse la protection de branche et les rulesets sur ce dépôt privé (HTTP 403 : « Upgrade to GitHub Pro or make this repository public »). Options :
+1. GitHub Pro, payant : exiger les vérifications « mobile » réussies et une PR avant fusion. Accord requis.
+2. Rendre le dépôt public : non recommandé (données de conception privées).
+3. Sans coût : discipline actuelle (fusion uniquement par PR après CI verte et accord explicite) et vérification avant fusion de l'état des checks (`gh pr checks`). Un hook local ne protège pas côté serveur.

@@ -174,3 +174,6 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | ADR-063 / ADR-069 | `money_test.dart` (MoneyAggregate), `ledger_test.dart` (agrégations), MONEY-004–006 |
 | ADR-065 | `test/core/ids/id_generator_test.dart` |
 | ADR-066 (migrations) | `test/core/schema_migration_test.dart`, instantané `test/core/schema/schema_v2.sql` |
+| ADR-069 (cohérence) | `test/features/accounting/aggregation_test.dart` |
+| Persistance | `test/features/accounting/persistence_test.dart` |
+| ADR-068 (Unicode, dates, montants) | `canonical_payload_test.dart`, CANON-004/005 |

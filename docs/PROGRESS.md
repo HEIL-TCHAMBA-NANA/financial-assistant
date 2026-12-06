@@ -48,3 +48,12 @@ Données fictives uniquement ; commits locaux 732bfc8 et 28a7d09 ; aucun push.
 - Résultats : 221 tests automatisés exécutés et réussis (`tool/check.sh --no-apk`), analyse et formatage propres ; 3 mutations détectées ; test de concurrence entre deux connexions réussi 10 fois sur 10 ; scans OK (voir DEVSECOPS) ; APK release sans permission réseau.
 - Décisions du propriétaire intégrées : ADR-051 (Mobile Money et cartes prépayées), ADR-055 conservé provisoirement, ADR-058 à 060 validés.
 - Reste ouvert : validation d'ADR-061, 062, 066 et 069 ; US-142 ; signature release ; protection de la branche `main` ; scan des dépendances Gradle et natives.
+
+### V0.1, lot 2 — vérifications complémentaires (6 décembre 2026)
+- Lot 2 accepté par le propriétaire sous réserve de ces vérifications.
+- ADR validés : 061 (procédure de mise à jour des scanners ajoutée), 062 (absence de permission réseau ≠ garantie absolue, contrôles complémentaires maintenus), 066 (cardinalité 0..1 documentée comme simplification), 069 (cohérence et déterminisme démontrés).
+- Nouveaux tests : agrégation par paquets (frontières, débits et crédits, écriture concurrente), persistance après réouverture, contre-passations concurrentes avec la même clé, canonicalisation Unicode, des dates et des montants, limite de lecture de 40 chiffres. Correspondance exigences ↔ tests : TESTING_STRATEGY.
+- Seul changement de code de production : taille des paquets paramétrable pour les tests (1 à 9 000, vérifiée aussi en release) et commentaires.
+- Étude Gradle/AndroidX/SBOM réalisée sur une copie du projet : DEVSECOPS. Décisions en attente.
+- Protection de `main` indisponible sur ce dépôt privé sans GitHub Pro (constat API).
+- Plan du lot 3 (US-023 à US-031) : `docs/plans/V0.1-LOT3-WALLETS.md`, non implémenté.
