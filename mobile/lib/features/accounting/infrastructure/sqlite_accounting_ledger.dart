@@ -126,6 +126,26 @@ final class SqliteAccountingLedger implements AccountingLedger {
   );
 
   @override
+  Future<CommandResult?> findByIdempotencyKey(String ownerId, String key) =>
+      _guard(() async {
+        final row = await _db
+            .customSelect(
+              'SELECT t.id, e.id AS entry_id FROM transactions t '
+              'JOIN journal_entries e ON e.transaction_id = t.id '
+              'WHERE t.owner_id = ? AND t.idempotency_key = ?',
+              variables: [Variable(ownerId), Variable(key)],
+            )
+            .getSingleOrNull();
+        return row == null
+            ? null
+            : CommandResult(
+                transactionId: row.read<String>('id'),
+                entryId: row.read<String>('entry_id'),
+                replayed: true,
+              );
+      });
+
+  @override
   Future<String?> findSoleOwner() async {
     final rows = await _db
         .customSelect('SELECT id FROM users ORDER BY created_at, id LIMIT 2')

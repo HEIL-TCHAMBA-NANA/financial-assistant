@@ -40,6 +40,11 @@ abstract interface class AccountingLedger {
   /// Réactive un compte archivé (aucun effet s'il est actif).
   Future<void> reactivateAccount(String ownerId, String accountId);
 
+  /// Résultat d'une commande déjà traitée avec cette clé, ou `null`.
+  /// Permet à un appelant de laisser un rejeu passer avant ses propres
+  /// vérifications préalables (le rejeu renvoie toujours l'original).
+  Future<CommandResult?> findByIdempotencyKey(String ownerId, String key);
+
   /// Enregistre et valide une écriture équilibrée (US-010, US-013, US-014).
   Future<CommandResult> post(PostEntryCommand command);
 
