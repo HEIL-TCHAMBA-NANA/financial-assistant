@@ -155,7 +155,9 @@ class WalletDetailScreen extends ConsumerWidget {
     return switch (i.kind) {
       TransactionKind.openingBalance => 'Solde d\'ouverture',
       TransactionKind.transfer =>
-        incoming ? 'Transfert reçu de $other' : 'Transfert vers $other',
+        incoming
+            ? 'Transfert reçu de $other'
+            : 'Transfert vers $other${e.includesFees ? ' (frais inclus)' : ''}',
       TransactionKind.fee => 'Frais',
       TransactionKind.reconciliationAdjustment =>
         incoming
@@ -305,7 +307,7 @@ class WalletDetailScreen extends ConsumerWidget {
                   '${e.item.status == 'REVERSED' ? ' — annulée' : ''}'
                   ' · solde ${formatXaf(e.item.balanceAfter.minor)}',
                 ),
-                trailing: AmountText(e.item.amount.minor),
+                trailing: AmountText(e.item.amount.minor, isMovement: true),
               ),
             for (final ev in d.events)
               ListTile(

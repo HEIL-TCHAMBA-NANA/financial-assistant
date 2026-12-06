@@ -15,13 +15,29 @@ IconData walletIcon(WalletType type) => switch (type) {
 /// Montant lisible ; négatif en couleur d'erreur et accompagné d'une icône
 /// (la couleur n'est jamais le seul signal, UI_UX).
 class AmountText extends StatelessWidget {
-  const AmountText(this.amount, {super.key, this.style});
+  const AmountText(
+    this.amount, {
+    super.key,
+    this.style,
+    this.isMovement = false,
+  });
 
   final BigInt amount;
   final TextStyle? style;
 
+  /// Mouvement de l'historique : une sortie est normale, pas une alerte.
+  final bool isMovement;
+
   @override
   Widget build(BuildContext context) {
+    if (isMovement) {
+      return Text(
+        '${amount.isNegative ? '' : '+'}${formatXaf(amount)}',
+        style: (style ?? const TextStyle()).copyWith(
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      );
+    }
     final negative = amount.isNegative;
     final color = negative ? Theme.of(context).colorScheme.error : null;
     return Row(

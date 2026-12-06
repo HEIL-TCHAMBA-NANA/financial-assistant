@@ -152,7 +152,7 @@ class _ReconcileState extends ConsumerState<ReconcileScreen> {
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Écart'),
+              title: const Text('Écart (réel − enregistré)'),
               trailing: AmountText(r.difference.minor),
             ),
             if (r.status == ReconciliationStatus.matched)

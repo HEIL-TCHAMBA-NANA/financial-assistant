@@ -467,6 +467,27 @@ void main() {
       expect(await sql.count('transactions'), 2, reason: 'une seule écriture');
     });
 
+    test(
+      'historique : contrepartie = portefeuille, frais côté source',
+      () async {
+        await service.transfer(
+          ownerId: owner,
+          idempotencyKey: key(),
+          sourceWalletId: cash.id,
+          destinationWalletId: momo.id,
+          amount: m(10000),
+          fee: m(100),
+          occurredAt: when,
+        );
+        final out = (await service.history(owner, cash.id)).last;
+        expect(out.counterpartLabels, ['MoMo']);
+        expect(out.includesFees, isTrue);
+        final inc = (await service.history(owner, momo.id)).last;
+        expect(inc.counterpartLabels, ['Caisse']);
+        expect(inc.includesFees, isFalse);
+      },
+    );
+
     test('frais retenus à l\'arrivée', () async {
       await service.transfer(
         ownerId: owner,

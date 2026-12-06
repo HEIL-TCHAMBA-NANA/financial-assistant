@@ -652,12 +652,28 @@ final class WalletService {
     };
     final out = <WalletHistoryEntry>[];
     for (final item in await _ledger.history(ownerId, wallet.accountId)) {
-      final labels = <String>[];
+      final wallets = <String>[];
+      final others = <String>[];
       for (final id in item.counterpartAccountIds) {
         final other = await _repo.walletByAccount(ownerId, id);
-        labels.add(other?.label ?? _functionLabel(generic[id]));
+        if (other != null) {
+          wallets.add(other.label);
+        } else {
+          others.add(_functionLabel(generic[id]));
+        }
       }
-      out.add(WalletHistoryEntry(item, labels));
+      // Un transfert se décrit par le portefeuille de contrepartie ; les
+      // frais ne concernent que la source (débitée du montant + frais).
+      final includesFees = item.counterpartAccountIds.any(
+        (id) => generic[id] == AccountFunction.fees,
+      );
+      out.add(
+        WalletHistoryEntry(
+          item,
+          wallets.isNotEmpty ? wallets : others,
+          includesFees: includesFees && item.amount.isNegative,
+        ),
+      );
     }
     return out;
   }
@@ -780,8 +796,17 @@ final class WalletSummary {
 }
 
 final class WalletHistoryEntry {
-  const WalletHistoryEntry(this.item, this.counterpartLabels);
+  const WalletHistoryEntry(
+    this.item,
+    this.counterpartLabels, {
+    this.includesFees = false,
+  });
 
   final LedgerHistoryItem item;
+
+  /// Portefeuilles de contrepartie, sinon comptes génériques lisibles.
   final List<String> counterpartLabels;
+
+  /// Sortie d'un transfert dont le montant débité inclut des frais.
+  final bool includesFees;
 }
