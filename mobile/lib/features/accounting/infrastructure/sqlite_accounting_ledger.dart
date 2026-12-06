@@ -1,0 +1,570 @@
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart' show SqliteException;
+
+import 'package:financial_assistant/core/database/app_database.dart'
+    show AppDatabase;
+import 'package:financial_assistant/core/ids/id_generator.dart';
+import 'package:financial_assistant/core/money/money.dart';
+import 'package:financial_assistant/features/accounting/application/accounting_ledger.dart';
+import 'package:financial_assistant/features/accounting/domain/account.dart';
+import 'package:financial_assistant/features/accounting/domain/accounting_error.dart';
+import 'package:financial_assistant/features/accounting/domain/canonical_payload.dart';
+import 'package:financial_assistant/features/accounting/domain/commands.dart';
+
+/// Étapes d'une commande où un test peut injecter une interruption.
+enum LedgerStep {
+  transactionInserted,
+  entryInserted,
+  postingInserted,
+  beforePost,
+  posted,
+  originalMarkedReversed,
+}
+
+/// Grand livre SQLite (US-009 à US-014, docs/ACCOUNTING_SCHEMA.md).
+///
+/// Chaque commande s'exécute dans une seule transaction SQLite : toute
+/// erreur, y compris une interruption injectée, annule l'ensemble.
+/// Les validations métier précèdent les écritures; les contraintes et
+/// triggers SQL sont une seconde ligne de défense.
+final class SqliteAccountingLedger implements AccountingLedger {
+  SqliteAccountingLedger(
+    this._db, {
+    this._ids = const SecureUuidGenerator(),
+    this._clock = _utcNow,
+    // Réservé aux tests : interruption injectée à une étape donnée.
+    this._onStep,
+  });
+
+  final AppDatabase _db;
+  final IdGenerator _ids;
+  final DateTime Function() _clock;
+  final void Function(LedgerStep step)? _onStep;
+
+  static DateTime _utcNow() => DateTime.now().toUtc();
+
+  int _nowMs() => _clock().toUtc().millisecondsSinceEpoch;
+
+  void _step(LedgerStep step) => _onStep?.call(step);
+
+  // --- Propriétaires et comptes (US-009) ---------------------------------
+
+  @override
+  Future<String> createOwner() async {
+    final id = _ids.newId();
+    await _db.customInsert(
+      'INSERT INTO users (id, created_at) VALUES (?, ?)',
+      variables: [Variable(id), Variable(_nowMs())],
+    );
+    return id;
+  }
+
+  @override
+  Future<Account> openAccount({
+    required String ownerId,
+    required AccountFunction function,
+    required Currency currency,
+  }) => _guard(
+    () => _db.transaction(() async {
+      await _requireOwner(ownerId);
+      if (function.singleton) {
+        final existing = await _findGeneric(ownerId, function, currency);
+        if (existing != null) return existing;
+      }
+      return _insertAccount(ownerId, function, currency);
+    }),
+  );
+
+  @override
+  Future<Map<AccountFunction, Account>> ensureGenericAccounts(
+    String ownerId,
+    Currency currency,
+  ) => _guard(
+    () => _db.transaction(() async {
+      await _requireOwner(ownerId);
+      return {
+        for (final f in AccountFunction.values.where((f) => f.singleton))
+          f:
+              await _findGeneric(ownerId, f, currency) ??
+              await _insertAccount(ownerId, f, currency),
+      };
+    }),
+  );
+
+  @override
+  Future<void> archiveAccount(String ownerId, String accountId) => _guard(
+    () => _db.transaction(() async {
+      final account = await _loadAccount(ownerId, accountId);
+      if (account.archived) return;
+      await _db.customUpdate(
+        'UPDATE accounts SET archived_at = ? WHERE id = ?',
+        variables: [Variable(_nowMs()), Variable(accountId)],
+      );
+    }),
+  );
+
+  Future<Account> _insertAccount(
+    String ownerId,
+    AccountFunction function,
+    Currency currency,
+  ) async {
+    final id = _ids.newId();
+    await _db.customInsert(
+      'INSERT INTO accounts (id, owner_id, family, function, currency, '
+      'created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      variables: [
+        Variable(id),
+        Variable(ownerId),
+        Variable(function.family.code),
+        Variable(function.code),
+        Variable(currency.code),
+        Variable(_nowMs()),
+      ],
+    );
+    return Account(
+      id: id,
+      ownerId: ownerId,
+      function: function,
+      currency: currency,
+    );
+  }
+
+  Future<Account?> _findGeneric(
+    String ownerId,
+    AccountFunction function,
+    Currency currency,
+  ) async {
+    final row = await _db
+        .customSelect(
+          'SELECT id, archived_at FROM accounts '
+          'WHERE owner_id = ? AND function = ? AND currency = ?',
+          variables: [
+            Variable(ownerId),
+            Variable(function.code),
+            Variable(currency.code),
+          ],
+        )
+        .getSingleOrNull();
+    if (row == null) return null;
+    return Account(
+      id: row.read<String>('id'),
+      ownerId: ownerId,
+      function: function,
+      currency: currency,
+      archived: row.read<int?>('archived_at') != null,
+    );
+  }
+
+  Future<void> _requireOwner(String ownerId) async {
+    final row = await _db
+        .customSelect(
+          'SELECT 1 FROM users WHERE id = ?',
+          variables: [Variable(ownerId)],
+        )
+        .getSingleOrNull();
+    if (row == null) {
+      throw const AccountingException(AccountingErrorCode.ownerNotFound);
+    }
+  }
+
+  /// Charge un compte et vérifie qu'il appartient à [ownerId].
+  Future<Account> _loadAccount(String ownerId, String accountId) async {
+    final row = await _db
+        .customSelect(
+          'SELECT owner_id, function, currency, archived_at '
+          'FROM accounts WHERE id = ?',
+          variables: [Variable(accountId)],
+        )
+        .getSingleOrNull();
+    if (row == null) {
+      throw const AccountingException(AccountingErrorCode.accountNotFound);
+    }
+    if (row.read<String>('owner_id') != ownerId) {
+      throw const AccountingException(AccountingErrorCode.ownerMismatch);
+    }
+    return Account(
+      id: accountId,
+      ownerId: ownerId,
+      function: AccountFunction.fromCode(row.read<String>('function')),
+      currency: Currency(row.read<String>('currency')),
+      archived: row.read<int?>('archived_at') != null,
+    );
+  }
+
+  // --- Écritures (US-010, US-013, US-014) --------------------------------
+
+  @override
+  Future<CommandResult> post(PostEntryCommand command) async {
+    command.validate();
+    final hash = payloadHash(command.canonicalPayload());
+    return _guard(
+      () => _db.transaction(() async {
+        await _requireOwner(command.ownerId);
+        final transactionId = _ids.newId();
+        final existing = await _claimKey(
+          id: transactionId,
+          ownerId: command.ownerId,
+          kind: 'JOURNAL_ENTRY',
+          key: command.idempotencyKey,
+          hash: hash,
+          occurredAtMs: command.occurredAtMs,
+        );
+        if (existing != null) return existing;
+
+        final accounts = <String, Account>{};
+        for (final line in command.lines) {
+          final account =
+              accounts[line.accountId] ??
+              await _loadAccount(command.ownerId, line.accountId);
+          if (account.archived) {
+            throw const AccountingException(
+              AccountingErrorCode.accountArchived,
+            );
+          }
+          if (account.currency != command.currency) {
+            throw const AccountingException(
+              AccountingErrorCode.currencyMismatch,
+            );
+          }
+          accounts[line.accountId] = account;
+        }
+
+        final entryId = await _insertEntry(
+          transactionId,
+          command.ownerId,
+          command.currency,
+          [
+            for (final line in command.lines)
+              (line.accountId, line.side, line.amount.minor),
+          ],
+        );
+        await _checkBoundedBalances(transactionId, accounts.values);
+        await _markPosted(transactionId);
+        return CommandResult(
+          transactionId: transactionId,
+          entryId: entryId,
+          replayed: false,
+        );
+      }),
+    );
+  }
+
+  // --- Contre-passation (US-012) -----------------------------------------
+
+  @override
+  Future<CommandResult> reverse(ReverseTransactionCommand command) async {
+    command.validate();
+    final hash = payloadHash(command.canonicalPayload());
+    return _guard(
+      () => _db.transaction(() async {
+        await _requireOwner(command.ownerId);
+        // Rejeu d'abord : le résultat original est renvoyé même si la
+        // cible est depuis REVERSED.
+        final replay = await _findByKey(
+          command.ownerId,
+          command.idempotencyKey,
+          hash,
+        );
+        if (replay != null) return replay;
+
+        final target = await _db
+            .customSelect(
+              'SELECT t.owner_id, t.kind, t.status, e.id AS entry_id, '
+              'e.currency FROM transactions t '
+              'LEFT JOIN journal_entries e ON e.transaction_id = t.id '
+              'WHERE t.id = ?',
+              variables: [Variable(command.transactionId)],
+            )
+            .getSingleOrNull();
+        if (target == null ||
+            target.read<String>('owner_id') != command.ownerId) {
+          throw const AccountingException(
+            AccountingErrorCode.transactionNotFound,
+          );
+        }
+        final status = target.read<String>('status');
+        if (status == 'REVERSED') {
+          throw const AccountingException(AccountingErrorCode.alreadyReversed);
+        }
+        final entryId = target.read<String?>('entry_id');
+        if (status != 'POSTED' ||
+            target.read<String>('kind') == 'REVERSAL' ||
+            entryId == null) {
+          throw const AccountingException(AccountingErrorCode.notReversible);
+        }
+
+        final reversalId = _ids.newId();
+        final concurrent = await _claimKey(
+          id: reversalId,
+          ownerId: command.ownerId,
+          kind: 'REVERSAL',
+          key: command.idempotencyKey,
+          hash: hash,
+          occurredAtMs: command.occurredAtMs,
+          reversalOf: command.transactionId,
+        );
+        if (concurrent != null) return concurrent;
+
+        final lines = await _db
+            .customSelect(
+              'SELECT account_id, side, amount_minor FROM postings '
+              'WHERE entry_id = ? ORDER BY line_no',
+              variables: [Variable(entryId)],
+            )
+            .get();
+        final reversalEntryId = await _insertEntry(
+          reversalId,
+          command.ownerId,
+          Currency(target.read<String>('currency')),
+          [
+            for (final l in lines)
+              (
+                l.read<String>('account_id'),
+                PostingSide.fromCode(l.read<String>('side')).opposite,
+                l.read<int>('amount_minor'),
+              ),
+          ],
+        );
+        final touched = <Account>[
+          for (final id in {
+            for (final l in lines) l.read<String>('account_id'),
+          })
+            await _loadAccount(command.ownerId, id),
+        ];
+        await _checkBoundedBalances(reversalId, touched);
+        await _markPosted(reversalId);
+        final marked = await _db.customUpdate(
+          "UPDATE transactions SET status = 'REVERSED', reversed_at = ? "
+          "WHERE id = ? AND status = 'POSTED'",
+          variables: [Variable(_nowMs()), Variable(command.transactionId)],
+        );
+        if (marked != 1) {
+          throw const AccountingException(AccountingErrorCode.alreadyReversed);
+        }
+        _step(LedgerStep.originalMarkedReversed);
+        return CommandResult(
+          transactionId: reversalId,
+          entryId: reversalEntryId,
+          replayed: false,
+        );
+      }),
+    );
+  }
+
+  // --- Étapes communes ----------------------------------------------------
+
+  /// Réserve la clé d'idempotence en insérant la transaction DRAFT. C'est
+  /// la première écriture de la commande : la contrainte unique
+  /// (owner_id, idempotency_key) arbitre aussi les demandes concurrentes.
+  /// Renvoie le résultat original si la clé existe avec la même empreinte;
+  /// lève [AccountingErrorCode.idempotencyConflict] si l'empreinte diffère.
+  Future<CommandResult?> _claimKey({
+    required String id,
+    required String ownerId,
+    required String kind,
+    required String key,
+    required String hash,
+    required int occurredAtMs,
+    String? reversalOf,
+  }) async {
+    final inserted = await _db.customUpdate(
+      'INSERT INTO transactions (id, owner_id, kind, status, idempotency_key, '
+      'payload_hash, occurred_at, recorded_at, reversal_of) '
+      "VALUES (?, ?, ?, 'DRAFT', ?, ?, ?, ?, ?) "
+      'ON CONFLICT (owner_id, idempotency_key) DO NOTHING',
+      variables: [
+        Variable(id),
+        Variable(ownerId),
+        Variable(kind),
+        Variable(key),
+        Variable(hash),
+        Variable(occurredAtMs),
+        Variable(_nowMs()),
+        Variable(reversalOf),
+      ],
+      updateKind: UpdateKind.insert,
+    );
+    if (inserted == 1) {
+      _step(LedgerStep.transactionInserted);
+      return null;
+    }
+    return (await _findByKey(ownerId, key, hash))!;
+  }
+
+  /// Résultat original d'une clé déjà traitée, ou `null` si la clé est
+  /// libre; conflit si la même clé porte une autre charge.
+  Future<CommandResult?> _findByKey(
+    String ownerId,
+    String key,
+    String hash,
+  ) async {
+    final original = await _db
+        .customSelect(
+          'SELECT t.id, t.payload_hash, e.id AS entry_id FROM transactions t '
+          'LEFT JOIN journal_entries e ON e.transaction_id = t.id '
+          'WHERE t.owner_id = ? AND t.idempotency_key = ?',
+          variables: [Variable(ownerId), Variable(key)],
+        )
+        .getSingleOrNull();
+    if (original == null) return null;
+    if (original.read<String>('payload_hash') != hash) {
+      throw const AccountingException(AccountingErrorCode.idempotencyConflict);
+    }
+    return CommandResult(
+      transactionId: original.read<String>('id'),
+      entryId: original.read<String>('entry_id'),
+      replayed: true,
+    );
+  }
+
+  Future<String> _insertEntry(
+    String transactionId,
+    String ownerId,
+    Currency currency,
+    List<(String, PostingSide, int)> lines,
+  ) async {
+    final entryId = _ids.newId();
+    await _db.customInsert(
+      'INSERT INTO journal_entries (id, transaction_id, owner_id, currency) '
+      'VALUES (?, ?, ?, ?)',
+      variables: [
+        Variable(entryId),
+        Variable(transactionId),
+        Variable(ownerId),
+        Variable(currency.code),
+      ],
+    );
+    _step(LedgerStep.entryInserted);
+    for (var i = 0; i < lines.length; i++) {
+      final (accountId, side, amount) = lines[i];
+      await _db.customInsert(
+        'INSERT INTO postings (id, entry_id, owner_id, currency, account_id, '
+        'line_no, side, amount_minor) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        variables: [
+          Variable(_ids.newId()),
+          Variable(entryId),
+          Variable(ownerId),
+          Variable(currency.code),
+          Variable(accountId),
+          Variable(i + 1),
+          Variable(side.code),
+          Variable(amount),
+        ],
+      );
+      _step(LedgerStep.postingInserted);
+    }
+    return entryId;
+  }
+
+  /// Solde opérationnel borné (ADR-063) : après les lignes de la
+  /// transaction en cours, un compte borné doit rester dans ±10^15.
+  Future<void> _checkBoundedBalances(
+    String pendingTransactionId,
+    Iterable<Account> accounts,
+  ) async {
+    for (final account in accounts.where((a) => a.function.bounded)) {
+      final balance = await _signedBalance(
+        account,
+        includeTransactionId: pendingTransactionId,
+      );
+      if (!balance.isWithinMoneyRange) {
+        throw const AccountingException(AccountingErrorCode.balanceOutOfRange);
+      }
+    }
+  }
+
+  Future<void> _markPosted(String transactionId) async {
+    _step(LedgerStep.beforePost);
+    await _db.customUpdate(
+      "UPDATE transactions SET status = 'POSTED', posted_at = ? WHERE id = ?",
+      variables: [Variable(_nowMs()), Variable(transactionId)],
+    );
+    _step(LedgerStep.posted);
+  }
+
+  // --- Soldes (US-011) ----------------------------------------------------
+
+  @override
+  Future<MoneyAggregate> balanceOf(String ownerId, String accountId) =>
+      _guard(() async {
+        final account = await _loadAccount(ownerId, accountId);
+        return _signedBalance(account);
+      });
+
+  @override
+  Future<Money> operationalBalanceOf(String ownerId, String accountId) =>
+      _guard(() async {
+        final account = await _loadAccount(ownerId, accountId);
+        if (!account.function.bounded) {
+          throw ArgumentError.value(accountId, 'accountId', 'solde non borné');
+        }
+        return (await _signedBalance(account)).toMoney();
+      });
+
+  /// Taille d'un paquet de lignes sommé par SQLite. 9 000 × 10^15 =
+  /// 9·10^18 < 2^63 − 1 : une somme partielle ne peut jamais déborder.
+  static const sumBucketRows = 9000;
+
+  static const _sqliteBusy = 5;
+  static const _sqliteLocked = 6;
+  static const _sqliteConstraint = 19;
+
+  /// Solde exact dans le sens normal du compte, à partir des écritures
+  /// POSTED et REVERSED (une écriture contre-passée reste comptée, sa
+  /// contre-écriture l'annule). Les lignes sont sommées par paquets de
+  /// [sumBucketRows] (rowid consécutifs) en entiers SQLite, puis les
+  /// sommes partielles sont additionnées en BigInt : aucun flottant, aucun
+  /// dépassement, quel que soit le volume historique (ADR-069).
+  Future<MoneyAggregate> _signedBalance(
+    Account account, {
+    String? includeTransactionId,
+  }) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT sum(CASE p.side WHEN ? THEN p.amount_minor '
+          'ELSE -p.amount_minor END) AS partial '
+          'FROM postings p '
+          'JOIN journal_entries e ON e.id = p.entry_id '
+          'JOIN transactions t ON t.id = e.transaction_id '
+          'WHERE p.account_id = ? '
+          "AND (t.status IN ('POSTED', 'REVERSED') OR t.id = ?) "
+          'GROUP BY p.rowid / $sumBucketRows',
+          variables: [
+            Variable(
+              account.family.debitNormal
+                  ? PostingSide.debit.code
+                  : PostingSide.credit.code,
+            ),
+            Variable(account.id),
+            Variable(includeTransactionId),
+          ],
+        )
+        .get();
+    var total = BigInt.zero;
+    for (final row in rows) {
+      total += BigInt.from(row.read<int>('partial'));
+    }
+    return MoneyAggregate(total, account.currency);
+  }
+
+  /// Toute erreur SQLite résiduelle devient une erreur comptable sans
+  /// valeur : contrainte ou trigger → [AccountingErrorCode.integrityViolation],
+  /// base occupée → [AccountingErrorCode.storageBusy], autre →
+  /// [AccountingErrorCode.storageError]. Les erreurs métier passent telles
+  /// quelles.
+  Future<T> _guard<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on AccountingException {
+      rethrow;
+    } on MoneyException {
+      rethrow;
+    } on SqliteException catch (e) {
+      throw AccountingException(switch (e.resultCode) {
+        _sqliteConstraint => AccountingErrorCode.integrityViolation,
+        _sqliteBusy || _sqliteLocked => AccountingErrorCode.storageBusy,
+        _ => AccountingErrorCode.storageError,
+      });
+    }
+  }
+}

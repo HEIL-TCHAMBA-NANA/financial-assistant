@@ -7,7 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// Aucun calcul métier ici : le moteur arrive en V0.1.
 final _maxAbs = BigInt.from(10).pow(15);
 final _decimal = RegExp(r'^-?(0|[1-9][0-9]*)$');
-const _kinds = {'money_add', 'allocation'};
+const _kinds = {
+  'money_add',
+  'money_sum',
+  'allocation',
+  'ledger',
+  'canonical_hash',
+};
 const _errors = {
   'CURRENCY_MISMATCH',
   'AMOUNT_OUT_OF_RANGE',
@@ -16,6 +22,27 @@ const _errors = {
   'INVALID_BASIS_POINTS',
   'NEGATIVE_AMOUNT',
 };
+
+/// Résultats admis pour une commande d'un scénario `ledger`.
+const _ledgerResults = {
+  'POSTED',
+  'REPLAYED',
+  'CURRENCY_MISMATCH',
+  'ENTRY_TOO_FEW_POSTINGS',
+  'ENTRY_TOO_MANY_POSTINGS',
+  'ENTRY_UNBALANCED',
+  'INVALID_POSTING_AMOUNT',
+  'BALANCE_OUT_OF_RANGE',
+  'IDEMPOTENCY_CONFLICT',
+  'ALREADY_REVERSED',
+  'NOT_REVERSIBLE',
+  'TRANSACTION_NOT_FOUND',
+  'ACCOUNT_ARCHIVED',
+};
+
+/// Agrégats (totaux, soldes) : chaîne décimale exacte, non bornée
+/// (ADR-063), au plus 40 chiffres.
+final _aggregate = RegExp(r'^-?(0|[1-9][0-9]{0,39})$');
 
 void main() {
   final dir = Directory('../contracts/scenarios');
@@ -52,6 +79,10 @@ void main() {
       if (s['kind'] == 'allocation' && !expected.containsKey('error')) {
         _checkAllocationConsistency(s);
       }
+      if (expected['total'] case final String total) {
+        expect(_aggregate.hasMatch(total), isTrue, reason: name);
+      }
+      if (s['kind'] == 'ledger') _checkLedger(s, name);
     });
   }
 }
@@ -79,6 +110,27 @@ void _checkAmounts(Object? node, String where) {
     for (final item in node) {
       _checkAmounts(item, where);
     }
+  }
+}
+
+/// Scénario `ledger` : un résultat par commande, un solde par compte.
+void _checkLedger(Map<String, Object?> s, String name) {
+  final input = s['input']! as Map<String, Object?>;
+  final expected = s['expected']! as Map<String, Object?>;
+  final commands = input['commands']! as List<Object?>;
+  final results = expected['results']! as List<Object?>;
+  expect(results, hasLength(commands.length), reason: name);
+  for (final r in results) {
+    expect(_ledgerResults, contains(r), reason: name);
+  }
+  final refs = {
+    for (final a in (input['accounts']! as List<Object?>))
+      (a! as Map<String, Object?>)['ref'],
+  };
+  final balances = expected['balances']! as Map<String, Object?>;
+  expect(balances.keys.toSet(), refs, reason: '$name : un solde par compte');
+  for (final b in balances.values) {
+    expect(_aggregate.hasMatch(b! as String), isTrue, reason: name);
   }
 }
 

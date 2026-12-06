@@ -1,0 +1,139 @@
+{
+  "format_version": 1,
+  "id": "LEDGER-001",
+  "kind": "ledger",
+  "description": "Ouverture, revenu, dépense et transfert avec frais : soldes dérivés exacts.",
+  "references": [
+    "AC-010-01",
+    "AC-011-01",
+    "INV-001",
+    "INV-004",
+    "INV-033"
+  ],
+  "input": {
+    "currency": "XAF",
+    "accounts": [
+      {
+        "ref": "cash",
+        "function": "WALLET"
+      },
+      {
+        "ref": "momo",
+        "function": "WALLET"
+      },
+      {
+        "ref": "income",
+        "function": "GENERAL_INCOME"
+      },
+      {
+        "ref": "expense",
+        "function": "GENERAL_EXPENSE"
+      },
+      {
+        "ref": "fees",
+        "function": "FEES"
+      },
+      {
+        "ref": "gain",
+        "function": "RECONCILIATION_GAIN"
+      },
+      {
+        "ref": "loss",
+        "function": "RECONCILIATION_LOSS"
+      },
+      {
+        "ref": "opening",
+        "function": "OPENING_EQUITY"
+      }
+    ],
+    "commands": [
+      {
+        "op": "post",
+        "key": "k-opening-1",
+        "lines": [
+          {
+            "account": "cash",
+            "side": "DEBIT",
+            "amount": "20000"
+          },
+          {
+            "account": "opening",
+            "side": "CREDIT",
+            "amount": "20000"
+          }
+        ]
+      },
+      {
+        "op": "post",
+        "key": "k-income-01",
+        "lines": [
+          {
+            "account": "cash",
+            "side": "DEBIT",
+            "amount": "60000"
+          },
+          {
+            "account": "income",
+            "side": "CREDIT",
+            "amount": "60000"
+          }
+        ]
+      },
+      {
+        "op": "post",
+        "key": "k-expense-1",
+        "lines": [
+          {
+            "account": "expense",
+            "side": "DEBIT",
+            "amount": "537"
+          },
+          {
+            "account": "cash",
+            "side": "CREDIT",
+            "amount": "537"
+          }
+        ]
+      },
+      {
+        "op": "post",
+        "key": "k-transfer1",
+        "lines": [
+          {
+            "account": "momo",
+            "side": "DEBIT",
+            "amount": "10000"
+          },
+          {
+            "account": "fees",
+            "side": "DEBIT",
+            "amount": "100"
+          },
+          {
+            "account": "cash",
+            "side": "CREDIT",
+            "amount": "10100"
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "POSTED",
+      "POSTED",
+      "POSTED",
+      "POSTED"
+    ],
+    "balances": {
+      "cash": "69363",
+      "momo": "10000",
+      "income": "60000",
+      "expense": "537",
+      "fees": "100",
+      "gain": "0",
+      "loss": "0",
+      "opening": "20000"
+    }
+  }
+}

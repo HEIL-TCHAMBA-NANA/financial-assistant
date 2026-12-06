@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "id": "MONEY-006",
+  "kind": "money_sum",
+  "description": "Agrégation de devises différentes refusée.",
+  "references": [
+    "INV-002"
+  ],
+  "input": {
+    "currency": "XAF",
+    "values": [
+      {
+        "amount": "1"
+      },
+      {
+        "amount": "1",
+        "currency": "EUR"
+      }
+    ]
+  },
+  "expected": {
+    "error": "CURRENCY_MISMATCH"
+  }
+}

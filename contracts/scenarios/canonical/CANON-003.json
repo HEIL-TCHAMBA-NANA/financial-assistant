@@ -1,0 +1,20 @@
+{
+  "format_version": 1,
+  "id": "CANON-003",
+  "kind": "canonical_hash",
+  "description": "Échappement des guillemets et barres obliques inverses, objets et listes vides.",
+  "references": [
+    "ADR-068"
+  ],
+  "input": {
+    "payload": {
+      "a": "quote\" and backslash\\ end",
+      "b": [],
+      "c": {}
+    }
+  },
+  "expected": {
+    "canonical": "{\"a\":\"quote\\\" and backslash\\\\ end\",\"b\":[],\"c\":{}}",
+    "sha256": "f5565f402582523ee7972be0e2c6d0db54756b7227a9bbcd358378e56e54a14e"
+  }
+}

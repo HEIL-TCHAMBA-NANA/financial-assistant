@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "id": "CANON-002",
+  "kind": "canonical_hash",
+  "description": "Charge canonique d'une contre-passation.",
+  "references": [
+    "ADR-068"
+  ],
+  "input": {
+    "payload": {
+      "command": "reverse_transaction",
+      "version": "1",
+      "owner_id": "11111111-1111-4111-8111-111111111111",
+      "transaction_id": "44444444-4444-4444-8444-444444444444",
+      "occurred_at_ms": "1796551200000"
+    }
+  },
+  "expected": {
+    "canonical": "{\"command\":\"reverse_transaction\",\"occurred_at_ms\":\"1796551200000\",\"owner_id\":\"11111111-1111-4111-8111-111111111111\",\"transaction_id\":\"44444444-4444-4444-8444-444444444444\",\"version\":\"1\"}",
+    "sha256": "7cb972822f7e3a41c3547e9b72b6f34c76676e318ff4501e1727a88ba913c7bf"
+  }
+}

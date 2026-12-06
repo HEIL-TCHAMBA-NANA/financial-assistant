@@ -3,8 +3,13 @@
 /// Règles :
 /// - un montant est un entier en unités minimales (1 = 1 FCFA pour XAF);
 /// - devise obligatoire (INV-002), aucune opération entre devises;
-/// - toute valeur `Money` vérifie |minor| ≤ 10^15, soldes et totaux compris;
-/// - aucun `double`; les agrégats sont calculés en `BigInt` puis revérifiés;
+/// - `Money` est borné : |minor| ≤ 10^15. La borne vise les montants métier
+///   individuels, les postings et les soldes opérationnels des portefeuilles
+///   et enveloppes (ADR-063);
+/// - les agrégations (totaux historiques, statistiques, soldes des comptes
+///   génériques de produits et charges) utilisent [MoneyAggregate], exact et
+///   non borné (BigInt);
+/// - aucun `double`;
 /// - un dépassement est une erreur, jamais une troncature;
 /// - `Money` est immuable (INV-016).
 library;
@@ -123,20 +128,6 @@ final class Money implements Comparable<Money> {
 
   Money abs() => Money._(minor.abs(), currency);
 
-  /// Somme d'une collection, calculée en BigInt : un total intermédiaire
-  /// peut dépasser la borne, seul le résultat final doit la respecter.
-  /// Toutes les valeurs doivent être dans [currency].
-  static Money sum(Iterable<Money> values, Currency currency) {
-    var total = BigInt.zero;
-    for (final value in values) {
-      if (value.currency != currency) {
-        throw const MoneyException(MoneyErrorCode.currencyMismatch);
-      }
-      total += BigInt.from(value.minor);
-    }
-    return Money._fromBig(total, currency);
-  }
-
   /// Chaîne décimale entière, inverse exact de [Money.parse].
   String toDecimalString() => minor.toString();
 
@@ -171,6 +162,104 @@ final class Money implements Comparable<Money> {
   static void _checkRange(int minor) {
     if (minor > maxAbsMinor || minor < -maxAbsMinor) {
       throw const MoneyException(MoneyErrorCode.amountOutOfRange);
+    }
+  }
+}
+
+/// Agrégat monétaire exact et non borné : `BigInt` + devise (ADR-063).
+///
+/// Sert aux totaux historiques, statistiques, calculs intermédiaires et
+/// soldes des comptes génériques (produits, charges, capitaux), qui peuvent
+/// dépasser 10^15. Immuable; aucune opération entre devises.
+/// [toMoney] revient à un [Money] borné quand la valeur doit l'être (solde
+/// opérationnel d'un portefeuille, montant d'une ligne).
+final class MoneyAggregate implements Comparable<MoneyAggregate> {
+  const MoneyAggregate(this.minor, this.currency);
+
+  MoneyAggregate.zero(this.currency) : minor = BigInt.zero;
+
+  MoneyAggregate.of(Money money)
+    : minor = BigInt.from(money.minor),
+      currency = money.currency;
+
+  /// Chaîne décimale entière stricte, sans borne de valeur mais limitée à
+  /// [maxDigits] chiffres (garde-fou contre une entrée démesurée).
+  factory MoneyAggregate.parse(String decimal, Currency currency) {
+    final digits = decimal.startsWith('-')
+        ? decimal.length - 1
+        : decimal.length;
+    if (digits > maxDigits || !_pattern.hasMatch(decimal) || decimal == '-0') {
+      throw const MoneyException(MoneyErrorCode.invalidAmountFormat);
+    }
+    return MoneyAggregate(BigInt.parse(decimal), currency);
+  }
+
+  /// Somme exacte d'une collection de [Money] dans [currency].
+  factory MoneyAggregate.sum(Iterable<Money> values, Currency currency) {
+    var total = BigInt.zero;
+    for (final value in values) {
+      if (value.currency != currency) {
+        throw const MoneyException(MoneyErrorCode.currencyMismatch);
+      }
+      total += BigInt.from(value.minor);
+    }
+    return MoneyAggregate(total, currency);
+  }
+
+  static const maxDigits = 40;
+  static final _pattern = RegExp(r'^-?(0|[1-9][0-9]*)$');
+
+  final BigInt minor;
+  final Currency currency;
+
+  bool get isZero => minor == BigInt.zero;
+  bool get isNegative => minor.isNegative;
+
+  /// Vrai si la valeur tient dans un [Money] (|minor| ≤ 10^15).
+  bool get isWithinMoneyRange => minor.abs() <= Money._maxBig;
+
+  MoneyAggregate operator +(MoneyAggregate other) {
+    _checkSameCurrency(other);
+    return MoneyAggregate(minor + other.minor, currency);
+  }
+
+  MoneyAggregate operator -(MoneyAggregate other) {
+    _checkSameCurrency(other);
+    return MoneyAggregate(minor - other.minor, currency);
+  }
+
+  MoneyAggregate operator -() => MoneyAggregate(-minor, currency);
+
+  MoneyAggregate add(Money money) => this + MoneyAggregate.of(money);
+
+  /// Conversion vers un montant borné; [MoneyErrorCode.amountOutOfRange]
+  /// si la valeur dépasse 10^15.
+  Money toMoney() => Money._fromBig(minor, currency);
+
+  String toDecimalString() => minor.toString();
+
+  @override
+  int compareTo(MoneyAggregate other) {
+    _checkSameCurrency(other);
+    return minor.compareTo(other.minor);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is MoneyAggregate &&
+      other.minor == minor &&
+      other.currency == currency;
+
+  @override
+  int get hashCode => Object.hash(minor, currency);
+
+  /// Lisible en développement uniquement; ne jamais journaliser (ADR-058).
+  @override
+  String toString() => '$minor ${currency.code}';
+
+  void _checkSameCurrency(MoneyAggregate other) {
+    if (other.currency != currency) {
+      throw const MoneyException(MoneyErrorCode.currencyMismatch);
     }
   }
 }

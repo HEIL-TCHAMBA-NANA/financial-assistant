@@ -23,3 +23,9 @@ Règles :
 ## État
 - V0.0 : format et validation structurelle (`mobile/test/contracts/scenario_format_test.dart`).
 - V0.1 : `money_add` et `allocation` exécutés par le moteur Dart (`mobile/test/contracts/scenario_runner_test.dart`). Un `kind` sans exécuteur fait échouer le test : aucun scénario n'est ignoré silencieusement.
+
+## Ajouts V0.1, lot 2 (6 décembre 2026)
+- `money_sum` : `input.values` (montants bornés, devise par défaut `input.currency`) ; `expected.total`, chaîne décimale **non bornée** (agrégat, ADR-063).
+- `ledger` : `input.accounts` (`ref`, `function`), `input.commands` (`op` `post` avec `lines` [`account`, `side`, `amount`, `currency` facultative] ou `reverse` avec `target` = clé de la commande visée), toujours avec une `key`. `expected.results` : un résultat par commande (`POSTED`, `REPLAYED` ou code d'erreur) ; `expected.balances` : solde final de chaque compte, dans le sens normal de sa famille, chaîne décimale non bornée. Chaque scénario part d'une base vide.
+- `canonical_hash` : `input.payload` ; `expected.canonical` (JSON canonique, ADR-068) et `expected.sha256`. Les valeurs attendues ont été calculées par Python (`json.dumps(..., sort_keys=True, separators=(",", ":"), ensure_ascii=True)` puis `hashlib.sha256`).
+- Les champs `amount` restent bornés à 10^15 ; `total` et `balances` sont exacts, au plus 40 chiffres.

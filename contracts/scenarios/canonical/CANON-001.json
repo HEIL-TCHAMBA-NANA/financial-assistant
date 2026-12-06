@@ -1,0 +1,35 @@
+{
+  "format_version": 1,
+  "id": "CANON-001",
+  "kind": "canonical_hash",
+  "description": "Charge canonique d'une écriture (ordre des clés, montants en chaînes).",
+  "references": [
+    "ADR-068"
+  ],
+  "input": {
+    "payload": {
+      "command": "post_journal_entry",
+      "version": "1",
+      "owner_id": "11111111-1111-4111-8111-111111111111",
+      "kind": "JOURNAL_ENTRY",
+      "occurred_at_ms": "1796551200000",
+      "currency": "XAF",
+      "lines": [
+        {
+          "account_id": "22222222-2222-4222-8222-222222222222",
+          "side": "DEBIT",
+          "amount": "537"
+        },
+        {
+          "account_id": "33333333-3333-4333-8333-333333333333",
+          "side": "CREDIT",
+          "amount": "537"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "canonical": "{\"command\":\"post_journal_entry\",\"currency\":\"XAF\",\"kind\":\"JOURNAL_ENTRY\",\"lines\":[{\"account_id\":\"22222222-2222-4222-8222-222222222222\",\"amount\":\"537\",\"side\":\"DEBIT\"},{\"account_id\":\"33333333-3333-4333-8333-333333333333\",\"amount\":\"537\",\"side\":\"CREDIT\"}],\"occurred_at_ms\":\"1796551200000\",\"owner_id\":\"11111111-1111-4111-8111-111111111111\",\"version\":\"1\"}",
+    "sha256": "412093cc9ef9cc28d898a0a9ec5e7086774ebcd88d12f947f0ad906453994cbf"
+  }
+}

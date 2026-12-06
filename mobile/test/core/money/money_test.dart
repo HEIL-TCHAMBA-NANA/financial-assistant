@@ -130,7 +130,7 @@ void main() {
         () => a - b,
         () => a.compareTo(b),
         () => a < b,
-        () => Money.sum([a, b], xaf),
+        () => MoneyAggregate.sum([a, b], xaf),
       ]) {
         expect(op, throwsMoney(MoneyErrorCode.currencyMismatch));
       }
@@ -147,21 +147,64 @@ void main() {
       );
     });
 
-    test('somme : intermédiaire hors borne toléré, résultat vérifié', () {
-      final big = Money(max, xaf);
-      expect(Money.sum([big, big, -big], xaf), big);
-      expect(
-        () => Money.sum([big, big], xaf),
-        throwsMoney(MoneyErrorCode.amountOutOfRange),
-      );
-      expect(Money.sum(const [], xaf), Money.zero(xaf));
-    });
-
     test('comparaisons', () {
       expect(Money(2, xaf) < Money(3, xaf), isTrue);
       expect(Money(3, xaf) >= Money(3, xaf), isTrue);
       expect(Money(-1, xaf).isNegative, isTrue);
       expect(Money.zero(xaf).isZero, isTrue);
+    });
+  });
+
+  group('MoneyAggregate — agrégations exactes (ADR-063 révisé)', () {
+    test('cumul au-delà de 10^15 conservé exactement', () {
+      final big = Money(max, xaf);
+      final total = MoneyAggregate.sum([big, big, big], xaf);
+      expect(total.toDecimalString(), '3000000000000000');
+      expect(total.isWithinMoneyRange, isFalse);
+      expect(total.toMoney, throwsMoney(MoneyErrorCode.amountOutOfRange));
+      expect((total - MoneyAggregate.sum([big, big], xaf)).toMoney(), big);
+    });
+
+    test('au-delà de 2^63 : aucun dépassement entier', () {
+      // 10 000 lignes de 10^15 = 10^19 > 2^63 - 1 ≈ 9,22·10^18.
+      final total = MoneyAggregate.sum(
+        List.filled(10000, Money(max, xaf)),
+        xaf,
+      );
+      expect(total.toDecimalString(), '10000000000000000000');
+      expect(total.minor > BigInt.from(0x7FFFFFFFFFFFFFFF), isTrue);
+    });
+
+    test('intermédiaire hors borne, résultat ramené dans la borne', () {
+      final big = Money(max, xaf);
+      expect(MoneyAggregate.sum([big, big, -big], xaf).toMoney(), big);
+      expect(MoneyAggregate.sum(const [], xaf), MoneyAggregate.zero(xaf));
+    });
+
+    test('devises différentes refusées', () {
+      final a = MoneyAggregate.of(Money(1, xaf));
+      final b = MoneyAggregate.of(Money(1, eur));
+      expect(() => a + b, throwsMoney(MoneyErrorCode.currencyMismatch));
+      expect(() => a - b, throwsMoney(MoneyErrorCode.currencyMismatch));
+      expect(
+        () => a.compareTo(b),
+        throwsMoney(MoneyErrorCode.currencyMismatch),
+      );
+    });
+
+    test('parse : format strict, longueur limitée', () {
+      expect(
+        MoneyAggregate.parse('-123456789012345678901234567890', xaf).minor,
+        BigInt.parse('-123456789012345678901234567890'),
+      );
+      for (final bad in ['', '+1', '01', '-0', '1.0', ' 1', '1' * 41]) {
+        expect(
+          () => MoneyAggregate.parse(bad, xaf),
+          throwsMoney(MoneyErrorCode.invalidAmountFormat),
+          reason: bad,
+        );
+      }
+      expect(MoneyAggregate.parse('1' * 40, xaf).toDecimalString(), '1' * 40);
     });
   });
 
@@ -193,19 +236,21 @@ void main() {
     );
 
     forAll<List<int>>(
-      'Money.sum égale la somme BigInt exacte',
-      (g) => [for (var i = 0; i < 1 + g.intInRange(0, 20); i++) g.amount()],
+      'MoneyAggregate.sum égale la somme BigInt exacte, sans borne',
+      (g) => [for (var i = 0; i < 1 + g.intInRange(0, 40); i++) g.amount()],
       (values) {
         final exact = values.fold(BigInt.zero, (t, v) => t + asBig(v));
         final money = [for (final v in values) Money(v, xaf)];
+        final total = MoneyAggregate.sum(money, xaf);
+        expect(total.minor, exact);
+        expect(total.isWithinMoneyRange, exact.abs() <= maxBig);
         if (exact.abs() > maxBig) {
-          expect(
-            () => Money.sum(money, xaf),
-            throwsMoney(MoneyErrorCode.amountOutOfRange),
-          );
+          expect(total.toMoney, throwsMoney(MoneyErrorCode.amountOutOfRange));
         } else {
-          expect(asBig(Money.sum(money, xaf).minor), exact);
+          expect(asBig(total.toMoney().minor), exact);
         }
+        final aggregate = MoneyAggregate.parse(total.toDecimalString(), xaf);
+        expect(aggregate, total, reason: 'aller-retour décimal');
       },
     );
 

@@ -1,0 +1,26 @@
+{
+  "format_version": 1,
+  "id": "MONEY-004",
+  "kind": "money_sum",
+  "description": "Agrégation exacte au-delà de 10^15 (non bornée).",
+  "references": [
+    "ADR-063"
+  ],
+  "input": {
+    "currency": "XAF",
+    "values": [
+      {
+        "amount": "1000000000000000"
+      },
+      {
+        "amount": "1000000000000000"
+      },
+      {
+        "amount": "1000000000000000"
+      }
+    ]
+  },
+  "expected": {
+    "total": "3000000000000000"
+  }
+}
