@@ -28,11 +28,46 @@ android {
         versionName = flutter.versionName
     }
 
+    // Variantes (ADR-081) : bacs à sable Android distincts, donc bases, clés
+    // Keystore et réglages séparés. Une installation dev ne peut ni écraser
+    // ni ouvrir les données de production.
+    flavorDimensions += "environment"
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appLabel"] = "Financial Assistant DEV"
+        }
+        create("prod") {
+            dimension = "environment"
+            manifestPlaceholders["appLabel"] = "Financial Assistant"
+        }
+    }
+
+    // Signature release (US-145, docs/security/RELEASE_SIGNING.md) : la clé
+    // de production est créée par le propriétaire, hors dépôt. Sans
+    // android/key.properties, l'APK release est signé avec la clé de debug :
+    // il ne doit alors servir qu'aux tests, jamais avec des données réelles.
+    val keyProperties = java.util.Properties()
+    val keyPropertiesFile = rootProject.file("key.properties")
+    val hasReleaseKey = keyPropertiesFile.exists()
+    if (hasReleaseKey) {
+        keyPropertiesFile.inputStream().use { keyProperties.load(it) }
+    }
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
         }
     }
 }
@@ -50,7 +85,10 @@ flutter {
 // Verrouillage des dépendances distribuées dans l'APK release (ADR-071) :
 // toute dérive par rapport à app/gradle.lockfile fait échouer la résolution.
 // Régénérer après une mise à jour de Flutter, d'AGP ou d'un greffon :
-//   ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --write-locks
-configurations.matching { it.name == "releaseRuntimeClasspath" }.configureEach {
+//   ./gradlew :app:dependencies --configuration prodReleaseRuntimeClasspath --write-locks
+//   ./gradlew :app:dependencies --configuration devReleaseRuntimeClasspath --write-locks
+configurations.matching {
+    it.name == "devReleaseRuntimeClasspath" || it.name == "prodReleaseRuntimeClasspath"
+}.configureEach {
     resolutionStrategy.activateDependencyLocking()
 }

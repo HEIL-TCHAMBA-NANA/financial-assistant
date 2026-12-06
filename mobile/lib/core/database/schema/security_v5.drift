@@ -1,0 +1,47 @@
+-- Schéma de sécurité, version 5 de la base (V0.1 lot 5, ADR-081).
+-- Ces tables vivent dans la base chiffrée : leur contenu n'est jamais
+-- lisible sans la clé de la base.
+
+-- Réglages de l'appareil (nom et valeur textuels ; « key » est réservé
+-- par le parseur de Drift). Seuls les noms connus sont acceptés ; la
+-- valeur est validée par l'application.
+CREATE TABLE app_settings (
+  name TEXT NOT NULL PRIMARY KEY CHECK (name IN ('lock_timeout_seconds')),
+  value TEXT NOT NULL CHECK (length(value) BETWEEN 1 AND 64),
+  updated_at INTEGER NOT NULL
+) STRICT AS AppSettingRow;
+
+-- Clés de récupération (256 bits) protégeant les sauvegardes portables.
+-- Une seule clé active ; une clé retirée est conservée pour identifier les
+-- anciennes sauvegardes. Le matériel de clé n'existe en clair qu'en mémoire.
+CREATE TABLE recovery_keys (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  key_material BLOB NOT NULL CHECK (length(key_material) = 32),
+  fingerprint TEXT NOT NULL CHECK (length(fingerprint) = 16),
+  created_at INTEGER NOT NULL,
+  confirmed_at INTEGER,
+  retired_at INTEGER
+) STRICT AS RecoveryKeyRow;
+
+CREATE UNIQUE INDEX uq_recovery_keys_active
+  ON recovery_keys (retired_at IS NULL) WHERE retired_at IS NULL;
+
+-- Le matériel et l'empreinte sont figés ; la confirmation et le retrait ne
+-- s'écrivent qu'une fois. Aucune suppression.
+CREATE TRIGGER trg_recovery_keys_update
+BEFORE UPDATE ON recovery_keys
+BEGIN
+  SELECT RAISE(ABORT, 'RECOVERY_KEY_IMMUTABLE')
+  WHERE NEW.id IS NOT OLD.id
+     OR NEW.key_material IS NOT OLD.key_material
+     OR NEW.fingerprint IS NOT OLD.fingerprint
+     OR NEW.created_at IS NOT OLD.created_at
+     OR (OLD.confirmed_at IS NOT NULL AND NEW.confirmed_at IS NOT OLD.confirmed_at)
+     OR (OLD.retired_at IS NOT NULL AND NEW.retired_at IS NOT OLD.retired_at);
+END;
+
+CREATE TRIGGER trg_recovery_keys_no_delete
+BEFORE DELETE ON recovery_keys
+BEGIN
+  SELECT RAISE(ABORT, 'RECOVERY_KEY_IMMUTABLE');
+END;

@@ -24,8 +24,10 @@ step "Tests"
 flutter test --suppress-analytics --reporter=expanded
 
 if [[ "${1:-}" != "--no-apk" ]]; then
-  step "APK debug"
-  flutter build apk --debug --suppress-analytics
+  step "APK debug (variante dev)"
+  flutter build apk --debug --flavor dev --suppress-analytics
+  # Aucun démon Gradle laissé en mémoire après la vérification.
+  (cd android && ./gradlew --stop -q) || true
 fi
 
 printf '\nToutes les vérifications ont réussi.\n'

@@ -4,7 +4,8 @@
 #  1. Gitleaks : secrets dans tout l'historique Git.
 #  2. Composants DISTRIBUÉS (APK) — bloquant pour toute vulnérabilité :
 #     paquets Dart hors dépendances de développement et dépendances Gradle
-#     verrouillées de releaseRuntimeClasspath (android/app/gradle.lockfile).
+#     verrouillées de devReleaseRuntimeClasspath et prodReleaseRuntimeClasspath
+#     (android/app/gradle.lockfile).
 #  3. Environnement de COMPILATION — rapport, bloquant pour une vulnérabilité
 #     critique (CVSS >= 9.0) sans exception valide
 #     (tool/security/build-vuln-exceptions.json) : outillage Dart et Gradle.
@@ -42,8 +43,10 @@ echo "=== 2. Composants distribués (bloquant)"
 (cd "$MOBILE" && dart run tool/security/supply_chain.dart distributed-lock \
   pubspec.lock "$OUT/deps-no-dev.txt" "$OUT/dart-distributed/pubspec.lock")
 # Le verrou doit correspondre à la résolution actuelle (sinon Gradle échoue).
-(cd "$MOBILE/android" && ./gradlew -q :app:dependencies \
-  --configuration releaseRuntimeClasspath > /dev/null)
+for conf in prodReleaseRuntimeClasspath devReleaseRuntimeClasspath; do
+  (cd "$MOBILE/android" && ./gradlew -q :app:dependencies \
+    --configuration "$conf" > /dev/null)
+done
 DIST=(-L /repo/mobile/build/security/dart-distributed/pubspec.lock
       -L /repo/mobile/android/app/gradle.lockfile)
 osv scan source "${DIST[@]}" > "$OUT/osv-distributed.txt" 2>&1 || {
@@ -59,7 +62,7 @@ if [ -e "$METADATA" ]; then
   echo "Échec : $METADATA existe déjà (non versionné par décision, ADR-071)."
   exit 1
 fi
-trap 'rm -f "$METADATA"' EXIT
+trap 'rm -f "$METADATA"; (cd "$MOBILE/android" && ./gradlew --stop -q) || true' EXIT
 (cd "$MOBILE/android" && ./gradlew -q --write-verification-metadata sha256 \
   buildEnvironment :app:dependencies > /dev/null)
 BUILD=(-L /repo/mobile/pubspec.lock

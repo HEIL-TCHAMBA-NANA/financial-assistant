@@ -1,0 +1,100 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:financial_assistant/core/security/lock_policy.dart';
+import 'package:financial_assistant/core/security/security_providers.dart';
+import 'package:financial_assistant/core/ui/navigation.dart';
+import 'package:financial_assistant/core/ui/widgets.dart';
+import 'package:financial_assistant/features/security/presentation/security_providers.dart';
+
+/// Réglages de sécurité (ADR-081). Toute modification exige une nouvelle
+/// authentification de l'appareil.
+class SecurityScreen extends ConsumerWidget {
+  const SecurityScreen({super.key});
+
+  Future<void> _changeTimeout(BuildContext context, WidgetRef ref) async {
+    final current = ref.read(lockTimeoutProvider);
+    final picked = await showDialog<LockTimeout>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Verrouillage en arrière-plan'),
+        children: [
+          for (final t in LockTimeout.values)
+            ListTile(
+              key: Key('timeout-${t.seconds}'),
+              title: Text(t.label),
+              trailing: t == current ? const Icon(Icons.check) : null,
+              onTap: () => Navigator.of(context).pop(t),
+            ),
+        ],
+      ),
+    );
+    if (picked == null || picked == current || !context.mounted) return;
+    if (!await confirmIdentity(ref, 'Modifier le délai de verrouillage')) {
+      if (context.mounted) showMessage(context, 'Authentification requise.');
+      return;
+    }
+    await ref.read(lockTimeoutProvider.notifier).change(picked);
+    if (context.mounted) showMessage(context, 'Délai enregistré.');
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final timeout = ref.watch(lockTimeoutProvider);
+    final recovery = ref.watch(activeRecoveryKeyProvider);
+    final recoveryStatus = recovery.when(
+      data: (k) => k == null
+          ? 'Pas encore créée'
+          : k.confirmed
+          ? 'Notée et confirmée'
+          : 'Créée, non confirmée : notez-la',
+      loading: () => '…',
+      error: (_, _) => 'Indisponible',
+    );
+    return Scaffold(
+      appBar: AppBar(title: const Text('Réglages')),
+      bottomNavigationBar: const AppNavigationBar(current: 2),
+      body: ListView(
+        children: [
+          const FictitiousDataBanner(),
+          const ListTile(
+            title: Text('Sécurité'),
+            subtitle: Text(
+              'Base chiffrée sur ce téléphone. L\'application se verrouille '
+              'à l\'extinction de l\'écran, à la fermeture et après le délai '
+              'ci-dessous en arrière-plan.',
+            ),
+          ),
+          ListTile(
+            key: const Key('lock-timeout'),
+            leading: const Icon(Icons.timer_outlined),
+            title: const Text('Verrouillage en arrière-plan'),
+            subtitle: Text(timeout.label),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _changeTimeout(context, ref),
+          ),
+          ListTile(
+            key: const Key('recovery-key'),
+            leading: const Icon(Icons.key_outlined),
+            title: const Text('Clé de récupération'),
+            subtitle: Text(recoveryStatus),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              if (!await confirmIdentity(
+                ref,
+                'Afficher la clé de récupération',
+              )) {
+                if (context.mounted) {
+                  showMessage(context, 'Authentification requise.');
+                }
+                return;
+              }
+              if (context.mounted) await context.push('/settings/recovery-key');
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}

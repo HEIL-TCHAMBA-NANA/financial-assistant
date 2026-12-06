@@ -12,18 +12,25 @@ void main() {
     test('noms connus acceptés', () {
       expect(AppEnvironment.fromName('dev'), AppEnvironment.dev);
       expect(AppEnvironment.fromName('test'), AppEnvironment.test);
+      expect(AppEnvironment.fromName('prod'), AppEnvironment.prod);
     });
 
-    test('aucun environnement de production avant US-142', () {
-      expect(() => AppEnvironment.fromName('prod'), throwsArgumentError);
+    test('nom inconnu refusé', () {
       expect(() => AppEnvironment.fromName(''), throwsArgumentError);
+      expect(() => AppEnvironment.fromName('production'), throwsArgumentError);
+    });
+
+    test('production toujours chiffrée ; test sans fichier', () {
+      expect(AppEnvironment.prod.databaseEncrypted, isTrue);
+      expect(AppEnvironment.test.databaseEncrypted, isFalse);
+      expect(() => AppEnvironment.test.databaseName, throwsStateError);
     });
   });
 
   group('AppDatabase en environnement test', () {
     late AppDatabase db;
 
-    setUp(() => db = AppDatabase.forEnvironment(AppEnvironment.test));
+    setUp(() => db = AppDatabase.inMemory());
     tearDown(() => db.close());
 
     test("est en mémoire : aucun fichier n'est associé", () async {
@@ -37,7 +44,7 @@ void main() {
       expect(row.read<int>('foreign_keys'), 1);
     });
 
-    test('contient exactement les tables du schéma courant (v4)', () async {
+    test('contient exactement les tables du schéma courant (v5)', () async {
       final rows = await db
           .customSelect(
             "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -48,11 +55,13 @@ void main() {
         'access_instruments',
         'account_functions',
         'accounts',
+        'app_settings',
         'categories',
         'command_receipts',
         'journal_entries',
         'postings',
         'reconciliations',
+        'recovery_keys',
         'transaction_civil_dates',
         'transaction_details',
         'transaction_kinds',
@@ -105,5 +114,19 @@ void main() {
     final row = await db.customSelect('PRAGMA database_list').get();
     expect(row.first.read<String>('file'), isEmpty);
     container.dispose();
+  });
+
+  test('hors test, aucune base hors session déverrouillée', () {
+    for (final env in [AppEnvironment.dev, AppEnvironment.prod]) {
+      final container = ProviderContainer(
+        overrides: [appEnvironmentProvider.overrideWithValue(env)],
+      );
+      expect(
+        () => container.read(appDatabaseProvider),
+        throwsA(anything),
+        reason: env.name,
+      );
+      container.dispose();
+    }
   });
 }

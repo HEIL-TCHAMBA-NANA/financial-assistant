@@ -3,6 +3,711 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
+class AppSettings extends Table with TableInfo<AppSettings, AppSettingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  AppSettings(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL PRIMARY KEY CHECK (name IN (\'lock_timeout_seconds\'))',
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(value) BETWEEN 1 AND 64)',
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [name, value, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'app_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AppSettingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {name};
+  @override
+  AppSettingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AppSettingRow(
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  AppSettings createAlias(String alias) {
+    return AppSettings(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class AppSettingRow extends DataClass implements Insertable<AppSettingRow> {
+  final String name;
+  final String value;
+  final int updatedAt;
+  const AppSettingRow({
+    required this.name,
+    required this.value,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['name'] = Variable<String>(name);
+    map['value'] = Variable<String>(value);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  AppSettingsCompanion toCompanion(bool nullToAbsent) {
+    return AppSettingsCompanion(
+      name: Value(name),
+      value: Value(value),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory AppSettingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AppSettingRow(
+      name: serializer.fromJson<String>(json['name']),
+      value: serializer.fromJson<String>(json['value']),
+      updatedAt: serializer.fromJson<int>(json['updated_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'name': serializer.toJson<String>(name),
+      'value': serializer.toJson<String>(value),
+      'updated_at': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  AppSettingRow copyWith({String? name, String? value, int? updatedAt}) =>
+      AppSettingRow(
+        name: name ?? this.name,
+        value: value ?? this.value,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  AppSettingRow copyWithCompanion(AppSettingsCompanion data) {
+    return AppSettingRow(
+      name: data.name.present ? data.name.value : this.name,
+      value: data.value.present ? data.value.value : this.value,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppSettingRow(')
+          ..write('name: $name, ')
+          ..write('value: $value, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(name, value, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AppSettingRow &&
+          other.name == this.name &&
+          other.value == this.value &&
+          other.updatedAt == this.updatedAt);
+}
+
+class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
+  final Value<String> name;
+  final Value<String> value;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const AppSettingsCompanion({
+    this.name = const Value.absent(),
+    this.value = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AppSettingsCompanion.insert({
+    required String name,
+    required String value,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : name = Value(name),
+       value = Value(value),
+       updatedAt = Value(updatedAt);
+  static Insertable<AppSettingRow> custom({
+    Expression<String>? name,
+    Expression<String>? value,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (name != null) 'name': name,
+      if (value != null) 'value': value,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AppSettingsCompanion copyWith({
+    Value<String>? name,
+    Value<String>? value,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return AppSettingsCompanion(
+      name: name ?? this.name,
+      value: value ?? this.value,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppSettingsCompanion(')
+          ..write('name: $name, ')
+          ..write('value: $value, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class RecoveryKeys extends Table with TableInfo<RecoveryKeys, RecoveryKeyRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  RecoveryKeys(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) = 36)',
+  );
+  static const VerificationMeta _keyMaterialMeta = const VerificationMeta(
+    'keyMaterial',
+  );
+  late final GeneratedColumn<Uint8List> keyMaterial =
+      GeneratedColumn<Uint8List>(
+        'key_material',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+        $customConstraints: 'NOT NULL CHECK (length(key_material) = 32)',
+      );
+  static const VerificationMeta _fingerprintMeta = const VerificationMeta(
+    'fingerprint',
+  );
+  late final GeneratedColumn<String> fingerprint = GeneratedColumn<String>(
+    'fingerprint',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(fingerprint) = 16)',
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _confirmedAtMeta = const VerificationMeta(
+    'confirmedAt',
+  );
+  late final GeneratedColumn<int> confirmedAt = GeneratedColumn<int>(
+    'confirmed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _retiredAtMeta = const VerificationMeta(
+    'retiredAt',
+  );
+  late final GeneratedColumn<int> retiredAt = GeneratedColumn<int>(
+    'retired_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    keyMaterial,
+    fingerprint,
+    createdAt,
+    confirmedAt,
+    retiredAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'recovery_keys';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecoveryKeyRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('key_material')) {
+      context.handle(
+        _keyMaterialMeta,
+        keyMaterial.isAcceptableOrUnknown(
+          data['key_material']!,
+          _keyMaterialMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMaterialMeta);
+    }
+    if (data.containsKey('fingerprint')) {
+      context.handle(
+        _fingerprintMeta,
+        fingerprint.isAcceptableOrUnknown(
+          data['fingerprint']!,
+          _fingerprintMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_fingerprintMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('confirmed_at')) {
+      context.handle(
+        _confirmedAtMeta,
+        confirmedAt.isAcceptableOrUnknown(
+          data['confirmed_at']!,
+          _confirmedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('retired_at')) {
+      context.handle(
+        _retiredAtMeta,
+        retiredAt.isAcceptableOrUnknown(data['retired_at']!, _retiredAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RecoveryKeyRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecoveryKeyRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      keyMaterial: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}key_material'],
+      )!,
+      fingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fingerprint'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      confirmedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}confirmed_at'],
+      ),
+      retiredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}retired_at'],
+      ),
+    );
+  }
+
+  @override
+  RecoveryKeys createAlias(String alias) {
+    return RecoveryKeys(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class RecoveryKeyRow extends DataClass implements Insertable<RecoveryKeyRow> {
+  final String id;
+  final Uint8List keyMaterial;
+  final String fingerprint;
+  final int createdAt;
+  final int? confirmedAt;
+  final int? retiredAt;
+  const RecoveryKeyRow({
+    required this.id,
+    required this.keyMaterial,
+    required this.fingerprint,
+    required this.createdAt,
+    this.confirmedAt,
+    this.retiredAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['key_material'] = Variable<Uint8List>(keyMaterial);
+    map['fingerprint'] = Variable<String>(fingerprint);
+    map['created_at'] = Variable<int>(createdAt);
+    if (!nullToAbsent || confirmedAt != null) {
+      map['confirmed_at'] = Variable<int>(confirmedAt);
+    }
+    if (!nullToAbsent || retiredAt != null) {
+      map['retired_at'] = Variable<int>(retiredAt);
+    }
+    return map;
+  }
+
+  RecoveryKeysCompanion toCompanion(bool nullToAbsent) {
+    return RecoveryKeysCompanion(
+      id: Value(id),
+      keyMaterial: Value(keyMaterial),
+      fingerprint: Value(fingerprint),
+      createdAt: Value(createdAt),
+      confirmedAt: confirmedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(confirmedAt),
+      retiredAt: retiredAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(retiredAt),
+    );
+  }
+
+  factory RecoveryKeyRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecoveryKeyRow(
+      id: serializer.fromJson<String>(json['id']),
+      keyMaterial: serializer.fromJson<Uint8List>(json['key_material']),
+      fingerprint: serializer.fromJson<String>(json['fingerprint']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
+      confirmedAt: serializer.fromJson<int?>(json['confirmed_at']),
+      retiredAt: serializer.fromJson<int?>(json['retired_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'key_material': serializer.toJson<Uint8List>(keyMaterial),
+      'fingerprint': serializer.toJson<String>(fingerprint),
+      'created_at': serializer.toJson<int>(createdAt),
+      'confirmed_at': serializer.toJson<int?>(confirmedAt),
+      'retired_at': serializer.toJson<int?>(retiredAt),
+    };
+  }
+
+  RecoveryKeyRow copyWith({
+    String? id,
+    Uint8List? keyMaterial,
+    String? fingerprint,
+    int? createdAt,
+    Value<int?> confirmedAt = const Value.absent(),
+    Value<int?> retiredAt = const Value.absent(),
+  }) => RecoveryKeyRow(
+    id: id ?? this.id,
+    keyMaterial: keyMaterial ?? this.keyMaterial,
+    fingerprint: fingerprint ?? this.fingerprint,
+    createdAt: createdAt ?? this.createdAt,
+    confirmedAt: confirmedAt.present ? confirmedAt.value : this.confirmedAt,
+    retiredAt: retiredAt.present ? retiredAt.value : this.retiredAt,
+  );
+  RecoveryKeyRow copyWithCompanion(RecoveryKeysCompanion data) {
+    return RecoveryKeyRow(
+      id: data.id.present ? data.id.value : this.id,
+      keyMaterial: data.keyMaterial.present
+          ? data.keyMaterial.value
+          : this.keyMaterial,
+      fingerprint: data.fingerprint.present
+          ? data.fingerprint.value
+          : this.fingerprint,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      confirmedAt: data.confirmedAt.present
+          ? data.confirmedAt.value
+          : this.confirmedAt,
+      retiredAt: data.retiredAt.present ? data.retiredAt.value : this.retiredAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecoveryKeyRow(')
+          ..write('id: $id, ')
+          ..write('keyMaterial: $keyMaterial, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('confirmedAt: $confirmedAt, ')
+          ..write('retiredAt: $retiredAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    $driftBlobEquality.hash(keyMaterial),
+    fingerprint,
+    createdAt,
+    confirmedAt,
+    retiredAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecoveryKeyRow &&
+          other.id == this.id &&
+          $driftBlobEquality.equals(other.keyMaterial, this.keyMaterial) &&
+          other.fingerprint == this.fingerprint &&
+          other.createdAt == this.createdAt &&
+          other.confirmedAt == this.confirmedAt &&
+          other.retiredAt == this.retiredAt);
+}
+
+class RecoveryKeysCompanion extends UpdateCompanion<RecoveryKeyRow> {
+  final Value<String> id;
+  final Value<Uint8List> keyMaterial;
+  final Value<String> fingerprint;
+  final Value<int> createdAt;
+  final Value<int?> confirmedAt;
+  final Value<int?> retiredAt;
+  final Value<int> rowid;
+  const RecoveryKeysCompanion({
+    this.id = const Value.absent(),
+    this.keyMaterial = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.confirmedAt = const Value.absent(),
+    this.retiredAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecoveryKeysCompanion.insert({
+    required String id,
+    required Uint8List keyMaterial,
+    required String fingerprint,
+    required int createdAt,
+    this.confirmedAt = const Value.absent(),
+    this.retiredAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       keyMaterial = Value(keyMaterial),
+       fingerprint = Value(fingerprint),
+       createdAt = Value(createdAt);
+  static Insertable<RecoveryKeyRow> custom({
+    Expression<String>? id,
+    Expression<Uint8List>? keyMaterial,
+    Expression<String>? fingerprint,
+    Expression<int>? createdAt,
+    Expression<int>? confirmedAt,
+    Expression<int>? retiredAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (keyMaterial != null) 'key_material': keyMaterial,
+      if (fingerprint != null) 'fingerprint': fingerprint,
+      if (createdAt != null) 'created_at': createdAt,
+      if (confirmedAt != null) 'confirmed_at': confirmedAt,
+      if (retiredAt != null) 'retired_at': retiredAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecoveryKeysCompanion copyWith({
+    Value<String>? id,
+    Value<Uint8List>? keyMaterial,
+    Value<String>? fingerprint,
+    Value<int>? createdAt,
+    Value<int?>? confirmedAt,
+    Value<int?>? retiredAt,
+    Value<int>? rowid,
+  }) {
+    return RecoveryKeysCompanion(
+      id: id ?? this.id,
+      keyMaterial: keyMaterial ?? this.keyMaterial,
+      fingerprint: fingerprint ?? this.fingerprint,
+      createdAt: createdAt ?? this.createdAt,
+      confirmedAt: confirmedAt ?? this.confirmedAt,
+      retiredAt: retiredAt ?? this.retiredAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (keyMaterial.present) {
+      map['key_material'] = Variable<Uint8List>(keyMaterial.value);
+    }
+    if (fingerprint.present) {
+      map['fingerprint'] = Variable<String>(fingerprint.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (confirmedAt.present) {
+      map['confirmed_at'] = Variable<int>(confirmedAt.value);
+    }
+    if (retiredAt.present) {
+      map['retired_at'] = Variable<int>(retiredAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecoveryKeysCompanion(')
+          ..write('id: $id, ')
+          ..write('keyMaterial: $keyMaterial, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('confirmedAt: $confirmedAt, ')
+          ..write('retiredAt: $retiredAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class Users extends Table with TableInfo<Users, UserRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -7435,6 +8140,20 @@ class CommandReceiptsCompanion extends UpdateCompanion<CommandReceiptRow> {
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final AppSettings appSettings = AppSettings(this);
+  late final RecoveryKeys recoveryKeys = RecoveryKeys(this);
+  late final Index uqRecoveryKeysActive = Index(
+    'uq_recovery_keys_active',
+    'CREATE UNIQUE INDEX uq_recovery_keys_active ON recovery_keys (retired_at IS NULL) WHERE retired_at IS NULL',
+  );
+  late final Trigger trgRecoveryKeysUpdate = Trigger(
+    'CREATE TRIGGER trg_recovery_keys_update BEFORE UPDATE ON recovery_keys BEGIN SELECT RAISE (ABORT, \'RECOVERY_KEY_IMMUTABLE\') WHERE NEW.id IS NOT OLD.id OR NEW.key_material IS NOT OLD.key_material OR NEW.fingerprint IS NOT OLD.fingerprint OR NEW.created_at IS NOT OLD.created_at OR(OLD.confirmed_at IS NOT NULL AND NEW.confirmed_at IS NOT OLD.confirmed_at)OR(OLD.retired_at IS NOT NULL AND NEW.retired_at IS NOT OLD.retired_at);END',
+    'trg_recovery_keys_update',
+  );
+  late final Trigger trgRecoveryKeysNoDelete = Trigger(
+    'CREATE TRIGGER trg_recovery_keys_no_delete BEFORE DELETE ON recovery_keys BEGIN SELECT RAISE (ABORT, \'RECOVERY_KEY_IMMUTABLE\');END',
+    'trg_recovery_keys_no_delete',
+  );
   late final Users users = Users(this);
   late final Categories categories = Categories(this);
   late final Index uqCategoriesActiveLabel = Index(
@@ -7710,6 +8429,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    appSettings,
+    recoveryKeys,
+    uqRecoveryKeysActive,
+    trgRecoveryKeysUpdate,
+    trgRecoveryKeysNoDelete,
     users,
     categories,
     uqCategoriesActiveLabel,
@@ -7792,6 +8516,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'recovery_keys',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'recovery_keys',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'categories',
@@ -8135,6 +8873,406 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ]);
 }
 
+typedef $AppSettingsCreateCompanionBuilder = AppSettingsCompanion Function({
+  required String name,
+  required String value,
+  required int updatedAt,
+  Value<int> rowid,
+});
+typedef $AppSettingsUpdateCompanionBuilder = AppSettingsCompanion Function({
+  Value<String> name,
+  Value<String> value,
+  Value<int> updatedAt,
+  Value<int> rowid,
+});
+
+class $AppSettingsFilterComposer extends Composer<_$AppDatabase, AppSettings> {
+  $AppSettingsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $AppSettingsOrderingComposer
+    extends Composer<_$AppDatabase, AppSettings> {
+  $AppSettingsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $AppSettingsAnnotationComposer
+    extends Composer<_$AppDatabase, AppSettings> {
+  $AppSettingsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $AppSettingsTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          AppSettings,
+          AppSettingRow,
+          $AppSettingsFilterComposer,
+          $AppSettingsOrderingComposer,
+          $AppSettingsAnnotationComposer,
+          $AppSettingsCreateCompanionBuilder,
+          $AppSettingsUpdateCompanionBuilder,
+          (
+            AppSettingRow,
+            BaseReferences<_$AppDatabase, AppSettings, AppSettingRow>,
+          ),
+          AppSettingRow,
+          PrefetchHooks Function()
+        > {
+  $AppSettingsTableManager(_$AppDatabase db, AppSettings table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $AppSettingsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $AppSettingsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $AppSettingsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> name = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AppSettingsCompanion(
+                name: name,
+                value: value,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String name,
+                required String value,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => AppSettingsCompanion.insert(
+                name: name,
+                value: value,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<AppSettings, AppSettingRow>(table),
+                  BaseReferences<_$AppDatabase, AppSettings, AppSettingRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $AppSettingsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      AppSettings,
+      AppSettingRow,
+      $AppSettingsFilterComposer,
+      $AppSettingsOrderingComposer,
+      $AppSettingsAnnotationComposer,
+      $AppSettingsCreateCompanionBuilder,
+      $AppSettingsUpdateCompanionBuilder,
+      (
+        AppSettingRow,
+        BaseReferences<_$AppDatabase, AppSettings, AppSettingRow>,
+      ),
+      AppSettingRow,
+      PrefetchHooks Function()
+    >;
+typedef $RecoveryKeysCreateCompanionBuilder = RecoveryKeysCompanion Function({
+  required String id,
+  required Uint8List keyMaterial,
+  required String fingerprint,
+  required int createdAt,
+  Value<int?> confirmedAt,
+  Value<int?> retiredAt,
+  Value<int> rowid,
+});
+typedef $RecoveryKeysUpdateCompanionBuilder = RecoveryKeysCompanion Function({
+  Value<String> id,
+  Value<Uint8List> keyMaterial,
+  Value<String> fingerprint,
+  Value<int> createdAt,
+  Value<int?> confirmedAt,
+  Value<int?> retiredAt,
+  Value<int> rowid,
+});
+
+class $RecoveryKeysFilterComposer
+    extends Composer<_$AppDatabase, RecoveryKeys> {
+  $RecoveryKeysFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get keyMaterial => $composableBuilder(
+    column: $table.keyMaterial,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get confirmedAt => $composableBuilder(
+    column: $table.confirmedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get retiredAt => $composableBuilder(
+    column: $table.retiredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $RecoveryKeysOrderingComposer
+    extends Composer<_$AppDatabase, RecoveryKeys> {
+  $RecoveryKeysOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get keyMaterial => $composableBuilder(
+    column: $table.keyMaterial,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get confirmedAt => $composableBuilder(
+    column: $table.confirmedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get retiredAt => $composableBuilder(
+    column: $table.retiredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $RecoveryKeysAnnotationComposer
+    extends Composer<_$AppDatabase, RecoveryKeys> {
+  $RecoveryKeysAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get keyMaterial => $composableBuilder(
+    column: $table.keyMaterial,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get confirmedAt => $composableBuilder(
+    column: $table.confirmedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get retiredAt =>
+      $composableBuilder(column: $table.retiredAt, builder: (column) => column);
+}
+
+class $RecoveryKeysTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          RecoveryKeys,
+          RecoveryKeyRow,
+          $RecoveryKeysFilterComposer,
+          $RecoveryKeysOrderingComposer,
+          $RecoveryKeysAnnotationComposer,
+          $RecoveryKeysCreateCompanionBuilder,
+          $RecoveryKeysUpdateCompanionBuilder,
+          (
+            RecoveryKeyRow,
+            BaseReferences<_$AppDatabase, RecoveryKeys, RecoveryKeyRow>,
+          ),
+          RecoveryKeyRow,
+          PrefetchHooks Function()
+        > {
+  $RecoveryKeysTableManager(_$AppDatabase db, RecoveryKeys table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $RecoveryKeysFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $RecoveryKeysOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $RecoveryKeysAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<Uint8List> keyMaterial = const Value.absent(),
+                Value<String> fingerprint = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int?> confirmedAt = const Value.absent(),
+                Value<int?> retiredAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecoveryKeysCompanion(
+                id: id,
+                keyMaterial: keyMaterial,
+                fingerprint: fingerprint,
+                createdAt: createdAt,
+                confirmedAt: confirmedAt,
+                retiredAt: retiredAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required Uint8List keyMaterial,
+                required String fingerprint,
+                required int createdAt,
+                Value<int?> confirmedAt = const Value.absent(),
+                Value<int?> retiredAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecoveryKeysCompanion.insert(
+                id: id,
+                keyMaterial: keyMaterial,
+                fingerprint: fingerprint,
+                createdAt: createdAt,
+                confirmedAt: confirmedAt,
+                retiredAt: retiredAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<RecoveryKeys, RecoveryKeyRow>(table),
+                  BaseReferences<_$AppDatabase, RecoveryKeys, RecoveryKeyRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $RecoveryKeysProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      RecoveryKeys,
+      RecoveryKeyRow,
+      $RecoveryKeysFilterComposer,
+      $RecoveryKeysOrderingComposer,
+      $RecoveryKeysAnnotationComposer,
+      $RecoveryKeysCreateCompanionBuilder,
+      $RecoveryKeysUpdateCompanionBuilder,
+      (
+        RecoveryKeyRow,
+        BaseReferences<_$AppDatabase, RecoveryKeys, RecoveryKeyRow>,
+      ),
+      RecoveryKeyRow,
+      PrefetchHooks Function()
+    >;
 typedef $UsersCreateCompanionBuilder = UsersCompanion Function({
   required String id,
   required int createdAt,
@@ -13207,6 +14345,10 @@ typedef $CommandReceiptsProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
+  $AppSettingsTableManager get appSettings =>
+      $AppSettingsTableManager(_db, _db.appSettings);
+  $RecoveryKeysTableManager get recoveryKeys =>
+      $RecoveryKeysTableManager(_db, _db.recoveryKeys);
   $UsersTableManager get users => $UsersTableManager(_db, _db.users);
   $CategoriesTableManager get categories =>
       $CategoriesTableManager(_db, _db.categories);

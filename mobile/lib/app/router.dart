@@ -1,5 +1,7 @@
 import 'package:go_router/go_router.dart';
 
+import 'package:financial_assistant/features/security/presentation/recovery_key_screen.dart';
+import 'package:financial_assistant/features/security/presentation/security_screen.dart';
 import 'package:financial_assistant/features/transactions/presentation/categories_screen.dart';
 import 'package:financial_assistant/features/transactions/presentation/history_screen.dart';
 import 'package:financial_assistant/features/transactions/presentation/operation_detail_screen.dart';
@@ -13,7 +15,8 @@ import 'package:financial_assistant/features/wallets/presentation/reconcile_scre
 import 'package:financial_assistant/features/wallets/presentation/wallet_detail_screen.dart';
 import 'package:financial_assistant/features/wallets/presentation/wallets_screen.dart';
 
-/// Routes de l'application : portefeuilles (lot 3) et opérations (lot 4).
+/// Routes de l'application : portefeuilles (lot 3), opérations (lot 4),
+/// réglages de sécurité (lot 5).
 GoRouter buildRouter() => GoRouter(
   routes: [
     GoRoute(path: '/', builder: (context, state) => const WalletsScreen()),
@@ -39,6 +42,14 @@ GoRouter buildRouter() => GoRouter(
       path: '/operations/:id/correct',
       builder: (context, state) =>
           OperationFormScreen(correctId: state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: '/settings',
+      builder: (context, state) => const SecurityScreen(),
+    ),
+    GoRoute(
+      path: '/settings/recovery-key',
+      builder: (context, state) => const RecoveryKeyScreen(),
     ),
     GoRoute(
       path: '/categories',

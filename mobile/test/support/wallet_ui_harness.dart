@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:financial_assistant/app/app.dart';
 import 'package:financial_assistant/core/database/app_database.dart';
+import 'package:financial_assistant/core/database/database_provider.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
@@ -34,13 +35,18 @@ final class WalletUiHarness {
   late final WalletService service;
   late final OperationsService operations;
 
-  Widget app() => ProviderScope(
+  /// Application complète, ou un seul écran ([home]) avec les mêmes
+  /// dépendances.
+  Widget app({Widget? home}) => ProviderScope(
     overrides: [
+      appDatabaseProvider.overrideWithValue(db),
       walletServiceProvider.overrideWithValue(service),
       ownerSessionProvider.overrideWithValue(service),
       operationsServiceProvider.overrideWithValue(operations),
     ],
-    child: const FinancialAssistantApp(),
+    child: home == null
+        ? const FinancialAssistantApp()
+        : MaterialApp(home: home),
   );
 
   /// Les accès SQLite sont de vraies E/S : on les laisse s'exécuter hors

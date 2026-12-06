@@ -1,0 +1,53 @@
+{
+  "format_version": 1,
+  "id": "RECOVERY-004",
+  "kind": "recovery_key_parse",
+  "description": "Saisies : casse, espaces, substitutions de Crockford, faute de frappe, caractère invalide, longueur, remplissage.",
+  "references": [
+    "ADR-081",
+    "plans/V0.1-LOT5-SECURITY.md §3"
+  ],
+  "input": {
+    "cases": [
+      "000g4 0r40m 30e20 9185g r38e1 w8124 gk2ga hc5rr 34d1p 70x3r fp638",
+      "O00G4-0R40M-30E20-9I85G-R38E1-W8124-GK2GA-HC5RR-34D1P-70X3R-FP638",
+      "  000G4-0R40M-30E20-9185G-R38E1-W8124-GK2GA-HC5RR-34D1P-70X3R-FP638  ",
+      "000G40R40M40E209185GR38E1W8124GK2GAHC5RR34D1P70X3RFP638",
+      "000G40RU0M30E209185GR38E1W8124GK2GAHC5RR34D1P70X3RFP638",
+      "000G40R40M30E209185GR38E1W8124GK2GAHC5RR34D1P70X3RFP63",
+      "000G40R40M30E209185GR38E1W8124GK2GAHC5RR34D1P70X3RFP6380",
+      "000G40R40M30E209185GR38E1W8124GK2GAHC5RR34D1P70X3RFP639"
+    ]
+  },
+  "expected": {
+    "results": [
+      {
+        "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      {
+        "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      {
+        "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      {
+        "error": "CHECKSUM_MISMATCH"
+      },
+      {
+        "error": "INVALID_CHARACTER",
+        "position": 8
+      },
+      {
+        "error": "WRONG_LENGTH",
+        "length": 54
+      },
+      {
+        "error": "WRONG_LENGTH",
+        "length": 56
+      },
+      {
+        "error": "CHECKSUM_MISMATCH"
+      }
+    ]
+  }
+}
