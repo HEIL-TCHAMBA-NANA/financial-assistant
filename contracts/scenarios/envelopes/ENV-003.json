@@ -1,0 +1,113 @@
+{
+  "format_version": 1,
+  "id": "ENV-003",
+  "kind": "envelopes",
+  "description": "Transferts : enveloppe source reportée à destination, frais sur la même enveloppe ou sur une autre ; frais isolés par défaut et sur enveloppe choisie, déficit affiché.",
+  "references": [
+    "US-027",
+    "US-028",
+    "H-2",
+    "H-4",
+    "ADR-028",
+    "ADR-083"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-e003-w1",
+        "ref": "cash",
+        "label": "Cash",
+        "type": "CASH",
+        "opening": "50000"
+      },
+      {
+        "op": "create_wallet",
+        "key": "k-e003-w2",
+        "ref": "momo",
+        "label": "MoMo",
+        "type": "MOBILE_MONEY"
+      },
+      {
+        "op": "reallocate",
+        "key": "k-e003-a1",
+        "wallet": "cash",
+        "from": null,
+        "to": "SAVINGS",
+        "amount": "20000"
+      },
+      {
+        "op": "reallocate",
+        "key": "k-e003-a2",
+        "wallet": "cash",
+        "from": null,
+        "to": "PERSONAL_USAGE",
+        "amount": "30000"
+      },
+      {
+        "op": "transfer",
+        "key": "k-e003-t1",
+        "from": "cash",
+        "to": "momo",
+        "amount": "10000",
+        "fee": "200",
+        "fee_mode": "ADDED_AT_SOURCE",
+        "envelope": "SAVINGS"
+      },
+      {
+        "op": "transfer",
+        "key": "k-e003-t2",
+        "from": "cash",
+        "to": "momo",
+        "amount": "5000",
+        "fee": "100",
+        "fee_mode": "DEDUCTED_AT_DESTINATION",
+        "envelope": "PERSONAL_USAGE",
+        "fee_envelope": "SAVINGS"
+      },
+      {
+        "op": "fee",
+        "key": "k-e003-f1",
+        "wallet": "momo",
+        "fee": "50"
+      },
+      {
+        "op": "fee",
+        "key": "k-e003-f2",
+        "wallet": "cash",
+        "fee": "75",
+        "envelope": "TITHE"
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "OK"
+    ],
+    "balances": {
+      "cash": "34725",
+      "momo": "14850"
+    },
+    "positions": {
+      "cash": {
+        "SAVINGS": "9700",
+        "PERSONAL_USAGE": "25100",
+        "TITHE": "-75"
+      },
+      "momo": {
+        "SAVINGS": "10000",
+        "PERSONAL_USAGE": "4850"
+      }
+    },
+    "savings_total": "19700",
+    "consistent": true
+  }
+}

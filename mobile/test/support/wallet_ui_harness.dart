@@ -7,6 +7,9 @@ import 'package:financial_assistant/core/database/app_database.dart';
 import 'package:financial_assistant/core/database/database_provider.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/session.dart';
+import 'package:financial_assistant/features/budget/application/budget_service.dart';
+import 'package:financial_assistant/features/budget/infrastructure/sqlite_budget_store.dart';
+import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 import 'package:financial_assistant/features/transactions/application/operations_service.dart';
 import 'package:financial_assistant/features/transactions/infrastructure/sqlite_operations_repository.dart';
@@ -20,13 +23,21 @@ final class WalletUiHarness {
   WalletUiHarness() : db = AppDatabase.inMemory() {
     service = WalletService(
       ledger: SqliteAccountingLedger(db),
+      budget: SqliteBudgetStore(db),
       repository: SqliteWalletRepository(db),
       unitOfWork: DriftUnitOfWork(db),
     );
     operations = OperationsService(
       ledger: SqliteAccountingLedger(db),
+      budget: SqliteBudgetStore(db),
       wallets: service,
       repository: SqliteOperationsRepository(db),
+      unitOfWork: DriftUnitOfWork(db),
+    );
+    budget = BudgetService(
+      repository: SqliteBudgetStore(db),
+      ledger: SqliteAccountingLedger(db),
+      wallets: service,
       unitOfWork: DriftUnitOfWork(db),
     );
   }
@@ -34,6 +45,7 @@ final class WalletUiHarness {
   final AppDatabase db;
   late final WalletService service;
   late final OperationsService operations;
+  late final BudgetService budget;
 
   /// Application complète, ou un seul écran ([home]) avec les mêmes
   /// dépendances.
@@ -43,6 +55,7 @@ final class WalletUiHarness {
       walletServiceProvider.overrideWithValue(service),
       ownerSessionProvider.overrideWithValue(service),
       operationsServiceProvider.overrideWithValue(operations),
+      budgetServiceProvider.overrideWithValue(budget),
     ],
     child: home == null
         ? const FinancialAssistantApp()

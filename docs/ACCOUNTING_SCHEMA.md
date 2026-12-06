@@ -218,3 +218,35 @@ Fichier `mobile/lib/core/database/schema/security_v5.drift` ; instantané `mobil
 - `recovery_keys (id, key_material BLOB 32 octets, fingerprint 16 hex, created_at, confirmed_at, retired_at)` : une seule clé active (index unique partiel) ; matériel et empreinte immuables ; confirmation et retrait écrits une seule fois ; aucune suppression (`RECOVERY_KEY_IMMUTABLE`).
 - Toute la base est chiffrée (ADR-081) : ces tables ne sont jamais lisibles sans la clé de base.
 - Migration v4 → v5 testée sur instantané, avec données (base dev en clair convertie puis migrée) et interrompue (base v4 intacte).
+
+## Version 6 — registre budgétaire (V0.2 lot 1, 6 décembre 2026)
+- Fichier : `mobile/lib/core/database/schema/budget_v6.drift`. Instantané : `mobile/test/core/schema/schema_v6.sql`.
+- Aucune table comptable n'est modifiée. Décision : ADR-083.
+
+Tables :
+- `envelopes` :
+  - code fixe : SAVINGS, PERSONAL_USAGE, PERSONAL_HELP, HELP, TITHE, ou SAVINGS_SUB ;
+  - libellé modifiable et rang d'affichage ;
+  - parent obligatoire pour une sous-enveloppe, et ce parent est Savings (trigger) ;
+  - archivage daté.
+- `allocation_policies`, `allocation_rules` :
+  - les versions sont numérotées, avec une seule version active (non remplacée) ;
+  - les règles sont en points de base, pour les 5 enveloppes principales seulement, avec un total de 10 000 ;
+  - les règles sont gelées dès qu'un mouvement a utilisé la version.
+- `budget_movements` :
+  - un mouvement par transaction comptable au plus (UNIQUE) ;
+  - type : UNASSIGNED, ENVELOPE, POLICY_ALLOCATION, TRANSFER, REFUND, REVERSAL, REALLOCATION, MIGRATION_INIT ;
+  - version de politique appliquée ;
+  - immuable.
+- `budget_lines` :
+  - (mouvement, portefeuille, enveloppe ou NULL = non affecté, montant signé non nul) ;
+  - immuable.
+- `allocation_residuals` : restes de la compensation cumulative, par mouvement et enveloppe. Ils ne servent qu'en mode CARRY_REMAINDERS, qui n'est pas activé.
+
+Invariants :
+- Pour chaque portefeuille, la somme des lignes d'un mouvement lié à une transaction est égale à la variation du compte WALLET dans cette transaction. Le service le vérifie avant insertion.
+- Une réaffectation a des lignes de somme nulle par portefeuille.
+
+Migration v5 → v6 :
+- Chaque portefeuille à solde non nul (écritures POSTED et REVERSED) reçoit un mouvement MIGRATION_INIT vers sa position non affectée.
+- La migration est testée sur instantané, sur une base v5 avec données, et en cas d'interruption (la base v5 reste intacte).

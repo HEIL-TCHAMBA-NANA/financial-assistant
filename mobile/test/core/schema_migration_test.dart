@@ -15,7 +15,10 @@ import 'package:financial_assistant/features/accounting/infrastructure/sqlite_ac
 ///
 /// La version 1 (V0.0) n'avait aucune table : une base v1 est une base
 /// vide dont `user_version` vaut 1, exactement ce que V0.0 produisait.
-const _snapshotPath = 'test/core/schema/schema_v5.sql';
+const _snapshotPath = 'test/core/schema/schema_v6.sql';
+
+/// Instantané figé de la version 5.
+const _v5SnapshotPath = 'test/core/schema/schema_v5.sql';
 
 /// Instantané figé de la version 4 (base v4 réelle pour v4 → v5).
 const _v4SnapshotPath = 'test/core/schema/schema_v4.sql';
@@ -145,7 +148,7 @@ void main() {
     },
   );
 
-  test('les versions 2 à 5 créent toutes les entités des fichiers .drift', () {
+  test('les versions 2 à 6 créent toutes les entités des fichiers .drift', () {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     expect(db.allSchemaEntities.map((e) => e.entityName).toSet(), {
@@ -153,6 +156,7 @@ void main() {
       ...AppDatabase.v3Entities,
       ...AppDatabase.v4Entities,
       ...AppDatabase.v5Entities,
+      ...AppDatabase.v6Entities,
     });
   });
 
@@ -697,13 +701,13 @@ void main() {
       'PRAGMA user_version = 4',
     ];
 
-    test('base v4 (instantané) → v5 : tables de sécurité ajoutées, schéma '
+    test('base v4 (instantané) → dernière version : tables ajoutées, schéma '
         'identique à une base neuve', () async {
       await raw(file, 'SELECT 1', setup: v4Setup());
       final db = AppDatabase(NativeDatabase(file));
       final schema = await schemaOfDb(db);
       await db.close();
-      expect(await userVersion(file), 5);
+      expect(await userVersion(file), AppDatabase.latestVersion);
       final fresh = AppDatabase.inMemory();
       addTearDown(fresh.close);
       expect(schema, await schemaOfDb(fresh));
@@ -723,6 +727,59 @@ void main() {
       final tables = await raw(
         file,
         "SELECT name FROM sqlite_master WHERE name = 'recovery_keys'",
+      );
+      expect(tables, isEmpty);
+    });
+  });
+
+  group('migration v5 → v6', () {
+    late Directory dir;
+    late File file;
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('fa_v6_');
+      file = File('${dir.path}/v5.sqlite');
+    });
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    test('instantané v5 → v6 : schéma identique à une base neuve', () async {
+      await raw(
+        file,
+        'SELECT 1',
+        setup: [
+          ...snapshotStatements(_v5SnapshotPath),
+          'PRAGMA user_version = 5',
+        ],
+      );
+      final db = AppDatabase(NativeDatabase(file));
+      final schema = await schemaOfDb(db);
+      await db.close();
+      expect(await userVersion(file), 6);
+      final fresh = AppDatabase.inMemory();
+      addTearDown(fresh.close);
+      expect(schema, await schemaOfDb(fresh));
+    });
+
+    test('migration v5 → v6 interrompue : base v5 intacte', () async {
+      await raw(
+        file,
+        'SELECT 1',
+        setup: [
+          ...snapshotStatements(_v5SnapshotPath),
+          'PRAGMA user_version = 5',
+        ],
+      );
+      final db = AppDatabase(
+        NativeDatabase(file),
+        onMigrationStep: (v) {
+          if (v == 6) throw StateError('interruption simulée');
+        },
+      );
+      await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));
+      await db.close();
+      expect(await userVersion(file), 5);
+      final tables = await raw(
+        file,
+        "SELECT name FROM sqlite_master WHERE name = 'budget_lines'",
       );
       expect(tables, isEmpty);
     });

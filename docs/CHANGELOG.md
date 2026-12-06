@@ -34,3 +34,7 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 ## 1.2.0 — 6 décembre 2026 (V0.1 lot 5)
 - ADR-081 accepté, avec addendum d'implémentation ; ADR-082 (autonomie encadrée jusqu'à la POR).
 - Base chiffrée, verrouillage, clé de récupération, variantes dev/prod ; schéma v5 ; `EXECUTION_CHECKPOINT.md`.
+
+## 1.2.0 — 6 décembre 2026 (V0.2 lot 1)
+- Ajout d'ADR-083 (registre budgétaire, enveloppes, politique versionnée), de la version 6 du schéma et des scénarios `envelopes` ENV-001 à 004.
+- Correction de l'ouverture de transaction lors d'un conflit de verrou (sqlite3mc n'honore pas `busy_timeout`).

@@ -12,12 +12,14 @@ import 'package:financial_assistant/core/database/encrypted_database.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/core/security/database_key.dart';
+import 'package:financial_assistant/features/budget/infrastructure/sqlite_budget_store.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 import 'package:financial_assistant/features/wallets/application/wallet_service.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
 import 'package:financial_assistant/features/wallets/infrastructure/sqlite_wallet_repository.dart';
 
 import '../../support/memory_key_vault.dart';
+import '../../support/schema_downgrade.dart';
 
 /// Chiffrement réel de la base (ADR-081, REAL_DATA_READINESS S2, S3, F3),
 /// sur le moteur SQLite3 Multiple Ciphers compilé pour l'hôte.
@@ -26,6 +28,7 @@ const marker = 'MARQUEUR-FICTIF-7Q3Z';
 
 WalletService _service(AppDatabase db) => WalletService(
   ledger: SqliteAccountingLedger(db),
+  budget: SqliteBudgetStore(db),
   repository: SqliteWalletRepository(db),
   unitOfWork: DriftUnitOfWork(db),
 );
@@ -336,19 +339,11 @@ void main() {
     );
 
     test('développement : base en clair du lot 4 (v4) chiffrée une fois, '
-        'données conservées, puis migrée en v5', () async {
-      // Base v4 en clair : schéma complet, puis retrait des objets v5.
+        'données conservées, puis migrée en dernière version', () async {
+      // Base v4 en clair : schéma complet, puis retrait des objets v5+.
       final plain = AppDatabase(NativeDatabase(file));
       await _seed(plain);
-      for (final name in AppDatabase.v5Entities.reversed) {
-        final type = name.startsWith('trg_')
-            ? 'TRIGGER'
-            : name.startsWith('uq_')
-            ? 'INDEX'
-            : 'TABLE';
-        await plain.customStatement('DROP $type $name');
-      }
-      await plain.customStatement('PRAGMA user_version = 4');
+      await downgradeSchema(plain, 4);
       await plain.close();
       expect(EncryptedDatabase.isPlain(file), isTrue);
       final db = await gate(AppEnvironment.dev, encrypted: true).unlock();

@@ -1,6 +1,6 @@
 # Point de reprise de l'exécution (ADR-082)
 
-Mis à jour : 6 décembre 2026. À lire en premier pour reprendre le travail.
+Mis à jour : 6 décembre 2026 (V0.2 lot 1). À lire en premier pour reprendre le travail.
 
 ## Mission en cours
 Mission globale POR (ADR-082) : autonomie encadrée jusqu'à **V0.2.1** ; arrêt à ce jalon, sans V0.3.
@@ -9,26 +9,23 @@ Ordre : A clôture du lot 4 → B V0.1 lot 5 (sécurité) → C clôture techniq
 ## État
 | Étape | État |
 |---|---|
-| A. Lot 4 | **Terminé** : PR #4 fusionnée (merge 71325f5), CI de `main` lancée (run 47690623821) |
-| B. Lot 5 | **En cours** sur `feature/v0.1-security` (non poussée) |
-| C à G | Non commencées |
+| A. Lot 4 | **Terminé** : PR #4 fusionnée (merge 71325f5) |
+| B. Lot 5 | **Terminé** : PR #5 fusionnée (merge 5a205f8). CI de `main` : un échec du test à deux connexions, relance verte ; cause corrigée dans D (commit d178b82). |
+| C. Clôture technique V0.1 | À faire après la fusion de D (consolidation : suite complète, scans, APK des deux variantes, documentation, recette consolidée prête) |
+| D. V0.2 lot 1 | **Code et documentation terminés** sur `feature/v0.2-envelopes` (commits 72b25b9, d178b82, 2e7ea54 et documentation). Restent : push, PR, CI, fusion. |
+| E à G | Non commencées |
 
-### Lot 5 : réalisé (implémenté et testé automatiquement, pas encore validé par la CI)
-- Dépendances figées : `flutter_secure_storage` 11.2.0, `local_auth` 3.0.2, `path_provider` direct ; `drift_flutter` retiré ; `sqlite3` en `source: sqlite3mc`.
-- Chiffrement ChaCha20-Poly1305 (`core/database/encrypted_database.dart`) : portier `DatabaseGate`, conversion dev, refus en prod.
-- Clé de base (`core/security/database_key.dart`, `key_vault.dart`), authentification (`authenticator.dart`), délais (`lock_policy.dart`), clé de récupération (`recovery_key.dart`), stockage (`security_store.dart`).
-- Schéma v5 (`schema/security_v5.drift`) : `app_settings`, `recovery_keys` ; migration et instantané.
-- Session (`app/session_controller.dart`), racine sécurisée (`app/secure_root.dart`), écran verrouillé, réglages et clé de récupération (`features/security/`), entrée « Réglages » dans la navigation.
-- Android : variantes `dev` (`.dev`, icône DEV) et `prod`, `FlutterFragmentActivity`, FLAG_SECURE hors dev, extinction d'écran → verrouillage, `dataExtractionRules`, verrou Gradle des deux variantes.
-- Scénarios `recovery_key/RECOVERY-001..004` (vecteurs calculés en Python).
-- Scripts : `check.sh` (APK `--flavor dev`, arrêt du démon Gradle), `security_scan.sh` (deux variantes), CI (artefact `app-dev-debug.apk`).
-
-### Lot 5 : restant
-1. Résultat de `tool/check.sh` (en cours), puis `tool/security_scan.sh`.
-2. APK release prod : permissions (`aapt2`), FLAG_SECURE, taille ; arrêter le démon Gradle ensuite.
-3. Documentation : SECURITY, DEVSECOPS (commandes par variante), DATABASE_DESIGN et ACCOUNTING_SCHEMA (v5), REAL_DATA_READINESS (S2, S3, S10, S11, S12 : automatisé ; matériel à faire), recette `MANUAL_TESTS_V0.1.md` (partie D précise, B1 révisé), TRACEABILITY, PROGRESS, CHANGELOG, BACKLOG, README, plan du lot 5 (statut).
-4. Commit, push, PR, CI, fusion si toutes les conditions d'ADR-082 sont réunies.
-5. Signature release (US-145) : procédure seulement ; **la création de la clé de production revient au propriétaire**.
+### V0.2 lot 1 : réalisé
+- Schéma v6 (`schema/budget_v6.drift`), migration avec données, instantané `schema_v6.sql`.
+- `features/budget` :
+  - domaine : enveloppes, règles d'affectation, port `BudgetRegister` ;
+  - application : `BudgetService` ;
+  - infrastructure : `SqliteBudgetStore` ;
+  - présentation : onglet Enveloppes, détail, réaffectation, politique.
+- Formulaires : enveloppe pour la dépense, la correction, le transfert et les frais ; revenu « Répartition standard » ou « Fonds affectés ».
+- Scénarios `envelopes/ENV-001..004` ; ADR-083.
+- Correction des verrous SQLite (`AppDatabase.transaction`).
+- 509 tests réussis (2 ignorés), analyse propre.
 
 ## Décisions prises pendant le lot 5
 - Clé de base enveloppée en RSA-OAEP (TEE), non liée à la biométrie, `resetOnError: false` (ADR-081, addendum).
@@ -43,6 +40,11 @@ Décision du propriétaire (6 décembre 2026) : **toutes les vérifications sur 
 - Exceptions de sécurité de compilation : échéance **6 janvier 2027** ; toute prolongation exige le propriétaire.
 - Clé non liée à l'authentification : un attaquant avec accès root à un téléphone déverrouillé pourrait lire la clé (risque résiduel).
 - Restauration (V0.2 lot 3) non encore réalisée : tant qu'elle ne l'est pas, perdre le Keystore rend la base illisible.
+- sqlite3mc précompilé : `busy_timeout` inopérant. L'ouverture de transaction est désormais rejouée. À surveiller si une seconde connexion est un jour ouverte, par exemple pour la sauvegarde (lot 3).
+- Hypothèses d'affectation H-1 à H-5 non validées : un changement de décision modifierait les règles, les scénarios ENV et les tests, mais pas les mouvements déjà écrits.
+
+## Décisions à demander au propriétaire (recette POR)
+H-1 à H-5 (ADR-083) ; compensation cumulative des arrondis (AC-144-01) ; création de la clé de signature de production (US-145).
 
 ## Prochaine action précise
-Lire le journal de `tool/check.sh` (scratchpad `check-lot5.log`), corriger, puis scans et documentation, puis PR du lot 5.
+Pousser `feature/v0.2-envelopes`, ouvrir la PR, attendre la CI, fusionner si toutes les conditions d'ADR-082 sont réunies, puis étape C (clôture technique V0.1), puis V0.2 lot 2 (plan à rédiger : cycle 9 → 8).

@@ -203,3 +203,9 @@ Chaque story possède un critère minimal; compléter cas limites et tests avant
 - AC-041-01 : satisfait automatiquement (aucune permission ni dépendance réseau) ; vérification manuelle en mode avion à faire par le propriétaire.
 - Tests manuels du lot 4 : **reportés à la recette consolidée de V0.1** (ADR-080, `MANUAL_TESTS_V0.1.md`) ; non exécutés à ce jour.
 - Métadonnées modifiables avec trace (ADR-079, précision) : tests de service et d'interface.
+
+## État V0.2 lot 1 (6 décembre 2026)
+Statut des critères :
+- **Testés automatiquement, non testés sur appareil réel :** AC-042-01, AC-043-01, AC-044-01, AC-045-01, AC-047-01, AC-049-01 et AC-148-01.
+- **AC-144-01 :** méthode implémentée et testée, mais **non validée par le propriétaire**. Elle est donc désactivée.
+- **Hors lot 1 :** AC-046-01 (US-046 reportée ; seules les sous-enveloppes de Savings, à un niveau, sont livrées) et AC-048-01 (dérogations, V0.2 lot 2).

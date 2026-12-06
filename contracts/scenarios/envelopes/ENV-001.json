@@ -1,0 +1,71 @@
+{
+  "format_version": 1,
+  "id": "ENV-001",
+  "kind": "envelopes",
+  "description": "Solde d'ouverture non affecté ; revenus libres répartis par la politique par défaut, plus forts restes ; rejeu sans double effet.",
+  "references": [
+    "AC-044-01",
+    "US-043",
+    "US-148",
+    "ADR-011",
+    "ADR-027",
+    "ADR-083"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-e001-w",
+        "ref": "cash",
+        "label": "Cash",
+        "type": "CASH",
+        "opening": "10000"
+      },
+      {
+        "op": "income",
+        "key": "k-e001-i1",
+        "ref": "i1",
+        "wallet": "cash",
+        "amount": "60000"
+      },
+      {
+        "op": "income",
+        "key": "k-e001-i2",
+        "ref": "i2",
+        "wallet": "cash",
+        "amount": "537"
+      },
+      {
+        "op": "income",
+        "key": "k-e001-i1",
+        "ref": "i1b",
+        "wallet": "cash",
+        "amount": "60000"
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "OK",
+      "OK"
+    ],
+    "balances": {
+      "cash": "70537"
+    },
+    "positions": {
+      "cash": {
+        "UNASSIGNED": "10000",
+        "SAVINGS": "24215",
+        "PERSONAL_USAGE": "18161",
+        "PERSONAL_HELP": "6054",
+        "HELP": "6054",
+        "TITHE": "6053"
+      }
+    },
+    "savings_total": "24215",
+    "consistent": true
+  }
+}

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:financial_assistant/core/database/app_database.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/money/money.dart';
+import 'package:financial_assistant/features/budget/infrastructure/sqlite_budget_store.dart';
 import 'package:financial_assistant/features/accounting/domain/account.dart';
 import 'package:financial_assistant/features/accounting/domain/accounting_error.dart';
 import 'package:financial_assistant/features/accounting/domain/commands.dart';
@@ -150,6 +151,7 @@ void main() {
     repo = _FailingRepository(SqliteWalletRepository(database));
     return WalletService(
       ledger: ledger,
+      budget: SqliteBudgetStore(database),
       repository: repo,
       unitOfWork: DriftUnitOfWork(database),
     );

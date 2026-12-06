@@ -48,3 +48,8 @@ Même sémantique métier et UUID que SQLite; migrations Django distinctes, fixt
 - Base SQLite entièrement chiffrée par SQLite3 Multiple Ciphers (ChaCha20-Poly1305), clé de 256 bits hors base (Android Keystore via `flutter_secure_storage`), ADR-081.
 - Un fichier par environnement : `financial_assistant_dev.sqlite`, `financial_assistant_prod.sqlite`, dans le bac à sable de la variante Android.
 - Tables `app_settings` et `recovery_keys` (détail : ACCOUNTING_SCHEMA, version 5).
+
+## Décisions du 6 décembre 2026 — schéma v6 (V0.2 lot 1)
+- Le registre budgétaire est distinct du journal comptable et il est écrit dans la même transaction (ADR-083, INV-014). Les positions d'enveloppes sont des projections, jamais des soldes stockés.
+- Détail des tables : ACCOUNTING_SCHEMA, version 6.
+- `AppDatabase.transaction` rejoue l'ouverture d'une transaction refusée par un verrou (SQLITE_BUSY), parce que la bibliothèque sqlite3mc précompilée n'honore pas `busy_timeout`. Seule l'ouverture est rejouée ; aucune instruction n'a encore été exécutée à ce moment.

@@ -1,5 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:drift/isolate.dart' show DriftRemoteException;
+
+import 'package:financial_assistant/core/ids/id_generator.dart';
 
 part 'app_database.g.dart';
 
@@ -13,7 +16,9 @@ part 'app_database.g.dart';
 /// - 4 (V0.1 lot 4) : opérations datées, catégories, notes, remboursements,
 ///   corrections (`schema/transactions_v4.drift`);
 /// - 5 (V0.1 lot 5) : réglages et clés de récupération, dans la base
-///   chiffrée (`schema/security_v5.drift`).
+///   chiffrée (`schema/security_v5.drift`);
+/// - 6 (V0.2 lot 1) : registre budgétaire, enveloppes, politiques de
+///   répartition (`schema/budget_v6.drift`, ADR-083).
 ///
 /// Chaque étape de migration s'exécute dans sa propre transaction SQLite,
 /// `user_version` compris : une migration interrompue laisse la base dans
@@ -24,6 +29,7 @@ part 'app_database.g.dart';
     'schema/wallets_v3.drift',
     'schema/transactions_v4.drift',
     'schema/security_v5.drift',
+    'schema/budget_v6.drift',
   },
 )
 class AppDatabase extends _$AppDatabase {
@@ -37,10 +43,50 @@ class AppDatabase extends _$AppDatabase {
   /// pour simuler une interruption.
   final void Function(int version)? _onMigrationStep;
 
-  static const latestVersion = 5;
+  static const latestVersion = 6;
+
+  /// Nouvelles tentatives d'ouverture d'une transaction refusée par un
+  /// verrou (SQLITE_BUSY) ; au-delà, l'erreur est remontée.
+  static const busyRetries = 50;
 
   @override
   int get schemaVersion => latestVersion;
+
+  /// Ouverture de transaction résistante aux verrous d'une autre connexion.
+  ///
+  /// La bibliothèque sqlite3mc précompilée n'attend pas réellement malgré
+  /// `busy_timeout` (constaté : échec en quelques millisecondes). Seul
+  /// l'échec du `BEGIN` est rejoué : Drift ouvre la transaction avant
+  /// d'exécuter [action], donc rien n'a été lu ni écrit. Un verrou
+  /// rencontré pendant [action] ou au `COMMIT` est remonté tel quel, après
+  /// annulation par Drift. L'application n'ouvre qu'une connexion : ce cas
+  /// ne concerne que plusieurs connexions au même fichier.
+  @override
+  Future<T> transaction<T>(
+    Future<T> Function() action, {
+    bool requireNew = false,
+  }) async {
+    for (var attempt = 0; ; attempt++) {
+      var started = false;
+      try {
+        return await super.transaction(() {
+          started = true;
+          return action();
+        }, requireNew: requireNew);
+      } on Exception catch (e) {
+        // Connexion en arrière-plan : l'erreur SQLite arrive enveloppée.
+        final cause = e is DriftRemoteException ? e.remoteCause : e;
+        const sqliteBusy = 5;
+        if (started ||
+            cause is! SqliteException ||
+            (cause.resultCode & 0xff) != sqliteBusy ||
+            attempt >= busyRetries) {
+          rethrow;
+        }
+        await Future<void>.delayed(Duration(milliseconds: 2 + attempt * 2));
+      }
+    }
+  }
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -76,6 +122,7 @@ class AppDatabase extends _$AppDatabase {
     3: _toV3,
     4: _toV4,
     5: _toV5,
+    6: _toV6,
   };
 
   /// Entités créées par la version 2, dans l'ordre du fichier `.drift`.
@@ -193,6 +240,79 @@ class AppDatabase extends _$AppDatabase {
     'trg_recovery_keys_update',
     'trg_recovery_keys_no_delete',
   ];
+
+  /// Entités créées par la version 6, dans l'ordre du fichier `.drift`.
+  static const v6Entities = [
+    'envelopes',
+    'uq_envelopes_main_code',
+    'allocation_policies',
+    'uq_policies_active',
+    'allocation_rules',
+    'budget_movements',
+    'budget_lines',
+    'idx_budget_lines_position',
+    'idx_budget_lines_envelope',
+    'allocation_residuals',
+    'trg_envelopes_parent_savings',
+    'trg_envelopes_update',
+    'trg_envelopes_no_delete',
+    'trg_policies_update',
+    'trg_policies_no_delete',
+    'trg_rules_insert',
+    'trg_rules_no_update',
+    'trg_rules_no_delete',
+    'trg_movements_policy_check',
+    'trg_movements_no_update',
+    'trg_movements_no_delete',
+    'trg_lines_no_update',
+    'trg_lines_no_delete',
+    'trg_residuals_no_update',
+    'trg_residuals_no_delete',
+  ];
+
+  /// Registre budgétaire. Pour chaque portefeuille existant dont le solde
+  /// est non nul, un mouvement d'initialisation place ce solde dans la
+  /// position non affectée : aucune affectation n'est inventée (US-148),
+  /// l'utilisateur répartit ensuite. Les enveloppes et la politique par
+  /// défaut sont créées au démarrage, comme pour un nouveau propriétaire.
+  Future<void> _toV6(Migrator m) async {
+    await _createEntities(m, v6Entities);
+    _onMigrationStep?.call(6);
+    const ids = SecureUuidGenerator();
+    final now = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final balances = await customSelect('''
+      SELECT w.id AS wallet_id, w.owner_id,
+             sum(CASE p.side WHEN 'DEBIT' THEN p.amount_minor
+                 ELSE -p.amount_minor END) AS balance
+      FROM wallets w
+      JOIN postings p ON p.account_id = w.account_id
+      JOIN journal_entries e ON e.id = p.entry_id
+      JOIN transactions t ON t.id = e.transaction_id
+      WHERE t.status IN ('POSTED', 'REVERSED')
+      GROUP BY w.id, w.owner_id
+      HAVING balance <> 0
+      ORDER BY w.created_at, w.id''').get();
+    for (final row in balances) {
+      final movement = ids.newId();
+      final owner = row.read<String>('owner_id');
+      await customStatement(
+        'INSERT INTO budget_movements (id, owner_id, kind, note, created_at) '
+        "VALUES (?, ?, 'MIGRATION_INIT', ?, ?)",
+        [movement, owner, 'Solde existant à la migration v6', now],
+      );
+      await customStatement(
+        'INSERT INTO budget_lines '
+        '(movement_id, line_no, owner_id, wallet_id, envelope_id, amount_minor) '
+        'VALUES (?, 1, ?, ?, NULL, ?)',
+        [
+          movement,
+          owner,
+          row.read<String>('wallet_id'),
+          row.read<int>('balance'),
+        ],
+      );
+    }
+  }
 
   Future<void> _toV5(Migrator m) async {
     await _createEntities(m, v5Entities);

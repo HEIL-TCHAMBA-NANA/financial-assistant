@@ -1,0 +1,239 @@
+-- Registre budgétaire, version 6 de la base (V0.2 lot 1, ADR-083).
+-- Distinct du registre comptable (ADR-002) ; écrit dans la même transaction
+-- SQLite que l'écriture comptable correspondante (INV-014).
+-- Les positions (portefeuille × enveloppe) sont des projections des lignes ;
+-- aucune position n'est stockée (ADR-026). La somme des positions d'un
+-- portefeuille égale son solde comptable.
+
+import 'accounting_v2.drift';
+import 'wallets_v3.drift';
+
+-- Enveloppes : cinq enveloppes principales à code fixe, et des
+-- sous-enveloppes de Savings (RM-018). Hiérarchie à un seul niveau.
+CREATE TABLE envelopes (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  code TEXT NOT NULL CHECK (code IN ('SAVINGS', 'PERSONAL_USAGE',
+    'PERSONAL_HELP', 'HELP', 'TITHE', 'SAVINGS_SUB')),
+  parent_id TEXT,
+  label TEXT NOT NULL CHECK (length(trim(label)) >= 1 AND length(label) <= 60),
+  sort_order INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  archived_at INTEGER,
+  UNIQUE (id, owner_id),
+  FOREIGN KEY (parent_id, owner_id) REFERENCES envelopes (id, owner_id),
+  -- Seules les sous-enveloppes ont un parent.
+  CHECK ((code = 'SAVINGS_SUB') = (parent_id IS NOT NULL))
+) STRICT AS EnvelopeRow;
+
+-- Une seule enveloppe principale par code et par propriétaire.
+CREATE UNIQUE INDEX uq_envelopes_main_code
+  ON envelopes (owner_id, code) WHERE code <> 'SAVINGS_SUB';
+
+-- Politiques de répartition versionnées (RM-020, INV-019) : une version
+-- active à la fois ; une version est figée dès sa création.
+CREATE TABLE allocation_policies (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  version INTEGER NOT NULL CHECK (version >= 1),
+  -- LARGEST_REMAINDER : plus forts restes à chaque revenu (ADR-011).
+  -- CARRY_REMAINDERS : compensation cumulative (US-144), soumise à la
+  -- validation du propriétaire (AC-144-01).
+  rounding TEXT NOT NULL CHECK (rounding IN ('LARGEST_REMAINDER',
+    'CARRY_REMAINDERS')),
+  created_at INTEGER NOT NULL,
+  superseded_at INTEGER,
+  UNIQUE (owner_id, version),
+  UNIQUE (id, owner_id)
+) STRICT AS AllocationPolicyRow;
+
+CREATE UNIQUE INDEX uq_policies_active
+  ON allocation_policies (owner_id) WHERE superseded_at IS NULL;
+
+CREATE TABLE allocation_rules (
+  policy_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  envelope_id TEXT NOT NULL,
+  -- Ordre stable de référence pour la répartition des restes.
+  sort_rank INTEGER NOT NULL CHECK (sort_rank BETWEEN 1 AND 5),
+  basis_points INTEGER NOT NULL CHECK (basis_points BETWEEN 0 AND 10000),
+  PRIMARY KEY (policy_id, envelope_id),
+  UNIQUE (policy_id, sort_rank),
+  FOREIGN KEY (policy_id, owner_id) REFERENCES allocation_policies (id, owner_id),
+  FOREIGN KEY (envelope_id, owner_id) REFERENCES envelopes (id, owner_id)
+) STRICT AS AllocationRuleRow;
+
+-- Mouvements budgétaires. transaction_id : écriture comptable liée (au plus
+-- un mouvement par transaction) ; nul pour un mouvement purement budgétaire
+-- (réaffectation, initialisation).
+CREATE TABLE budget_movements (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  transaction_id TEXT UNIQUE,
+  kind TEXT NOT NULL CHECK (kind IN ('UNASSIGNED', 'ENVELOPE',
+    'POLICY_ALLOCATION', 'TRANSFER', 'REFUND', 'REVERSAL',
+    'REALLOCATION', 'MIGRATION_INIT')),
+  policy_id TEXT,
+  reversal_of TEXT UNIQUE,
+  note TEXT CHECK (note IS NULL OR length(note) <= 280),
+  created_at INTEGER NOT NULL,
+  UNIQUE (id, owner_id),
+  FOREIGN KEY (transaction_id, owner_id) REFERENCES transactions (id, owner_id),
+  FOREIGN KEY (policy_id, owner_id) REFERENCES allocation_policies (id, owner_id),
+  FOREIGN KEY (reversal_of, owner_id) REFERENCES budget_movements (id, owner_id),
+  CHECK ((kind = 'POLICY_ALLOCATION') = (policy_id IS NOT NULL)),
+  CHECK ((kind IN ('REALLOCATION', 'MIGRATION_INIT')) = (transaction_id IS NULL))
+) STRICT AS BudgetMovementRow;
+
+-- Lignes : envelope_id nul = position non affectée du portefeuille.
+CREATE TABLE budget_lines (
+  movement_id TEXT NOT NULL,
+  line_no INTEGER NOT NULL CHECK (line_no BETWEEN 1 AND 100),
+  owner_id TEXT NOT NULL,
+  wallet_id TEXT NOT NULL,
+  envelope_id TEXT,
+  amount_minor INTEGER NOT NULL CHECK (amount_minor <> 0
+    AND amount_minor BETWEEN -1000000000000000 AND 1000000000000000),
+  PRIMARY KEY (movement_id, line_no),
+  FOREIGN KEY (movement_id, owner_id) REFERENCES budget_movements (id, owner_id),
+  FOREIGN KEY (wallet_id, owner_id) REFERENCES wallets (id, owner_id),
+  FOREIGN KEY (envelope_id, owner_id) REFERENCES envelopes (id, owner_id)
+) STRICT AS BudgetLineRow;
+
+CREATE INDEX idx_budget_lines_position
+  ON budget_lines (owner_id, wallet_id, envelope_id);
+CREATE INDEX idx_budget_lines_envelope ON budget_lines (owner_id, envelope_id);
+
+-- Restes reportés (mode CARRY_REMAINDERS), en dix-millièmes d'unité, après
+-- chaque répartition : historique en ajout seul.
+CREATE TABLE allocation_residuals (
+  movement_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  envelope_id TEXT NOT NULL,
+  residual INTEGER NOT NULL CHECK (residual > -10000 AND residual < 10000),
+  PRIMARY KEY (movement_id, envelope_id),
+  FOREIGN KEY (movement_id, owner_id) REFERENCES budget_movements (id, owner_id),
+  FOREIGN KEY (envelope_id, owner_id) REFERENCES envelopes (id, owner_id)
+) STRICT AS AllocationResidualRow;
+
+-- Défense en profondeur -----------------------------------------------------
+
+-- Sous-enveloppe : son parent est l'enveloppe Savings du même propriétaire.
+CREATE TRIGGER trg_envelopes_parent_savings
+BEFORE INSERT ON envelopes
+WHEN NEW.parent_id IS NOT NULL
+BEGIN
+  SELECT RAISE(ABORT, 'ENVELOPE_PARENT_INVALID')
+  WHERE NOT EXISTS (SELECT 1 FROM envelopes p WHERE p.id = NEW.parent_id
+    AND p.owner_id = NEW.owner_id AND p.code = 'SAVINGS');
+END;
+
+-- Code, parent et propriétaire figés ; une enveloppe principale n'est
+-- jamais archivée ; aucune suppression (INV-025).
+CREATE TRIGGER trg_envelopes_update
+BEFORE UPDATE ON envelopes
+BEGIN
+  SELECT RAISE(ABORT, 'ENVELOPE_IMMUTABLE')
+  WHERE NEW.id IS NOT OLD.id OR NEW.owner_id IS NOT OLD.owner_id
+     OR NEW.code IS NOT OLD.code OR NEW.parent_id IS NOT OLD.parent_id
+     OR NEW.created_at IS NOT OLD.created_at
+     OR (OLD.code <> 'SAVINGS_SUB' AND NEW.archived_at IS NOT NULL);
+END;
+
+CREATE TRIGGER trg_envelopes_no_delete
+BEFORE DELETE ON envelopes
+BEGIN
+  SELECT RAISE(ABORT, 'ENVELOPE_IMMUTABLE');
+END;
+
+-- Politique figée : seule la date de remplacement s'écrit, une fois.
+CREATE TRIGGER trg_policies_update
+BEFORE UPDATE ON allocation_policies
+BEGIN
+  SELECT RAISE(ABORT, 'POLICY_IMMUTABLE')
+  WHERE NEW.id IS NOT OLD.id OR NEW.owner_id IS NOT OLD.owner_id
+     OR NEW.version IS NOT OLD.version OR NEW.rounding IS NOT OLD.rounding
+     OR NEW.created_at IS NOT OLD.created_at
+     OR OLD.superseded_at IS NOT NULL;
+END;
+
+CREATE TRIGGER trg_policies_no_delete
+BEFORE DELETE ON allocation_policies
+BEGIN
+  SELECT RAISE(ABORT, 'POLICY_IMMUTABLE');
+END;
+
+-- Règles : seulement sur une politique sans répartition, sur une enveloppe
+-- principale ; jamais modifiées ni supprimées.
+CREATE TRIGGER trg_rules_insert
+BEFORE INSERT ON allocation_rules
+BEGIN
+  SELECT RAISE(ABORT, 'POLICY_IMMUTABLE')
+  WHERE EXISTS (SELECT 1 FROM budget_movements WHERE policy_id = NEW.policy_id);
+  SELECT RAISE(ABORT, 'POLICY_RULE_INVALID')
+  WHERE NOT EXISTS (SELECT 1 FROM envelopes e WHERE e.id = NEW.envelope_id
+    AND e.code <> 'SAVINGS_SUB');
+END;
+
+CREATE TRIGGER trg_rules_no_update
+BEFORE UPDATE ON allocation_rules
+BEGIN
+  SELECT RAISE(ABORT, 'POLICY_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_rules_no_delete
+BEFORE DELETE ON allocation_rules
+BEGIN
+  SELECT RAISE(ABORT, 'POLICY_IMMUTABLE');
+END;
+
+-- Une répartition n'utilise qu'une politique complète (10 000 points,
+-- INV-012), en vigueur (non remplacée).
+CREATE TRIGGER trg_movements_policy_check
+BEFORE INSERT ON budget_movements
+WHEN NEW.policy_id IS NOT NULL
+BEGIN
+  SELECT RAISE(ABORT, 'POLICY_INCOMPLETE')
+  WHERE (SELECT coalesce(sum(basis_points), 0) FROM allocation_rules
+    WHERE policy_id = NEW.policy_id) <> 10000;
+  SELECT RAISE(ABORT, 'POLICY_SUPERSEDED')
+  WHERE EXISTS (SELECT 1 FROM allocation_policies WHERE id = NEW.policy_id
+    AND superseded_at IS NOT NULL);
+END;
+
+-- Historique en ajout seul (INV-009).
+CREATE TRIGGER trg_movements_no_update
+BEFORE UPDATE ON budget_movements
+BEGIN
+  SELECT RAISE(ABORT, 'BUDGET_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_movements_no_delete
+BEFORE DELETE ON budget_movements
+BEGIN
+  SELECT RAISE(ABORT, 'BUDGET_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_lines_no_update
+BEFORE UPDATE ON budget_lines
+BEGIN
+  SELECT RAISE(ABORT, 'BUDGET_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_lines_no_delete
+BEFORE DELETE ON budget_lines
+BEGIN
+  SELECT RAISE(ABORT, 'BUDGET_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_residuals_no_update
+BEFORE UPDATE ON allocation_residuals
+BEGIN
+  SELECT RAISE(ABORT, 'BUDGET_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_residuals_no_delete
+BEFORE DELETE ON allocation_residuals
+BEGIN
+  SELECT RAISE(ABORT, 'BUDGET_IMMUTABLE');
+END;

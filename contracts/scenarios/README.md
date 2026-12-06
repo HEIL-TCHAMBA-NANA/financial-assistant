@@ -63,3 +63,17 @@ Règles :
 - `expected.balances` : portefeuilles.
 - `expected.income_total`, `expense_total`, `fees_total` : soldes des comptes génériques, chaînes décimales exactes.
 - `expected.occurred_on` : date civile (AAAA-MM-JJ, Africa/Douala).
+
+## Enveloppes (`envelopes`, V0.2 lot 1, ADR-083)
+- Une enveloppe se désigne par son code (`SAVINGS`, `PERSONAL_USAGE`, `PERSONAL_HELP`, `HELP`, `TITHE`) ou, pour une sous-enveloppe de Savings, par `SAVINGS/<libellé>`.
+- `input.commands` (toutes avec une `key`) :
+  - `create_wallet` ;
+  - `income` (`earmarked` facultatif : revenu affecté à une enveloppe, sinon réparti par la politique) ;
+  - `expense` (`envelope` facultative, Personal Usage par défaut ; `fee`) ;
+  - `refund`, `cancel`, `correct` (`envelope` facultative) ;
+  - `transfer` (`envelope`, `fee_envelope`) ;
+  - `fee` (`envelope`) ;
+  - `reallocate` (`wallet`, `from`, `to` ; `null` = position non affectée) ;
+  - `change_policy` (`rules` : code → points de base).
+- `expected.positions` : par portefeuille, positions **non nulles** (`UNASSIGNED` pour la position non affectée) ; `expected.savings_total` : Savings et sous-enveloppes ; `expected.consistent` : somme des positions = solde de chaque portefeuille.
+- Les règles d'affectation H-1 à H-5 sont des hypothèses en attente de validation du propriétaire (plan V0.2 lot 1) : un changement de décision modifiera ces scénarios.

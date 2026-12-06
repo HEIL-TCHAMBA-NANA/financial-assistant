@@ -1,5 +1,10 @@
 import 'package:go_router/go_router.dart';
 
+import 'package:financial_assistant/features/budget/presentation/envelope_detail_screen.dart';
+import 'package:financial_assistant/features/budget/presentation/envelopes_screen.dart';
+import 'package:financial_assistant/features/budget/presentation/policy_screen.dart';
+import 'package:financial_assistant/features/budget/presentation/reallocate_screen.dart';
+
 import 'package:financial_assistant/features/security/presentation/recovery_key_screen.dart';
 import 'package:financial_assistant/features/security/presentation/security_screen.dart';
 import 'package:financial_assistant/features/transactions/presentation/categories_screen.dart';
@@ -16,10 +21,27 @@ import 'package:financial_assistant/features/wallets/presentation/wallet_detail_
 import 'package:financial_assistant/features/wallets/presentation/wallets_screen.dart';
 
 /// Routes de l'application : portefeuilles (lot 3), opérations (lot 4),
-/// réglages de sécurité (lot 5).
+/// réglages de sécurité (lot 5), enveloppes (V0.2 lot 1).
 GoRouter buildRouter() => GoRouter(
   routes: [
     GoRoute(path: '/', builder: (context, state) => const WalletsScreen()),
+    GoRoute(
+      path: '/envelopes',
+      builder: (context, state) => const EnvelopesScreen(),
+    ),
+    GoRoute(
+      path: '/envelopes/reallocate',
+      builder: (context, state) => const ReallocateScreen(),
+    ),
+    GoRoute(
+      path: '/envelopes/policy',
+      builder: (context, state) => const PolicyScreen(),
+    ),
+    GoRoute(
+      path: '/envelopes/:id',
+      builder: (context, state) =>
+          EnvelopeDetailScreen(envelopeId: state.pathParameters['id']!),
+    ),
     GoRoute(
       path: '/operations',
       builder: (context, state) => const HistoryScreen(),

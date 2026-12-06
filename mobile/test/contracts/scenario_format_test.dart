@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 final _maxAbs = BigInt.from(10).pow(15);
 final _decimal = RegExp(r'^-?(0|[1-9][0-9]*)$');
 const _kinds = {
+  'envelopes',
   'operations',
   'wallet_ops',
   'money_add',

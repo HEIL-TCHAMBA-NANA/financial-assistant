@@ -1,0 +1,126 @@
+{
+  "format_version": 1,
+  "id": "ENV-004",
+  "kind": "envelopes",
+  "description": "Initialisation des affectations par réaffectation, sous-enveloppe de Savings, déficit couvert partiellement, politique invalide refusée, nouvelle version appliquée aux revenus suivants.",
+  "references": [
+    "US-148",
+    "US-049",
+    "RM-018",
+    "RM-020",
+    "INV-008",
+    "INV-012",
+    "ADR-028",
+    "ADR-083"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-e004-w",
+        "ref": "cash",
+        "label": "Cash",
+        "type": "CASH",
+        "opening": "10000"
+      },
+      {
+        "op": "reallocate",
+        "key": "k-e004-a1",
+        "wallet": "cash",
+        "from": null,
+        "to": "SAVINGS/Urgence",
+        "amount": "3000"
+      },
+      {
+        "op": "reallocate",
+        "key": "k-e004-a2",
+        "wallet": "cash",
+        "from": "SAVINGS/Urgence",
+        "to": "SAVINGS/Urgence",
+        "amount": "100"
+      },
+      {
+        "op": "reallocate",
+        "key": "k-e004-a3",
+        "wallet": "cash",
+        "from": null,
+        "to": "SAVINGS",
+        "amount": "2000"
+      },
+      {
+        "op": "expense",
+        "key": "k-e004-e",
+        "ref": "e",
+        "wallet": "cash",
+        "amount": "1500"
+      },
+      {
+        "op": "reallocate",
+        "key": "k-e004-a4",
+        "wallet": "cash",
+        "from": null,
+        "to": "PERSONAL_USAGE",
+        "amount": "1000"
+      },
+      {
+        "op": "change_policy",
+        "key": "k-e004-p1",
+        "rules": {
+          "SAVINGS": 4000,
+          "PERSONAL_USAGE": 2000,
+          "PERSONAL_HELP": 1000,
+          "HELP": 1000,
+          "TITHE": 1000
+        }
+      },
+      {
+        "op": "change_policy",
+        "key": "k-e004-p2",
+        "rules": {
+          "SAVINGS": 5000,
+          "PERSONAL_USAGE": 2000,
+          "PERSONAL_HELP": 1000,
+          "HELP": 1000,
+          "TITHE": 1000
+        }
+      },
+      {
+        "op": "income",
+        "key": "k-e004-i",
+        "ref": "i",
+        "wallet": "cash",
+        "amount": "10000"
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "SAME_ENVELOPE",
+      "OK",
+      "OK",
+      "OK",
+      "INVALID_POLICY",
+      "OK",
+      "OK"
+    ],
+    "balances": {
+      "cash": "18500"
+    },
+    "positions": {
+      "cash": {
+        "UNASSIGNED": "4000",
+        "SAVINGS/Urgence": "3000",
+        "SAVINGS": "7000",
+        "PERSONAL_USAGE": "1500",
+        "PERSONAL_HELP": "1000",
+        "HELP": "1000",
+        "TITHE": "1000"
+      }
+    },
+    "savings_total": "10000",
+    "consistent": true
+  }
+}
