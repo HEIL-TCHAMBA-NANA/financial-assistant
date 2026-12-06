@@ -21,6 +21,7 @@ const _errors = {
   'INVALID_CURRENCY',
   'INVALID_BASIS_POINTS',
   'NEGATIVE_AMOUNT',
+  'NON_CANONICAL_VALUE',
 };
 
 /// Résultats admis pour une commande d'un scénario `ledger`.

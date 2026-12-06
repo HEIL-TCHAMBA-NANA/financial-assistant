@@ -192,6 +192,24 @@ void main() {
       );
     });
 
+    test('40 chiffres : limite de lecture seulement, pas de calcul', () {
+      final huge = MoneyAggregate(BigInt.from(10).pow(50), xaf);
+      final sum = huge + huge + MoneyAggregate.of(Money(max, xaf));
+      expect(sum.toDecimalString(), '2${'0' * 34}1${'0' * 15}');
+      expect(sum.toDecimalString().length, 51);
+      expect((sum - huge - huge).toMoney(), Money(max, xaf));
+      // Lecture d'une chaîne de plus de 40 chiffres refusée (entrée).
+      expect(
+        () => MoneyAggregate.parse(sum.toDecimalString(), xaf),
+        throwsMoney(MoneyErrorCode.invalidAmountFormat),
+      );
+      expect(
+        MoneyAggregate.parse('-${'9' * 40}', xaf).toDecimalString(),
+        '-${'9' * 40}',
+        reason: 'le signe ne compte pas dans les 40 chiffres',
+      );
+    });
+
     test('parse : format strict, longueur limitée', () {
       expect(
         MoneyAggregate.parse('-123456789012345678901234567890', xaf).minor,

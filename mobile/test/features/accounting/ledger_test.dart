@@ -603,6 +603,19 @@ void main() {
       },
     );
 
+    test('contre-passations concurrentes, même clé : une seule '
+        'contre-écriture, les autres rejouées', () async {
+      final tx = await ledger.post(entry([dr(cash, 100), cr(income, 100)]));
+      final cmd = reversal(tx.transactionId, idempotencyKey: 'rev-same-01');
+      final results = await Future.wait([
+        for (var i = 0; i < 10; i++) ledger.reverse(cmd),
+      ]);
+      expect(results.where((r) => !r.replayed), hasLength(1));
+      expect(results.map((r) => r.transactionId).toSet(), hasLength(1));
+      expect(await sql.count('transactions'), 2);
+      expect(await balance(cash), BigInt.zero);
+    });
+
     test('contre-passations concurrentes : une seule réussit', () async {
       final tx = await ledger.post(entry([dr(cash, 100), cr(income, 100)]));
       final outcomes = await Future.wait([

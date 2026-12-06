@@ -1,0 +1,18 @@
+{
+  "format_version": 1,
+  "id": "CANON-005",
+  "kind": "canonical_hash",
+  "description": "Nombre JSON refusé : montants et dates sont des chaînes décimales.",
+  "references": [
+    "ADR-068",
+    "ADR-052"
+  ],
+  "input": {
+    "payload": {
+      "count": 537
+    }
+  },
+  "expected": {
+    "error": "NON_CANONICAL_VALUE"
+  }
+}

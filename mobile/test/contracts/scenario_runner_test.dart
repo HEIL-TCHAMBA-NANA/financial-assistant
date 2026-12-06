@@ -94,7 +94,15 @@ Future<Object?> _runAllocation(_Json input) async {
 
 Future<Object?> _runCanonicalHash(_Json input) async {
   final payload = _canonicalInput(input['payload']!)! as Map<String, Object>;
-  return {'canonical': canonicalJson(payload), 'sha256': payloadHash(payload)};
+  try {
+    return {
+      'canonical': canonicalJson(payload),
+      'sha256': payloadHash(payload),
+    };
+  } on ArgumentError {
+    // Refus (non-ASCII, nombre, clé invalide) : code partagé avec Python.
+    return {'error': 'NON_CANONICAL_VALUE'};
+  }
 }
 
 /// JSON décodé → structure typée attendue par `canonicalJson`.

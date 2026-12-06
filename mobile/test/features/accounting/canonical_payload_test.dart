@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:financial_assistant/core/money/money.dart';
@@ -88,6 +91,139 @@ void main() {
     test('date : même instant en UTC ou en heure locale', () {
       final utc = DateTime.utc(2026, 12, 6, 10);
       expect(hash(cmd(at: utc.toLocal())), hash(cmd(at: utc)));
+    });
+  });
+
+  group('Unicode : refusé plutôt que normalisé', () {
+    // Une normalisation (NFC/NFD) devrait être reproduite à l'identique en
+    // Python ; le refus élimine cette source de divergence (ADR-068).
+    for (final (label, value) in [
+      ('é précomposé (NFC)', 'é'),
+      ('e + accent combinant (NFD)', 'é'),
+      ('espace insécable', 'a b'),
+      ('espace de largeur nulle', 'a​b'),
+      ('emoji (paire de substitution)', '\u{1F4B0}'),
+      ('substitut isolé', String.fromCharCode(0xD800)),
+      ('DEL (0x7F)', '\u007f'),
+      ('retour à la ligne', 'a\nb'),
+    ]) {
+      test(label, () {
+        expect(() => canonicalJson(value), throwsArgumentError);
+        expect(
+          () => canonicalJson(<String, Object>{'k': value}),
+          throwsArgumentError,
+        );
+      });
+    }
+
+    test('clé non ASCII refusée', () {
+      expect(
+        () => canonicalJson(<String, Object>{'clé': 'x'}),
+        throwsArgumentError,
+      );
+    });
+
+    test('bornes ASCII imprimables acceptées : espace et ~', () {
+      expect(canonicalJson(' ~'), '" ~"');
+    });
+  });
+
+  group('dates et montants sérialisés', () {
+    PostEntryCommand at(DateTime t, {int amount = 537}) => PostEntryCommand(
+      ownerId: 'o',
+      idempotencyKey: 'key-000001',
+      occurredAt: t,
+      currency: Currency.xaf,
+      lines: [
+        PostingLine(
+          accountId: 'a',
+          side: PostingSide.debit,
+          amount: Money(amount, Currency.xaf),
+        ),
+        PostingLine(
+          accountId: 'b',
+          side: PostingSide.credit,
+          amount: Money(amount, Currency.xaf),
+        ),
+      ],
+    );
+
+    String field(PostEntryCommand c, String name) =>
+        c.canonicalPayload()[name]! as String;
+
+    test('date : millisecondes UTC en chaîne décimale', () {
+      expect(
+        field(at(DateTime.utc(2026, 12, 6, 10)), 'occurred_at_ms'),
+        '1796551200000',
+      );
+      expect(field(at(DateTime.utc(1970)), 'occurred_at_ms'), '0');
+      expect(
+        field(
+          at(DateTime.utc(1969, 12, 31, 23, 59, 59, 999)),
+          'occurred_at_ms',
+        ),
+        '-1',
+      );
+    });
+
+    test('date : microsecondes tronquées (documenté), fuseau indifférent', () {
+      final base = DateTime.utc(2026, 12, 6, 10, 0, 0, 123);
+      final micro = DateTime.utc(2026, 12, 6, 10, 0, 0, 123, 999);
+      expect(
+        field(at(micro), 'occurred_at_ms'),
+        field(at(base), 'occurred_at_ms'),
+      );
+      expect(
+        payloadHash(at(base.toLocal()).canonicalPayload()),
+        payloadHash(at(base).canonicalPayload()),
+      );
+    });
+
+    test('montant : entier décimal sans exposant, zéro initial ni signe', () {
+      final lines =
+          (at(
+                    DateTime.utc(2026),
+                    amount: Money.maxAbsMinor,
+                  ).canonicalPayload()['lines']!
+                  as List<Object>)
+              .cast<Map<String, Object>>();
+      expect(lines.map((l) => l['amount']), [
+        '1000000000000000',
+        '1000000000000000',
+      ]);
+      final one =
+          (at(DateTime.utc(2026), amount: 1).canonicalPayload()['lines']!
+                  as List<Object>)
+              .cast<Map<String, Object>>();
+      expect(one.first['amount'], '1');
+    });
+
+    test('commande Dart = vecteur Python CANON-001, octet pour octet', () {
+      final scenario = jsonDecode(
+        File('../contracts/scenarios/canonical/CANON-001.json')
+            .readAsStringSync(),
+      ) as Map<String, Object?>;
+      final expected = scenario['expected']! as Map<String, Object?>;
+      final cmd = PostEntryCommand(
+        ownerId: '11111111-1111-4111-8111-111111111111',
+        idempotencyKey: 'any-key-01',
+        occurredAt: DateTime.utc(2026, 12, 6, 10),
+        currency: Currency.xaf,
+        lines: [
+          PostingLine(
+            accountId: '22222222-2222-4222-8222-222222222222',
+            side: PostingSide.debit,
+            amount: Money(537, Currency.xaf),
+          ),
+          PostingLine(
+            accountId: '33333333-3333-4333-8333-333333333333',
+            side: PostingSide.credit,
+            amount: Money(537, Currency.xaf),
+          ),
+        ],
+      );
+      expect(canonicalJson(cmd.canonicalPayload()), expected['canonical']);
+      expect(payloadHash(cmd.canonicalPayload()), expected['sha256']);
     });
   });
 }

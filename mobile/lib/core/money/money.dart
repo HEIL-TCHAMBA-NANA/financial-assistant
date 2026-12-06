@@ -182,8 +182,15 @@ final class MoneyAggregate implements Comparable<MoneyAggregate> {
     : minor = BigInt.from(money.minor),
       currency = money.currency;
 
-  /// Chaîne décimale entière stricte, sans borne de valeur mais limitée à
-  /// [maxDigits] chiffres (garde-fou contre une entrée démesurée).
+  /// Chaîne décimale entière stricte, sans borne de valeur.
+  ///
+  /// [maxDigits] est une **protection technique des entrées** (une chaîne
+  /// démesurée venue d'un fichier ou du réseau coûterait en mémoire et en
+  /// temps de conversion). Ce n'est pas un plafond métier : les calculs
+  /// internes en BigInt (`+`, `-`, [MoneyAggregate.sum]) n'ont aucune limite,
+  /// et [toDecimalString] restitue toute valeur, même au-delà de 40 chiffres.
+  /// 40 chiffres dépassent de très loin tout cumul atteignable (10^15 par
+  /// ligne : il faudrait 10^25 lignes).
   factory MoneyAggregate.parse(String decimal, Currency currency) {
     final digits = decimal.startsWith('-')
         ? decimal.length - 1
@@ -206,6 +213,7 @@ final class MoneyAggregate implements Comparable<MoneyAggregate> {
     return MoneyAggregate(total, currency);
   }
 
+  /// Longueur maximale acceptée en lecture ([MoneyAggregate.parse]).
   static const maxDigits = 40;
   static final _pattern = RegExp(r'^-?(0|[1-9][0-9]*)$');
 

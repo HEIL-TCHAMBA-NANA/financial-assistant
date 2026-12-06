@@ -34,12 +34,21 @@ final class SqliteAccountingLedger implements AccountingLedger {
     this._clock = _utcNow,
     // Réservé aux tests : interruption injectée à une étape donnée.
     this._onStep,
-  });
+    // Réservé aux tests : paquets plus petits pour éprouver les frontières.
+    this._bucketRows = sumBucketRows,
+  }) {
+    // Vérifié aussi en release : au-delà, une somme partielle pourrait
+    // déborder (ADR-069).
+    if (_bucketRows < 1 || _bucketRows > sumBucketRows) {
+      throw ArgumentError.value(_bucketRows, 'bucketRows');
+    }
+  }
 
   final AppDatabase _db;
   final IdGenerator _ids;
   final DateTime Function() _clock;
   final void Function(LedgerStep step)? _onStep;
+  final int _bucketRows;
 
   static DateTime _utcNow() => DateTime.now().toUtc();
 
@@ -528,7 +537,7 @@ final class SqliteAccountingLedger implements AccountingLedger {
           'JOIN transactions t ON t.id = e.transaction_id '
           'WHERE p.account_id = ? '
           "AND (t.status IN ('POSTED', 'REVERSED') OR t.id = ?) "
-          'GROUP BY p.rowid / $sumBucketRows',
+          'GROUP BY p.rowid / $_bucketRows',
           variables: [
             Variable(
               account.family.debitNormal
@@ -540,6 +549,11 @@ final class SqliteAccountingLedger implements AccountingLedger {
           ],
         )
         .get();
+    // Une seule instruction SELECT : SQLite la lit sur un instantané
+    // cohérent de la base (aucune écriture concurrente visible à moitié).
+    // Chaque ligne appartient à exactement un paquet (partition par rowid) :
+    // ni omission ni doublon, et l'addition entière est indépendante de
+    // l'ordre des paquets.
     var total = BigInt.zero;
     for (final row in rows) {
       total += BigInt.from(row.read<int>('partial'));
