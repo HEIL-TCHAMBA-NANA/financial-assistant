@@ -1,0 +1,96 @@
+{
+  "format_version": 1,
+  "id": "WALLET-005",
+  "kind": "wallet_ops",
+  "description": "Même portefeuille refusé ; archivage à solde nul ; opération refusée sur archivé ; réactivation.",
+  "references": [
+    "AC-031-01",
+    "ADR-072"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-w005-a",
+        "ref": "cash",
+        "label": "Caisse",
+        "type": "CASH",
+        "opening": "3000"
+      },
+      {
+        "op": "create_wallet",
+        "key": "k-w005-b",
+        "ref": "momo",
+        "label": "MoMo",
+        "type": "MOBILE_MONEY"
+      },
+      {
+        "op": "transfer",
+        "key": "k-w005-s",
+        "from": "cash",
+        "to": "cash",
+        "amount": "10",
+        "fee": "0",
+        "fee_mode": "ADDED_AT_SOURCE",
+        "confirm_negative": false
+      },
+      {
+        "op": "archive",
+        "key": "k-w005-x1",
+        "wallet": "cash"
+      },
+      {
+        "op": "transfer",
+        "key": "k-w005-t",
+        "from": "cash",
+        "to": "momo",
+        "amount": "3000",
+        "fee": "0",
+        "fee_mode": "ADDED_AT_SOURCE",
+        "confirm_negative": false
+      },
+      {
+        "op": "archive",
+        "key": "k-w005-x2",
+        "wallet": "cash"
+      },
+      {
+        "op": "fee",
+        "key": "k-w005-f",
+        "wallet": "cash",
+        "fee": "1",
+        "confirm_negative": true
+      },
+      {
+        "op": "reactivate",
+        "key": "k-w005-r",
+        "wallet": "cash"
+      },
+      {
+        "op": "reactivate",
+        "key": "k-w005-r2",
+        "wallet": "cash"
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "SAME_WALLET",
+      "BALANCE_NOT_ZERO",
+      "OK",
+      "OK",
+      "WALLET_ARCHIVED",
+      "OK",
+      "WALLET_NOT_ARCHIVED"
+    ],
+    "balances": {
+      "cash": "0",
+      "momo": "3000"
+    },
+    "treasury": "3000",
+    "alerts": []
+  }
+}

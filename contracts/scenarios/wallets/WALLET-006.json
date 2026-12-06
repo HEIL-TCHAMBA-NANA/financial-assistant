@@ -1,0 +1,61 @@
+{
+  "format_version": 1,
+  "id": "WALLET-006",
+  "kind": "wallet_ops",
+  "description": "Ouverture unique ; correction par contre-passation puis nouvelle ouverture.",
+  "references": [
+    "AC-024-01",
+    "ADR-072",
+    "INV-031"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-w006-a",
+        "ref": "cash",
+        "label": "Caisse",
+        "type": "CASH",
+        "opening": "40000"
+      },
+      {
+        "op": "record_opening",
+        "key": "k-w006-o1",
+        "wallet": "cash",
+        "amount": "5"
+      },
+      {
+        "op": "reverse_opening",
+        "key": "k-w006-rv",
+        "wallet": "cash"
+      },
+      {
+        "op": "record_opening",
+        "key": "k-w006-o2",
+        "wallet": "cash",
+        "amount": "45000"
+      },
+      {
+        "op": "record_opening",
+        "key": "k-w006-o3",
+        "wallet": "cash",
+        "amount": "-1"
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OPENING_ALREADY_EXISTS",
+      "OK",
+      "OK",
+      "OPENING_NEGATIVE_FORBIDDEN"
+    ],
+    "balances": {
+      "cash": "45000"
+    },
+    "treasury": "45000",
+    "alerts": []
+  }
+}

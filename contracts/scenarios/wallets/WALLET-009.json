@@ -1,0 +1,50 @@
+{
+  "format_version": 1,
+  "id": "WALLET-009",
+  "kind": "wallet_ops",
+  "description": "Instrument d'accès sans actif supplémentaire ; libellés Unicode ; libellé trop long refusé.",
+  "references": [
+    "AC-025-01",
+    "ADR-073",
+    "ADR-070"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      {
+        "op": "create_wallet",
+        "key": "k-w009-a",
+        "ref": "momo",
+        "label": "Épargne 💰 محفظة",
+        "type": "MOBILE_MONEY",
+        "opening": "20000"
+      },
+      {
+        "op": "add_instrument",
+        "key": "k-w009-i",
+        "wallet": "momo",
+        "kind": "VIRTUAL_CARD",
+        "label": "Carte virtuelle"
+      },
+      {
+        "op": "create_wallet",
+        "key": "k-w009-b",
+        "ref": "x",
+        "label": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "type": "CASH"
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "INVALID_LABEL"
+    ],
+    "balances": {
+      "momo": "20000"
+    },
+    "treasury": "20000",
+    "alerts": []
+  }
+}

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 final _maxAbs = BigInt.from(10).pow(15);
 final _decimal = RegExp(r'^-?(0|[1-9][0-9]*)$');
 const _kinds = {
+  'wallet_ops',
   'money_add',
   'money_sum',
   'allocation',
@@ -84,6 +85,25 @@ void main() {
         expect(_aggregate.hasMatch(total), isTrue, reason: name);
       }
       if (s['kind'] == 'ledger') _checkLedger(s, name);
+      if (s['kind'] == 'wallet_ops') {
+        final commands =
+            (s['input']! as Map<String, Object?>)['commands']! as List<Object?>;
+        expect(
+          (expected['results']! as List<Object?>),
+          hasLength(commands.length),
+          reason: name,
+        );
+        for (final b
+            in (expected['balances']! as Map<String, Object?>).values) {
+          expect(_aggregate.hasMatch(b! as String), isTrue, reason: name);
+        }
+        expect(
+          _aggregate.hasMatch(expected['treasury']! as String),
+          isTrue,
+          reason: name,
+        );
+        expect(expected['alerts'], isA<List<Object?>>(), reason: name);
+      }
     });
   }
 }
