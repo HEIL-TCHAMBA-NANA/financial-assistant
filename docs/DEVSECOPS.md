@@ -200,3 +200,22 @@ Le résumé du scan affiche désormais « 5 occurrences critiques (3 avis critiq
 - Justification : durcissement et corrections, sans changement d'API.
 - Mise à jour limitée à `sqlite3` (`flutter pub upgrade sqlite3`) : une seule dépendance modifiée.
 - Non-régression : `tool/check.sh --no-apk`, 361 tests réussis, analyse propre.
+
+
+### Definition of Done — évaluation V0.1 lot 4 (6 décembre 2026)
+| Critère DoD | État | Preuve |
+|---|---|---|
+| Critères d'acceptation | AC-032-01 à AC-040-01 satisfaits par tests ; AC-041-01 automatique ; manuel en attente | ACCEPTANCE_CRITERIA, section lot 4 |
+| Architecture | Respectée : opérations sans import non-domaine d'un autre module (OwnerSession, WalletLookup, DataRevision) ; registre et Wallet réutilisés | test des règles de dépendance, qui a bloqué puis validé |
+| Tests exécutés | 401 réussis, 2 ignorés (captures) : unitaires, SQL, intégration, propriétés, contrats (TXN-001 à 004), interface | `tool/check.sh` |
+| Invariants | INV-001, 004, 009, 010, 022, 026, 031, 034, 042 vérifiés | tests |
+| Gestion des erreurs | Codes stables, messages français ; correction atomique testée par interruption | tests |
+| Analyse statique | 0 problème | `flutter analyze --fatal-infos` |
+| Vulnérabilités | Distribuées : aucune connue (71 Dart, 49 Gradle). Compilation : 5 occurrences (3 avis) sous exception jusqu'au 6 janvier 2027 | `tool/security_scan.sh` |
+| Secrets absents | Oui (31 commits) | Gitleaks |
+| Documentation | À jour | ADR-077 à 079, schéma v4, protocole, plan du lot 5 |
+| Migrations | v3 → v4 avec données, interruption, dates civiles MIGRATION ; chaîne v1 → v4 | `schema_migration_test.dart` |
+| Android | APK debug et release ; release sans permission réseau ; 2 composants exportés (lanceur et récepteur AndroidX protégé par DUMP) | `aapt2` |
+| Vérification sur téléphone | **À faire par le propriétaire** | MANUAL_TESTS_V0.1_LOT4 |
+| CI distante | Non exécutée : push non autorisé | — |
+| Validation humaine | En attente | — |

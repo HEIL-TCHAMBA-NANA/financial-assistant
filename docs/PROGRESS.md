@@ -88,3 +88,11 @@ Branche `feature/v0.1-wallet-management`, plan `plans/V0.1-LOT3-WALLETS.md` comp
 
 ## V0.1, lot 4 — opérations (US-032 à US-041) : en cours
 Branche `feature/v0.1-transaction-management`. Décisions de la « Mission 008 » appliquées ; questions restantes présentées avant les règles concernées.
+- 6 décembre 2026 : CI de `main` après fusion du lot 3 verte (run 47673831690).
+- `sqlite3` 3.9.3 (commit distinct ea68e7b) : disponibilité et SHA-256 vérifiés, non-régression verte.
+- Lot 4 implémenté : US-032 à US-040, plus US-041 vérifié automatiquement.
+  - Schéma v4 : dates civiles figées, catégories, détails ; migration v3 → v4 avec données testée.
+  - ADR-077 à 079.
+  - Résultats : 401 tests réussis (2 ignorés : captures à la demande) ; analyse propre ; scans OK ; APK release sans permission réseau.
+- Restent : tests manuels du lot 4 sur téléphone (protocole `MANUAL_TESTS_V0.1_LOT4.md`), push et CI (autorisation requise), validation du propriétaire.
+- Plan du lot 5 (sécurité) : `plans/V0.1-LOT5-SECURITY.md`, non implémenté.
