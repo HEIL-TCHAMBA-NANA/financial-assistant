@@ -77,6 +77,9 @@ class OperationDetailScreen extends ConsumerWidget {
                   it.kind == TransactionKind.transfer ||
                   it.kind == TransactionKind.fee);
           final remaining = d.remaining;
+          // Une dépense remboursée ne se corrige ni ne s'annule tant que
+          // ses remboursements sont actifs (ADR-079).
+          final blockedByRefunds = d.refunds.any((r) => !r.isCancelled);
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -142,6 +145,14 @@ class OperationDetailScreen extends ConsumerWidget {
                     onTap: () => context.push('/operations/${r.transactionId}'),
                   ),
               ],
+              if (active && blockedByRefunds)
+                const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Text(
+                    'Pour corriger ou annuler cette dépense, annulez d\'abord '
+                    'ses remboursements.',
+                  ),
+                ),
               const SizedBox(height: 16),
               Wrap(
                 spacing: 8,
@@ -156,14 +167,14 @@ class OperationDetailScreen extends ConsumerWidget {
                       ),
                       child: const Text('Rembourser'),
                     ),
-                  if (active && ordinary)
+                  if (active && ordinary && !blockedByRefunds)
                     FilledButton.tonal(
                       onPressed: () => context.push(
                         '/operations/${it.transactionId}/correct',
                       ),
                       child: const Text('Corriger'),
                     ),
-                  if (cancellable)
+                  if (cancellable && !blockedByRefunds)
                     OutlinedButton(
                       onPressed: () => _cancel(context, ref, it),
                       child: const Text('Annuler l\'opération'),
