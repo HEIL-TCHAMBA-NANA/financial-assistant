@@ -30,7 +30,7 @@ Priorité en cas de contradiction : corrections audit reprises dans DOMAIN_MODEL
 Les ADR-038–049 remplacent les anciennes orientations cloud/IA contradictoires.
 
 ## Additions du 5 décembre 2026
-ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0), ADR-063 à 075 (V0.1), ADR-076 (Personal Operational Release), ADR-077 à 079 (lot 4), ADR-080 (validation), ADR-081 (sécurité locale), ADR-082 (autonomie encadrée jusqu'à la POR), ADR-083 (registre budgétaire, enveloppes), ADR-084 (cycle financier). Scénarios de référence : `../contracts/scenarios/`.
+ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0), ADR-063 à 075 (V0.1), ADR-076 (Personal Operational Release), ADR-077 à 079 (lot 4), ADR-080 (validation), ADR-081 (sécurité locale), ADR-082 (autonomie encadrée jusqu'à la POR), ADR-083 (registre budgétaire, enveloppes), ADR-084 (cycle financier), ADR-085 (sauvegarde, restauration, tableau de bord). Scénarios de référence : `../contracts/scenarios/`.
 
 - ACCOUNTING_SCHEMA.md : schéma comptable SQLite v2 exact (V0.1, ADR-064 à 069).
 - plans/V0.1-LOT3-WALLETS.md : plan du lot 3 de V0.1 (portefeuilles, US-023 à 031), proposition non implémentée.

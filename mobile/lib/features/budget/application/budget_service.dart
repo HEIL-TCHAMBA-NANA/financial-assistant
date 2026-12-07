@@ -71,8 +71,10 @@ final class BudgetService {
       wallets[id] ??= await _wallets.wallet(ownerId, id);
     }
     final inconsistent = <String>[];
+    final balances = <String, MoneyAggregate>{};
     for (final id in walletIds) {
       final ledger = await _ledger.balanceOf(ownerId, wallets[id]!.accountId);
+      balances[id] = agg(ledger.minor);
       final budget = sums
           .where((p) => p.walletId == id)
           .fold(BigInt.zero, (t, p) => t + p.minor);
@@ -96,6 +98,7 @@ final class BudgetService {
       },
       wallets: wallets,
       inconsistentWallets: inconsistent,
+      balances: balances,
     );
   }
 
@@ -367,7 +370,36 @@ final class BudgetOverview {
     required this.unassigned,
     required this.wallets,
     required this.inconsistentWallets,
+    this.balances = const {},
   });
+
+  /// Solde comptable de chaque portefeuille ayant des positions ou actif.
+  final Map<String, MoneyAggregate> balances;
+
+  /// Trésorerie comptable : somme des soldes des portefeuilles (RM-022).
+  MoneyAggregate get treasury => MoneyAggregate(
+    balances.values.fold(BigInt.zero, (t, v) => t + v.minor),
+    BudgetService.currency,
+  );
+
+  MoneyAggregate _sumOf(Set<EnvelopeCode> codes) => MoneyAggregate(
+    envelopes
+        .where((b) => codes.contains(b.envelope.code))
+        .fold(BigInt.zero, (t, b) => t + b.total.minor),
+    BudgetService.currency,
+  );
+
+  /// Disponible courant (RM-022, décision D-5 du 7 décembre 2026) :
+  /// Personal Usage + Personal Help + Help, déficits compris. Savings
+  /// (protégé, INV-038), Tithe (réservée) et le non affecté en sont exclus.
+  MoneyAggregate get available => _sumOf(const {
+    EnvelopeCode.personalUsage,
+    EnvelopeCode.personalHelp,
+    EnvelopeCode.help,
+  });
+
+  /// Dîme réservée jusqu'au versement (RM-024).
+  MoneyAggregate get tithe => _sumOf(const {EnvelopeCode.tithe});
 
   /// Dans l'ordre d'affichage : principales, sous-enveloppes après Savings.
   final List<EnvelopeBalance> envelopes;

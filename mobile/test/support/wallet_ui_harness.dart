@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:financial_assistant/core/ui/home_header.dart';
+import 'package:financial_assistant/features/budget/presentation/dashboard_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:financial_assistant/app/app.dart';
@@ -69,6 +72,7 @@ final class WalletUiHarness {
       operationsServiceProvider.overrideWithValue(operations),
       budgetServiceProvider.overrideWithValue(budget),
       cycleServiceProvider.overrideWithValue(cycles),
+      homeHeaderProvider.overrideWithValue(const DashboardCard()),
     ],
     child: home == null
         ? const FinancialAssistantApp()

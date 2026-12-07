@@ -56,9 +56,9 @@ Légende : **I** implémenté, **A** testé automatiquement, **CI** validé par 
 | S2 | I, A (fichier, journal, WAL, altération) ; D à faire (recette S1–S3) |
 | S3 | I, A (clé aléatoire, relecture, refus sans clé, mauvaise clé, `toString` masqué) ; revue du Keystore sur appareil à faire (M1) |
 | S4 | I, A (session, délais, écran éteint) ; D à faire (recette S4–S7) |
-| S5 | Clé de récupération : I, A ; sauvegarde chiffrée : V0.2 lot 3 |
-| S6, S7 | V0.2 lot 3 |
-| S8 | Mauvaise clé et fichier corrompu sur la base : A ; sauvegarde : V0.2 lot 3 |
+| S5 | I, A (sauvegarde chiffrée par la clé de récupération, vérifiée ; ADR-085) |
+| S6, S7 | I, A (restauration avec nouvelle clé d'appareil, base conservée) ; D à faire (réinstallation, autre appareil) |
+| S8 | A : mauvaise clé, fichier altéré ou tronqué, variante, version, incohérence ; base courante et coffre intacts |
 | S9 | Procédure à préparer ; clé de production à créer par le propriétaire |
 | S10 | I, A (manifeste, `dataExtractionRules`) ; contrôle `aapt2` de l'APK prod au jalon |
 | S11 | A (TechLog ; clés masquées) |

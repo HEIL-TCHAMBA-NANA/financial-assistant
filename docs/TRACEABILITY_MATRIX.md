@@ -228,3 +228,13 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | D-3, INV-026 (opérations tardives, bilan figé) | `cycle_test.dart`, CYC-002 |
 | INV-021 (clôture sans effet sur la trésorerie) | `cycle_test.dart`, CYC-001 |
 | RM-024 (rappel de dîme) | `cycle_test.dart`, CYC-002 |
+
+## V0.2 lot 3 — sauvegarde, restauration, tableau de bord (ADR-085)
+| Élément | Tests |
+|---|---|
+| US-117 / AC-117-01 (sauvegarde complète) | `backup_archive_test.dart` (aller-retour), `restore_test.dart` (service), `restore_flow_test.dart` |
+| US-118 / AC-118-01 (chiffrement authentifié, mauvaise clé) | `backup_archive_test.dart`, `restore_test.dart` |
+| US-119 / AC-119-01 (restauration sur installation neuve) | `backup_archive_test.dart` (nouvelle clé d'appareil), `restore_test.dart` (KEY_MISSING), `restore_flow_test.dart` — **appareil réel : à faire** |
+| US-121 / AC-121-01 (corruption détectée avant remplacement) | `backup_archive_test.dart` (altéré, tronqué, incohérent), `restore_test.dart` |
+| US-082 / AC-082-01, RM-022, D-5 (tableau de bord) | `dashboard_ui_test.dart` |
+| Variantes jamais mélangées (ADR-081) | `backup_archive_test.dart` |

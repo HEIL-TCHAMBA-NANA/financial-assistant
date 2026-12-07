@@ -1,13 +1,17 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:path_provider/path_provider.dart';
 
 import 'package:financial_assistant/app/app.dart';
 import 'package:financial_assistant/app/lock_screen.dart';
 import 'package:financial_assistant/app/session_controller.dart';
+import 'package:financial_assistant/core/backup/backup_providers.dart';
+import 'package:financial_assistant/core/backup/document_store.dart';
 import 'package:financial_assistant/core/database/app_database.dart';
 import 'package:financial_assistant/core/database/database_provider.dart';
 import 'package:financial_assistant/core/security/security_providers.dart';
@@ -26,7 +30,13 @@ class SecureAppRoot extends StatefulWidget {
     required this.controller,
     required this.overrides,
     this.child = const FinancialAssistantApp(),
+    this.documents = const AndroidDocumentStore(),
+    this.workDir = getTemporaryDirectory,
   });
+
+  /// Sélecteur de documents et dossier de travail de la restauration.
+  final DocumentStore documents;
+  final Future<Directory> Function() workDir;
 
   final SessionController controller;
 
@@ -86,6 +96,9 @@ class _SecureAppRootState extends State<SecureAppRoot> {
         ...widget.overrides,
         appDatabaseProvider.overrideWithValue(db),
         authenticatorProvider.overrideWithValue(_session.authenticator),
+        restoreRequestProvider.overrideWithValue(
+          () => unawaited(_session.beginRestore()),
+        ),
       ],
     );
     c.read(lockTimeoutProvider.notifier).restore(_session.lockTimeout);
@@ -115,7 +128,11 @@ class _SecureAppRootState extends State<SecureAppRoot> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: const Color(0xFF166534)),
-      home: LockScreen(controller: _session),
+      home: LockScreen(
+        controller: _session,
+        documents: widget.documents,
+        workDir: widget.workDir,
+      ),
     );
   }
 }

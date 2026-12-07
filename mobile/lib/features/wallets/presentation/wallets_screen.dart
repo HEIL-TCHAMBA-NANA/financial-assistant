@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:financial_assistant/core/money/money.dart';
+import 'package:financial_assistant/core/ui/home_header.dart';
 import 'package:financial_assistant/core/ui/navigation.dart';
 import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/features/wallets/presentation/messages.dart';
@@ -77,6 +78,7 @@ class WalletsScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
+                    ?ref.watch(homeHeaderProvider),
                     if (orphans.isNotEmpty)
                       Card(
                         margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),

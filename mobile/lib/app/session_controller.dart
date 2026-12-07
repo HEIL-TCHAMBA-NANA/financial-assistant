@@ -1,12 +1,15 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:financial_assistant/core/backup/backup_archive.dart';
 import 'package:financial_assistant/core/config/app_environment.dart';
 import 'package:financial_assistant/core/database/app_database.dart';
 import 'package:financial_assistant/core/database/encrypted_database.dart';
 import 'package:financial_assistant/core/security/authenticator.dart';
 import 'package:financial_assistant/core/security/lock_policy.dart';
+import 'package:financial_assistant/core/security/recovery_key.dart';
 import 'package:financial_assistant/core/security/security_store.dart';
 
 /// États de la session (ADR-081).
@@ -26,6 +29,9 @@ enum SessionPhase {
 
   /// Développement seulement : l'appareil n'a aucun verrouillage d'écran.
   devWithoutDeviceLock,
+
+  /// Parcours de restauration (V0.2 lot 3) : base fermée.
+  restoring,
 }
 
 /// Cycle de vie des données déchiffrées : la base (et la clé en mémoire de
@@ -35,6 +41,7 @@ final class SessionController extends ChangeNotifier {
     required this.environment,
     required this.authenticator,
     required this.openDatabase,
+    this.restoreDatabase,
     Stopwatch Function()? stopwatch,
   }) : _newStopwatch = stopwatch ?? Stopwatch.new;
 
@@ -43,6 +50,19 @@ final class SessionController extends ChangeNotifier {
 
   /// Ouvre la base déverrouillée (DatabaseGate en production).
   final Future<AppDatabase> Function() openDatabase;
+
+  /// Restaure une sauvegarde, base fermée (portier en production).
+  final Future<BackupInfo> Function(File backup, RecoveryKey key)?
+  restoreDatabase;
+
+  bool get canRestore => restoreDatabase != null;
+
+  /// Une restauration est en cours (le panneau reste affiché).
+  bool _restoring = false;
+  bool get restoring => _restoring;
+
+  /// Résumé de la dernière restauration réussie (affiché une fois).
+  BackupInfo? lastRestore;
   final Stopwatch Function() _newStopwatch;
 
   SessionPhase _phase = SessionPhase.locked;
@@ -112,6 +132,53 @@ final class SessionController extends ChangeNotifier {
   }
 
   void timeoutChanged(LockTimeout timeout) => _timeout = timeout;
+
+  /// Ouvre le parcours de restauration ; une session ouverte est d'abord
+  /// verrouillée (conteneur détruit, base fermée).
+  Future<void> beginRestore() async {
+    if (!canRestore || _phase == SessionPhase.unlocking) return;
+    if (_phase == SessionPhase.unlocked) await lock();
+    _set(SessionPhase.restoring);
+  }
+
+  /// Abandon : rien n'a été modifié.
+  void cancelRestore() {
+    if (_phase == SessionPhase.restoring) _set(SessionPhase.locked);
+  }
+
+  /// Restauration (opération sensible, ADR-081) : authentification, puis
+  /// restauration par le portier, puis ouverture de la base restaurée.
+  /// En cas d'échec, la phase reste `restoring` avec le code du refus.
+  Future<void> restore(File backup, RecoveryKey key) async {
+    final run = restoreDatabase;
+    if (run == null || _phase != SessionPhase.restoring) return;
+    final outcome = await authenticator.authenticate(
+      'Restaurer une sauvegarde',
+    );
+    final allowed =
+        outcome == AuthOutcome.success ||
+        (outcome == AuthOutcome.noDeviceCredential &&
+            environment.allowsUnauthenticatedFallback);
+    if (!allowed) {
+      _set(SessionPhase.restoring, 'AUTH_FAILED');
+      return;
+    }
+    _restoring = true;
+    _set(SessionPhase.unlocking);
+    try {
+      lastRestore = await run(backup, key);
+    } on BackupException catch (e) {
+      _restoring = false;
+      _set(SessionPhase.restoring, e.code);
+      return;
+    } on Object {
+      _restoring = false;
+      _set(SessionPhase.restoring, 'RESTORE_FAILED');
+      return;
+    }
+    _restoring = false;
+    await _open();
+  }
 
   /// Verrouille immédiatement et ferme la base. L'appelant doit avoir
   /// libéré tout ce qui l'utilise (conteneur Riverpod).

@@ -148,3 +148,15 @@ Rapport : `V0.1_TECHNICAL_CLOSURE.md`. Recette consolidée prête, **non exécut
   - scénarios CYC-001 à 003.
 - **Résultats :** 533 tests réussis (2 ignorés) ; analyse propre.
 - **Non testé sur appareil réel.**
+
+### V0.2, lot 2 — fusionné
+PR #7 fusionnée (merge 6b7e35b) ; CI de `main` verte (run 47765377213).
+
+### V0.2, lot 3 — sauvegarde, restauration, tableau de bord (branche `feature/v0.2-backup`)
+- **Implémenté et testé automatiquement :**
+  - sauvegarde chiffrée par la clé de récupération, vérifiée, enregistrée hors du téléphone par le sélecteur de documents ;
+  - restauration (écran verrouillé ou Réglages) avec authentification, contrôles d'intégrité et de cohérence, nouvelle clé d'appareil si besoin ;
+  - ancienne base conservée ; base courante intacte en cas d'échec ;
+  - tableau de bord : disponible courant (D-5), protégé, réservé, non affecté, trésorerie comptable, cycle.
+- **Résultats :** 548 tests réussis (2 ignorés) ; analyse propre.
+- **Non testé sur appareil réel** (sélecteur de documents, réinstallation, autre appareil).
