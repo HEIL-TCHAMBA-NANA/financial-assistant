@@ -136,10 +136,7 @@ class _SecureAppRootState extends State<SecureAppRoot> {
       children: [
         _content(),
         if (_covered)
-          const ColoredBox(
-            key: Key('privacy-cover'),
-            color: Color(0xFF166534),
-          ),
+          const ColoredBox(key: Key('privacy-cover'), color: Color(0xFF166534)),
       ],
     ),
   );
