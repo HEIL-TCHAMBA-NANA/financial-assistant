@@ -50,3 +50,4 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 - Défauts R-1 à R-3 corrigés : sens des transferts dans l'historique, interface Material en français, libellé de l'aperçu des frais.
 - Test de lecture concurrente stabilisé (SQLITE_BUSY rejoué).
 - Dossier de livraison `V0.2.1_DELIVERY.md` ; évaluation de REAL_DATA_READINESS : données réelles **non autorisées**.
+- Décisions du propriétaire D-6 à D-9 : H-1 à H-5 validées, arrondis simples, transition de cycle confirmée, écran neutre hors premier plan (L-1).

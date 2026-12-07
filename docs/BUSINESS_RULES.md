@@ -58,3 +58,13 @@ Les corrections d’audit dans DOMAIN_MODEL et FINANCIAL_ALGORITHMS précisent c
   - disponible courant = Personal Usage + Personal Help + Help, déficits compris ;
   - Savings et ses sous-enveloppes (protégés, INV-038), Tithe (réservée jusqu'au versement) et l'argent non affecté n'en font pas partie ;
   - la trésorerie comptable (somme des portefeuilles) est affichée à part.
+
+## Décisions du propriétaire du 7 décembre 2026 (V0.2.1, recette POR)
+- **D-6 (H-1 à H-5 validées)** : les règles d'affectation d'ADR-083 deviennent définitives.
+  - Un revenu « fonds affectés » va entièrement à l'enveloppe choisie.
+  - Une dépense ou des frais isolés vont à l'enveloppe choisie, Personal Usage par défaut. Les frais d'une dépense vont sur la même enveloppe.
+  - Un transfert garde son enveloppe à l'arrivée. Ses frais vont sur l'enveloppe choisie, la même par défaut.
+  - Une ouverture ou un ajustement de rapprochement va dans « Non affecté ».
+- **D-7 (arrondis, AC-144-01)** : la méthode des plus forts restes est conservée (aucun franc perdu). La compensation cumulative reste **désactivée** par décision.
+- **D-8 (transition de cycle)** : un changement du jour de début crée une seule période de transition, plus courte qu'un mois (ADR-084), confirmée.
+- **D-9 (limitation L-1)** : l'application se couvre d'un écran neutre dès qu'elle quitte le premier plan.

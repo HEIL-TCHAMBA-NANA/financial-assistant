@@ -247,3 +247,4 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | R-2 (interface en français) | suite d'interface complète (locale `fr`) ; téléphone |
 | Lecture concurrente (SQLITE_BUSY) | `test/features/accounting/aggregation_test.dart` |
 | REAL_DATA_READINESS | `REAL_DATA_READINESS.md` (évaluation V0.2.1), `V0.2.1_DELIVERY.md` §19 |
+| D-9 / L-1 (écran neutre hors premier plan) | `test/app/secure_root_test.dart` (« L-1 ») ; appareil : à vérifier |

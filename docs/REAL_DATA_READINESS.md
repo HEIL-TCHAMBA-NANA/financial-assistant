@@ -64,9 +64,9 @@ Légende : **I** implémenté, **A** testé automatiquement, **CI** validé par 
 | S9 | Procédure prête (`security/RELEASE_SIGNING.md`) ; **clé de production non créée** (décision du propriétaire) | **Non** |
 | S10 | I, A, CI ; D : I1 (aucune autorisation d'exécution) | **Oui** |
 | S11 | A, CI (TechLog, clés masquées) | **Oui** |
-| S12 | I, A ; D : capture bloquée, miniature des récents vide (S9, I3). Limitation L-1 : application au premier plan visible en direct dans les récents | **Oui, sous réserve de L-1** |
+| S12 | I, A ; D : capture bloquée, miniature des récents vide (S9, I3). L-1 corrigée par un écran neutre (D-9), testée automatiquement ; **D à refaire** | **À vérifier sur appareil** |
 | S13 | CI de la PR V0.2.1 ; exceptions valides jusqu'au **6 janvier 2027** | Voir CI de la PR |
-| F1 | Périmètre POR implémenté ; décisions en attente : H-1 à H-5, AC-144-01, transition de cycle | **Partiel** |
+| F1 | Périmètre POR implémenté ; décisions D-6 à D-8 prises le 7 décembre 2026 (H-1 à H-5 validées, arrondis simples, transition courte) | **Oui** |
 | F2 | A, CI (propriétés, atomicité, idempotence) | **Oui** |
 | F3 | A, CI : migrations v2 → v7 avec données, migration chiffrée ; D : mise à jour de la dev et de la prod sans perte (B1) | **Oui** |
 | F4 | A, CI (scénarios WALLET, TXN, ENV, CYC, RECOVERY) | **Oui** |
@@ -76,4 +76,4 @@ Légende : **I** implémenté, **A** testé automatiquement, **CI** validé par 
 | H3 | À faire avec la vraie clé et la vraie sauvegarde, à la mise en service | **Non** |
 | H4 | En attente : CI verte et fusion de la PR V0.2.1, puis validation du propriétaire | **Non** |
 
-**Conclusion : les données réelles ne sont pas autorisées.** Il reste S7, S9, H1 à H4, F1 (décisions) et la réserve L-1. Cette autorisation reste la décision du propriétaire (§4).
+**Conclusion : les données réelles ne sont pas autorisées.** Il reste S7, S9, H1 à H4, et la vérification de L-1 sur appareil. Cette autorisation reste la décision du propriétaire (§4).

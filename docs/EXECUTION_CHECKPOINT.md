@@ -34,13 +34,11 @@ Mission globale POR (ADR-082) : autonomie encadrée jusqu'à **V0.2.1**. On s'ar
 - Exceptions de sécurité de compilation : échéance **6 janvier 2027**.
 - Clé de base non liée à l'authentification (risque résiduel accepté par ADR-081).
 - `busy_timeout` inopérant dans sqlite3mc : l'application n'ouvre qu'une seule connexion.
-- Hypothèses H-1 à H-5 non validées.
+
+## Décisions prises le 7 décembre 2026
+D-6 (H-1 à H-5 validées), D-7 (arrondis simples, compensation non activée), D-8 (transition courte confirmée), D-9 (masquage dès la sortie, implémenté).
 
 ## Décisions à demander au propriétaire
-- H-1 à H-5 (ADR-083) ;
-- transition de cycle plus courte qu'un mois (ADR-084) ;
-- AC-144-01 (compensation des arrondis) ;
-- limitation L-1 (masquage dès la sortie) ;
 - création de la clé de signature de production (US-145) ;
 - suppression des bases conservées après restauration ;
 - validation de la V0.2.1 ;
