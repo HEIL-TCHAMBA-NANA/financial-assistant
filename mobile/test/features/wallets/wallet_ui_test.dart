@@ -97,7 +97,7 @@ void main() {
     // Retour au détail : solde négatif signalé, aucune correction.
     expect(find.text(fcfa(-525)), findsWidgets);
     expect(find.textContaining('rapprochement est nécessaire'), findsOneWidget);
-    await tester.pageBack();
+    await tester.back();
     await h.settle(tester);
     expect(find.text('« MoMo » est négatif'), findsOneWidget);
     expect(find.text(fcfa(1000 - 25)), findsWidgets, reason: 'trésorerie');
@@ -171,7 +171,7 @@ void main() {
     await tapText(tester, 'Archiver');
     await tapText(tester, 'Archiver');
     expect(find.text('Archivé'), findsWidgets);
-    await tester.pageBack();
+    await tester.back();
     await h.settle(tester);
     expect(find.text('Ancienne caisse'), findsNothing);
     await tester.tap(find.byTooltip('Portefeuilles archivés'));

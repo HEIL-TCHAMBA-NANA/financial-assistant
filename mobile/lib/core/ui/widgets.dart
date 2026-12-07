@@ -154,6 +154,7 @@ class _AmountPromptDialogState extends State<AmountPromptDialog> {
         labelText: widget.label,
         suffixText: 'FCFA',
         helperText: widget.helper,
+        helperMaxLines: 4,
       ),
     ),
     actions: [
@@ -216,7 +217,7 @@ class _TextPromptDialogState extends State<TextPromptDialog> {
       decoration: InputDecoration(
         labelText: widget.label,
         helperText: widget.helper,
-        helperMaxLines: 3,
+        helperMaxLines: 4,
       ),
     ),
     actions: [

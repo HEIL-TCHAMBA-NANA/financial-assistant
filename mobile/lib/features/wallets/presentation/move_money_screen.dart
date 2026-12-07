@@ -62,7 +62,7 @@ class _MoveMoneyState extends ConsumerState<MoveMoneyScreen> {
     final a = _amountValue;
     final f = _feeValue;
     if (_mode == _Mode.fee) {
-      return a == null ? '' : 'Frais enregistrés : ${formatMoney(a)}';
+      return a == null ? '' : 'Frais à enregistrer : ${formatMoney(a)}';
     }
     if (a == null || f == null) return '';
     final debited = _feeMode == TransferFeeMode.addedAtSource

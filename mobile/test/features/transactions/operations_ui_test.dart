@@ -141,7 +141,7 @@ void main() {
     expect(find.text('90000'), findsOneWidget, reason: 'prérempli');
     await tester.enterText(find.byKey(const Key('op-amount')), '95000');
     await tapText(tester, 'Enregistrer');
-    await tester.pageBack();
+    await tester.back();
     await h.settle(tester);
     expect(find.textContaining('annulée'), findsWidgets);
     expect(find.text('+${fcfa(95000)}'), findsWidgets);

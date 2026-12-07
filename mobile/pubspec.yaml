@@ -1,13 +1,17 @@
 name: financial_assistant
 description: "Assistant financier personnel, local d'abord (XAF)."
 publish_to: 'none'
-version: 0.0.1+1
+version: 0.2.1+2
 
 environment:
   sdk: ^3.13.2
 
 dependencies:
   flutter:
+    sdk: flutter
+  # SDK Flutter (pas une bibliothèque tierce) : interface Material en
+  # français, dont le sélecteur de date (défaut R-2, V0.2.1).
+  flutter_localizations:
     sdk: flutter
   drift: ^2.35.4
   flutter_riverpod: ^3.5.0

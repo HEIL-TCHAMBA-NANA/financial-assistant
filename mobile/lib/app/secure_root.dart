@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'package:financial_assistant/app/app.dart';
 import 'package:financial_assistant/app/lock_screen.dart';
+import 'package:financial_assistant/core/ui/app_locale.dart';
 import 'package:financial_assistant/app/session_controller.dart';
 import 'package:financial_assistant/core/backup/backup_providers.dart';
 import 'package:financial_assistant/core/backup/document_store.dart';
@@ -128,6 +129,9 @@ class _SecureAppRootState extends State<SecureAppRoot> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: const Color(0xFF166534)),
+      locale: appLocale,
+      supportedLocales: appSupportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
       home: LockScreen(
         controller: _session,
         documents: widget.documents,
