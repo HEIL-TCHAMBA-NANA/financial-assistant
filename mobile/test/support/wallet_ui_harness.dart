@@ -100,3 +100,10 @@ final class WalletUiHarness {
 
   Future<void> close() => db.close();
 }
+
+/// Retour arrière par la flèche de l'AppBar. `WidgetTester.pageBack` cherche
+/// l'info-bulle anglaise « Back » ; l'interface est en français (« Retour »,
+/// défaut R-2 de la recette V0.2.1).
+extension FrenchPageBack on WidgetTester {
+  Future<void> back() => tap(find.byType(BackButton).last);
+}

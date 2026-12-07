@@ -48,20 +48,32 @@ Le propriétaire signe, dans PROGRESS.md, une entrée datée : « Données réel
 ## 5. Hors critères (non requis pour la POR)
 Backend, synchronisation, IA, RAG, web, objectifs, créances et dettes complètes, coach.
 
-## État des critères (mis à jour le 6 décembre 2026, fin d'implémentation du lot 5)
-Légende : **I** implémenté, **A** testé automatiquement, **CI** validé par la CI, **D** testé sur appareil réel, **V** validé par le propriétaire.
-| Critère | État |
-|---|---|
-| S1 | Étude présentée ; plan accepté par la mission POR (ADR-081, ADR-082) — V |
-| S2 | I, A (fichier, journal, WAL, altération) ; D à faire (recette S1–S3) |
-| S3 | I, A (clé aléatoire, relecture, refus sans clé, mauvaise clé, `toString` masqué) ; revue du Keystore sur appareil à faire (M1) |
-| S4 | I, A (session, délais, écran éteint) ; D à faire (recette S4–S7) |
-| S5 | I, A (sauvegarde chiffrée par la clé de récupération, vérifiée ; ADR-085) |
-| S6, S7 | I, A (restauration avec nouvelle clé d'appareil, base conservée) ; D à faire (réinstallation, autre appareil) |
-| S8 | A : mauvaise clé, fichier altéré ou tronqué, variante, version, incohérence ; base courante et coffre intacts |
-| S9 | Procédure à préparer ; clé de production à créer par le propriétaire |
-| S10 | I, A (manifeste, `dataExtractionRules`) ; contrôle `aapt2` de l'APK prod au jalon |
-| S11 | A (TechLog ; clés masquées) |
-| S12 | I (FLAG_SECURE natif hors dev), A (source) ; D à faire (recette S9–S10) |
-| S13 | Exceptions valides jusqu'au 6 janvier 2027 ; CI du lot 5 à venir |
-| F1 à F5, H1 à H4 | À évaluer à V0.2.1 |
+## État des critères (évaluation V0.2.1, 7 décembre 2026, après la recette sur téléphone)
+Légende : **I** implémenté, **A** testé automatiquement, **CI** validé par la CI, **D** testé sur appareil réel, **V** validé par le propriétaire. Recette : `MANUAL_TESTS_V0.2.1.md`, section « Résultats ».
+
+| Critère | État | Satisfait ? |
+|---|---|---|
+| S1 | Étude présentée ; plan accepté par la mission POR (ADR-081, ADR-082) — V | **Oui** |
+| S2 | I, A, CI ; D : en-tête de la sauvegarde aléatoire (G2). La base de travail n'est pas lisible par adb (prod non débogable), ce qui est attendu | **Oui** |
+| S3 | I, A, CI ; D : clé relue depuis le Keystore après arrêt complet et redémarrage (S2, S3) | **Oui** |
+| S4 | I, A, CI ; D : S4 à S7 OK | **Oui** |
+| S5 | I, A, CI ; D : G1, G2 | **Oui** |
+| S6 | I, A, CI ; D : G9, G10 (désinstallation, réinstallation, restauration) | **Oui** |
+| S7 | I, A ; D : **non fait** (pas de second téléphone, G11) | **Non** |
+| S8 | A, CI ; D : clé mal recopiée (G6), fichier d'une autre variante (G8), fichier dev avec la clé prod (G10) | **Oui** |
+| S9 | Procédure prête (`security/RELEASE_SIGNING.md`) ; **clé de production non créée** (décision du propriétaire) | **Non** |
+| S10 | I, A, CI ; D : I1 (aucune autorisation d'exécution) | **Oui** |
+| S11 | A, CI (TechLog, clés masquées) | **Oui** |
+| S12 | I, A ; D : capture bloquée, miniature des récents vide (S9, I3). L-1 corrigée par un écran neutre (D-9), testée automatiquement ; **D à refaire** | **À vérifier sur appareil** |
+| S13 | CI de la PR V0.2.1 ; exceptions valides jusqu'au **6 janvier 2027** | Voir CI de la PR |
+| F1 | Périmètre POR implémenté ; décisions D-6 à D-8 prises le 7 décembre 2026 (H-1 à H-5 validées, arrondis simples, transition courte) | **Oui** |
+| F2 | A, CI (propriétés, atomicité, idempotence) | **Oui** |
+| F3 | A, CI : migrations v2 → v7 avec données, migration chiffrée ; D : mise à jour de la dev et de la prod sans perte (B1) | **Oui** |
+| F4 | A, CI (scénarios WALLET, TXN, ENV, CYC, RECOVERY) | **Oui** |
+| F5 | Défauts R-1 à R-3 (mineurs) corrigés ; aucune anomalie ouverte | **Oui** |
+| H1 | Recette sur le téléphone du propriétaire, en mode avion. **Version courte** : S12, S13, G11 et une partie de A non faits | **Non** |
+| H2 | Réinstallation : faite (G9, G10). Autre appareil : non fait | **Non** |
+| H3 | À faire avec la vraie clé et la vraie sauvegarde, à la mise en service | **Non** |
+| H4 | En attente : CI verte et fusion de la PR V0.2.1, puis validation du propriétaire | **Non** |
+
+**Conclusion : les données réelles ne sont pas autorisées.** Il reste S7, S9, H1 à H4, et la vérification de L-1 sur appareil. Cette autorisation reste la décision du propriétaire (§4).

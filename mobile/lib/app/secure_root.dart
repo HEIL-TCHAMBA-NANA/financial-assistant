@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'package:financial_assistant/app/app.dart';
 import 'package:financial_assistant/app/lock_screen.dart';
+import 'package:financial_assistant/core/ui/app_locale.dart';
 import 'package:financial_assistant/app/session_controller.dart';
 import 'package:financial_assistant/core/backup/backup_providers.dart';
 import 'package:financial_assistant/core/backup/document_store.dart';
@@ -52,6 +53,12 @@ class _SecureAppRootState extends State<SecureAppRoot> {
   late final AppLifecycleListener _lifecycle;
   ProviderContainer? _container;
 
+  /// Écran neutre dès que l'application n'est plus au premier plan
+  /// (limitation L-1, décision du propriétaire du 7 décembre 2026) :
+  /// FLAG_SECURE bloque les captures, mais pas l'aperçu en direct de
+  /// l'application dans l'écran des applications récentes.
+  bool _covered = false;
+
   SessionController get _session => widget.controller;
 
   @override
@@ -61,11 +68,17 @@ class _SecureAppRootState extends State<SecureAppRoot> {
     _lifecycle = AppLifecycleListener(
       onHide: _session.onBackground,
       onShow: _onShow,
+      onInactive: () => _setCovered(true),
+      onResume: () => _setCovered(false),
     );
     securityChannel.setMethodCallHandler((call) async {
       if (call.method == 'screenOff') _session.onScreenOff();
     });
     WidgetsBinding.instance.addPostFrameCallback((_) => _session.unlock());
+  }
+
+  void _setCovered(bool value) {
+    if (_covered != value && mounted) setState(() => _covered = value);
   }
 
   void _onShow() {
@@ -116,7 +129,19 @@ class _SecureAppRootState extends State<SecureAppRoot> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.ltr,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        _content(),
+        if (_covered)
+          const ColoredBox(key: Key('privacy-cover'), color: Color(0xFF166534)),
+      ],
+    ),
+  );
+
+  Widget _content() {
     final c = _container;
     if (c != null) {
       return UncontrolledProviderScope(
@@ -128,6 +153,9 @@ class _SecureAppRootState extends State<SecureAppRoot> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: const Color(0xFF166534)),
+      locale: appLocale,
+      supportedLocales: appSupportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
       home: LockScreen(
         controller: _session,
         documents: widget.documents,
