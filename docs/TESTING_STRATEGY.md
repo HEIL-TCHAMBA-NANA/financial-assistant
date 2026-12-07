@@ -105,3 +105,14 @@ Compléter par tests PRIV-001–013 et cas limites de SYNC_API; mocks pour toute
 - `test/features/budget/cycle_ui_test.dart` : clôture depuis l'onglet Enveloppes (montant ajusté, déficit qualifié) ; justification demandée pour une réaffectation hors de Savings.
 - `schema_migration_test.dart` : instantané v7, migration v6 → v7 interrompue.
 - Scénarios partagés `contracts/scenarios/cycles/CYC-001` à `003`, attendus calculés à la main.
+
+## V0.2 lot 3 — sauvegarde, restauration, tableau de bord (7 décembre 2026)
+- `test/core/backup/backup_archive_test.dart` : sur de vrais fichiers chiffrés par sqlite3mc :
+  - aller-retour avec une nouvelle clé d'appareil ;
+  - mauvaise clé ; fichier altéré et tronqué ;
+  - variante ; base de travail ; schéma plus récent ; incohérence comptable ;
+  - schéma plus ancien migré ; ancienne base conservée.
+- `test/core/backup/restore_test.dart` : portier (Keystore effacé, mauvaise clé, coffre illisible jamais écrasé) et service (clé non confirmée, annulation, fichier temporaire supprimé).
+- `test/app/restore_flow_test.dart` : écran verrouillé (fichier, clé contrôlée, authentification, refus, annulation) ; Réglages (sauvegarde, restauration qui verrouille d'abord).
+- `test/features/budget/dashboard_ui_test.dart` : disponible courant (D-5) et trésorerie concordant avec les registres (AC-082-01).
+- Non automatisable : sélecteur de documents Android, réinstallation, autre appareil (test général de V0.2.1).

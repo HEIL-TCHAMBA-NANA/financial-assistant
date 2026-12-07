@@ -52,3 +52,9 @@ Les corrections d’audit dans DOMAIN_MODEL et FINANCIAL_ALGORITHMS précisent c
   - toute sortie de Savings ou de ses sous-enveloppes vers l'extérieur de Savings exige une justification tracée ;
   - les mouvements internes à Savings ne sont pas concernés ;
   - une dérogation n'est pas une dette et n'empêche jamais d'enregistrer une dépense réelle.
+
+## Décision du propriétaire du 7 décembre 2026 (V0.2 lot 3)
+- **RM-022 précisée (D-5), disponible courant :**
+  - disponible courant = Personal Usage + Personal Help + Help, déficits compris ;
+  - Savings et ses sous-enveloppes (protégés, INV-038), Tithe (réservée jusqu'au versement) et l'argent non affecté n'en font pas partie ;
+  - la trésorerie comptable (somme des portefeuilles) est affichée à part.

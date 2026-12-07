@@ -213,3 +213,7 @@ Statut des critères :
 ## État V0.2 lot 2 (7 décembre 2026)
 - **Testés automatiquement, non testés sur appareil réel :** AC-019-01, AC-048-01, AC-051-01, AC-052-01, AC-054-01, AC-055-01, AC-058-01 et AC-059-01.
 - AC-051-01 : règles persistées ; leur modification n'est pas proposée en POR (ADR-084).
+
+## État V0.2 lot 3 (7 décembre 2026)
+- **Testés automatiquement, non testés sur appareil réel :** AC-082-01, AC-117-01, AC-118-01, AC-119-01 et AC-121-01.
+- AC-119-01 exige aussi un exercice réel (réinstallation, autre appareil) : prévu au test général de V0.2.1.

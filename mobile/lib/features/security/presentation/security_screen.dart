@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:financial_assistant/core/backup/backup_archive.dart';
+import 'package:financial_assistant/core/backup/backup_messages.dart';
+import 'package:financial_assistant/core/backup/backup_providers.dart';
 import 'package:financial_assistant/core/security/lock_policy.dart';
 import 'package:financial_assistant/core/security/security_providers.dart';
 import 'package:financial_assistant/core/ui/navigation.dart';
@@ -37,6 +40,42 @@ class SecurityScreen extends ConsumerWidget {
     }
     await ref.read(lockTimeoutProvider.notifier).change(picked);
     if (context.mounted) showMessage(context, 'Délai enregistré.');
+  }
+
+  Future<void> _backup(BuildContext context, WidgetRef ref) async {
+    if (!await confirmIdentity(ref, 'Créer une sauvegarde')) {
+      if (context.mounted) showMessage(context, 'Authentification requise.');
+      return;
+    }
+    try {
+      final info = await ref.read(backupServiceProvider).create();
+      if (!context.mounted) return;
+      showMessage(
+        context,
+        info == null
+            ? 'Sauvegarde annulée : aucun fichier enregistré.'
+            : 'Sauvegarde chiffrée et vérifiée (${info.wallets} '
+                  'portefeuille(s), ${info.transactions} opération(s)). '
+                  'Gardez-la avec votre clé de récupération, en lieux séparés.',
+      );
+    } on BackupException catch (e) {
+      if (context.mounted) showMessage(context, backupMessage(e.code));
+    } on Exception {
+      if (context.mounted) showMessage(context, backupMessage('BACKUP_FAILED'));
+    }
+  }
+
+  Future<void> _restore(BuildContext context, WidgetRef ref) async {
+    final ok = await confirmDialog(
+      context,
+      title: 'Restaurer une sauvegarde',
+      message:
+          'L\'application va se verrouiller. Choisissez ensuite le fichier et '
+          'saisissez la clé de récupération. Les données actuelles seront '
+          'mises de côté, jamais effacées.',
+      confirmLabel: 'Continuer',
+    );
+    if (ok) ref.read(restoreRequestProvider)();
   }
 
   @override
@@ -92,6 +131,30 @@ class SecurityScreen extends ConsumerWidget {
               }
               if (context.mounted) await context.push('/settings/recovery-key');
             },
+          ),
+          const Divider(),
+          const ListTile(
+            title: Text('Sauvegarde'),
+            subtitle: Text(
+              'Fichier chiffré par votre clé de récupération, à enregistrer '
+              'hors du téléphone. Sans ce fichier et cette clé, une perte du '
+              'téléphone signifie la perte des données.',
+            ),
+          ),
+          ListTile(
+            key: const Key('create-backup'),
+            leading: const Icon(Icons.save_alt),
+            title: const Text('Créer une sauvegarde'),
+            subtitle: const Text(
+              'Chiffrée, vérifiée, puis enregistrée où vous voulez',
+            ),
+            onTap: () => _backup(context, ref),
+          ),
+          ListTile(
+            key: const Key('restore-backup'),
+            leading: const Icon(Icons.settings_backup_restore),
+            title: const Text('Restaurer une sauvegarde'),
+            onTap: () => _restore(context, ref),
           ),
         ],
       ),

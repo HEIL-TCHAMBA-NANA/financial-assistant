@@ -41,3 +41,6 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 
 ## 1.3.0 — 7 décembre 2026 (V0.2 lot 2)
 - Décisions du propriétaire D-1 à D-4 (BUSINESS_RULES) ; ADR-084 (cycle financier, clôture, opérations tardives, dérogations Savings) ; schéma v7 ; scénarios `cycles` CYC-001 à 003 ; clôture technique de V0.1 (`V0.1_TECHNICAL_CLOSURE.md`).
+
+## 1.4.0 — 7 décembre 2026 (V0.2 lot 3)
+- Décision du propriétaire D-5 (disponible courant) ; ADR-085 (sauvegarde chiffrée portable, restauration, tableau de bord minimal) ; REAL_DATA_READINESS S5 à S8 mis à jour.

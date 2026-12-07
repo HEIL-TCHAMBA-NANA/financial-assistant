@@ -1,4 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'package:financial_assistant/app/restore_panel.dart';
+import 'package:financial_assistant/core/backup/document_store.dart';
 
 import 'package:financial_assistant/app/session_controller.dart';
 import 'package:financial_assistant/core/config/app_environment.dart';
@@ -42,13 +48,32 @@ String sessionMessage(String? code) => switch (code) {
 
 /// Écran affiché tant que la session n'est pas déverrouillée.
 class LockScreen extends StatelessWidget {
-  const LockScreen({super.key, required this.controller});
+  const LockScreen({
+    super.key,
+    required this.controller,
+    this.documents = const AndroidDocumentStore(),
+    this.workDir = getTemporaryDirectory,
+  });
 
   final SessionController controller;
+  final DocumentStore documents;
+  final Future<Directory> Function() workDir;
 
   @override
   Widget build(BuildContext context) {
     final phase = controller.phase;
+    if (phase == SessionPhase.restoring ||
+        (phase == SessionPhase.unlocking && controller.restoring)) {
+      return Scaffold(
+        body: SafeArea(
+          child: RestorePanel(
+            controller: controller,
+            documents: documents,
+            workDir: workDir,
+          ),
+        ),
+      );
+    }
     final dev = controller.environment == AppEnvironment.dev;
     final retryable = switch (controller.reason) {
       'NO_DEVICE_LOCK' ||
@@ -100,6 +125,14 @@ class LockScreen extends StatelessWidget {
                   onPressed: controller.unlock,
                   icon: const Icon(Icons.fingerprint),
                   label: const Text('Déverrouiller'),
+                ),
+              if (controller.canRestore &&
+                  (phase == SessionPhase.locked ||
+                      phase == SessionPhase.blocked))
+                TextButton(
+                  key: const Key('open-restore'),
+                  onPressed: controller.beginRestore,
+                  child: const Text('Restaurer une sauvegarde'),
                 ),
             ],
           ),

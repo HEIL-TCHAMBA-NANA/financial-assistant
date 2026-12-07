@@ -1,6 +1,6 @@
 # Point de reprise de l'exécution (ADR-082)
 
-Mis à jour : 7 décembre 2026 (V0.2 lot 2). À lire en premier pour reprendre le travail.
+Mis à jour : 7 décembre 2026 (V0.2 lot 3). À lire en premier pour reprendre le travail.
 
 ## Mission en cours
 Mission globale POR (ADR-082) : autonomie encadrée jusqu'à **V0.2.1** ; arrêt à ce jalon, sans V0.3.
@@ -13,8 +13,9 @@ Ordre : A clôture du lot 4 → B V0.1 lot 5 (sécurité) → C clôture techniq
 | B. Lot 5 | **Terminé** : PR #5 fusionnée (merge 5a205f8). CI de `main` : un échec du test à deux connexions, relance verte ; cause corrigée dans D (commit d178b82). |
 | C. Clôture technique V0.1 | **Terminé** : `V0.1_TECHNICAL_CLOSURE.md` (recette prête, non exécutée) |
 | D. V0.2 lot 1 | **Terminé** : PR #6 fusionnée (merge 6334b12), CI de `main` verte (run 47709948313) |
-| E. V0.2 lot 2 | **Code, tests et documentation terminés** sur `feature/v0.2-cycle` (ADR-084, schéma v7, CYC-001..003). Restent : push, PR, CI, fusion. |
-| F, G | Non commencées |
+| E. V0.2 lot 2 | **Terminé** : PR #7 fusionnée (merge 6b7e35b), CI de `main` verte (run 47765377213) |
+| F. V0.2 lot 3 | **Code, tests et documentation terminés** sur `feature/v0.2-backup` (ADR-085, D-5). Restent : push, PR, CI, fusion. |
+| G. V0.2.1 | Non commencée |
 
 ### V0.2 lot 2 : réalisé
 - Décisions D-1 à D-4 du propriétaire (BUSINESS_RULES).
@@ -35,7 +36,7 @@ Décision du propriétaire (6 décembre 2026) : **toutes les vérifications sur 
 ## Risques ouverts
 - Exceptions de sécurité de compilation : échéance **6 janvier 2027** ; toute prolongation exige le propriétaire.
 - Clé non liée à l'authentification : un attaquant avec accès root à un téléphone déverrouillé pourrait lire la clé (risque résiduel).
-- Restauration (V0.2 lot 3) non encore réalisée : tant qu'elle ne l'est pas, perdre le Keystore rend la base illisible.
+- Restauration implémentée (ADR-085) mais non exercée sur appareil réel : à faire au test général.
 - sqlite3mc précompilé : `busy_timeout` inopérant. L'ouverture de transaction est désormais rejouée. À surveiller si une seconde connexion est un jour ouverte, par exemple pour la sauvegarde (lot 3).
 - Hypothèses d'affectation H-1 à H-5 non validées : un changement de décision modifierait les règles, les scénarios ENV et les tests, mais pas les mouvements déjà écrits.
 
@@ -43,4 +44,4 @@ Décision du propriétaire (6 décembre 2026) : **toutes les vérifications sur 
 H-1 à H-5 (ADR-083) ; transition de cycle plus courte qu'un mois lors d'un changement du jour de début (ADR-084, à confirmer) ; compensation cumulative des arrondis (AC-144-01) ; création de la clé de signature de production (US-145).
 
 ## Prochaine action précise
-Pousser `feature/v0.2-cycle`, PR, CI, fusion si les conditions d'ADR-082 sont réunies ; puis V0.2 lot 3 (sauvegarde chiffrée portable, restauration par clé de récupération, tableau de bord).
+Pousser `feature/v0.2-backup`, PR, CI, fusion si les conditions d'ADR-082 sont réunies ; puis V0.2.1 (stabilisation, APK, dossier POR, recette du test général sur téléphone).
