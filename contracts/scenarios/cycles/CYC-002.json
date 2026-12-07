@@ -1,0 +1,154 @@
+{
+  "format_version": 1,
+  "id": "CYC-002",
+  "kind": "cycles",
+  "description": "Opération tardive datée d'un cycle clôturé : comptée dans le cycle ouvert, bilan figé intact ; sortie de Savings refusée sans justification puis tracée comme dérogation ; rappel de dîme non versée.",
+  "references": [
+    "US-019",
+    "US-048",
+    "US-051",
+    "US-054",
+    "RM-017",
+    "RM-024",
+    "D-3",
+    "D-4",
+    "ADR-084"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      { "op": "set_now", "date": "2026-11-20" },
+      {
+        "op": "create_wallet",
+        "key": "k-c002-w1",
+        "ref": "cash",
+        "label": "Cash",
+        "type": "CASH",
+        "opening": "30000",
+        "date": "2026-11-10"
+      },
+      {
+        "op": "reallocate",
+        "key": "k-c002-a1",
+        "wallet": "cash",
+        "from": null,
+        "to": "SAVINGS",
+        "amount": "10000"
+      },
+      {
+        "op": "reallocate",
+        "key": "k-c002-a2",
+        "wallet": "cash",
+        "from": null,
+        "to": "TITHE",
+        "amount": "1000"
+      },
+      { "op": "set_now", "date": "2026-12-10" },
+      {
+        "op": "close_cycle",
+        "key": "k-c002-c1",
+        "start": "2026-11-09",
+        "sweeps": []
+      },
+      {
+        "op": "expense",
+        "key": "k-c002-e1",
+        "ref": "late",
+        "wallet": "cash",
+        "amount": "2000",
+        "envelope": "PERSONAL_USAGE",
+        "date": "2026-11-30"
+      },
+      {
+        "op": "reallocate",
+        "key": "k-c002-a3",
+        "wallet": "cash",
+        "from": "SAVINGS",
+        "to": "PERSONAL_USAGE",
+        "amount": "2000"
+      },
+      {
+        "op": "reallocate",
+        "key": "k-c002-a4",
+        "wallet": "cash",
+        "from": "SAVINGS",
+        "to": "PERSONAL_USAGE",
+        "amount": "2000",
+        "derogation": "Couvrir une dépense oubliée"
+      }
+    ]
+  },
+  "expected": {
+    "results": ["OK", "OK", "OK", "OK", "OK", "OK", "OK", "DEROGATION_REQUIRED", "OK"],
+    "balances": { "cash": "28000" },
+    "positions": {
+      "cash": {
+        "UNASSIGNED": "19000",
+        "SAVINGS": "8000",
+        "TITHE": "1000"
+      }
+    },
+    "savings_total": "8000",
+    "consistent": true,
+    "closures": [
+      {
+        "cycle": "2026-11-09..2026-12-08",
+        "lines": {
+          "UNASSIGNED": {
+            "opening": "0",
+            "inflows": "30000",
+            "outflows": "11000",
+            "closing": "19000"
+          },
+          "SAVINGS": {
+            "opening": "0",
+            "inflows": "10000",
+            "outflows": "0",
+            "closing": "10000"
+          },
+          "TITHE": {
+            "opening": "0",
+            "inflows": "1000",
+            "outflows": "0",
+            "closing": "1000"
+          }
+        }
+      }
+    ],
+    "current": {
+      "cycle": "2026-12-09..2027-01-08",
+      "late_movements": 1,
+      "tithe_reminder": true,
+      "rows": {
+        "UNASSIGNED": {
+          "opening": "19000",
+          "inflows": "0",
+          "outflows": "0",
+          "closing": "19000"
+        },
+        "SAVINGS": {
+          "opening": "10000",
+          "inflows": "0",
+          "outflows": "2000",
+          "closing": "8000"
+        },
+        "PERSONAL_USAGE": {
+          "opening": "0",
+          "inflows": "2000",
+          "outflows": "2000",
+          "closing": "0"
+        },
+        "TITHE": {
+          "opening": "1000",
+          "inflows": "0",
+          "outflows": "0",
+          "closing": "1000"
+        }
+      }
+    },
+    "closable": null,
+    "derogations": [
+      { "amount": "2000", "reason": "Couvrir une dépense oubliée" }
+    ]
+  }
+}

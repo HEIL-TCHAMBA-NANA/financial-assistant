@@ -137,11 +137,13 @@ final class _FailingRegister implements BudgetRegister {
     required String ownerId,
     required String transactionId,
     required BudgetRule rule,
+    String? derogationReason,
   }) async {
     await _inner.recordTransaction(
       ownerId: ownerId,
       transactionId: transactionId,
       rule: rule,
+      derogationReason: derogationReason,
     );
     if (fail) throw StateError('échec simulé du registre budgétaire');
   }
@@ -345,6 +347,8 @@ void main() {
         feeMode: TransferFeeMode.deductedAtDestination,
         occurredAt: when,
         envelopeId: f.main[EnvelopeCode.savings],
+        // Frais pris sur Savings : sortie de Savings (D-4).
+        derogationReason: 'Frais de transfert',
       );
       expect(await f.positions(momo), {'SAVINGS': 1000});
       expect((await f.positions(cash))['SAVINGS'], 2900);
@@ -799,6 +803,7 @@ void main() {
                     occurredAt: when,
                     envelopeId: env,
                     confirmNegativeBalance: true,
+                    derogationReason: 'propriété',
                   ),
                 );
               case 2:
@@ -816,6 +821,7 @@ void main() {
                   occurredAt: when,
                   envelopeId: env,
                   confirmNegativeBalance: true,
+                  derogationReason: 'propriété',
                 );
               case 3:
                 await f.wallets.recordFee(
@@ -826,6 +832,7 @@ void main() {
                   occurredAt: when,
                   envelopeId: env,
                   confirmNegativeBalance: true,
+                  derogationReason: 'propriété',
                 );
               case 4:
                 if (recorded.isEmpty) break;

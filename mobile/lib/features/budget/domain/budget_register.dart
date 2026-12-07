@@ -58,7 +58,17 @@ enum BudgetErrorCode {
   envelopeNotEmpty('ENVELOPE_NOT_EMPTY'),
   invalidLabel('INVALID_LABEL'),
   idempotencyConflict('IDEMPOTENCY_CONFLICT'),
-  inconsistent('BUDGET_INCONSISTENT');
+  inconsistent('BUDGET_INCONSISTENT'),
+
+  /// Sortie de Savings sans justification (D-4, RM-017).
+  derogationRequired('DEROGATION_REQUIRED'),
+  invalidReason('INVALID_REASON'),
+
+  /// Cycle financier (V0.2 lot 2).
+  cycleNotClosable('CYCLE_NOT_CLOSABLE'),
+  invalidClosure('INVALID_CLOSURE'),
+  invalidStartDay('INVALID_START_DAY'),
+  cycleChangePending('CYCLE_CHANGE_PENDING');
 
   const BudgetErrorCode(this.code);
 
@@ -94,10 +104,15 @@ abstract interface class BudgetRegister {
   /// Lignes budgétaires de la transaction [transactionId], déduites de ses
   /// écritures sur des portefeuilles. Idempotent : sans effet si la
   /// transaction a déjà son mouvement.
+  ///
+  /// Si l'opération fait sortir de l'argent de Savings (position propre ou
+  /// sous-enveloppes) vers l'extérieur de Savings, [derogationReason] est
+  /// exigée et tracée (D-4) ; sinon `DEROGATION_REQUIRED`.
   Future<void> recordTransaction({
     required String ownerId,
     required String transactionId,
     required BudgetRule rule,
+    String? derogationReason,
   });
 
   /// Contre-passation : lignes exactement opposées à celles de

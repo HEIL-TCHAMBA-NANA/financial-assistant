@@ -224,3 +224,7 @@ Les versions et dépendances suivent ROADMAP. Les critères sont dans ACCEPTANCE
 - **Implémentés et testés automatiquement :** US-042, 043, 044, 045, 047, 049 et 148, ainsi que les sous-enveloppes de Savings (RM-018, demandées par la mission POR ; US-046 générale reste reportée).
 - **US-144 :** implémentée et testée, mais désactivée en attendant la validation du propriétaire.
 - **Restent pour la POR :** US-048 et US-051 (V0.2 lot 2).
+
+## Avancement V0.2 lot 2 (7 décembre 2026, ADR-084)
+- **Implémentés et testés automatiquement :** US-019, 048, 051, 052, 054, 055, 058 et 059 ; décisions D-1 à D-4.
+- **Hors POR :** modification des règles de report, annulation d'une clôture (décision du propriétaire requise).

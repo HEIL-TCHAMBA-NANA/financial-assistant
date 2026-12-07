@@ -1,0 +1,169 @@
+-- Cycle financier, version 7 de la base (V0.2 lot 2, ADR-084).
+-- Décisions du propriétaire D-1 à D-4 (plans/V0.2-LOT2-CYCLE.md).
+-- Aucune table existante n'est modifiée.
+
+import 'accounting_v2.drift';
+import 'budget_v6.drift';
+
+-- Jour de début du cycle (RM-014), versionné : une modification prend effet
+-- au début du cycle suivant (effective_from), jamais rétroactivement.
+CREATE TABLE cycle_settings (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  start_day INTEGER NOT NULL CHECK (start_day BETWEEN 1 AND 28),
+  effective_from TEXT NOT NULL
+    CHECK (effective_from GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+  created_at INTEGER NOT NULL,
+  UNIQUE (owner_id, effective_from)
+) STRICT AS CycleSettingRow;
+
+-- Règle de report par enveloppe principale (US-051) : ACCUMULATE (Savings,
+-- Help), TO_SAVINGS (Personal Usage, Personal Help : proposé à la clôture,
+-- validé par le propriétaire, D-1), UNTIL_PAID (Tithe, RM-024).
+CREATE TABLE envelope_carry_rules (
+  envelope_id TEXT NOT NULL PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  rule TEXT NOT NULL CHECK (rule IN ('ACCUMULATE', 'TO_SAVINGS', 'UNTIL_PAID')),
+  FOREIGN KEY (envelope_id, owner_id) REFERENCES envelopes (id, owner_id)
+) STRICT AS EnvelopeCarryRuleRow;
+
+-- Clôtures (US-058, INV-021, INV-032) : une par cycle, dans l'ordre.
+CREATE TABLE cycle_closures (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  cycle_start TEXT NOT NULL
+    CHECK (cycle_start GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+  cycle_end TEXT NOT NULL
+    CHECK (cycle_end GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+  closed_at INTEGER NOT NULL,
+  UNIQUE (owner_id, cycle_start),
+  UNIQUE (id, owner_id),
+  CHECK (cycle_end >= cycle_start)
+) STRICT AS CycleClosureRow;
+
+-- Bilan figé d'une clôture, par enveloppe (envelope_id nul = non affecté).
+-- Montants en chaînes décimales exactes (agrégats non bornés, ADR-069).
+CREATE TABLE cycle_closure_lines (
+  closure_id TEXT NOT NULL,
+  line_no INTEGER NOT NULL CHECK (line_no BETWEEN 1 AND 1000),
+  owner_id TEXT NOT NULL,
+  envelope_id TEXT,
+  opening TEXT NOT NULL CHECK (opening GLOB '[0-9-]*' AND length(opening) BETWEEN 1 AND 41),
+  inflows TEXT NOT NULL CHECK (inflows GLOB '[0-9]*' AND length(inflows) BETWEEN 1 AND 40),
+  outflows TEXT NOT NULL CHECK (outflows GLOB '[0-9]*' AND length(outflows) BETWEEN 1 AND 40),
+  closing TEXT NOT NULL CHECK (closing GLOB '[0-9-]*' AND length(closing) BETWEEN 1 AND 41),
+  to_savings TEXT NOT NULL CHECK (to_savings GLOB '[0-9]*' AND length(to_savings) BETWEEN 1 AND 40),
+  retained TEXT NOT NULL CHECK (retained GLOB '[0-9]*' AND length(retained) BETWEEN 1 AND 40),
+  -- Dépassement qualifié (AC-055-01) ; nul si non précisé ou sans déficit.
+  overrun_cause TEXT CHECK (overrun_cause IN ('URGENCY', 'INSUFFICIENT_BUDGET')),
+  PRIMARY KEY (closure_id, line_no),
+  FOREIGN KEY (closure_id, owner_id) REFERENCES cycle_closures (id, owner_id),
+  FOREIGN KEY (envelope_id, owner_id) REFERENCES envelopes (id, owner_id)
+) STRICT AS CycleClosureLineRow;
+
+-- Réaffectations de clôture (surplus vers Savings, D-1) : rattachées au
+-- cycle qui suit le cycle clôturé.
+CREATE TABLE closure_movements (
+  closure_id TEXT NOT NULL,
+  movement_id TEXT NOT NULL PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  FOREIGN KEY (closure_id, owner_id) REFERENCES cycle_closures (id, owner_id),
+  FOREIGN KEY (movement_id, owner_id) REFERENCES budget_movements (id, owner_id)
+) STRICT AS ClosureMovementRow;
+
+-- Dérogations Savings (US-048, RM-017, INV-030, D-4) : justification d'une
+-- sortie de Savings. Ce n'est pas une dette.
+CREATE TABLE derogations (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  movement_id TEXT NOT NULL UNIQUE,
+  amount_minor INTEGER NOT NULL
+    CHECK (amount_minor BETWEEN 1 AND 1000000000000000),
+  reason TEXT NOT NULL
+    CHECK (length(trim(reason)) >= 1 AND length(reason) <= 280),
+  created_at INTEGER NOT NULL,
+  FOREIGN KEY (movement_id, owner_id) REFERENCES budget_movements (id, owner_id)
+) STRICT AS DerogationRow;
+
+-- Défense en profondeur : historique en ajout seul ----------------------------
+
+CREATE TRIGGER trg_cycle_settings_immutable
+BEFORE UPDATE ON cycle_settings
+BEGIN
+  SELECT RAISE(ABORT, 'CYCLE_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_cycle_settings_no_delete
+BEFORE DELETE ON cycle_settings
+BEGIN
+  SELECT RAISE(ABORT, 'CYCLE_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_carry_rules_immutable
+BEFORE UPDATE ON envelope_carry_rules
+BEGIN
+  SELECT RAISE(ABORT, 'CYCLE_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_carry_rules_no_delete
+BEFORE DELETE ON envelope_carry_rules
+BEGIN
+  SELECT RAISE(ABORT, 'CYCLE_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_closures_immutable
+BEFORE UPDATE ON cycle_closures
+BEGIN
+  SELECT RAISE(ABORT, 'CLOSURE_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_closures_no_delete
+BEFORE DELETE ON cycle_closures
+BEGIN
+  SELECT RAISE(ABORT, 'CLOSURE_IMMUTABLE');
+END;
+
+-- Clôtures dans l'ordre : un nouveau cycle commence après le dernier clôturé.
+CREATE TRIGGER trg_closures_in_order
+BEFORE INSERT ON cycle_closures
+BEGIN
+  SELECT RAISE(ABORT, 'CLOSURE_OUT_OF_ORDER')
+  WHERE EXISTS (SELECT 1 FROM cycle_closures c
+    WHERE c.owner_id = NEW.owner_id AND c.cycle_end >= NEW.cycle_start);
+END;
+
+CREATE TRIGGER trg_closure_lines_immutable
+BEFORE UPDATE ON cycle_closure_lines
+BEGIN
+  SELECT RAISE(ABORT, 'CLOSURE_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_closure_lines_no_delete
+BEFORE DELETE ON cycle_closure_lines
+BEGIN
+  SELECT RAISE(ABORT, 'CLOSURE_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_closure_movements_immutable
+BEFORE UPDATE ON closure_movements
+BEGIN
+  SELECT RAISE(ABORT, 'CLOSURE_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_closure_movements_no_delete
+BEFORE DELETE ON closure_movements
+BEGIN
+  SELECT RAISE(ABORT, 'CLOSURE_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_derogations_immutable
+BEFORE UPDATE ON derogations
+BEGIN
+  SELECT RAISE(ABORT, 'DEROGATION_IMMUTABLE');
+END;
+
+CREATE TRIGGER trg_derogations_no_delete
+BEFORE DELETE ON derogations
+BEGIN
+  SELECT RAISE(ABORT, 'DEROGATION_IMMUTABLE');
+END;

@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:drift/native.dart' show SqliteException;
 
 import 'package:financial_assistant/core/database/app_database.dart'
@@ -8,6 +9,7 @@ import 'package:financial_assistant/core/money/allocation.dart';
 import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/features/budget/application/budget_repository.dart';
 import 'package:financial_assistant/features/budget/domain/budget_register.dart';
+import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
 
 typedef _Line = ({String walletId, String? envelopeId, int minor});
@@ -49,7 +51,10 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
             variables: [Variable(ownerId)],
           )
           .getSingle();
-      if (count.read<int>('n') > 0) return;
+      if (count.read<int>('n') > 0) {
+        await _ensureCycleDefaults(ownerId);
+        return;
+      }
       final now = _ms(_clock());
       final mainIds = <EnvelopeCode, String>{};
       var order = 0;
@@ -88,8 +93,54 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
         ],
         now: now,
       );
+      await _ensureCycleDefaults(ownerId);
     }),
   );
+
+  /// Jour de début par défaut (9) et règles de report de la méthode
+  /// (US-051) ; idempotent, aussi pour une base migrée en v7.
+  Future<void> _ensureCycleDefaults(String ownerId) async {
+    final settings = await _db
+        .customSelect(
+          'SELECT count(*) AS n FROM cycle_settings WHERE owner_id = ?',
+          variables: [Variable(ownerId)],
+        )
+        .getSingle();
+    if (settings.read<int>('n') == 0) {
+      final d = CycleCalendar.defaultSetting;
+      await _db.customStatement(
+        'INSERT INTO cycle_settings (id, owner_id, start_day, effective_from, '
+        'created_at) VALUES (?, ?, ?, ?, ?)',
+        [
+          _ids.newId(),
+          ownerId,
+          d.startDay,
+          d.effectiveFrom.toString(),
+          _ms(_clock()),
+        ],
+      );
+    }
+    for (final r
+        in await _db
+            .customSelect(
+              'SELECT e.id, e.code FROM envelopes e '
+              'LEFT JOIN envelope_carry_rules c ON c.envelope_id = e.id '
+              "WHERE e.owner_id = ? AND e.code <> 'SAVINGS_SUB' "
+              'AND c.envelope_id IS NULL',
+              variables: [Variable(ownerId)],
+            )
+            .get()) {
+      await _db.customStatement(
+        'INSERT INTO envelope_carry_rules (envelope_id, owner_id, rule) '
+        'VALUES (?, ?, ?)',
+        [
+          r.read<String>('id'),
+          ownerId,
+          CarryRule.defaultFor(r.read<String>('code')).code,
+        ],
+      );
+    }
+  }
 
   Future<void> _insertEnvelope(
     String id,
@@ -136,6 +187,7 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
     required String ownerId,
     required String transactionId,
     required BudgetRule rule,
+    String? derogationReason,
   }) => _guard(
     () => _db.transaction(() async {
       final existing = await _movementOf(transactionId);
@@ -227,6 +279,7 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
         kind: kind,
         policyId: policyId,
         lines: lines,
+        derogationReason: derogationReason,
       );
       for (final r
           in residuals ?? const <({String envelopeId, int residual})>[]) {
@@ -411,6 +464,19 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
     return e.id;
   }
 
+  /// Savings et ses sous-enveloppes (RM-018).
+  Future<Set<String?>> _savingsFamily(String ownerId) async => {
+    for (final r
+        in await _db
+            .customSelect(
+              'SELECT id FROM envelopes WHERE owner_id = ? '
+              "AND code IN ('SAVINGS', 'SAVINGS_SUB')",
+              variables: [Variable(ownerId)],
+            )
+            .get())
+      r.read<String>('id'),
+  };
+
   Future<String?> _personalUsage(String ownerId) async =>
       (await _db
               .customSelect(
@@ -471,6 +537,7 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
     String? policyId,
     String? reversalOf,
     String? note,
+    String? derogationReason,
     required List<_Line> lines,
   }) async {
     // Fusion des lignes de même position ; les lignes nulles disparaissent.
@@ -480,6 +547,25 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
       merged[k] = (merged[k] ?? 0) + l.minor;
     }
     merged.removeWhere((_, v) => v == 0);
+    // Dérogation Savings (D-4) : sortie nette de la famille Savings par une
+    // dépense, des frais, un transfert ou une réaffectation. Une
+    // contre-passation, un remboursement ou une répartition n'en sont pas.
+    var savingsOutflow = 0;
+    if (const {'ENVELOPE', 'TRANSFER', 'REALLOCATION'}.contains(kind)) {
+      final family = await _savingsFamily(ownerId);
+      for (final MapEntry(key: (_, envelope), value: minor) in merged.entries) {
+        if (family.contains(envelope)) savingsOutflow -= minor;
+      }
+    }
+    final reason = derogationReason;
+    if (savingsOutflow > 0) {
+      if (reason == null || reason.trim().isEmpty) {
+        throw const BudgetException(BudgetErrorCode.derogationRequired);
+      }
+      if (reason.runes.length > 280 || reason.length > 280) {
+        throw const BudgetException(BudgetErrorCode.invalidReason);
+      }
+    }
     await _db.customStatement(
       'INSERT INTO budget_movements (id, owner_id, transaction_id, kind, '
       'policy_id, reversal_of, note, created_at) '
@@ -502,6 +588,13 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
         'INSERT INTO budget_lines (movement_id, line_no, owner_id, wallet_id, '
         'envelope_id, amount_minor) VALUES (?, ?, ?, ?, ?, ?)',
         [id, ++lineNo, ownerId, wallet, envelope, minor],
+      );
+    }
+    if (savingsOutflow > 0) {
+      await _db.customStatement(
+        'INSERT INTO derogations (id, owner_id, movement_id, amount_minor, '
+        'reason, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+        [_ids.newId(), ownerId, id, savingsOutflow, reason, _ms(_clock())],
       );
     }
   }
@@ -686,6 +779,7 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
     required String? toEnvelopeId,
     required int amountMinor,
     String? note,
+    String? derogationReason,
     required DateTime at,
   }) => _guard(() async {
     final id = _ids.newId();
@@ -694,6 +788,7 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
       ownerId: ownerId,
       kind: 'REALLOCATION',
       note: note,
+      derogationReason: derogationReason,
       lines: [
         (walletId: walletId, envelopeId: fromEnvelopeId, minor: -amountMinor),
         (walletId: walletId, envelopeId: toEnvelopeId, minor: amountMinor),
@@ -837,6 +932,12 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
       return await action();
     } on SqliteException {
       throw const BudgetException(BudgetErrorCode.inconsistent);
+    } on DriftRemoteException catch (e) {
+      // Base ouverte en arrière-plan : l'erreur SQLite arrive enveloppée.
+      if (e.remoteCause is SqliteException) {
+        throw const BudgetException(BudgetErrorCode.inconsistent);
+      }
+      rethrow;
     }
   }
 }

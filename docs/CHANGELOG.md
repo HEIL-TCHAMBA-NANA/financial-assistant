@@ -38,3 +38,6 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 ## 1.2.0 — 6 décembre 2026 (V0.2 lot 1)
 - Ajout d'ADR-083 (registre budgétaire, enveloppes, politique versionnée), de la version 6 du schéma et des scénarios `envelopes` ENV-001 à 004.
 - Correction de l'ouverture de transaction lors d'un conflit de verrou (sqlite3mc n'honore pas `busy_timeout`).
+
+## 1.3.0 — 7 décembre 2026 (V0.2 lot 2)
+- Décisions du propriétaire D-1 à D-4 (BUSINESS_RULES) ; ADR-084 (cycle financier, clôture, opérations tardives, dérogations Savings) ; schéma v7 ; scénarios `cycles` CYC-001 à 003 ; clôture technique de V0.1 (`V0.1_TECHNICAL_CLOSURE.md`).

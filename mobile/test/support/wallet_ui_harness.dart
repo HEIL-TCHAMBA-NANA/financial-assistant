@@ -8,7 +8,9 @@ import 'package:financial_assistant/core/database/database_provider.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
+import 'package:financial_assistant/features/budget/application/cycle_service.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_budget_store.dart';
+import 'package:financial_assistant/features/budget/infrastructure/sqlite_cycle_store.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 import 'package:financial_assistant/features/transactions/application/operations_service.dart';
@@ -20,25 +22,34 @@ import 'package:financial_assistant/features/wallets/presentation/wallet_provide
 
 /// Application complète sur une base en mémoire (données fictives).
 final class WalletUiHarness {
-  WalletUiHarness() : db = AppDatabase.inMemory() {
+  /// [clock] : horloge du budget et du cycle (défaut : horloge réelle).
+  WalletUiHarness({DateTime Function()? clock}) : db = AppDatabase.inMemory() {
     service = WalletService(
       ledger: SqliteAccountingLedger(db),
-      budget: SqliteBudgetStore(db),
+      budget: SqliteBudgetStore(db, clock: clock),
       repository: SqliteWalletRepository(db),
       unitOfWork: DriftUnitOfWork(db),
     );
     operations = OperationsService(
       ledger: SqliteAccountingLedger(db),
-      budget: SqliteBudgetStore(db),
+      budget: SqliteBudgetStore(db, clock: clock),
       wallets: service,
       repository: SqliteOperationsRepository(db),
       unitOfWork: DriftUnitOfWork(db),
     );
     budget = BudgetService(
-      repository: SqliteBudgetStore(db),
+      repository: SqliteBudgetStore(db, clock: clock),
       ledger: SqliteAccountingLedger(db),
       wallets: service,
       unitOfWork: DriftUnitOfWork(db),
+      clock: clock,
+    );
+    cycles = CycleService(
+      cycles: SqliteCycleStore(db),
+      budget: SqliteBudgetStore(db, clock: clock),
+      ledger: SqliteAccountingLedger(db),
+      unitOfWork: DriftUnitOfWork(db),
+      clock: clock,
     );
   }
 
@@ -46,6 +57,7 @@ final class WalletUiHarness {
   late final WalletService service;
   late final OperationsService operations;
   late final BudgetService budget;
+  late final CycleService cycles;
 
   /// Application complète, ou un seul écran ([home]) avec les mêmes
   /// dépendances.
@@ -56,6 +68,7 @@ final class WalletUiHarness {
       ownerSessionProvider.overrideWithValue(service),
       operationsServiceProvider.overrideWithValue(operations),
       budgetServiceProvider.overrideWithValue(budget),
+      cycleServiceProvider.overrideWithValue(cycles),
     ],
     child: home == null
         ? const FinancialAssistantApp()

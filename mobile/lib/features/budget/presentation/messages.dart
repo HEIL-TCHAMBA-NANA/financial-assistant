@@ -23,6 +23,20 @@ String budgetErrorText(BudgetErrorCode code) => switch (code) {
     'Le nom doit contenir de 1 à 60 caractères, sur une seule ligne.',
   BudgetErrorCode.idempotencyConflict =>
     'Cette demande a déjà servi à une autre commande. Recommencez.',
+  BudgetErrorCode.derogationRequired =>
+    'Cette sortie de Savings demande une justification.',
+  BudgetErrorCode.invalidReason =>
+    'La justification doit contenir de 1 à 280 caractères.',
+  BudgetErrorCode.cycleNotClosable =>
+    'Ce cycle ne peut pas encore être clôturé : il n\'est pas terminé ou un '
+        'cycle précédent n\'est pas clôturé.',
+  BudgetErrorCode.invalidClosure =>
+    'Montants de clôture invalides : un versement ne peut pas dépasser le '
+        'reste positif de l\'enveloppe.',
+  BudgetErrorCode.invalidStartDay =>
+    'Le jour de début doit être compris entre 1 et 28.',
+  BudgetErrorCode.cycleChangePending =>
+    'Un changement de jour de début est déjà prévu pour le prochain cycle.',
   BudgetErrorCode.inconsistent =>
     'Le registre budgétaire a refusé l\'opération. Aucune donnée n\'a été '
         'modifiée.',

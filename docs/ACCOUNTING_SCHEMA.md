@@ -250,3 +250,18 @@ Invariants :
 Migration v5 → v6 :
 - Chaque portefeuille à solde non nul (écritures POSTED et REVERSED) reçoit un mouvement MIGRATION_INIT vers sa position non affectée.
 - La migration est testée sur instantané, sur une base v5 avec données, et en cas d'interruption (la base v5 reste intacte).
+
+## Version 7 — cycle financier (V0.2 lot 2, 7 décembre 2026)
+- Fichier : `mobile/lib/core/database/schema/cycle_v7.drift`. Instantané : `mobile/test/core/schema/schema_v7.sql`.
+- Aucune table existante n'est modifiée. Décision : ADR-084 (D-1 à D-4).
+
+Tables :
+- `cycle_settings (start_day 1–28, effective_from)` : jour de début versionné, non rétroactif ; UNIQUE (propriétaire, date d'effet).
+- `envelope_carry_rules (envelope_id, rule)` : ACCUMULATE, TO_SAVINGS ou UNTIL_PAID, par enveloppe principale.
+- `cycle_closures (cycle_start, cycle_end, closed_at)` : une clôture par cycle (UNIQUE) ; ordre imposé par trigger (`CLOSURE_OUT_OF_ORDER`).
+- `cycle_closure_lines` : bilan figé par enveloppe (`envelope_id` NULL = non affecté) ; montants en texte décimal (ADR-069) : début, entrées, sorties, versé à Savings, conservé ; cause de dépassement URGENCY ou INSUFFICIENT_BUDGET.
+- `closure_movements` : versements de clôture (mouvements REALLOCATION) reliés à leur clôture.
+- `derogations (movement_id UNIQUE, amount_minor 1..10^15, reason 1–280)` : sorties de Savings justifiées.
+- Toutes ces tables sont en ajout seul (triggers d'immuabilité).
+
+Migration v6 → v7 : création seule ; réglage par défaut (jour 9) et règles de report créés au démarrage. Testée sur instantané, sur base v6 avec données et en cas d'interruption (base v6 intacte).

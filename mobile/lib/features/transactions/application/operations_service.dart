@@ -215,10 +215,12 @@ final class OperationsService {
     Money? fee,
     bool confirmNegativeBalance = false,
     String? envelopeId,
+    String? derogationReason,
   }) => _recordOrdinary(
     ownerId: ownerId,
     key: idempotencyKey,
     kind: OperationKind.expense,
+    derogationReason: derogationReason,
     walletId: walletId,
     amount: amount,
     occurredAt: occurredAt,
@@ -299,6 +301,7 @@ final class OperationsService {
     Money? fee,
     bool confirmNegativeBalance = false,
     String? envelopeId,
+    String? derogationReason,
   }) async {
     _checkAmount(amount);
     _checkNote(note);
@@ -316,6 +319,7 @@ final class OperationsService {
       // Clé présente seulement si choisie : les reçus antérieurs restent
       // valides.
       'envelope_id': ?envelopeId,
+      'derogation_reason': ?_reasonText(derogationReason),
     };
     return _idempotent(ownerId, idempotencyKey, payload, () async {
       final original = await _repo.item(ownerId, transactionId);
@@ -378,6 +382,7 @@ final class OperationsService {
         confirmNegative: confirmNegativeBalance,
         refundOf: original.refundOf,
         corrects: transactionId,
+        derogationReason: derogationReason,
         checkCategory: kind != OperationKind.expenseRefund,
         budgetRule: rule,
       );
@@ -557,6 +562,7 @@ final class OperationsService {
     Money? fee,
     bool confirmNegative = false,
     String? envelopeId,
+    String? derogationReason,
   }) async {
     _checkAmount(amount);
     _checkNote(note);
@@ -574,6 +580,7 @@ final class OperationsService {
       'category_id': categoryId ?? '',
       'note': CanonicalText(note ?? ''),
       'envelope_id': ?envelopeId,
+      'derogation_reason': ?_reasonText(derogationReason),
     };
     return _idempotent(ownerId, key, payload, () async {
       return _postOrdinary(
@@ -591,9 +598,15 @@ final class OperationsService {
         budgetRule: envelopeId != null
             ? ToEnvelope(envelopeId)
             : _defaultRule(kind),
+        derogationReason: derogationReason,
       );
     });
   }
+
+  /// Justification de dérogation dans la charge canonique, seulement si
+  /// elle est fournie (les reçus antérieurs restent valides).
+  static CanonicalText? _reasonText(String? reason) =>
+      reason == null ? null : CanonicalText(reason);
 
   /// Affectation par défaut : revenu libre réparti selon la politique
   /// (RM-003, RM-011) ; dépense sur Personal Usage (H-2).
@@ -619,6 +632,7 @@ final class OperationsService {
     String? corrects,
     bool checkCategory = true,
     required BudgetRule budgetRule,
+    String? derogationReason,
   }) async {
     if (categoryId != null && checkCategory) {
       final c = await _category(ownerId, categoryId);
@@ -701,6 +715,7 @@ final class OperationsService {
       ownerId: ownerId,
       transactionId: posted.transactionId,
       rule: budgetRule,
+      derogationReason: derogationReason,
     );
     return posted.transactionId;
   }

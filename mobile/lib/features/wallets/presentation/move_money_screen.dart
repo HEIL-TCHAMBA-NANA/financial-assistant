@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:financial_assistant/core/ids/id_generator.dart';
 import 'package:financial_assistant/core/money/money.dart';
+import 'package:financial_assistant/features/budget/domain/budget_register.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/wallets/application/wallet_service.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
@@ -75,7 +76,10 @@ class _MoveMoneyState extends ConsumerState<MoveMoneyScreen> {
         'Frais : ${formatMoney(f)}';
   }
 
-  Future<void> _submit({bool confirmNegative = false}) async {
+  Future<void> _submit({
+    bool confirmNegative = false,
+    String? derogationReason,
+  }) async {
     final amount = _amountValue;
     final fee = _feeValue;
     if (amount == null || amount.isZero || fee == null) {
@@ -106,6 +110,7 @@ class _MoveMoneyState extends ConsumerState<MoveMoneyScreen> {
           confirmNegativeBalance: confirmNegative,
           envelopeId: _envelopeId,
           feeEnvelopeId: _feeEnvelopeId,
+          derogationReason: derogationReason,
         );
       } else {
         await s.recordFee(
@@ -116,6 +121,7 @@ class _MoveMoneyState extends ConsumerState<MoveMoneyScreen> {
           occurredAt: _occurredAt,
           confirmNegativeBalance: confirmNegative,
           envelopeId: _envelopeId,
+          derogationReason: derogationReason,
         );
       }
       refreshWallets(ref);
@@ -140,7 +146,27 @@ class _MoveMoneyState extends ConsumerState<MoveMoneyScreen> {
               'demandé. Aucune correction ne sera faite automatiquement.',
           confirmLabel: 'Confirmer l\'opération',
         );
-        if (ok) await _submit(confirmNegative: true);
+        if (ok) {
+          await _submit(
+            confirmNegative: true,
+            derogationReason: derogationReason,
+          );
+        }
+        return;
+      }
+      setState(() => _error = errorMessage(e));
+    } on BudgetException catch (e) {
+      if (!mounted) return;
+      if (e.code == BudgetErrorCode.derogationRequired &&
+          derogationReason == null) {
+        setState(() => _busy = false);
+        final reason = await askDerogationReason(context);
+        if (reason != null) {
+          await _submit(
+            confirmNegative: confirmNegative,
+            derogationReason: reason,
+          );
+        }
         return;
       }
       setState(() => _error = errorMessage(e));

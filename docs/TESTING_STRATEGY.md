@@ -94,3 +94,14 @@ Compléter par tests PRIV-001–013 et cas limites de SYNC_API; mocks pour toute
 - `test/features/budget/budget_ui_test.dart` : onglet Enveloppes, réaffectation, revenu standard ou affecté, dépense sur enveloppe, politique, sous-enveloppes.
 - Scénarios partagés `contracts/scenarios/envelopes/ENV-001` à `004`, avec des attendus calculés à la main.
 - Concurrence : `test/core/app_database_test.dart` (« Transactions et verrous »). Le test à deux connexions de `ledger_test.dart` échouait sous charge (13 sur 18). Après correction, 0 échec sur 24 exécutions en parallèle.
+
+## V0.2 lot 2 — cycle financier (7 décembre 2026)
+- `test/features/budget/cycle_test.dart` :
+  - calendrier : cycle 9 → 8 et changement d'année ; propriété « contigus, sans chevauchement » sur plusieurs années et jours 1 à 28 ; changement du jour de début ;
+  - clôture : AC-059-01, part conservée, montant excessif refusé, ordre imposé, idempotence, trésorerie inchangée ;
+  - opérations tardives : bilan figé intact, bilan révisé exact ;
+  - dérogations : refus sans justification, acceptation avec, mouvements internes à Savings exemptés ;
+  - règles de report, rappel de dîme ; migration v6 → v7 avec données.
+- `test/features/budget/cycle_ui_test.dart` : clôture depuis l'onglet Enveloppes (montant ajusté, déficit qualifié) ; justification demandée pour une réaffectation hors de Savings.
+- `schema_migration_test.dart` : instantané v7, migration v6 → v7 interrompue.
+- Scénarios partagés `contracts/scenarios/cycles/CYC-001` à `003`, attendus calculés à la main.

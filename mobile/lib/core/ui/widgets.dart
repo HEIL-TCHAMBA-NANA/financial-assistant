@@ -168,3 +168,85 @@ class _AmountPromptDialogState extends State<AmountPromptDialog> {
     ],
   );
 }
+
+/// Saisie d'un texte court dans une boîte de dialogue (justification,
+/// nombre) ; renvoie le texte ou `null` si annulé.
+class TextPromptDialog extends StatefulWidget {
+  const TextPromptDialog({
+    required this.title,
+    required this.label,
+    this.helper,
+    this.number = false,
+    this.maxLength,
+    this.confirmLabel = 'Valider',
+    super.key,
+  });
+
+  final String title;
+  final String label;
+  final String? helper;
+  final bool number;
+  final int? maxLength;
+  final String confirmLabel;
+
+  @override
+  State<TextPromptDialog> createState() => _TextPromptDialogState();
+}
+
+class _TextPromptDialogState extends State<TextPromptDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: TextField(
+      key: const Key('prompt-text'),
+      controller: _controller,
+      autofocus: true,
+      maxLength: widget.maxLength,
+      minLines: 1,
+      maxLines: widget.number ? 1 : 3,
+      keyboardType: widget.number ? TextInputType.number : TextInputType.text,
+      decoration: InputDecoration(
+        labelText: widget.label,
+        helperText: widget.helper,
+        helperMaxLines: 3,
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Annuler'),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.of(context).pop(_controller.text),
+        child: Text(widget.confirmLabel),
+      ),
+    ],
+  );
+}
+
+/// Justification d'une sortie de Savings (dérogation tracée, RM-017) :
+/// `null` si l'utilisateur renonce.
+Future<String?> askDerogationReason(BuildContext context) async {
+  final text = await showDialog<String>(
+    context: context,
+    builder: (_) => const TextPromptDialog(
+      title: 'Sortie de Savings',
+      label: 'Justification',
+      helper:
+          'Savings est protégé : cette sortie sera enregistrée avec votre '
+          'justification. Ce n\'est pas une dette à rembourser.',
+      maxLength: 280,
+      confirmLabel: 'Confirmer la sortie',
+    ),
+  );
+  if (text == null || text.trim().isEmpty) return null;
+  return text;
+}

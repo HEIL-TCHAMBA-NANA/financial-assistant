@@ -240,6 +240,7 @@ final class WalletService implements WalletLookup, OwnerSession {
     bool confirmNegativeBalance = false,
     String? envelopeId,
     String? feeEnvelopeId,
+    String? derogationReason,
   }) => _ledgerCommand(ownerId, idempotencyKey, (replay) async {
     if (sourceWalletId == destinationWalletId) {
       throw const WalletException(WalletErrorCode.sameWallet);
@@ -281,6 +282,7 @@ final class WalletService implements WalletLookup, OwnerSession {
     return _withBudget(
       ownerId,
       rule,
+      derogationReason: derogationReason,
       _ledger.post(
         PostEntryCommand(
           ownerId: ownerId,
@@ -320,6 +322,7 @@ final class WalletService implements WalletLookup, OwnerSession {
     required DateTime occurredAt,
     bool confirmNegativeBalance = false,
     String? envelopeId,
+    String? derogationReason,
   }) => _ledgerCommand(ownerId, idempotencyKey, (replay) async {
     final wallet = await _wallet(ownerId, walletId);
     if (!fee.isPositive || fee.currency != currency) {
@@ -333,6 +336,7 @@ final class WalletService implements WalletLookup, OwnerSession {
     return _withBudget(
       ownerId,
       ToEnvelope(envelopeId),
+      derogationReason: derogationReason,
       _ledger.post(
         PostEntryCommand(
           ownerId: ownerId,
@@ -809,13 +813,15 @@ final class WalletService implements WalletLookup, OwnerSession {
   Future<CommandResult> _withBudget(
     String ownerId,
     BudgetRule rule,
-    Future<CommandResult> posting,
-  ) async {
+    Future<CommandResult> posting, {
+    String? derogationReason,
+  }) async {
     final posted = await posting;
     await _budget.recordTransaction(
       ownerId: ownerId,
       transactionId: posted.transactionId,
       rule: rule,
+      derogationReason: derogationReason,
     );
     return posted;
   }

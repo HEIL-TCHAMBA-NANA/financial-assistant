@@ -130,3 +130,21 @@ PR #5 fusionnée le 6 décembre 2026 (merge 5a205f8, tête af495ea validée par 
 - **Résultats :** 509 tests réussis (2 ignorés) ; analyse propre.
 - **Non testé sur appareil réel** (test général prévu à la fin de V0.2.1).
 - **Décisions à valider à la recette :** hypothèses H-1 à H-5.
+
+### V0.2, lot 1 — fusionné
+PR #6 fusionnée (merge 6334b12) ; CI de `main` verte (run 47709948313).
+
+### Clôture technique de V0.1 (étape C)
+Rapport : `V0.1_TECHNICAL_CLOSURE.md`. Recette consolidée prête, **non exécutée** (test général à la fin de V0.2.1).
+
+### V0.2, lot 2 — cycle financier (branche `feature/v0.2-cycle`)
+- **Implémenté et testé automatiquement :**
+  - schéma v7 (ADR-084) : réglages de cycle, règles de report, clôtures figées, dérogations ;
+  - calendrier configurable (jour 1 à 28, non rétroactif) ;
+  - bilan par enveloppe et par cycle, déficits, causes de dépassement ;
+  - clôture idempotente : restes de Personal Usage / Personal Help proposés vers Savings, part conservée (D-1), déficits reportés (D-2) ;
+  - opérations tardives et bilan révisé (D-3) ; dérogations Savings justifiées (D-4) ; rappel de dîme ;
+  - écrans Cycle, Clôture et cycles clôturés ; justification demandée dans les formulaires ;
+  - scénarios CYC-001 à 003.
+- **Résultats :** 533 tests réussis (2 ignorés) ; analyse propre.
+- **Non testé sur appareil réel.**
