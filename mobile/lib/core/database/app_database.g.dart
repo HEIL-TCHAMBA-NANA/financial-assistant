@@ -214,6 +214,387 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
   }
 }
 
+class CycleSettings extends Table
+    with TableInfo<CycleSettings, CycleSettingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  CycleSettings(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) = 36)',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES users(id)',
+  );
+  static const VerificationMeta _startDayMeta = const VerificationMeta(
+    'startDay',
+  );
+  late final GeneratedColumn<int> startDay = GeneratedColumn<int>(
+    'start_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (start_day BETWEEN 1 AND 28)',
+  );
+  static const VerificationMeta _effectiveFromMeta = const VerificationMeta(
+    'effectiveFrom',
+  );
+  late final GeneratedColumn<String> effectiveFrom = GeneratedColumn<String>(
+    'effective_from',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (effective_from GLOB \'[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]\')',
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    startDay,
+    effectiveFrom,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cycle_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CycleSettingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('start_day')) {
+      context.handle(
+        _startDayMeta,
+        startDay.isAcceptableOrUnknown(data['start_day']!, _startDayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startDayMeta);
+    }
+    if (data.containsKey('effective_from')) {
+      context.handle(
+        _effectiveFromMeta,
+        effectiveFrom.isAcceptableOrUnknown(
+          data['effective_from']!,
+          _effectiveFromMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_effectiveFromMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {ownerId, effectiveFrom},
+  ];
+  @override
+  CycleSettingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CycleSettingRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      startDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_day'],
+      )!,
+      effectiveFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}effective_from'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  CycleSettings createAlias(String alias) {
+    return CycleSettings(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'UNIQUE(owner_id, effective_from)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class CycleSettingRow extends DataClass implements Insertable<CycleSettingRow> {
+  final String id;
+  final String ownerId;
+  final int startDay;
+  final String effectiveFrom;
+  final int createdAt;
+  const CycleSettingRow({
+    required this.id,
+    required this.ownerId,
+    required this.startDay,
+    required this.effectiveFrom,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['start_day'] = Variable<int>(startDay);
+    map['effective_from'] = Variable<String>(effectiveFrom);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  CycleSettingsCompanion toCompanion(bool nullToAbsent) {
+    return CycleSettingsCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      startDay: Value(startDay),
+      effectiveFrom: Value(effectiveFrom),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory CycleSettingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CycleSettingRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      startDay: serializer.fromJson<int>(json['start_day']),
+      effectiveFrom: serializer.fromJson<String>(json['effective_from']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'start_day': serializer.toJson<int>(startDay),
+      'effective_from': serializer.toJson<String>(effectiveFrom),
+      'created_at': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  CycleSettingRow copyWith({
+    String? id,
+    String? ownerId,
+    int? startDay,
+    String? effectiveFrom,
+    int? createdAt,
+  }) => CycleSettingRow(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    startDay: startDay ?? this.startDay,
+    effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  CycleSettingRow copyWithCompanion(CycleSettingsCompanion data) {
+    return CycleSettingRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      startDay: data.startDay.present ? data.startDay.value : this.startDay,
+      effectiveFrom: data.effectiveFrom.present
+          ? data.effectiveFrom.value
+          : this.effectiveFrom,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CycleSettingRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('startDay: $startDay, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, ownerId, startDay, effectiveFrom, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CycleSettingRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.startDay == this.startDay &&
+          other.effectiveFrom == this.effectiveFrom &&
+          other.createdAt == this.createdAt);
+}
+
+class CycleSettingsCompanion extends UpdateCompanion<CycleSettingRow> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<int> startDay;
+  final Value<String> effectiveFrom;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const CycleSettingsCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.startDay = const Value.absent(),
+    this.effectiveFrom = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CycleSettingsCompanion.insert({
+    required String id,
+    required String ownerId,
+    required int startDay,
+    required String effectiveFrom,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       startDay = Value(startDay),
+       effectiveFrom = Value(effectiveFrom),
+       createdAt = Value(createdAt);
+  static Insertable<CycleSettingRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<int>? startDay,
+    Expression<String>? effectiveFrom,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (startDay != null) 'start_day': startDay,
+      if (effectiveFrom != null) 'effective_from': effectiveFrom,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CycleSettingsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<int>? startDay,
+    Value<String>? effectiveFrom,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return CycleSettingsCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      startDay: startDay ?? this.startDay,
+      effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (startDay.present) {
+      map['start_day'] = Variable<int>(startDay.value);
+    }
+    if (effectiveFrom.present) {
+      map['effective_from'] = Variable<String>(effectiveFrom.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CycleSettingsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('startDay: $startDay, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class Envelopes extends Table with TableInfo<Envelopes, EnvelopeRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -741,12 +1122,292 @@ class EnvelopesCompanion extends UpdateCompanion<EnvelopeRow> {
   }
 }
 
-class AllocationPolicies extends Table
-    with TableInfo<AllocationPolicies, AllocationPolicyRow> {
+class EnvelopeCarryRules extends Table
+    with TableInfo<EnvelopeCarryRules, EnvelopeCarryRuleRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  AllocationPolicies(this.attachedDatabase, [this._alias]);
+  EnvelopeCarryRules(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _envelopeIdMeta = const VerificationMeta(
+    'envelopeId',
+  );
+  late final GeneratedColumn<String> envelopeId = GeneratedColumn<String>(
+    'envelope_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _ruleMeta = const VerificationMeta('rule');
+  late final GeneratedColumn<String> rule = GeneratedColumn<String>(
+    'rule',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (rule IN (\'ACCUMULATE\', \'TO_SAVINGS\', \'UNTIL_PAID\'))',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [envelopeId, ownerId, rule];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'envelope_carry_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EnvelopeCarryRuleRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('envelope_id')) {
+      context.handle(
+        _envelopeIdMeta,
+        envelopeId.isAcceptableOrUnknown(data['envelope_id']!, _envelopeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_envelopeIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('rule')) {
+      context.handle(
+        _ruleMeta,
+        rule.isAcceptableOrUnknown(data['rule']!, _ruleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ruleMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {envelopeId};
+  @override
+  EnvelopeCarryRuleRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EnvelopeCarryRuleRow(
+      envelopeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}envelope_id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      rule: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rule'],
+      )!,
+    );
+  }
+
+  @override
+  EnvelopeCarryRules createAlias(String alias) {
+    return EnvelopeCarryRules(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'FOREIGN KEY(envelope_id, owner_id)REFERENCES envelopes(id, owner_id)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class EnvelopeCarryRuleRow extends DataClass
+    implements Insertable<EnvelopeCarryRuleRow> {
+  final String envelopeId;
+  final String ownerId;
+  final String rule;
+  const EnvelopeCarryRuleRow({
+    required this.envelopeId,
+    required this.ownerId,
+    required this.rule,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['envelope_id'] = Variable<String>(envelopeId);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['rule'] = Variable<String>(rule);
+    return map;
+  }
+
+  EnvelopeCarryRulesCompanion toCompanion(bool nullToAbsent) {
+    return EnvelopeCarryRulesCompanion(
+      envelopeId: Value(envelopeId),
+      ownerId: Value(ownerId),
+      rule: Value(rule),
+    );
+  }
+
+  factory EnvelopeCarryRuleRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EnvelopeCarryRuleRow(
+      envelopeId: serializer.fromJson<String>(json['envelope_id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      rule: serializer.fromJson<String>(json['rule']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'envelope_id': serializer.toJson<String>(envelopeId),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'rule': serializer.toJson<String>(rule),
+    };
+  }
+
+  EnvelopeCarryRuleRow copyWith({
+    String? envelopeId,
+    String? ownerId,
+    String? rule,
+  }) => EnvelopeCarryRuleRow(
+    envelopeId: envelopeId ?? this.envelopeId,
+    ownerId: ownerId ?? this.ownerId,
+    rule: rule ?? this.rule,
+  );
+  EnvelopeCarryRuleRow copyWithCompanion(EnvelopeCarryRulesCompanion data) {
+    return EnvelopeCarryRuleRow(
+      envelopeId: data.envelopeId.present
+          ? data.envelopeId.value
+          : this.envelopeId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      rule: data.rule.present ? data.rule.value : this.rule,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EnvelopeCarryRuleRow(')
+          ..write('envelopeId: $envelopeId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('rule: $rule')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(envelopeId, ownerId, rule);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EnvelopeCarryRuleRow &&
+          other.envelopeId == this.envelopeId &&
+          other.ownerId == this.ownerId &&
+          other.rule == this.rule);
+}
+
+class EnvelopeCarryRulesCompanion
+    extends UpdateCompanion<EnvelopeCarryRuleRow> {
+  final Value<String> envelopeId;
+  final Value<String> ownerId;
+  final Value<String> rule;
+  final Value<int> rowid;
+  const EnvelopeCarryRulesCompanion({
+    this.envelopeId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.rule = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EnvelopeCarryRulesCompanion.insert({
+    required String envelopeId,
+    required String ownerId,
+    required String rule,
+    this.rowid = const Value.absent(),
+  }) : envelopeId = Value(envelopeId),
+       ownerId = Value(ownerId),
+       rule = Value(rule);
+  static Insertable<EnvelopeCarryRuleRow> custom({
+    Expression<String>? envelopeId,
+    Expression<String>? ownerId,
+    Expression<String>? rule,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (envelopeId != null) 'envelope_id': envelopeId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (rule != null) 'rule': rule,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EnvelopeCarryRulesCompanion copyWith({
+    Value<String>? envelopeId,
+    Value<String>? ownerId,
+    Value<String>? rule,
+    Value<int>? rowid,
+  }) {
+    return EnvelopeCarryRulesCompanion(
+      envelopeId: envelopeId ?? this.envelopeId,
+      ownerId: ownerId ?? this.ownerId,
+      rule: rule ?? this.rule,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (envelopeId.present) {
+      map['envelope_id'] = Variable<String>(envelopeId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (rule.present) {
+      map['rule'] = Variable<String>(rule.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EnvelopeCarryRulesCompanion(')
+          ..write('envelopeId: $envelopeId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('rule: $rule, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class CycleClosures extends Table
+    with TableInfo<CycleClosures, CycleClosureRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  CycleClosures(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
@@ -767,67 +1428,55 @@ class AllocationPolicies extends Table
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL REFERENCES users(id)',
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta(
-    'version',
+  static const VerificationMeta _cycleStartMeta = const VerificationMeta(
+    'cycleStart',
   );
-  late final GeneratedColumn<int> version = GeneratedColumn<int>(
-    'version',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (version >= 1)',
-  );
-  static const VerificationMeta _roundingMeta = const VerificationMeta(
-    'rounding',
-  );
-  late final GeneratedColumn<String> rounding = GeneratedColumn<String>(
-    'rounding',
+  late final GeneratedColumn<String> cycleStart = GeneratedColumn<String>(
+    'cycle_start',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (rounding IN (\'LARGEST_REMAINDER\', \'CARRY_REMAINDERS\'))',
+    $customConstraints: 'NOT NULL CHECK (cycle_start GLOB \'[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]\')',
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
+  static const VerificationMeta _cycleEndMeta = const VerificationMeta(
+    'cycleEnd',
   );
-  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-    'created_at',
+  late final GeneratedColumn<String> cycleEnd = GeneratedColumn<String>(
+    'cycle_end',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (cycle_end GLOB \'[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]\')',
+  );
+  static const VerificationMeta _closedAtMeta = const VerificationMeta(
+    'closedAt',
+  );
+  late final GeneratedColumn<int> closedAt = GeneratedColumn<int>(
+    'closed_at',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
-  static const VerificationMeta _supersededAtMeta = const VerificationMeta(
-    'supersededAt',
-  );
-  late final GeneratedColumn<int> supersededAt = GeneratedColumn<int>(
-    'superseded_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: '',
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     ownerId,
-    version,
-    rounding,
-    createdAt,
-    supersededAt,
+    cycleStart,
+    cycleEnd,
+    closedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'allocation_policies';
+  static const String $name = 'cycle_closures';
   @override
   VerificationContext validateIntegrity(
-    Insertable<AllocationPolicyRow> instance, {
+    Insertable<CycleClosureRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -845,38 +1494,29 @@ class AllocationPolicies extends Table
     } else if (isInserting) {
       context.missing(_ownerIdMeta);
     }
-    if (data.containsKey('version')) {
+    if (data.containsKey('cycle_start')) {
       context.handle(
-        _versionMeta,
-        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+        _cycleStartMeta,
+        cycleStart.isAcceptableOrUnknown(data['cycle_start']!, _cycleStartMeta),
       );
     } else if (isInserting) {
-      context.missing(_versionMeta);
+      context.missing(_cycleStartMeta);
     }
-    if (data.containsKey('rounding')) {
+    if (data.containsKey('cycle_end')) {
       context.handle(
-        _roundingMeta,
-        rounding.isAcceptableOrUnknown(data['rounding']!, _roundingMeta),
+        _cycleEndMeta,
+        cycleEnd.isAcceptableOrUnknown(data['cycle_end']!, _cycleEndMeta),
       );
     } else if (isInserting) {
-      context.missing(_roundingMeta);
+      context.missing(_cycleEndMeta);
     }
-    if (data.containsKey('created_at')) {
+    if (data.containsKey('closed_at')) {
       context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+        _closedAtMeta,
+        closedAt.isAcceptableOrUnknown(data['closed_at']!, _closedAtMeta),
       );
     } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('superseded_at')) {
-      context.handle(
-        _supersededAtMeta,
-        supersededAt.isAcceptableOrUnknown(
-          data['superseded_at']!,
-          _supersededAtMeta,
-        ),
-      );
+      context.missing(_closedAtMeta);
     }
     return context;
   }
@@ -885,13 +1525,13 @@ class AllocationPolicies extends Table
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
   List<Set<GeneratedColumn>> get uniqueKeys => [
-    {ownerId, version},
+    {ownerId, cycleStart},
     {id, ownerId},
   ];
   @override
-  AllocationPolicyRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+  CycleClosureRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return AllocationPolicyRow(
+    return CycleClosureRow(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -900,100 +1540,83 @@ class AllocationPolicies extends Table
         DriftSqlType.string,
         data['${effectivePrefix}owner_id'],
       )!,
-      version: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}version'],
-      )!,
-      rounding: attachedDatabase.typeMapping.read(
+      cycleStart: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}rounding'],
+        data['${effectivePrefix}cycle_start'],
       )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}created_at'],
+      cycleEnd: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cycle_end'],
       )!,
-      supersededAt: attachedDatabase.typeMapping.read(
+      closedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}superseded_at'],
-      ),
+        data['${effectivePrefix}closed_at'],
+      )!,
     );
   }
 
   @override
-  AllocationPolicies createAlias(String alias) {
-    return AllocationPolicies(attachedDatabase, alias);
+  CycleClosures createAlias(String alias) {
+    return CycleClosures(attachedDatabase, alias);
   }
 
   @override
   bool get isStrict => true;
   @override
   List<String> get customConstraints => const [
-    'UNIQUE(owner_id, version)',
+    'UNIQUE(owner_id, cycle_start)',
     'UNIQUE(id, owner_id)',
+    'CHECK(cycle_end >= cycle_start)',
   ];
   @override
   bool get dontWriteConstraints => true;
 }
 
-class AllocationPolicyRow extends DataClass
-    implements Insertable<AllocationPolicyRow> {
+class CycleClosureRow extends DataClass implements Insertable<CycleClosureRow> {
   final String id;
   final String ownerId;
-  final int version;
-
-  /// LARGEST_REMAINDER : plus forts restes à chaque revenu (ADR-011).
-  /// CARRY_REMAINDERS : compensation cumulative (US-144), soumise à la
-  /// validation du propriétaire (AC-144-01).
-  final String rounding;
-  final int createdAt;
-  final int? supersededAt;
-  const AllocationPolicyRow({
+  final String cycleStart;
+  final String cycleEnd;
+  final int closedAt;
+  const CycleClosureRow({
     required this.id,
     required this.ownerId,
-    required this.version,
-    required this.rounding,
-    required this.createdAt,
-    this.supersededAt,
+    required this.cycleStart,
+    required this.cycleEnd,
+    required this.closedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['owner_id'] = Variable<String>(ownerId);
-    map['version'] = Variable<int>(version);
-    map['rounding'] = Variable<String>(rounding);
-    map['created_at'] = Variable<int>(createdAt);
-    if (!nullToAbsent || supersededAt != null) {
-      map['superseded_at'] = Variable<int>(supersededAt);
-    }
+    map['cycle_start'] = Variable<String>(cycleStart);
+    map['cycle_end'] = Variable<String>(cycleEnd);
+    map['closed_at'] = Variable<int>(closedAt);
     return map;
   }
 
-  AllocationPoliciesCompanion toCompanion(bool nullToAbsent) {
-    return AllocationPoliciesCompanion(
+  CycleClosuresCompanion toCompanion(bool nullToAbsent) {
+    return CycleClosuresCompanion(
       id: Value(id),
       ownerId: Value(ownerId),
-      version: Value(version),
-      rounding: Value(rounding),
-      createdAt: Value(createdAt),
-      supersededAt: supersededAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(supersededAt),
+      cycleStart: Value(cycleStart),
+      cycleEnd: Value(cycleEnd),
+      closedAt: Value(closedAt),
     );
   }
 
-  factory AllocationPolicyRow.fromJson(
+  factory CycleClosureRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return AllocationPolicyRow(
+    return CycleClosureRow(
       id: serializer.fromJson<String>(json['id']),
       ownerId: serializer.fromJson<String>(json['owner_id']),
-      version: serializer.fromJson<int>(json['version']),
-      rounding: serializer.fromJson<String>(json['rounding']),
-      createdAt: serializer.fromJson<int>(json['created_at']),
-      supersededAt: serializer.fromJson<int?>(json['superseded_at']),
+      cycleStart: serializer.fromJson<String>(json['cycle_start']),
+      cycleEnd: serializer.fromJson<String>(json['cycle_end']),
+      closedAt: serializer.fromJson<int>(json['closed_at']),
     );
   }
   @override
@@ -1002,135 +1625,121 @@ class AllocationPolicyRow extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'owner_id': serializer.toJson<String>(ownerId),
-      'version': serializer.toJson<int>(version),
-      'rounding': serializer.toJson<String>(rounding),
-      'created_at': serializer.toJson<int>(createdAt),
-      'superseded_at': serializer.toJson<int?>(supersededAt),
+      'cycle_start': serializer.toJson<String>(cycleStart),
+      'cycle_end': serializer.toJson<String>(cycleEnd),
+      'closed_at': serializer.toJson<int>(closedAt),
     };
   }
 
-  AllocationPolicyRow copyWith({
+  CycleClosureRow copyWith({
     String? id,
     String? ownerId,
-    int? version,
-    String? rounding,
-    int? createdAt,
-    Value<int?> supersededAt = const Value.absent(),
-  }) => AllocationPolicyRow(
+    String? cycleStart,
+    String? cycleEnd,
+    int? closedAt,
+  }) => CycleClosureRow(
     id: id ?? this.id,
     ownerId: ownerId ?? this.ownerId,
-    version: version ?? this.version,
-    rounding: rounding ?? this.rounding,
-    createdAt: createdAt ?? this.createdAt,
-    supersededAt: supersededAt.present ? supersededAt.value : this.supersededAt,
+    cycleStart: cycleStart ?? this.cycleStart,
+    cycleEnd: cycleEnd ?? this.cycleEnd,
+    closedAt: closedAt ?? this.closedAt,
   );
-  AllocationPolicyRow copyWithCompanion(AllocationPoliciesCompanion data) {
-    return AllocationPolicyRow(
+  CycleClosureRow copyWithCompanion(CycleClosuresCompanion data) {
+    return CycleClosureRow(
       id: data.id.present ? data.id.value : this.id,
       ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
-      version: data.version.present ? data.version.value : this.version,
-      rounding: data.rounding.present ? data.rounding.value : this.rounding,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      supersededAt: data.supersededAt.present
-          ? data.supersededAt.value
-          : this.supersededAt,
+      cycleStart: data.cycleStart.present
+          ? data.cycleStart.value
+          : this.cycleStart,
+      cycleEnd: data.cycleEnd.present ? data.cycleEnd.value : this.cycleEnd,
+      closedAt: data.closedAt.present ? data.closedAt.value : this.closedAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('AllocationPolicyRow(')
+    return (StringBuffer('CycleClosureRow(')
           ..write('id: $id, ')
           ..write('ownerId: $ownerId, ')
-          ..write('version: $version, ')
-          ..write('rounding: $rounding, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('supersededAt: $supersededAt')
+          ..write('cycleStart: $cycleStart, ')
+          ..write('cycleEnd: $cycleEnd, ')
+          ..write('closedAt: $closedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, ownerId, version, rounding, createdAt, supersededAt);
+  int get hashCode => Object.hash(id, ownerId, cycleStart, cycleEnd, closedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is AllocationPolicyRow &&
+      (other is CycleClosureRow &&
           other.id == this.id &&
           other.ownerId == this.ownerId &&
-          other.version == this.version &&
-          other.rounding == this.rounding &&
-          other.createdAt == this.createdAt &&
-          other.supersededAt == this.supersededAt);
+          other.cycleStart == this.cycleStart &&
+          other.cycleEnd == this.cycleEnd &&
+          other.closedAt == this.closedAt);
 }
 
-class AllocationPoliciesCompanion extends UpdateCompanion<AllocationPolicyRow> {
+class CycleClosuresCompanion extends UpdateCompanion<CycleClosureRow> {
   final Value<String> id;
   final Value<String> ownerId;
-  final Value<int> version;
-  final Value<String> rounding;
-  final Value<int> createdAt;
-  final Value<int?> supersededAt;
+  final Value<String> cycleStart;
+  final Value<String> cycleEnd;
+  final Value<int> closedAt;
   final Value<int> rowid;
-  const AllocationPoliciesCompanion({
+  const CycleClosuresCompanion({
     this.id = const Value.absent(),
     this.ownerId = const Value.absent(),
-    this.version = const Value.absent(),
-    this.rounding = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.supersededAt = const Value.absent(),
+    this.cycleStart = const Value.absent(),
+    this.cycleEnd = const Value.absent(),
+    this.closedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  AllocationPoliciesCompanion.insert({
+  CycleClosuresCompanion.insert({
     required String id,
     required String ownerId,
-    required int version,
-    required String rounding,
-    required int createdAt,
-    this.supersededAt = const Value.absent(),
+    required String cycleStart,
+    required String cycleEnd,
+    required int closedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        ownerId = Value(ownerId),
-       version = Value(version),
-       rounding = Value(rounding),
-       createdAt = Value(createdAt);
-  static Insertable<AllocationPolicyRow> custom({
+       cycleStart = Value(cycleStart),
+       cycleEnd = Value(cycleEnd),
+       closedAt = Value(closedAt);
+  static Insertable<CycleClosureRow> custom({
     Expression<String>? id,
     Expression<String>? ownerId,
-    Expression<int>? version,
-    Expression<String>? rounding,
-    Expression<int>? createdAt,
-    Expression<int>? supersededAt,
+    Expression<String>? cycleStart,
+    Expression<String>? cycleEnd,
+    Expression<int>? closedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (ownerId != null) 'owner_id': ownerId,
-      if (version != null) 'version': version,
-      if (rounding != null) 'rounding': rounding,
-      if (createdAt != null) 'created_at': createdAt,
-      if (supersededAt != null) 'superseded_at': supersededAt,
+      if (cycleStart != null) 'cycle_start': cycleStart,
+      if (cycleEnd != null) 'cycle_end': cycleEnd,
+      if (closedAt != null) 'closed_at': closedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
-  AllocationPoliciesCompanion copyWith({
+  CycleClosuresCompanion copyWith({
     Value<String>? id,
     Value<String>? ownerId,
-    Value<int>? version,
-    Value<String>? rounding,
-    Value<int>? createdAt,
-    Value<int?>? supersededAt,
+    Value<String>? cycleStart,
+    Value<String>? cycleEnd,
+    Value<int>? closedAt,
     Value<int>? rowid,
   }) {
-    return AllocationPoliciesCompanion(
+    return CycleClosuresCompanion(
       id: id ?? this.id,
       ownerId: ownerId ?? this.ownerId,
-      version: version ?? this.version,
-      rounding: rounding ?? this.rounding,
-      createdAt: createdAt ?? this.createdAt,
-      supersededAt: supersededAt ?? this.supersededAt,
+      cycleStart: cycleStart ?? this.cycleStart,
+      cycleEnd: cycleEnd ?? this.cycleEnd,
+      closedAt: closedAt ?? this.closedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1144,17 +1753,14 @@ class AllocationPoliciesCompanion extends UpdateCompanion<AllocationPolicyRow> {
     if (ownerId.present) {
       map['owner_id'] = Variable<String>(ownerId.value);
     }
-    if (version.present) {
-      map['version'] = Variable<int>(version.value);
+    if (cycleStart.present) {
+      map['cycle_start'] = Variable<String>(cycleStart.value);
     }
-    if (rounding.present) {
-      map['rounding'] = Variable<String>(rounding.value);
+    if (cycleEnd.present) {
+      map['cycle_end'] = Variable<String>(cycleEnd.value);
     }
-    if (createdAt.present) {
-      map['created_at'] = Variable<int>(createdAt.value);
-    }
-    if (supersededAt.present) {
-      map['superseded_at'] = Variable<int>(supersededAt.value);
+    if (closedAt.present) {
+      map['closed_at'] = Variable<int>(closedAt.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -1164,35 +1770,43 @@ class AllocationPoliciesCompanion extends UpdateCompanion<AllocationPolicyRow> {
 
   @override
   String toString() {
-    return (StringBuffer('AllocationPoliciesCompanion(')
+    return (StringBuffer('CycleClosuresCompanion(')
           ..write('id: $id, ')
           ..write('ownerId: $ownerId, ')
-          ..write('version: $version, ')
-          ..write('rounding: $rounding, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('supersededAt: $supersededAt, ')
+          ..write('cycleStart: $cycleStart, ')
+          ..write('cycleEnd: $cycleEnd, ')
+          ..write('closedAt: $closedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
 }
 
-class AllocationRules extends Table
-    with TableInfo<AllocationRules, AllocationRuleRow> {
+class CycleClosureLines extends Table
+    with TableInfo<CycleClosureLines, CycleClosureLineRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  AllocationRules(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _policyIdMeta = const VerificationMeta(
-    'policyId',
+  CycleClosureLines(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _closureIdMeta = const VerificationMeta(
+    'closureId',
   );
-  late final GeneratedColumn<String> policyId = GeneratedColumn<String>(
-    'policy_id',
+  late final GeneratedColumn<String> closureId = GeneratedColumn<String>(
+    'closure_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _lineNoMeta = const VerificationMeta('lineNo');
+  late final GeneratedColumn<int> lineNo = GeneratedColumn<int>(
+    'line_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (line_no BETWEEN 1 AND 1000)',
   );
   static const VerificationMeta _ownerIdMeta = const VerificationMeta(
     'ownerId',
@@ -1211,60 +1825,130 @@ class AllocationRules extends Table
   late final GeneratedColumn<String> envelopeId = GeneratedColumn<String>(
     'envelope_id',
     aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _openingMeta = const VerificationMeta(
+    'opening',
+  );
+  late final GeneratedColumn<String> opening = GeneratedColumn<String>(
+    'opening',
+    aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
+    $customConstraints: 'NOT NULL CHECK (opening GLOB \'[0-9-]*\' AND length(opening) BETWEEN 1 AND 41)',
   );
-  static const VerificationMeta _sortRankMeta = const VerificationMeta(
-    'sortRank',
+  static const VerificationMeta _inflowsMeta = const VerificationMeta(
+    'inflows',
   );
-  late final GeneratedColumn<int> sortRank = GeneratedColumn<int>(
-    'sort_rank',
+  late final GeneratedColumn<String> inflows = GeneratedColumn<String>(
+    'inflows',
     aliasedName,
     false,
-    type: DriftSqlType.int,
+    type: DriftSqlType.string,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (sort_rank BETWEEN 1 AND 5)',
+    $customConstraints: 'NOT NULL CHECK (inflows GLOB \'[0-9]*\' AND length(inflows) BETWEEN 1 AND 40)',
   );
-  static const VerificationMeta _basisPointsMeta = const VerificationMeta(
-    'basisPoints',
+  static const VerificationMeta _outflowsMeta = const VerificationMeta(
+    'outflows',
   );
-  late final GeneratedColumn<int> basisPoints = GeneratedColumn<int>(
-    'basis_points',
+  late final GeneratedColumn<String> outflows = GeneratedColumn<String>(
+    'outflows',
     aliasedName,
     false,
-    type: DriftSqlType.int,
+    type: DriftSqlType.string,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (basis_points BETWEEN 0 AND 10000)',
+    $customConstraints: 'NOT NULL CHECK (outflows GLOB \'[0-9]*\' AND length(outflows) BETWEEN 1 AND 40)',
+  );
+  static const VerificationMeta _closingMeta = const VerificationMeta(
+    'closing',
+  );
+  late final GeneratedColumn<String> closing = GeneratedColumn<String>(
+    'closing',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (closing GLOB \'[0-9-]*\' AND length(closing) BETWEEN 1 AND 41)',
+  );
+  static const VerificationMeta _toSavingsMeta = const VerificationMeta(
+    'toSavings',
+  );
+  late final GeneratedColumn<String> toSavings = GeneratedColumn<String>(
+    'to_savings',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (to_savings GLOB \'[0-9]*\' AND length(to_savings) BETWEEN 1 AND 40)',
+  );
+  static const VerificationMeta _retainedMeta = const VerificationMeta(
+    'retained',
+  );
+  late final GeneratedColumn<String> retained = GeneratedColumn<String>(
+    'retained',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (retained GLOB \'[0-9]*\' AND length(retained) BETWEEN 1 AND 40)',
+  );
+  static const VerificationMeta _overrunCauseMeta = const VerificationMeta(
+    'overrunCause',
+  );
+  late final GeneratedColumn<String> overrunCause = GeneratedColumn<String>(
+    'overrun_cause',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints:
+        'CHECK (overrun_cause IN (\'URGENCY\', \'INSUFFICIENT_BUDGET\'))',
   );
   @override
   List<GeneratedColumn> get $columns => [
-    policyId,
+    closureId,
+    lineNo,
     ownerId,
     envelopeId,
-    sortRank,
-    basisPoints,
+    opening,
+    inflows,
+    outflows,
+    closing,
+    toSavings,
+    retained,
+    overrunCause,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'allocation_rules';
+  static const String $name = 'cycle_closure_lines';
   @override
   VerificationContext validateIntegrity(
-    Insertable<AllocationRuleRow> instance, {
+    Insertable<CycleClosureLineRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('policy_id')) {
+    if (data.containsKey('closure_id')) {
       context.handle(
-        _policyIdMeta,
-        policyId.isAcceptableOrUnknown(data['policy_id']!, _policyIdMeta),
+        _closureIdMeta,
+        closureId.isAcceptableOrUnknown(data['closure_id']!, _closureIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_policyIdMeta);
+      context.missing(_closureIdMeta);
+    }
+    if (data.containsKey('line_no')) {
+      context.handle(
+        _lineNoMeta,
+        lineNo.isAcceptableOrUnknown(data['line_no']!, _lineNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lineNoMeta);
     }
     if (data.containsKey('owner_id')) {
       context.handle(
@@ -1279,44 +1963,80 @@ class AllocationRules extends Table
         _envelopeIdMeta,
         envelopeId.isAcceptableOrUnknown(data['envelope_id']!, _envelopeIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_envelopeIdMeta);
     }
-    if (data.containsKey('sort_rank')) {
+    if (data.containsKey('opening')) {
       context.handle(
-        _sortRankMeta,
-        sortRank.isAcceptableOrUnknown(data['sort_rank']!, _sortRankMeta),
+        _openingMeta,
+        opening.isAcceptableOrUnknown(data['opening']!, _openingMeta),
       );
     } else if (isInserting) {
-      context.missing(_sortRankMeta);
+      context.missing(_openingMeta);
     }
-    if (data.containsKey('basis_points')) {
+    if (data.containsKey('inflows')) {
       context.handle(
-        _basisPointsMeta,
-        basisPoints.isAcceptableOrUnknown(
-          data['basis_points']!,
-          _basisPointsMeta,
+        _inflowsMeta,
+        inflows.isAcceptableOrUnknown(data['inflows']!, _inflowsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_inflowsMeta);
+    }
+    if (data.containsKey('outflows')) {
+      context.handle(
+        _outflowsMeta,
+        outflows.isAcceptableOrUnknown(data['outflows']!, _outflowsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_outflowsMeta);
+    }
+    if (data.containsKey('closing')) {
+      context.handle(
+        _closingMeta,
+        closing.isAcceptableOrUnknown(data['closing']!, _closingMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_closingMeta);
+    }
+    if (data.containsKey('to_savings')) {
+      context.handle(
+        _toSavingsMeta,
+        toSavings.isAcceptableOrUnknown(data['to_savings']!, _toSavingsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_toSavingsMeta);
+    }
+    if (data.containsKey('retained')) {
+      context.handle(
+        _retainedMeta,
+        retained.isAcceptableOrUnknown(data['retained']!, _retainedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_retainedMeta);
+    }
+    if (data.containsKey('overrun_cause')) {
+      context.handle(
+        _overrunCauseMeta,
+        overrunCause.isAcceptableOrUnknown(
+          data['overrun_cause']!,
+          _overrunCauseMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_basisPointsMeta);
     }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {policyId, envelopeId};
+  Set<GeneratedColumn> get $primaryKey => {closureId, lineNo};
   @override
-  List<Set<GeneratedColumn>> get uniqueKeys => [
-    {policyId, sortRank},
-  ];
-  @override
-  AllocationRuleRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+  CycleClosureLineRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return AllocationRuleRow(
-      policyId: attachedDatabase.typeMapping.read(
+    return CycleClosureLineRow(
+      closureId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}policy_id'],
+        data['${effectivePrefix}closure_id'],
+      )!,
+      lineNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}line_no'],
       )!,
       ownerId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -1325,210 +2045,360 @@ class AllocationRules extends Table
       envelopeId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}envelope_id'],
+      ),
+      opening: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}opening'],
       )!,
-      sortRank: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sort_rank'],
+      inflows: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}inflows'],
       )!,
-      basisPoints: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}basis_points'],
+      outflows: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}outflows'],
       )!,
+      closing: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}closing'],
+      )!,
+      toSavings: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}to_savings'],
+      )!,
+      retained: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}retained'],
+      )!,
+      overrunCause: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}overrun_cause'],
+      ),
     );
   }
 
   @override
-  AllocationRules createAlias(String alias) {
-    return AllocationRules(attachedDatabase, alias);
+  CycleClosureLines createAlias(String alias) {
+    return CycleClosureLines(attachedDatabase, alias);
   }
 
   @override
   bool get isStrict => true;
   @override
   List<String> get customConstraints => const [
-    'PRIMARY KEY(policy_id, envelope_id)',
-    'UNIQUE(policy_id, sort_rank)',
-    'FOREIGN KEY(policy_id, owner_id)REFERENCES allocation_policies(id, owner_id)',
+    'PRIMARY KEY(closure_id, line_no)',
+    'FOREIGN KEY(closure_id, owner_id)REFERENCES cycle_closures(id, owner_id)',
     'FOREIGN KEY(envelope_id, owner_id)REFERENCES envelopes(id, owner_id)',
   ];
   @override
   bool get dontWriteConstraints => true;
 }
 
-class AllocationRuleRow extends DataClass
-    implements Insertable<AllocationRuleRow> {
-  final String policyId;
+class CycleClosureLineRow extends DataClass
+    implements Insertable<CycleClosureLineRow> {
+  final String closureId;
+  final int lineNo;
   final String ownerId;
-  final String envelopeId;
+  final String? envelopeId;
+  final String opening;
+  final String inflows;
+  final String outflows;
+  final String closing;
+  final String toSavings;
+  final String retained;
 
-  /// Ordre stable de référence pour la répartition des restes.
-  final int sortRank;
-  final int basisPoints;
-  const AllocationRuleRow({
-    required this.policyId,
+  /// Dépassement qualifié (AC-055-01) ; nul si non précisé ou sans déficit.
+  final String? overrunCause;
+  const CycleClosureLineRow({
+    required this.closureId,
+    required this.lineNo,
     required this.ownerId,
-    required this.envelopeId,
-    required this.sortRank,
-    required this.basisPoints,
+    this.envelopeId,
+    required this.opening,
+    required this.inflows,
+    required this.outflows,
+    required this.closing,
+    required this.toSavings,
+    required this.retained,
+    this.overrunCause,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['policy_id'] = Variable<String>(policyId);
+    map['closure_id'] = Variable<String>(closureId);
+    map['line_no'] = Variable<int>(lineNo);
     map['owner_id'] = Variable<String>(ownerId);
-    map['envelope_id'] = Variable<String>(envelopeId);
-    map['sort_rank'] = Variable<int>(sortRank);
-    map['basis_points'] = Variable<int>(basisPoints);
+    if (!nullToAbsent || envelopeId != null) {
+      map['envelope_id'] = Variable<String>(envelopeId);
+    }
+    map['opening'] = Variable<String>(opening);
+    map['inflows'] = Variable<String>(inflows);
+    map['outflows'] = Variable<String>(outflows);
+    map['closing'] = Variable<String>(closing);
+    map['to_savings'] = Variable<String>(toSavings);
+    map['retained'] = Variable<String>(retained);
+    if (!nullToAbsent || overrunCause != null) {
+      map['overrun_cause'] = Variable<String>(overrunCause);
+    }
     return map;
   }
 
-  AllocationRulesCompanion toCompanion(bool nullToAbsent) {
-    return AllocationRulesCompanion(
-      policyId: Value(policyId),
+  CycleClosureLinesCompanion toCompanion(bool nullToAbsent) {
+    return CycleClosureLinesCompanion(
+      closureId: Value(closureId),
+      lineNo: Value(lineNo),
       ownerId: Value(ownerId),
-      envelopeId: Value(envelopeId),
-      sortRank: Value(sortRank),
-      basisPoints: Value(basisPoints),
+      envelopeId: envelopeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(envelopeId),
+      opening: Value(opening),
+      inflows: Value(inflows),
+      outflows: Value(outflows),
+      closing: Value(closing),
+      toSavings: Value(toSavings),
+      retained: Value(retained),
+      overrunCause: overrunCause == null && nullToAbsent
+          ? const Value.absent()
+          : Value(overrunCause),
     );
   }
 
-  factory AllocationRuleRow.fromJson(
+  factory CycleClosureLineRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return AllocationRuleRow(
-      policyId: serializer.fromJson<String>(json['policy_id']),
+    return CycleClosureLineRow(
+      closureId: serializer.fromJson<String>(json['closure_id']),
+      lineNo: serializer.fromJson<int>(json['line_no']),
       ownerId: serializer.fromJson<String>(json['owner_id']),
-      envelopeId: serializer.fromJson<String>(json['envelope_id']),
-      sortRank: serializer.fromJson<int>(json['sort_rank']),
-      basisPoints: serializer.fromJson<int>(json['basis_points']),
+      envelopeId: serializer.fromJson<String?>(json['envelope_id']),
+      opening: serializer.fromJson<String>(json['opening']),
+      inflows: serializer.fromJson<String>(json['inflows']),
+      outflows: serializer.fromJson<String>(json['outflows']),
+      closing: serializer.fromJson<String>(json['closing']),
+      toSavings: serializer.fromJson<String>(json['to_savings']),
+      retained: serializer.fromJson<String>(json['retained']),
+      overrunCause: serializer.fromJson<String?>(json['overrun_cause']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'policy_id': serializer.toJson<String>(policyId),
+      'closure_id': serializer.toJson<String>(closureId),
+      'line_no': serializer.toJson<int>(lineNo),
       'owner_id': serializer.toJson<String>(ownerId),
-      'envelope_id': serializer.toJson<String>(envelopeId),
-      'sort_rank': serializer.toJson<int>(sortRank),
-      'basis_points': serializer.toJson<int>(basisPoints),
+      'envelope_id': serializer.toJson<String?>(envelopeId),
+      'opening': serializer.toJson<String>(opening),
+      'inflows': serializer.toJson<String>(inflows),
+      'outflows': serializer.toJson<String>(outflows),
+      'closing': serializer.toJson<String>(closing),
+      'to_savings': serializer.toJson<String>(toSavings),
+      'retained': serializer.toJson<String>(retained),
+      'overrun_cause': serializer.toJson<String?>(overrunCause),
     };
   }
 
-  AllocationRuleRow copyWith({
-    String? policyId,
+  CycleClosureLineRow copyWith({
+    String? closureId,
+    int? lineNo,
     String? ownerId,
-    String? envelopeId,
-    int? sortRank,
-    int? basisPoints,
-  }) => AllocationRuleRow(
-    policyId: policyId ?? this.policyId,
+    Value<String?> envelopeId = const Value.absent(),
+    String? opening,
+    String? inflows,
+    String? outflows,
+    String? closing,
+    String? toSavings,
+    String? retained,
+    Value<String?> overrunCause = const Value.absent(),
+  }) => CycleClosureLineRow(
+    closureId: closureId ?? this.closureId,
+    lineNo: lineNo ?? this.lineNo,
     ownerId: ownerId ?? this.ownerId,
-    envelopeId: envelopeId ?? this.envelopeId,
-    sortRank: sortRank ?? this.sortRank,
-    basisPoints: basisPoints ?? this.basisPoints,
+    envelopeId: envelopeId.present ? envelopeId.value : this.envelopeId,
+    opening: opening ?? this.opening,
+    inflows: inflows ?? this.inflows,
+    outflows: outflows ?? this.outflows,
+    closing: closing ?? this.closing,
+    toSavings: toSavings ?? this.toSavings,
+    retained: retained ?? this.retained,
+    overrunCause: overrunCause.present ? overrunCause.value : this.overrunCause,
   );
-  AllocationRuleRow copyWithCompanion(AllocationRulesCompanion data) {
-    return AllocationRuleRow(
-      policyId: data.policyId.present ? data.policyId.value : this.policyId,
+  CycleClosureLineRow copyWithCompanion(CycleClosureLinesCompanion data) {
+    return CycleClosureLineRow(
+      closureId: data.closureId.present ? data.closureId.value : this.closureId,
+      lineNo: data.lineNo.present ? data.lineNo.value : this.lineNo,
       ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
       envelopeId: data.envelopeId.present
           ? data.envelopeId.value
           : this.envelopeId,
-      sortRank: data.sortRank.present ? data.sortRank.value : this.sortRank,
-      basisPoints: data.basisPoints.present
-          ? data.basisPoints.value
-          : this.basisPoints,
+      opening: data.opening.present ? data.opening.value : this.opening,
+      inflows: data.inflows.present ? data.inflows.value : this.inflows,
+      outflows: data.outflows.present ? data.outflows.value : this.outflows,
+      closing: data.closing.present ? data.closing.value : this.closing,
+      toSavings: data.toSavings.present ? data.toSavings.value : this.toSavings,
+      retained: data.retained.present ? data.retained.value : this.retained,
+      overrunCause: data.overrunCause.present
+          ? data.overrunCause.value
+          : this.overrunCause,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('AllocationRuleRow(')
-          ..write('policyId: $policyId, ')
+    return (StringBuffer('CycleClosureLineRow(')
+          ..write('closureId: $closureId, ')
+          ..write('lineNo: $lineNo, ')
           ..write('ownerId: $ownerId, ')
           ..write('envelopeId: $envelopeId, ')
-          ..write('sortRank: $sortRank, ')
-          ..write('basisPoints: $basisPoints')
+          ..write('opening: $opening, ')
+          ..write('inflows: $inflows, ')
+          ..write('outflows: $outflows, ')
+          ..write('closing: $closing, ')
+          ..write('toSavings: $toSavings, ')
+          ..write('retained: $retained, ')
+          ..write('overrunCause: $overrunCause')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(policyId, ownerId, envelopeId, sortRank, basisPoints);
+  int get hashCode => Object.hash(
+    closureId,
+    lineNo,
+    ownerId,
+    envelopeId,
+    opening,
+    inflows,
+    outflows,
+    closing,
+    toSavings,
+    retained,
+    overrunCause,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is AllocationRuleRow &&
-          other.policyId == this.policyId &&
+      (other is CycleClosureLineRow &&
+          other.closureId == this.closureId &&
+          other.lineNo == this.lineNo &&
           other.ownerId == this.ownerId &&
           other.envelopeId == this.envelopeId &&
-          other.sortRank == this.sortRank &&
-          other.basisPoints == this.basisPoints);
+          other.opening == this.opening &&
+          other.inflows == this.inflows &&
+          other.outflows == this.outflows &&
+          other.closing == this.closing &&
+          other.toSavings == this.toSavings &&
+          other.retained == this.retained &&
+          other.overrunCause == this.overrunCause);
 }
 
-class AllocationRulesCompanion extends UpdateCompanion<AllocationRuleRow> {
-  final Value<String> policyId;
+class CycleClosureLinesCompanion extends UpdateCompanion<CycleClosureLineRow> {
+  final Value<String> closureId;
+  final Value<int> lineNo;
   final Value<String> ownerId;
-  final Value<String> envelopeId;
-  final Value<int> sortRank;
-  final Value<int> basisPoints;
+  final Value<String?> envelopeId;
+  final Value<String> opening;
+  final Value<String> inflows;
+  final Value<String> outflows;
+  final Value<String> closing;
+  final Value<String> toSavings;
+  final Value<String> retained;
+  final Value<String?> overrunCause;
   final Value<int> rowid;
-  const AllocationRulesCompanion({
-    this.policyId = const Value.absent(),
+  const CycleClosureLinesCompanion({
+    this.closureId = const Value.absent(),
+    this.lineNo = const Value.absent(),
     this.ownerId = const Value.absent(),
     this.envelopeId = const Value.absent(),
-    this.sortRank = const Value.absent(),
-    this.basisPoints = const Value.absent(),
+    this.opening = const Value.absent(),
+    this.inflows = const Value.absent(),
+    this.outflows = const Value.absent(),
+    this.closing = const Value.absent(),
+    this.toSavings = const Value.absent(),
+    this.retained = const Value.absent(),
+    this.overrunCause = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  AllocationRulesCompanion.insert({
-    required String policyId,
+  CycleClosureLinesCompanion.insert({
+    required String closureId,
+    required int lineNo,
     required String ownerId,
-    required String envelopeId,
-    required int sortRank,
-    required int basisPoints,
+    this.envelopeId = const Value.absent(),
+    required String opening,
+    required String inflows,
+    required String outflows,
+    required String closing,
+    required String toSavings,
+    required String retained,
+    this.overrunCause = const Value.absent(),
     this.rowid = const Value.absent(),
-  }) : policyId = Value(policyId),
+  }) : closureId = Value(closureId),
+       lineNo = Value(lineNo),
        ownerId = Value(ownerId),
-       envelopeId = Value(envelopeId),
-       sortRank = Value(sortRank),
-       basisPoints = Value(basisPoints);
-  static Insertable<AllocationRuleRow> custom({
-    Expression<String>? policyId,
+       opening = Value(opening),
+       inflows = Value(inflows),
+       outflows = Value(outflows),
+       closing = Value(closing),
+       toSavings = Value(toSavings),
+       retained = Value(retained);
+  static Insertable<CycleClosureLineRow> custom({
+    Expression<String>? closureId,
+    Expression<int>? lineNo,
     Expression<String>? ownerId,
     Expression<String>? envelopeId,
-    Expression<int>? sortRank,
-    Expression<int>? basisPoints,
+    Expression<String>? opening,
+    Expression<String>? inflows,
+    Expression<String>? outflows,
+    Expression<String>? closing,
+    Expression<String>? toSavings,
+    Expression<String>? retained,
+    Expression<String>? overrunCause,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (policyId != null) 'policy_id': policyId,
+      if (closureId != null) 'closure_id': closureId,
+      if (lineNo != null) 'line_no': lineNo,
       if (ownerId != null) 'owner_id': ownerId,
       if (envelopeId != null) 'envelope_id': envelopeId,
-      if (sortRank != null) 'sort_rank': sortRank,
-      if (basisPoints != null) 'basis_points': basisPoints,
+      if (opening != null) 'opening': opening,
+      if (inflows != null) 'inflows': inflows,
+      if (outflows != null) 'outflows': outflows,
+      if (closing != null) 'closing': closing,
+      if (toSavings != null) 'to_savings': toSavings,
+      if (retained != null) 'retained': retained,
+      if (overrunCause != null) 'overrun_cause': overrunCause,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
-  AllocationRulesCompanion copyWith({
-    Value<String>? policyId,
+  CycleClosureLinesCompanion copyWith({
+    Value<String>? closureId,
+    Value<int>? lineNo,
     Value<String>? ownerId,
-    Value<String>? envelopeId,
-    Value<int>? sortRank,
-    Value<int>? basisPoints,
+    Value<String?>? envelopeId,
+    Value<String>? opening,
+    Value<String>? inflows,
+    Value<String>? outflows,
+    Value<String>? closing,
+    Value<String>? toSavings,
+    Value<String>? retained,
+    Value<String?>? overrunCause,
     Value<int>? rowid,
   }) {
-    return AllocationRulesCompanion(
-      policyId: policyId ?? this.policyId,
+    return CycleClosureLinesCompanion(
+      closureId: closureId ?? this.closureId,
+      lineNo: lineNo ?? this.lineNo,
       ownerId: ownerId ?? this.ownerId,
       envelopeId: envelopeId ?? this.envelopeId,
-      sortRank: sortRank ?? this.sortRank,
-      basisPoints: basisPoints ?? this.basisPoints,
+      opening: opening ?? this.opening,
+      inflows: inflows ?? this.inflows,
+      outflows: outflows ?? this.outflows,
+      closing: closing ?? this.closing,
+      toSavings: toSavings ?? this.toSavings,
+      retained: retained ?? this.retained,
+      overrunCause: overrunCause ?? this.overrunCause,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1536,8 +2406,11 @@ class AllocationRulesCompanion extends UpdateCompanion<AllocationRuleRow> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (policyId.present) {
-      map['policy_id'] = Variable<String>(policyId.value);
+    if (closureId.present) {
+      map['closure_id'] = Variable<String>(closureId.value);
+    }
+    if (lineNo.present) {
+      map['line_no'] = Variable<int>(lineNo.value);
     }
     if (ownerId.present) {
       map['owner_id'] = Variable<String>(ownerId.value);
@@ -1545,11 +2418,26 @@ class AllocationRulesCompanion extends UpdateCompanion<AllocationRuleRow> {
     if (envelopeId.present) {
       map['envelope_id'] = Variable<String>(envelopeId.value);
     }
-    if (sortRank.present) {
-      map['sort_rank'] = Variable<int>(sortRank.value);
+    if (opening.present) {
+      map['opening'] = Variable<String>(opening.value);
     }
-    if (basisPoints.present) {
-      map['basis_points'] = Variable<int>(basisPoints.value);
+    if (inflows.present) {
+      map['inflows'] = Variable<String>(inflows.value);
+    }
+    if (outflows.present) {
+      map['outflows'] = Variable<String>(outflows.value);
+    }
+    if (closing.present) {
+      map['closing'] = Variable<String>(closing.value);
+    }
+    if (toSavings.present) {
+      map['to_savings'] = Variable<String>(toSavings.value);
+    }
+    if (retained.present) {
+      map['retained'] = Variable<String>(retained.value);
+    }
+    if (overrunCause.present) {
+      map['overrun_cause'] = Variable<String>(overrunCause.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -1559,12 +2447,18 @@ class AllocationRulesCompanion extends UpdateCompanion<AllocationRuleRow> {
 
   @override
   String toString() {
-    return (StringBuffer('AllocationRulesCompanion(')
-          ..write('policyId: $policyId, ')
+    return (StringBuffer('CycleClosureLinesCompanion(')
+          ..write('closureId: $closureId, ')
+          ..write('lineNo: $lineNo, ')
           ..write('ownerId: $ownerId, ')
           ..write('envelopeId: $envelopeId, ')
-          ..write('sortRank: $sortRank, ')
-          ..write('basisPoints: $basisPoints, ')
+          ..write('opening: $opening, ')
+          ..write('inflows: $inflows, ')
+          ..write('outflows: $outflows, ')
+          ..write('closing: $closing, ')
+          ..write('toSavings: $toSavings, ')
+          ..write('retained: $retained, ')
+          ..write('overrunCause: $overrunCause, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2497,6 +3391,442 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
   }
 }
 
+class AllocationPolicies extends Table
+    with TableInfo<AllocationPolicies, AllocationPolicyRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  AllocationPolicies(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) = 36)',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES users(id)',
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (version >= 1)',
+  );
+  static const VerificationMeta _roundingMeta = const VerificationMeta(
+    'rounding',
+  );
+  late final GeneratedColumn<String> rounding = GeneratedColumn<String>(
+    'rounding',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (rounding IN (\'LARGEST_REMAINDER\', \'CARRY_REMAINDERS\'))',
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _supersededAtMeta = const VerificationMeta(
+    'supersededAt',
+  );
+  late final GeneratedColumn<int> supersededAt = GeneratedColumn<int>(
+    'superseded_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    version,
+    rounding,
+    createdAt,
+    supersededAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'allocation_policies';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AllocationPolicyRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('rounding')) {
+      context.handle(
+        _roundingMeta,
+        rounding.isAcceptableOrUnknown(data['rounding']!, _roundingMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_roundingMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('superseded_at')) {
+      context.handle(
+        _supersededAtMeta,
+        supersededAt.isAcceptableOrUnknown(
+          data['superseded_at']!,
+          _supersededAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {ownerId, version},
+    {id, ownerId},
+  ];
+  @override
+  AllocationPolicyRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AllocationPolicyRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      rounding: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rounding'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      supersededAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}superseded_at'],
+      ),
+    );
+  }
+
+  @override
+  AllocationPolicies createAlias(String alias) {
+    return AllocationPolicies(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'UNIQUE(owner_id, version)',
+    'UNIQUE(id, owner_id)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class AllocationPolicyRow extends DataClass
+    implements Insertable<AllocationPolicyRow> {
+  final String id;
+  final String ownerId;
+  final int version;
+
+  /// LARGEST_REMAINDER : plus forts restes à chaque revenu (ADR-011).
+  /// CARRY_REMAINDERS : compensation cumulative (US-144), soumise à la
+  /// validation du propriétaire (AC-144-01).
+  final String rounding;
+  final int createdAt;
+  final int? supersededAt;
+  const AllocationPolicyRow({
+    required this.id,
+    required this.ownerId,
+    required this.version,
+    required this.rounding,
+    required this.createdAt,
+    this.supersededAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['version'] = Variable<int>(version);
+    map['rounding'] = Variable<String>(rounding);
+    map['created_at'] = Variable<int>(createdAt);
+    if (!nullToAbsent || supersededAt != null) {
+      map['superseded_at'] = Variable<int>(supersededAt);
+    }
+    return map;
+  }
+
+  AllocationPoliciesCompanion toCompanion(bool nullToAbsent) {
+    return AllocationPoliciesCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      version: Value(version),
+      rounding: Value(rounding),
+      createdAt: Value(createdAt),
+      supersededAt: supersededAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(supersededAt),
+    );
+  }
+
+  factory AllocationPolicyRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AllocationPolicyRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      version: serializer.fromJson<int>(json['version']),
+      rounding: serializer.fromJson<String>(json['rounding']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
+      supersededAt: serializer.fromJson<int?>(json['superseded_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'version': serializer.toJson<int>(version),
+      'rounding': serializer.toJson<String>(rounding),
+      'created_at': serializer.toJson<int>(createdAt),
+      'superseded_at': serializer.toJson<int?>(supersededAt),
+    };
+  }
+
+  AllocationPolicyRow copyWith({
+    String? id,
+    String? ownerId,
+    int? version,
+    String? rounding,
+    int? createdAt,
+    Value<int?> supersededAt = const Value.absent(),
+  }) => AllocationPolicyRow(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    version: version ?? this.version,
+    rounding: rounding ?? this.rounding,
+    createdAt: createdAt ?? this.createdAt,
+    supersededAt: supersededAt.present ? supersededAt.value : this.supersededAt,
+  );
+  AllocationPolicyRow copyWithCompanion(AllocationPoliciesCompanion data) {
+    return AllocationPolicyRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      version: data.version.present ? data.version.value : this.version,
+      rounding: data.rounding.present ? data.rounding.value : this.rounding,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      supersededAt: data.supersededAt.present
+          ? data.supersededAt.value
+          : this.supersededAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AllocationPolicyRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('version: $version, ')
+          ..write('rounding: $rounding, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('supersededAt: $supersededAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, ownerId, version, rounding, createdAt, supersededAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AllocationPolicyRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.version == this.version &&
+          other.rounding == this.rounding &&
+          other.createdAt == this.createdAt &&
+          other.supersededAt == this.supersededAt);
+}
+
+class AllocationPoliciesCompanion extends UpdateCompanion<AllocationPolicyRow> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<int> version;
+  final Value<String> rounding;
+  final Value<int> createdAt;
+  final Value<int?> supersededAt;
+  final Value<int> rowid;
+  const AllocationPoliciesCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.version = const Value.absent(),
+    this.rounding = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.supersededAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AllocationPoliciesCompanion.insert({
+    required String id,
+    required String ownerId,
+    required int version,
+    required String rounding,
+    required int createdAt,
+    this.supersededAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       version = Value(version),
+       rounding = Value(rounding),
+       createdAt = Value(createdAt);
+  static Insertable<AllocationPolicyRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<int>? version,
+    Expression<String>? rounding,
+    Expression<int>? createdAt,
+    Expression<int>? supersededAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (version != null) 'version': version,
+      if (rounding != null) 'rounding': rounding,
+      if (createdAt != null) 'created_at': createdAt,
+      if (supersededAt != null) 'superseded_at': supersededAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AllocationPoliciesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<int>? version,
+    Value<String>? rounding,
+    Value<int>? createdAt,
+    Value<int?>? supersededAt,
+    Value<int>? rowid,
+  }) {
+    return AllocationPoliciesCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      version: version ?? this.version,
+      rounding: rounding ?? this.rounding,
+      createdAt: createdAt ?? this.createdAt,
+      supersededAt: supersededAt ?? this.supersededAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (rounding.present) {
+      map['rounding'] = Variable<String>(rounding.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (supersededAt.present) {
+      map['superseded_at'] = Variable<int>(supersededAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AllocationPoliciesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('version: $version, ')
+          ..write('rounding: $rounding, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('supersededAt: $supersededAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class BudgetMovements extends Table
     with TableInfo<BudgetMovements, BudgetMovementRow> {
   @override
@@ -3029,6 +4359,1107 @@ class BudgetMovementsCompanion extends UpdateCompanion<BudgetMovementRow> {
           ..write('reversalOf: $reversalOf, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class ClosureMovements extends Table
+    with TableInfo<ClosureMovements, ClosureMovementRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  ClosureMovements(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _closureIdMeta = const VerificationMeta(
+    'closureId',
+  );
+  late final GeneratedColumn<String> closureId = GeneratedColumn<String>(
+    'closure_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _movementIdMeta = const VerificationMeta(
+    'movementId',
+  );
+  late final GeneratedColumn<String> movementId = GeneratedColumn<String>(
+    'movement_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [closureId, movementId, ownerId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'closure_movements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ClosureMovementRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('closure_id')) {
+      context.handle(
+        _closureIdMeta,
+        closureId.isAcceptableOrUnknown(data['closure_id']!, _closureIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_closureIdMeta);
+    }
+    if (data.containsKey('movement_id')) {
+      context.handle(
+        _movementIdMeta,
+        movementId.isAcceptableOrUnknown(data['movement_id']!, _movementIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_movementIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {movementId};
+  @override
+  ClosureMovementRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ClosureMovementRow(
+      closureId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}closure_id'],
+      )!,
+      movementId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}movement_id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+    );
+  }
+
+  @override
+  ClosureMovements createAlias(String alias) {
+    return ClosureMovements(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'FOREIGN KEY(closure_id, owner_id)REFERENCES cycle_closures(id, owner_id)',
+    'FOREIGN KEY(movement_id, owner_id)REFERENCES budget_movements(id, owner_id)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class ClosureMovementRow extends DataClass
+    implements Insertable<ClosureMovementRow> {
+  final String closureId;
+  final String movementId;
+  final String ownerId;
+  const ClosureMovementRow({
+    required this.closureId,
+    required this.movementId,
+    required this.ownerId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['closure_id'] = Variable<String>(closureId);
+    map['movement_id'] = Variable<String>(movementId);
+    map['owner_id'] = Variable<String>(ownerId);
+    return map;
+  }
+
+  ClosureMovementsCompanion toCompanion(bool nullToAbsent) {
+    return ClosureMovementsCompanion(
+      closureId: Value(closureId),
+      movementId: Value(movementId),
+      ownerId: Value(ownerId),
+    );
+  }
+
+  factory ClosureMovementRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ClosureMovementRow(
+      closureId: serializer.fromJson<String>(json['closure_id']),
+      movementId: serializer.fromJson<String>(json['movement_id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'closure_id': serializer.toJson<String>(closureId),
+      'movement_id': serializer.toJson<String>(movementId),
+      'owner_id': serializer.toJson<String>(ownerId),
+    };
+  }
+
+  ClosureMovementRow copyWith({
+    String? closureId,
+    String? movementId,
+    String? ownerId,
+  }) => ClosureMovementRow(
+    closureId: closureId ?? this.closureId,
+    movementId: movementId ?? this.movementId,
+    ownerId: ownerId ?? this.ownerId,
+  );
+  ClosureMovementRow copyWithCompanion(ClosureMovementsCompanion data) {
+    return ClosureMovementRow(
+      closureId: data.closureId.present ? data.closureId.value : this.closureId,
+      movementId: data.movementId.present
+          ? data.movementId.value
+          : this.movementId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ClosureMovementRow(')
+          ..write('closureId: $closureId, ')
+          ..write('movementId: $movementId, ')
+          ..write('ownerId: $ownerId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(closureId, movementId, ownerId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ClosureMovementRow &&
+          other.closureId == this.closureId &&
+          other.movementId == this.movementId &&
+          other.ownerId == this.ownerId);
+}
+
+class ClosureMovementsCompanion extends UpdateCompanion<ClosureMovementRow> {
+  final Value<String> closureId;
+  final Value<String> movementId;
+  final Value<String> ownerId;
+  final Value<int> rowid;
+  const ClosureMovementsCompanion({
+    this.closureId = const Value.absent(),
+    this.movementId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ClosureMovementsCompanion.insert({
+    required String closureId,
+    required String movementId,
+    required String ownerId,
+    this.rowid = const Value.absent(),
+  }) : closureId = Value(closureId),
+       movementId = Value(movementId),
+       ownerId = Value(ownerId);
+  static Insertable<ClosureMovementRow> custom({
+    Expression<String>? closureId,
+    Expression<String>? movementId,
+    Expression<String>? ownerId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (closureId != null) 'closure_id': closureId,
+      if (movementId != null) 'movement_id': movementId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ClosureMovementsCompanion copyWith({
+    Value<String>? closureId,
+    Value<String>? movementId,
+    Value<String>? ownerId,
+    Value<int>? rowid,
+  }) {
+    return ClosureMovementsCompanion(
+      closureId: closureId ?? this.closureId,
+      movementId: movementId ?? this.movementId,
+      ownerId: ownerId ?? this.ownerId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (closureId.present) {
+      map['closure_id'] = Variable<String>(closureId.value);
+    }
+    if (movementId.present) {
+      map['movement_id'] = Variable<String>(movementId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ClosureMovementsCompanion(')
+          ..write('closureId: $closureId, ')
+          ..write('movementId: $movementId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Derogations extends Table with TableInfo<Derogations, DerogationRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  Derogations(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) = 36)',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES users(id)',
+  );
+  static const VerificationMeta _movementIdMeta = const VerificationMeta(
+    'movementId',
+  );
+  late final GeneratedColumn<String> movementId = GeneratedColumn<String>(
+    'movement_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL UNIQUE',
+  );
+  static const VerificationMeta _amountMinorMeta = const VerificationMeta(
+    'amountMinor',
+  );
+  late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
+    'amount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL CHECK (amount_minor BETWEEN 1 AND 1000000000000000)',
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL CHECK (length(trim(reason)) >= 1 AND length(reason) <= 280)',
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    movementId,
+    amountMinor,
+    reason,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'derogations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DerogationRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('movement_id')) {
+      context.handle(
+        _movementIdMeta,
+        movementId.isAcceptableOrUnknown(data['movement_id']!, _movementIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_movementIdMeta);
+    }
+    if (data.containsKey('amount_minor')) {
+      context.handle(
+        _amountMinorMeta,
+        amountMinor.isAcceptableOrUnknown(
+          data['amount_minor']!,
+          _amountMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMinorMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reasonMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DerogationRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DerogationRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      movementId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}movement_id'],
+      )!,
+      amountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_minor'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  Derogations createAlias(String alias) {
+    return Derogations(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'FOREIGN KEY(movement_id, owner_id)REFERENCES budget_movements(id, owner_id)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class DerogationRow extends DataClass implements Insertable<DerogationRow> {
+  final String id;
+  final String ownerId;
+  final String movementId;
+  final int amountMinor;
+  final String reason;
+  final int createdAt;
+  const DerogationRow({
+    required this.id,
+    required this.ownerId,
+    required this.movementId,
+    required this.amountMinor,
+    required this.reason,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['movement_id'] = Variable<String>(movementId);
+    map['amount_minor'] = Variable<int>(amountMinor);
+    map['reason'] = Variable<String>(reason);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  DerogationsCompanion toCompanion(bool nullToAbsent) {
+    return DerogationsCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      movementId: Value(movementId),
+      amountMinor: Value(amountMinor),
+      reason: Value(reason),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory DerogationRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DerogationRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      movementId: serializer.fromJson<String>(json['movement_id']),
+      amountMinor: serializer.fromJson<int>(json['amount_minor']),
+      reason: serializer.fromJson<String>(json['reason']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'movement_id': serializer.toJson<String>(movementId),
+      'amount_minor': serializer.toJson<int>(amountMinor),
+      'reason': serializer.toJson<String>(reason),
+      'created_at': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  DerogationRow copyWith({
+    String? id,
+    String? ownerId,
+    String? movementId,
+    int? amountMinor,
+    String? reason,
+    int? createdAt,
+  }) => DerogationRow(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    movementId: movementId ?? this.movementId,
+    amountMinor: amountMinor ?? this.amountMinor,
+    reason: reason ?? this.reason,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  DerogationRow copyWithCompanion(DerogationsCompanion data) {
+    return DerogationRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      movementId: data.movementId.present
+          ? data.movementId.value
+          : this.movementId,
+      amountMinor: data.amountMinor.present
+          ? data.amountMinor.value
+          : this.amountMinor,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DerogationRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('movementId: $movementId, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('reason: $reason, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, ownerId, movementId, amountMinor, reason, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DerogationRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.movementId == this.movementId &&
+          other.amountMinor == this.amountMinor &&
+          other.reason == this.reason &&
+          other.createdAt == this.createdAt);
+}
+
+class DerogationsCompanion extends UpdateCompanion<DerogationRow> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String> movementId;
+  final Value<int> amountMinor;
+  final Value<String> reason;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const DerogationsCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.movementId = const Value.absent(),
+    this.amountMinor = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DerogationsCompanion.insert({
+    required String id,
+    required String ownerId,
+    required String movementId,
+    required int amountMinor,
+    required String reason,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       movementId = Value(movementId),
+       amountMinor = Value(amountMinor),
+       reason = Value(reason),
+       createdAt = Value(createdAt);
+  static Insertable<DerogationRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? movementId,
+    Expression<int>? amountMinor,
+    Expression<String>? reason,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (movementId != null) 'movement_id': movementId,
+      if (amountMinor != null) 'amount_minor': amountMinor,
+      if (reason != null) 'reason': reason,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DerogationsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String>? movementId,
+    Value<int>? amountMinor,
+    Value<String>? reason,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return DerogationsCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      movementId: movementId ?? this.movementId,
+      amountMinor: amountMinor ?? this.amountMinor,
+      reason: reason ?? this.reason,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (movementId.present) {
+      map['movement_id'] = Variable<String>(movementId.value);
+    }
+    if (amountMinor.present) {
+      map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DerogationsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('movementId: $movementId, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('reason: $reason, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class AllocationRules extends Table
+    with TableInfo<AllocationRules, AllocationRuleRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  AllocationRules(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _policyIdMeta = const VerificationMeta(
+    'policyId',
+  );
+  late final GeneratedColumn<String> policyId = GeneratedColumn<String>(
+    'policy_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _envelopeIdMeta = const VerificationMeta(
+    'envelopeId',
+  );
+  late final GeneratedColumn<String> envelopeId = GeneratedColumn<String>(
+    'envelope_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _sortRankMeta = const VerificationMeta(
+    'sortRank',
+  );
+  late final GeneratedColumn<int> sortRank = GeneratedColumn<int>(
+    'sort_rank',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (sort_rank BETWEEN 1 AND 5)',
+  );
+  static const VerificationMeta _basisPointsMeta = const VerificationMeta(
+    'basisPoints',
+  );
+  late final GeneratedColumn<int> basisPoints = GeneratedColumn<int>(
+    'basis_points',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (basis_points BETWEEN 0 AND 10000)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    policyId,
+    ownerId,
+    envelopeId,
+    sortRank,
+    basisPoints,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'allocation_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AllocationRuleRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('policy_id')) {
+      context.handle(
+        _policyIdMeta,
+        policyId.isAcceptableOrUnknown(data['policy_id']!, _policyIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_policyIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('envelope_id')) {
+      context.handle(
+        _envelopeIdMeta,
+        envelopeId.isAcceptableOrUnknown(data['envelope_id']!, _envelopeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_envelopeIdMeta);
+    }
+    if (data.containsKey('sort_rank')) {
+      context.handle(
+        _sortRankMeta,
+        sortRank.isAcceptableOrUnknown(data['sort_rank']!, _sortRankMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sortRankMeta);
+    }
+    if (data.containsKey('basis_points')) {
+      context.handle(
+        _basisPointsMeta,
+        basisPoints.isAcceptableOrUnknown(
+          data['basis_points']!,
+          _basisPointsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_basisPointsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {policyId, envelopeId};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {policyId, sortRank},
+  ];
+  @override
+  AllocationRuleRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AllocationRuleRow(
+      policyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}policy_id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      envelopeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}envelope_id'],
+      )!,
+      sortRank: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_rank'],
+      )!,
+      basisPoints: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}basis_points'],
+      )!,
+    );
+  }
+
+  @override
+  AllocationRules createAlias(String alias) {
+    return AllocationRules(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'PRIMARY KEY(policy_id, envelope_id)',
+    'UNIQUE(policy_id, sort_rank)',
+    'FOREIGN KEY(policy_id, owner_id)REFERENCES allocation_policies(id, owner_id)',
+    'FOREIGN KEY(envelope_id, owner_id)REFERENCES envelopes(id, owner_id)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class AllocationRuleRow extends DataClass
+    implements Insertable<AllocationRuleRow> {
+  final String policyId;
+  final String ownerId;
+  final String envelopeId;
+
+  /// Ordre stable de référence pour la répartition des restes.
+  final int sortRank;
+  final int basisPoints;
+  const AllocationRuleRow({
+    required this.policyId,
+    required this.ownerId,
+    required this.envelopeId,
+    required this.sortRank,
+    required this.basisPoints,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['policy_id'] = Variable<String>(policyId);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['envelope_id'] = Variable<String>(envelopeId);
+    map['sort_rank'] = Variable<int>(sortRank);
+    map['basis_points'] = Variable<int>(basisPoints);
+    return map;
+  }
+
+  AllocationRulesCompanion toCompanion(bool nullToAbsent) {
+    return AllocationRulesCompanion(
+      policyId: Value(policyId),
+      ownerId: Value(ownerId),
+      envelopeId: Value(envelopeId),
+      sortRank: Value(sortRank),
+      basisPoints: Value(basisPoints),
+    );
+  }
+
+  factory AllocationRuleRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AllocationRuleRow(
+      policyId: serializer.fromJson<String>(json['policy_id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      envelopeId: serializer.fromJson<String>(json['envelope_id']),
+      sortRank: serializer.fromJson<int>(json['sort_rank']),
+      basisPoints: serializer.fromJson<int>(json['basis_points']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'policy_id': serializer.toJson<String>(policyId),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'envelope_id': serializer.toJson<String>(envelopeId),
+      'sort_rank': serializer.toJson<int>(sortRank),
+      'basis_points': serializer.toJson<int>(basisPoints),
+    };
+  }
+
+  AllocationRuleRow copyWith({
+    String? policyId,
+    String? ownerId,
+    String? envelopeId,
+    int? sortRank,
+    int? basisPoints,
+  }) => AllocationRuleRow(
+    policyId: policyId ?? this.policyId,
+    ownerId: ownerId ?? this.ownerId,
+    envelopeId: envelopeId ?? this.envelopeId,
+    sortRank: sortRank ?? this.sortRank,
+    basisPoints: basisPoints ?? this.basisPoints,
+  );
+  AllocationRuleRow copyWithCompanion(AllocationRulesCompanion data) {
+    return AllocationRuleRow(
+      policyId: data.policyId.present ? data.policyId.value : this.policyId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      envelopeId: data.envelopeId.present
+          ? data.envelopeId.value
+          : this.envelopeId,
+      sortRank: data.sortRank.present ? data.sortRank.value : this.sortRank,
+      basisPoints: data.basisPoints.present
+          ? data.basisPoints.value
+          : this.basisPoints,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AllocationRuleRow(')
+          ..write('policyId: $policyId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('envelopeId: $envelopeId, ')
+          ..write('sortRank: $sortRank, ')
+          ..write('basisPoints: $basisPoints')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(policyId, ownerId, envelopeId, sortRank, basisPoints);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AllocationRuleRow &&
+          other.policyId == this.policyId &&
+          other.ownerId == this.ownerId &&
+          other.envelopeId == this.envelopeId &&
+          other.sortRank == this.sortRank &&
+          other.basisPoints == this.basisPoints);
+}
+
+class AllocationRulesCompanion extends UpdateCompanion<AllocationRuleRow> {
+  final Value<String> policyId;
+  final Value<String> ownerId;
+  final Value<String> envelopeId;
+  final Value<int> sortRank;
+  final Value<int> basisPoints;
+  final Value<int> rowid;
+  const AllocationRulesCompanion({
+    this.policyId = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.envelopeId = const Value.absent(),
+    this.sortRank = const Value.absent(),
+    this.basisPoints = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AllocationRulesCompanion.insert({
+    required String policyId,
+    required String ownerId,
+    required String envelopeId,
+    required int sortRank,
+    required int basisPoints,
+    this.rowid = const Value.absent(),
+  }) : policyId = Value(policyId),
+       ownerId = Value(ownerId),
+       envelopeId = Value(envelopeId),
+       sortRank = Value(sortRank),
+       basisPoints = Value(basisPoints);
+  static Insertable<AllocationRuleRow> custom({
+    Expression<String>? policyId,
+    Expression<String>? ownerId,
+    Expression<String>? envelopeId,
+    Expression<int>? sortRank,
+    Expression<int>? basisPoints,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (policyId != null) 'policy_id': policyId,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (envelopeId != null) 'envelope_id': envelopeId,
+      if (sortRank != null) 'sort_rank': sortRank,
+      if (basisPoints != null) 'basis_points': basisPoints,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AllocationRulesCompanion copyWith({
+    Value<String>? policyId,
+    Value<String>? ownerId,
+    Value<String>? envelopeId,
+    Value<int>? sortRank,
+    Value<int>? basisPoints,
+    Value<int>? rowid,
+  }) {
+    return AllocationRulesCompanion(
+      policyId: policyId ?? this.policyId,
+      ownerId: ownerId ?? this.ownerId,
+      envelopeId: envelopeId ?? this.envelopeId,
+      sortRank: sortRank ?? this.sortRank,
+      basisPoints: basisPoints ?? this.basisPoints,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (policyId.present) {
+      map['policy_id'] = Variable<String>(policyId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (envelopeId.present) {
+      map['envelope_id'] = Variable<String>(envelopeId.value);
+    }
+    if (sortRank.present) {
+      map['sort_rank'] = Variable<int>(sortRank.value);
+    }
+    if (basisPoints.present) {
+      map['basis_points'] = Variable<int>(basisPoints.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AllocationRulesCompanion(')
+          ..write('policyId: $policyId, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('envelopeId: $envelopeId, ')
+          ..write('sortRank: $sortRank, ')
+          ..write('basisPoints: $basisPoints, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10814,20 +13245,78 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final Users users = Users(this);
+  late final CycleSettings cycleSettings = CycleSettings(this);
   late final Envelopes envelopes = Envelopes(this);
+  late final EnvelopeCarryRules envelopeCarryRules = EnvelopeCarryRules(this);
+  late final CycleClosures cycleClosures = CycleClosures(this);
+  late final CycleClosureLines cycleClosureLines = CycleClosureLines(this);
+  late final TransactionKinds transactionKinds = TransactionKinds(this);
+  late final Transactions transactions = Transactions(this);
+  late final AllocationPolicies allocationPolicies = AllocationPolicies(this);
+  late final BudgetMovements budgetMovements = BudgetMovements(this);
+  late final ClosureMovements closureMovements = ClosureMovements(this);
+  late final Derogations derogations = Derogations(this);
+  late final Trigger trgCycleSettingsImmutable = Trigger(
+    'CREATE TRIGGER trg_cycle_settings_immutable BEFORE UPDATE ON cycle_settings BEGIN SELECT RAISE (ABORT, \'CYCLE_IMMUTABLE\');END',
+    'trg_cycle_settings_immutable',
+  );
+  late final Trigger trgCycleSettingsNoDelete = Trigger(
+    'CREATE TRIGGER trg_cycle_settings_no_delete BEFORE DELETE ON cycle_settings BEGIN SELECT RAISE (ABORT, \'CYCLE_IMMUTABLE\');END',
+    'trg_cycle_settings_no_delete',
+  );
+  late final Trigger trgCarryRulesImmutable = Trigger(
+    'CREATE TRIGGER trg_carry_rules_immutable BEFORE UPDATE ON envelope_carry_rules BEGIN SELECT RAISE (ABORT, \'CYCLE_IMMUTABLE\');END',
+    'trg_carry_rules_immutable',
+  );
+  late final Trigger trgCarryRulesNoDelete = Trigger(
+    'CREATE TRIGGER trg_carry_rules_no_delete BEFORE DELETE ON envelope_carry_rules BEGIN SELECT RAISE (ABORT, \'CYCLE_IMMUTABLE\');END',
+    'trg_carry_rules_no_delete',
+  );
+  late final Trigger trgClosuresImmutable = Trigger(
+    'CREATE TRIGGER trg_closures_immutable BEFORE UPDATE ON cycle_closures BEGIN SELECT RAISE (ABORT, \'CLOSURE_IMMUTABLE\');END',
+    'trg_closures_immutable',
+  );
+  late final Trigger trgClosuresNoDelete = Trigger(
+    'CREATE TRIGGER trg_closures_no_delete BEFORE DELETE ON cycle_closures BEGIN SELECT RAISE (ABORT, \'CLOSURE_IMMUTABLE\');END',
+    'trg_closures_no_delete',
+  );
+  late final Trigger trgClosuresInOrder = Trigger(
+    'CREATE TRIGGER trg_closures_in_order BEFORE INSERT ON cycle_closures BEGIN SELECT RAISE (ABORT, \'CLOSURE_OUT_OF_ORDER\') WHERE EXISTS (SELECT 1 FROM cycle_closures AS c WHERE c.owner_id = NEW.owner_id AND c.cycle_end >= NEW.cycle_start);END',
+    'trg_closures_in_order',
+  );
+  late final Trigger trgClosureLinesImmutable = Trigger(
+    'CREATE TRIGGER trg_closure_lines_immutable BEFORE UPDATE ON cycle_closure_lines BEGIN SELECT RAISE (ABORT, \'CLOSURE_IMMUTABLE\');END',
+    'trg_closure_lines_immutable',
+  );
+  late final Trigger trgClosureLinesNoDelete = Trigger(
+    'CREATE TRIGGER trg_closure_lines_no_delete BEFORE DELETE ON cycle_closure_lines BEGIN SELECT RAISE (ABORT, \'CLOSURE_IMMUTABLE\');END',
+    'trg_closure_lines_no_delete',
+  );
+  late final Trigger trgClosureMovementsImmutable = Trigger(
+    'CREATE TRIGGER trg_closure_movements_immutable BEFORE UPDATE ON closure_movements BEGIN SELECT RAISE (ABORT, \'CLOSURE_IMMUTABLE\');END',
+    'trg_closure_movements_immutable',
+  );
+  late final Trigger trgClosureMovementsNoDelete = Trigger(
+    'CREATE TRIGGER trg_closure_movements_no_delete BEFORE DELETE ON closure_movements BEGIN SELECT RAISE (ABORT, \'CLOSURE_IMMUTABLE\');END',
+    'trg_closure_movements_no_delete',
+  );
+  late final Trigger trgDerogationsImmutable = Trigger(
+    'CREATE TRIGGER trg_derogations_immutable BEFORE UPDATE ON derogations BEGIN SELECT RAISE (ABORT, \'DEROGATION_IMMUTABLE\');END',
+    'trg_derogations_immutable',
+  );
+  late final Trigger trgDerogationsNoDelete = Trigger(
+    'CREATE TRIGGER trg_derogations_no_delete BEFORE DELETE ON derogations BEGIN SELECT RAISE (ABORT, \'DEROGATION_IMMUTABLE\');END',
+    'trg_derogations_no_delete',
+  );
   late final Index uqEnvelopesMainCode = Index(
     'uq_envelopes_main_code',
     'CREATE UNIQUE INDEX uq_envelopes_main_code ON envelopes (owner_id, code) WHERE code <> \'SAVINGS_SUB\'',
   );
-  late final AllocationPolicies allocationPolicies = AllocationPolicies(this);
   late final Index uqPoliciesActive = Index(
     'uq_policies_active',
     'CREATE UNIQUE INDEX uq_policies_active ON allocation_policies (owner_id) WHERE superseded_at IS NULL',
   );
   late final AllocationRules allocationRules = AllocationRules(this);
-  late final TransactionKinds transactionKinds = TransactionKinds(this);
-  late final Transactions transactions = Transactions(this);
-  late final BudgetMovements budgetMovements = BudgetMovements(this);
   late final AccountFunctions accountFunctions = AccountFunctions(this);
   late final Accounts accounts = Accounts(this);
   late final Wallets wallets = Wallets(this);
@@ -11187,14 +13676,33 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     users,
+    cycleSettings,
     envelopes,
-    uqEnvelopesMainCode,
-    allocationPolicies,
-    uqPoliciesActive,
-    allocationRules,
+    envelopeCarryRules,
+    cycleClosures,
+    cycleClosureLines,
     transactionKinds,
     transactions,
+    allocationPolicies,
     budgetMovements,
+    closureMovements,
+    derogations,
+    trgCycleSettingsImmutable,
+    trgCycleSettingsNoDelete,
+    trgCarryRulesImmutable,
+    trgCarryRulesNoDelete,
+    trgClosuresImmutable,
+    trgClosuresNoDelete,
+    trgClosuresInOrder,
+    trgClosureLinesImmutable,
+    trgClosureLinesNoDelete,
+    trgClosureMovementsImmutable,
+    trgClosureMovementsNoDelete,
+    trgDerogationsImmutable,
+    trgDerogationsNoDelete,
+    uqEnvelopesMainCode,
+    uqPoliciesActive,
+    allocationRules,
     accountFunctions,
     accounts,
     wallets,
@@ -11298,6 +13806,97 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cycle_settings',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cycle_settings',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'envelope_carry_rules',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'envelope_carry_rules',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cycle_closures',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cycle_closures',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cycle_closures',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cycle_closure_lines',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cycle_closure_lines',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'closure_movements',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'closure_movements',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'derogations',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'derogations',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'envelopes',
@@ -11775,6 +14374,24 @@ final class $UsersReferences
     extends BaseReferences<_$AppDatabase, Users, UserRow> {
   $UsersReferences(super.$_db, super.$_table, super.$_typedResult);
 
+  static MultiTypedResultKey<CycleSettings, List<CycleSettingRow>>
+  _cycleSettingsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.cycleSettings,
+    aliasName: 'users__id__cycle_settings__owner_id',
+  );
+
+  $CycleSettingsProcessedTableManager get cycleSettingsRefs {
+    final manager = $CycleSettingsTableManager(
+      $_db,
+      $_db.cycleSettings,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_cycleSettingsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<Envelopes, List<EnvelopeRow>> _envelopesRefsTable(
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
@@ -11789,6 +14406,42 @@ final class $UsersReferences
     ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_envelopesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<CycleClosures, List<CycleClosureRow>>
+  _cycleClosuresRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.cycleClosures,
+    aliasName: 'users__id__cycle_closures__owner_id',
+  );
+
+  $CycleClosuresProcessedTableManager get cycleClosuresRefs {
+    final manager = $CycleClosuresTableManager(
+      $_db,
+      $_db.cycleClosures,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_cycleClosuresRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<Transactions, List<TransactionRow>>
+  _transactionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.transactions,
+    aliasName: 'users__id__transactions__owner_id',
+  );
+
+  $TransactionsProcessedTableManager get transactionsRefs {
+    final manager = $TransactionsTableManager(
+      $_db,
+      $_db.transactions,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_transactionsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -11815,24 +14468,6 @@ final class $UsersReferences
     );
   }
 
-  static MultiTypedResultKey<Transactions, List<TransactionRow>>
-  _transactionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.transactions,
-    aliasName: 'users__id__transactions__owner_id',
-  );
-
-  $TransactionsProcessedTableManager get transactionsRefs {
-    final manager = $TransactionsTableManager(
-      $_db,
-      $_db.transactions,
-    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_transactionsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
   static MultiTypedResultKey<BudgetMovements, List<BudgetMovementRow>>
   _budgetMovementsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.budgetMovements,
@@ -11848,6 +14483,24 @@ final class $UsersReferences
     final cache = $_typedResult.readTableOrNull(
       _budgetMovementsRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<Derogations, List<DerogationRow>>
+  _derogationsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.derogations,
+    aliasName: 'users__id__derogations__owner_id',
+  );
+
+  $DerogationsProcessedTableManager get derogationsRefs {
+    final manager = $DerogationsTableManager(
+      $_db,
+      $_db.derogations,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_derogationsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -11948,6 +14601,31 @@ class $UsersFilterComposer extends Composer<_$AppDatabase, Users> {
     builder: (column) => ColumnFilters(column),
   );
 
+  Expression<bool> cycleSettingsRefs(
+    Expression<bool> Function($CycleSettingsFilterComposer f) f,
+  ) {
+    final $CycleSettingsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cycleSettings,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CycleSettingsFilterComposer(
+            $db: $db,
+            $table: $db.cycleSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<bool> envelopesRefs(
     Expression<bool> Function($EnvelopesFilterComposer f) f,
   ) {
@@ -11973,22 +14651,22 @@ class $UsersFilterComposer extends Composer<_$AppDatabase, Users> {
     return f(composer);
   }
 
-  Expression<bool> allocationPoliciesRefs(
-    Expression<bool> Function($AllocationPoliciesFilterComposer f) f,
+  Expression<bool> cycleClosuresRefs(
+    Expression<bool> Function($CycleClosuresFilterComposer f) f,
   ) {
-    final $AllocationPoliciesFilterComposer composer = $composerBuilder(
+    final $CycleClosuresFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
-      referencedTable: $db.allocationPolicies,
+      referencedTable: $db.cycleClosures,
       getReferencedColumn: (t) => t.ownerId,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $AllocationPoliciesFilterComposer(
+          }) => $CycleClosuresFilterComposer(
             $db: $db,
-            $table: $db.allocationPolicies,
+            $table: $db.cycleClosures,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -12023,6 +14701,31 @@ class $UsersFilterComposer extends Composer<_$AppDatabase, Users> {
     return f(composer);
   }
 
+  Expression<bool> allocationPoliciesRefs(
+    Expression<bool> Function($AllocationPoliciesFilterComposer f) f,
+  ) {
+    final $AllocationPoliciesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.allocationPolicies,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $AllocationPoliciesFilterComposer(
+            $db: $db,
+            $table: $db.allocationPolicies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<bool> budgetMovementsRefs(
     Expression<bool> Function($BudgetMovementsFilterComposer f) f,
   ) {
@@ -12039,6 +14742,31 @@ class $UsersFilterComposer extends Composer<_$AppDatabase, Users> {
           }) => $BudgetMovementsFilterComposer(
             $db: $db,
             $table: $db.budgetMovements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> derogationsRefs(
+    Expression<bool> Function($DerogationsFilterComposer f) f,
+  ) {
+    final $DerogationsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.derogations,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $DerogationsFilterComposer(
+            $db: $db,
+            $table: $db.derogations,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -12182,6 +14910,31 @@ class $UsersAnnotationComposer extends Composer<_$AppDatabase, Users> {
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
+  Expression<T> cycleSettingsRefs<T extends Object>(
+    Expression<T> Function($CycleSettingsAnnotationComposer a) f,
+  ) {
+    final $CycleSettingsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cycleSettings,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CycleSettingsAnnotationComposer(
+            $db: $db,
+            $table: $db.cycleSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> envelopesRefs<T extends Object>(
     Expression<T> Function($EnvelopesAnnotationComposer a) f,
   ) {
@@ -12207,22 +14960,22 @@ class $UsersAnnotationComposer extends Composer<_$AppDatabase, Users> {
     return f(composer);
   }
 
-  Expression<T> allocationPoliciesRefs<T extends Object>(
-    Expression<T> Function($AllocationPoliciesAnnotationComposer a) f,
+  Expression<T> cycleClosuresRefs<T extends Object>(
+    Expression<T> Function($CycleClosuresAnnotationComposer a) f,
   ) {
-    final $AllocationPoliciesAnnotationComposer composer = $composerBuilder(
+    final $CycleClosuresAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
-      referencedTable: $db.allocationPolicies,
+      referencedTable: $db.cycleClosures,
       getReferencedColumn: (t) => t.ownerId,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $AllocationPoliciesAnnotationComposer(
+          }) => $CycleClosuresAnnotationComposer(
             $db: $db,
-            $table: $db.allocationPolicies,
+            $table: $db.cycleClosures,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -12257,6 +15010,31 @@ class $UsersAnnotationComposer extends Composer<_$AppDatabase, Users> {
     return f(composer);
   }
 
+  Expression<T> allocationPoliciesRefs<T extends Object>(
+    Expression<T> Function($AllocationPoliciesAnnotationComposer a) f,
+  ) {
+    final $AllocationPoliciesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.allocationPolicies,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $AllocationPoliciesAnnotationComposer(
+            $db: $db,
+            $table: $db.allocationPolicies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> budgetMovementsRefs<T extends Object>(
     Expression<T> Function($BudgetMovementsAnnotationComposer a) f,
   ) {
@@ -12273,6 +15051,31 @@ class $UsersAnnotationComposer extends Composer<_$AppDatabase, Users> {
           }) => $BudgetMovementsAnnotationComposer(
             $db: $db,
             $table: $db.budgetMovements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> derogationsRefs<T extends Object>(
+    Expression<T> Function($DerogationsAnnotationComposer a) f,
+  ) {
+    final $DerogationsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.derogations,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $DerogationsAnnotationComposer(
+            $db: $db,
+            $table: $db.derogations,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -12397,10 +15200,13 @@ class $UsersTableManager
           (UserRow, $UsersReferences),
           UserRow,
           PrefetchHooks Function({
+            bool cycleSettingsRefs,
             bool envelopesRefs,
-            bool allocationPoliciesRefs,
+            bool cycleClosuresRefs,
             bool transactionsRefs,
+            bool allocationPoliciesRefs,
             bool budgetMovementsRefs,
+            bool derogationsRefs,
             bool accountsRefs,
             bool walletsRefs,
             bool categoriesRefs,
@@ -12443,10 +15249,13 @@ class $UsersTableManager
               .toList(),
           prefetchHooksCallback:
               ({
+                cycleSettingsRefs = false,
                 envelopesRefs = false,
-                allocationPoliciesRefs = false,
+                cycleClosuresRefs = false,
                 transactionsRefs = false,
+                allocationPoliciesRefs = false,
                 budgetMovementsRefs = false,
+                derogationsRefs = false,
                 accountsRefs = false,
                 walletsRefs = false,
                 categoriesRefs = false,
@@ -12455,10 +15264,13 @@ class $UsersTableManager
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (cycleSettingsRefs) db.cycleSettings,
                     if (envelopesRefs) db.envelopes,
-                    if (allocationPoliciesRefs) db.allocationPolicies,
+                    if (cycleClosuresRefs) db.cycleClosures,
                     if (transactionsRefs) db.transactions,
+                    if (allocationPoliciesRefs) db.allocationPolicies,
                     if (budgetMovementsRefs) db.budgetMovements,
+                    if (derogationsRefs) db.derogations,
                     if (accountsRefs) db.accounts,
                     if (walletsRefs) db.wallets,
                     if (categoriesRefs) db.categories,
@@ -12467,6 +15279,22 @@ class $UsersTableManager
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (cycleSettingsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          UserRow,
+                          Users,
+                          CycleSettingRow,
+                          CycleSettings
+                        >(
+                          currentTable: table,
+                          referencedTable: $UsersReferences
+                              ._cycleSettingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $UsersReferences(db, table, p0).cycleSettingsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
                       if (envelopesRefs)
                         await $_getPrefetchedDataByColumns<
                           UserRow,
@@ -12480,6 +15308,38 @@ class $UsersTableManager
                           ),
                           managerFromTypedResult: (p0) =>
                               $UsersReferences(db, table, p0).envelopesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (cycleClosuresRefs)
+                        await $_getPrefetchedDataByColumns<
+                          UserRow,
+                          Users,
+                          CycleClosureRow,
+                          CycleClosures
+                        >(
+                          currentTable: table,
+                          referencedTable: $UsersReferences
+                              ._cycleClosuresRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $UsersReferences(db, table, p0).cycleClosuresRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (transactionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          UserRow,
+                          Users,
+                          TransactionRow,
+                          Transactions
+                        >(
+                          currentTable: table,
+                          referencedTable: $UsersReferences
+                              ._transactionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $UsersReferences(db, table, p0).transactionsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'owner_id',
                           typedResults: items,
@@ -12503,22 +15363,6 @@ class $UsersTableManager
                           referencedColumn: 'owner_id',
                           typedResults: items,
                         ),
-                      if (transactionsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          UserRow,
-                          Users,
-                          TransactionRow,
-                          Transactions
-                        >(
-                          currentTable: table,
-                          referencedTable: $UsersReferences
-                              ._transactionsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $UsersReferences(db, table, p0).transactionsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'owner_id',
-                          typedResults: items,
-                        ),
                       if (budgetMovementsRefs)
                         await $_getPrefetchedDataByColumns<
                           UserRow,
@@ -12534,6 +15378,22 @@ class $UsersTableManager
                             table,
                             p0,
                           ).budgetMovementsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (derogationsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          UserRow,
+                          Users,
+                          DerogationRow,
+                          Derogations
+                        >(
+                          currentTable: table,
+                          referencedTable: $UsersReferences
+                              ._derogationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $UsersReferences(db, table, p0).derogationsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'owner_id',
                           typedResults: items,
@@ -12628,15 +15488,334 @@ typedef $UsersProcessedTableManager =
       (UserRow, $UsersReferences),
       UserRow,
       PrefetchHooks Function({
+        bool cycleSettingsRefs,
         bool envelopesRefs,
-        bool allocationPoliciesRefs,
+        bool cycleClosuresRefs,
         bool transactionsRefs,
+        bool allocationPoliciesRefs,
         bool budgetMovementsRefs,
+        bool derogationsRefs,
         bool accountsRefs,
         bool walletsRefs,
         bool categoriesRefs,
         bool commandReceiptsRefs,
       })
+    >;
+typedef $CycleSettingsCreateCompanionBuilder = CycleSettingsCompanion Function({
+  required String id,
+  required String ownerId,
+  required int startDay,
+  required String effectiveFrom,
+  required int createdAt,
+  Value<int> rowid,
+});
+typedef $CycleSettingsUpdateCompanionBuilder = CycleSettingsCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<int> startDay,
+  Value<String> effectiveFrom,
+  Value<int> createdAt,
+  Value<int> rowid,
+});
+
+final class $CycleSettingsReferences
+    extends BaseReferences<_$AppDatabase, CycleSettings, CycleSettingRow> {
+  $CycleSettingsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static Users _ownerIdTable(_$AppDatabase db) =>
+      db.users.createAlias('cycle_settings__owner_id__users__id');
+
+  $UsersProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $UsersTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $CycleSettingsFilterComposer
+    extends Composer<_$AppDatabase, CycleSettings> {
+  $CycleSettingsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startDay => $composableBuilder(
+    column: $table.startDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $UsersFilterComposer get ownerId {
+    final $UsersFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CycleSettingsOrderingComposer
+    extends Composer<_$AppDatabase, CycleSettings> {
+  $CycleSettingsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startDay => $composableBuilder(
+    column: $table.startDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $UsersOrderingComposer get ownerId {
+    final $UsersOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CycleSettingsAnnotationComposer
+    extends Composer<_$AppDatabase, CycleSettings> {
+  $CycleSettingsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get startDay =>
+      $composableBuilder(column: $table.startDay, builder: (column) => column);
+
+  GeneratedColumn<String> get effectiveFrom => $composableBuilder(
+    column: $table.effectiveFrom,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $UsersAnnotationComposer get ownerId {
+    final $UsersAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CycleSettingsTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          CycleSettings,
+          CycleSettingRow,
+          $CycleSettingsFilterComposer,
+          $CycleSettingsOrderingComposer,
+          $CycleSettingsAnnotationComposer,
+          $CycleSettingsCreateCompanionBuilder,
+          $CycleSettingsUpdateCompanionBuilder,
+          (CycleSettingRow, $CycleSettingsReferences),
+          CycleSettingRow,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $CycleSettingsTableManager(_$AppDatabase db, CycleSettings table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $CycleSettingsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $CycleSettingsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $CycleSettingsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<int> startDay = const Value.absent(),
+                Value<String> effectiveFrom = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CycleSettingsCompanion(
+                id: id,
+                ownerId: ownerId,
+                startDay: startDay,
+                effectiveFrom: effectiveFrom,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required int startDay,
+                required String effectiveFrom,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CycleSettingsCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                startDay: startDay,
+                effectiveFrom: effectiveFrom,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<CycleSettings, CycleSettingRow>(table),
+                  $CycleSettingsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $CycleSettingsReferences._ownerIdTable(
+                          db,
+                        ),
+                        referencedColumn: $CycleSettingsReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $CycleSettingsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      CycleSettings,
+      CycleSettingRow,
+      $CycleSettingsFilterComposer,
+      $CycleSettingsOrderingComposer,
+      $CycleSettingsAnnotationComposer,
+      $CycleSettingsCreateCompanionBuilder,
+      $CycleSettingsUpdateCompanionBuilder,
+      (CycleSettingRow, $CycleSettingsReferences),
+      CycleSettingRow,
+      PrefetchHooks Function({bool ownerId})
     >;
 typedef $EnvelopesCreateCompanionBuilder = EnvelopesCompanion Function({
   required String id,
@@ -13006,34 +16185,206 @@ typedef $EnvelopesProcessedTableManager =
       EnvelopeRow,
       PrefetchHooks Function({bool ownerId})
     >;
-typedef $AllocationPoliciesCreateCompanionBuilder =
-    AllocationPoliciesCompanion Function({
-      required String id,
+typedef $EnvelopeCarryRulesCreateCompanionBuilder =
+    EnvelopeCarryRulesCompanion Function({
+      required String envelopeId,
       required String ownerId,
-      required int version,
-      required String rounding,
-      required int createdAt,
-      Value<int?> supersededAt,
+      required String rule,
       Value<int> rowid,
     });
-typedef $AllocationPoliciesUpdateCompanionBuilder =
-    AllocationPoliciesCompanion Function({
-      Value<String> id,
+typedef $EnvelopeCarryRulesUpdateCompanionBuilder =
+    EnvelopeCarryRulesCompanion Function({
+      Value<String> envelopeId,
       Value<String> ownerId,
-      Value<int> version,
-      Value<String> rounding,
-      Value<int> createdAt,
-      Value<int?> supersededAt,
+      Value<String> rule,
       Value<int> rowid,
     });
 
-final class $AllocationPoliciesReferences
+class $EnvelopeCarryRulesFilterComposer
+    extends Composer<_$AppDatabase, EnvelopeCarryRules> {
+  $EnvelopeCarryRulesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get envelopeId => $composableBuilder(
+    column: $table.envelopeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rule => $composableBuilder(
+    column: $table.rule,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $EnvelopeCarryRulesOrderingComposer
+    extends Composer<_$AppDatabase, EnvelopeCarryRules> {
+  $EnvelopeCarryRulesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get envelopeId => $composableBuilder(
+    column: $table.envelopeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rule => $composableBuilder(
+    column: $table.rule,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $EnvelopeCarryRulesAnnotationComposer
+    extends Composer<_$AppDatabase, EnvelopeCarryRules> {
+  $EnvelopeCarryRulesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get envelopeId => $composableBuilder(
+    column: $table.envelopeId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get rule =>
+      $composableBuilder(column: $table.rule, builder: (column) => column);
+}
+
+class $EnvelopeCarryRulesTableManager
     extends
-        BaseReferences<_$AppDatabase, AllocationPolicies, AllocationPolicyRow> {
-  $AllocationPoliciesReferences(super.$_db, super.$_table, super.$_typedResult);
+        RootTableManager<
+          _$AppDatabase,
+          EnvelopeCarryRules,
+          EnvelopeCarryRuleRow,
+          $EnvelopeCarryRulesFilterComposer,
+          $EnvelopeCarryRulesOrderingComposer,
+          $EnvelopeCarryRulesAnnotationComposer,
+          $EnvelopeCarryRulesCreateCompanionBuilder,
+          $EnvelopeCarryRulesUpdateCompanionBuilder,
+          (
+            EnvelopeCarryRuleRow,
+            BaseReferences<
+              _$AppDatabase,
+              EnvelopeCarryRules,
+              EnvelopeCarryRuleRow
+            >,
+          ),
+          EnvelopeCarryRuleRow,
+          PrefetchHooks Function()
+        > {
+  $EnvelopeCarryRulesTableManager(_$AppDatabase db, EnvelopeCarryRules table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $EnvelopeCarryRulesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $EnvelopeCarryRulesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $EnvelopeCarryRulesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> envelopeId = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> rule = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EnvelopeCarryRulesCompanion(
+                envelopeId: envelopeId,
+                ownerId: ownerId,
+                rule: rule,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String envelopeId,
+                required String ownerId,
+                required String rule,
+                Value<int> rowid = const Value.absent(),
+              }) => EnvelopeCarryRulesCompanion.insert(
+                envelopeId: envelopeId,
+                ownerId: ownerId,
+                rule: rule,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<EnvelopeCarryRules, EnvelopeCarryRuleRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    EnvelopeCarryRules,
+                    EnvelopeCarryRuleRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $EnvelopeCarryRulesProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      EnvelopeCarryRules,
+      EnvelopeCarryRuleRow,
+      $EnvelopeCarryRulesFilterComposer,
+      $EnvelopeCarryRulesOrderingComposer,
+      $EnvelopeCarryRulesAnnotationComposer,
+      $EnvelopeCarryRulesCreateCompanionBuilder,
+      $EnvelopeCarryRulesUpdateCompanionBuilder,
+      (
+        EnvelopeCarryRuleRow,
+        BaseReferences<_$AppDatabase, EnvelopeCarryRules, EnvelopeCarryRuleRow>,
+      ),
+      EnvelopeCarryRuleRow,
+      PrefetchHooks Function()
+    >;
+typedef $CycleClosuresCreateCompanionBuilder = CycleClosuresCompanion Function({
+  required String id,
+  required String ownerId,
+  required String cycleStart,
+  required String cycleEnd,
+  required int closedAt,
+  Value<int> rowid,
+});
+typedef $CycleClosuresUpdateCompanionBuilder = CycleClosuresCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String> cycleStart,
+  Value<String> cycleEnd,
+  Value<int> closedAt,
+  Value<int> rowid,
+});
+
+final class $CycleClosuresReferences
+    extends BaseReferences<_$AppDatabase, CycleClosures, CycleClosureRow> {
+  $CycleClosuresReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static Users _ownerIdTable(_$AppDatabase db) =>
-      db.users.createAlias('allocation_policies__owner_id__users__id');
+      db.users.createAlias('cycle_closures__owner_id__users__id');
 
   $UsersProcessedTableManager get ownerId {
     final $_column = $_itemColumn<String>('owner_id')!;
@@ -13050,9 +16401,9 @@ final class $AllocationPoliciesReferences
   }
 }
 
-class $AllocationPoliciesFilterComposer
-    extends Composer<_$AppDatabase, AllocationPolicies> {
-  $AllocationPoliciesFilterComposer({
+class $CycleClosuresFilterComposer
+    extends Composer<_$AppDatabase, CycleClosures> {
+  $CycleClosuresFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -13064,23 +16415,18 @@ class $AllocationPoliciesFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get version => $composableBuilder(
-    column: $table.version,
+  ColumnFilters<String> get cycleStart => $composableBuilder(
+    column: $table.cycleStart,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get rounding => $composableBuilder(
-    column: $table.rounding,
+  ColumnFilters<String> get cycleEnd => $composableBuilder(
+    column: $table.cycleEnd,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get supersededAt => $composableBuilder(
-    column: $table.supersededAt,
+  ColumnFilters<int> get closedAt => $composableBuilder(
+    column: $table.closedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13108,9 +16454,9 @@ class $AllocationPoliciesFilterComposer
   }
 }
 
-class $AllocationPoliciesOrderingComposer
-    extends Composer<_$AppDatabase, AllocationPolicies> {
-  $AllocationPoliciesOrderingComposer({
+class $CycleClosuresOrderingComposer
+    extends Composer<_$AppDatabase, CycleClosures> {
+  $CycleClosuresOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -13122,23 +16468,18 @@ class $AllocationPoliciesOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get version => $composableBuilder(
-    column: $table.version,
+  ColumnOrderings<String> get cycleStart => $composableBuilder(
+    column: $table.cycleStart,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get rounding => $composableBuilder(
-    column: $table.rounding,
+  ColumnOrderings<String> get cycleEnd => $composableBuilder(
+    column: $table.cycleEnd,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get supersededAt => $composableBuilder(
-    column: $table.supersededAt,
+  ColumnOrderings<int> get closedAt => $composableBuilder(
+    column: $table.closedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -13166,9 +16507,9 @@ class $AllocationPoliciesOrderingComposer
   }
 }
 
-class $AllocationPoliciesAnnotationComposer
-    extends Composer<_$AppDatabase, AllocationPolicies> {
-  $AllocationPoliciesAnnotationComposer({
+class $CycleClosuresAnnotationComposer
+    extends Composer<_$AppDatabase, CycleClosures> {
+  $CycleClosuresAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -13178,19 +16519,16 @@ class $AllocationPoliciesAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => column);
-
-  GeneratedColumn<String> get rounding =>
-      $composableBuilder(column: $table.rounding, builder: (column) => column);
-
-  GeneratedColumn<int> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<int> get supersededAt => $composableBuilder(
-    column: $table.supersededAt,
+  GeneratedColumn<String> get cycleStart => $composableBuilder(
+    column: $table.cycleStart,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get cycleEnd =>
+      $composableBuilder(column: $table.cycleEnd, builder: (column) => column);
+
+  GeneratedColumn<int> get closedAt =>
+      $composableBuilder(column: $table.closedAt, builder: (column) => column);
 
   $UsersAnnotationComposer get ownerId {
     final $UsersAnnotationComposer composer = $composerBuilder(
@@ -13216,73 +16554,69 @@ class $AllocationPoliciesAnnotationComposer
   }
 }
 
-class $AllocationPoliciesTableManager
+class $CycleClosuresTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          AllocationPolicies,
-          AllocationPolicyRow,
-          $AllocationPoliciesFilterComposer,
-          $AllocationPoliciesOrderingComposer,
-          $AllocationPoliciesAnnotationComposer,
-          $AllocationPoliciesCreateCompanionBuilder,
-          $AllocationPoliciesUpdateCompanionBuilder,
-          (AllocationPolicyRow, $AllocationPoliciesReferences),
-          AllocationPolicyRow,
+          CycleClosures,
+          CycleClosureRow,
+          $CycleClosuresFilterComposer,
+          $CycleClosuresOrderingComposer,
+          $CycleClosuresAnnotationComposer,
+          $CycleClosuresCreateCompanionBuilder,
+          $CycleClosuresUpdateCompanionBuilder,
+          (CycleClosureRow, $CycleClosuresReferences),
+          CycleClosureRow,
           PrefetchHooks Function({bool ownerId})
         > {
-  $AllocationPoliciesTableManager(_$AppDatabase db, AllocationPolicies table)
+  $CycleClosuresTableManager(_$AppDatabase db, CycleClosures table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $AllocationPoliciesFilterComposer($db: db, $table: table),
+              $CycleClosuresFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $AllocationPoliciesOrderingComposer($db: db, $table: table),
+              $CycleClosuresOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $AllocationPoliciesAnnotationComposer($db: db, $table: table),
+              $CycleClosuresAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> ownerId = const Value.absent(),
-                Value<int> version = const Value.absent(),
-                Value<String> rounding = const Value.absent(),
-                Value<int> createdAt = const Value.absent(),
-                Value<int?> supersededAt = const Value.absent(),
+                Value<String> cycleStart = const Value.absent(),
+                Value<String> cycleEnd = const Value.absent(),
+                Value<int> closedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => AllocationPoliciesCompanion(
+              }) => CycleClosuresCompanion(
                 id: id,
                 ownerId: ownerId,
-                version: version,
-                rounding: rounding,
-                createdAt: createdAt,
-                supersededAt: supersededAt,
+                cycleStart: cycleStart,
+                cycleEnd: cycleEnd,
+                closedAt: closedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
                 required String ownerId,
-                required int version,
-                required String rounding,
-                required int createdAt,
-                Value<int?> supersededAt = const Value.absent(),
+                required String cycleStart,
+                required String cycleEnd,
+                required int closedAt,
                 Value<int> rowid = const Value.absent(),
-              }) => AllocationPoliciesCompanion.insert(
+              }) => CycleClosuresCompanion.insert(
                 id: id,
                 ownerId: ownerId,
-                version: version,
-                rounding: rounding,
-                createdAt: createdAt,
-                supersededAt: supersededAt,
+                cycleStart: cycleStart,
+                cycleEnd: cycleEnd,
+                closedAt: closedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<AllocationPolicies, AllocationPolicyRow>(table),
-                  $AllocationPoliciesReferences(db, table, e),
+                  e.readTable<CycleClosures, CycleClosureRow>(table),
+                  $CycleClosuresReferences(db, table, e),
                 ),
               )
               .toList(),
@@ -13310,9 +16644,10 @@ class $AllocationPoliciesTableManager
                       state = state.withJoin(
                         currentTable: table,
                         currentColumn: table.ownerId,
-                        referencedTable: $AllocationPoliciesReferences
-                            ._ownerIdTable(db),
-                        referencedColumn: $AllocationPoliciesReferences
+                        referencedTable: $CycleClosuresReferences._ownerIdTable(
+                          db,
+                        ),
+                        referencedColumn: $CycleClosuresReferences
                             ._ownerIdTable(db)
                             .id,
                       ) as T;
@@ -13329,50 +16664,67 @@ class $AllocationPoliciesTableManager
       );
 }
 
-typedef $AllocationPoliciesProcessedTableManager =
+typedef $CycleClosuresProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      AllocationPolicies,
-      AllocationPolicyRow,
-      $AllocationPoliciesFilterComposer,
-      $AllocationPoliciesOrderingComposer,
-      $AllocationPoliciesAnnotationComposer,
-      $AllocationPoliciesCreateCompanionBuilder,
-      $AllocationPoliciesUpdateCompanionBuilder,
-      (AllocationPolicyRow, $AllocationPoliciesReferences),
-      AllocationPolicyRow,
+      CycleClosures,
+      CycleClosureRow,
+      $CycleClosuresFilterComposer,
+      $CycleClosuresOrderingComposer,
+      $CycleClosuresAnnotationComposer,
+      $CycleClosuresCreateCompanionBuilder,
+      $CycleClosuresUpdateCompanionBuilder,
+      (CycleClosureRow, $CycleClosuresReferences),
+      CycleClosureRow,
       PrefetchHooks Function({bool ownerId})
     >;
-typedef $AllocationRulesCreateCompanionBuilder =
-    AllocationRulesCompanion Function({
-      required String policyId,
+typedef $CycleClosureLinesCreateCompanionBuilder =
+    CycleClosureLinesCompanion Function({
+      required String closureId,
+      required int lineNo,
       required String ownerId,
-      required String envelopeId,
-      required int sortRank,
-      required int basisPoints,
+      Value<String?> envelopeId,
+      required String opening,
+      required String inflows,
+      required String outflows,
+      required String closing,
+      required String toSavings,
+      required String retained,
+      Value<String?> overrunCause,
       Value<int> rowid,
     });
-typedef $AllocationRulesUpdateCompanionBuilder =
-    AllocationRulesCompanion Function({
-      Value<String> policyId,
+typedef $CycleClosureLinesUpdateCompanionBuilder =
+    CycleClosureLinesCompanion Function({
+      Value<String> closureId,
+      Value<int> lineNo,
       Value<String> ownerId,
-      Value<String> envelopeId,
-      Value<int> sortRank,
-      Value<int> basisPoints,
+      Value<String?> envelopeId,
+      Value<String> opening,
+      Value<String> inflows,
+      Value<String> outflows,
+      Value<String> closing,
+      Value<String> toSavings,
+      Value<String> retained,
+      Value<String?> overrunCause,
       Value<int> rowid,
     });
 
-class $AllocationRulesFilterComposer
-    extends Composer<_$AppDatabase, AllocationRules> {
-  $AllocationRulesFilterComposer({
+class $CycleClosureLinesFilterComposer
+    extends Composer<_$AppDatabase, CycleClosureLines> {
+  $CycleClosureLinesFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get policyId => $composableBuilder(
-    column: $table.policyId,
+  ColumnFilters<String> get closureId => $composableBuilder(
+    column: $table.closureId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lineNo => $composableBuilder(
+    column: $table.lineNo,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13386,28 +16738,58 @@ class $AllocationRulesFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get sortRank => $composableBuilder(
-    column: $table.sortRank,
+  ColumnFilters<String> get opening => $composableBuilder(
+    column: $table.opening,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get basisPoints => $composableBuilder(
-    column: $table.basisPoints,
+  ColumnFilters<String> get inflows => $composableBuilder(
+    column: $table.inflows,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get outflows => $composableBuilder(
+    column: $table.outflows,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get closing => $composableBuilder(
+    column: $table.closing,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get toSavings => $composableBuilder(
+    column: $table.toSavings,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get retained => $composableBuilder(
+    column: $table.retained,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get overrunCause => $composableBuilder(
+    column: $table.overrunCause,
     builder: (column) => ColumnFilters(column),
   );
 }
 
-class $AllocationRulesOrderingComposer
-    extends Composer<_$AppDatabase, AllocationRules> {
-  $AllocationRulesOrderingComposer({
+class $CycleClosureLinesOrderingComposer
+    extends Composer<_$AppDatabase, CycleClosureLines> {
+  $CycleClosureLinesOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get policyId => $composableBuilder(
-    column: $table.policyId,
+  ColumnOrderings<String> get closureId => $composableBuilder(
+    column: $table.closureId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lineNo => $composableBuilder(
+    column: $table.lineNo,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -13421,28 +16803,56 @@ class $AllocationRulesOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get sortRank => $composableBuilder(
-    column: $table.sortRank,
+  ColumnOrderings<String> get opening => $composableBuilder(
+    column: $table.opening,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get basisPoints => $composableBuilder(
-    column: $table.basisPoints,
+  ColumnOrderings<String> get inflows => $composableBuilder(
+    column: $table.inflows,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get outflows => $composableBuilder(
+    column: $table.outflows,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get closing => $composableBuilder(
+    column: $table.closing,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get toSavings => $composableBuilder(
+    column: $table.toSavings,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get retained => $composableBuilder(
+    column: $table.retained,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get overrunCause => $composableBuilder(
+    column: $table.overrunCause,
     builder: (column) => ColumnOrderings(column),
   );
 }
 
-class $AllocationRulesAnnotationComposer
-    extends Composer<_$AppDatabase, AllocationRules> {
-  $AllocationRulesAnnotationComposer({
+class $CycleClosureLinesAnnotationComposer
+    extends Composer<_$AppDatabase, CycleClosureLines> {
+  $CycleClosureLinesAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get policyId =>
-      $composableBuilder(column: $table.policyId, builder: (column) => column);
+  GeneratedColumn<String> get closureId =>
+      $composableBuilder(column: $table.closureId, builder: (column) => column);
+
+  GeneratedColumn<int> get lineNo =>
+      $composableBuilder(column: $table.lineNo, builder: (column) => column);
 
   GeneratedColumn<String> get ownerId =>
       $composableBuilder(column: $table.ownerId, builder: (column) => column);
@@ -13452,84 +16862,127 @@ class $AllocationRulesAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get sortRank =>
-      $composableBuilder(column: $table.sortRank, builder: (column) => column);
+  GeneratedColumn<String> get opening =>
+      $composableBuilder(column: $table.opening, builder: (column) => column);
 
-  GeneratedColumn<int> get basisPoints => $composableBuilder(
-    column: $table.basisPoints,
+  GeneratedColumn<String> get inflows =>
+      $composableBuilder(column: $table.inflows, builder: (column) => column);
+
+  GeneratedColumn<String> get outflows =>
+      $composableBuilder(column: $table.outflows, builder: (column) => column);
+
+  GeneratedColumn<String> get closing =>
+      $composableBuilder(column: $table.closing, builder: (column) => column);
+
+  GeneratedColumn<String> get toSavings =>
+      $composableBuilder(column: $table.toSavings, builder: (column) => column);
+
+  GeneratedColumn<String> get retained =>
+      $composableBuilder(column: $table.retained, builder: (column) => column);
+
+  GeneratedColumn<String> get overrunCause => $composableBuilder(
+    column: $table.overrunCause,
     builder: (column) => column,
   );
 }
 
-class $AllocationRulesTableManager
+class $CycleClosureLinesTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          AllocationRules,
-          AllocationRuleRow,
-          $AllocationRulesFilterComposer,
-          $AllocationRulesOrderingComposer,
-          $AllocationRulesAnnotationComposer,
-          $AllocationRulesCreateCompanionBuilder,
-          $AllocationRulesUpdateCompanionBuilder,
+          CycleClosureLines,
+          CycleClosureLineRow,
+          $CycleClosureLinesFilterComposer,
+          $CycleClosureLinesOrderingComposer,
+          $CycleClosureLinesAnnotationComposer,
+          $CycleClosureLinesCreateCompanionBuilder,
+          $CycleClosureLinesUpdateCompanionBuilder,
           (
-            AllocationRuleRow,
-            BaseReferences<_$AppDatabase, AllocationRules, AllocationRuleRow>,
+            CycleClosureLineRow,
+            BaseReferences<
+              _$AppDatabase,
+              CycleClosureLines,
+              CycleClosureLineRow
+            >,
           ),
-          AllocationRuleRow,
+          CycleClosureLineRow,
           PrefetchHooks Function()
         > {
-  $AllocationRulesTableManager(_$AppDatabase db, AllocationRules table)
+  $CycleClosureLinesTableManager(_$AppDatabase db, CycleClosureLines table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $AllocationRulesFilterComposer($db: db, $table: table),
+              $CycleClosureLinesFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $AllocationRulesOrderingComposer($db: db, $table: table),
+              $CycleClosureLinesOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $AllocationRulesAnnotationComposer($db: db, $table: table),
+              $CycleClosureLinesAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<String> policyId = const Value.absent(),
+                Value<String> closureId = const Value.absent(),
+                Value<int> lineNo = const Value.absent(),
                 Value<String> ownerId = const Value.absent(),
-                Value<String> envelopeId = const Value.absent(),
-                Value<int> sortRank = const Value.absent(),
-                Value<int> basisPoints = const Value.absent(),
+                Value<String?> envelopeId = const Value.absent(),
+                Value<String> opening = const Value.absent(),
+                Value<String> inflows = const Value.absent(),
+                Value<String> outflows = const Value.absent(),
+                Value<String> closing = const Value.absent(),
+                Value<String> toSavings = const Value.absent(),
+                Value<String> retained = const Value.absent(),
+                Value<String?> overrunCause = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => AllocationRulesCompanion(
-                policyId: policyId,
+              }) => CycleClosureLinesCompanion(
+                closureId: closureId,
+                lineNo: lineNo,
                 ownerId: ownerId,
                 envelopeId: envelopeId,
-                sortRank: sortRank,
-                basisPoints: basisPoints,
+                opening: opening,
+                inflows: inflows,
+                outflows: outflows,
+                closing: closing,
+                toSavings: toSavings,
+                retained: retained,
+                overrunCause: overrunCause,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                required String policyId,
+                required String closureId,
+                required int lineNo,
                 required String ownerId,
-                required String envelopeId,
-                required int sortRank,
-                required int basisPoints,
+                Value<String?> envelopeId = const Value.absent(),
+                required String opening,
+                required String inflows,
+                required String outflows,
+                required String closing,
+                required String toSavings,
+                required String retained,
+                Value<String?> overrunCause = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => AllocationRulesCompanion.insert(
-                policyId: policyId,
+              }) => CycleClosureLinesCompanion.insert(
+                closureId: closureId,
+                lineNo: lineNo,
                 ownerId: ownerId,
                 envelopeId: envelopeId,
-                sortRank: sortRank,
-                basisPoints: basisPoints,
+                opening: opening,
+                inflows: inflows,
+                outflows: outflows,
+                closing: closing,
+                toSavings: toSavings,
+                retained: retained,
+                overrunCause: overrunCause,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<AllocationRules, AllocationRuleRow>(table),
+                  e.readTable<CycleClosureLines, CycleClosureLineRow>(table),
                   BaseReferences<
                     _$AppDatabase,
-                    AllocationRules,
-                    AllocationRuleRow
+                    CycleClosureLines,
+                    CycleClosureLineRow
                   >(db, table, e),
                 ),
               )
@@ -13539,21 +16992,21 @@ class $AllocationRulesTableManager
       );
 }
 
-typedef $AllocationRulesProcessedTableManager =
+typedef $CycleClosureLinesProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      AllocationRules,
-      AllocationRuleRow,
-      $AllocationRulesFilterComposer,
-      $AllocationRulesOrderingComposer,
-      $AllocationRulesAnnotationComposer,
-      $AllocationRulesCreateCompanionBuilder,
-      $AllocationRulesUpdateCompanionBuilder,
+      CycleClosureLines,
+      CycleClosureLineRow,
+      $CycleClosureLinesFilterComposer,
+      $CycleClosureLinesOrderingComposer,
+      $CycleClosureLinesAnnotationComposer,
+      $CycleClosureLinesCreateCompanionBuilder,
+      $CycleClosureLinesUpdateCompanionBuilder,
       (
-        AllocationRuleRow,
-        BaseReferences<_$AppDatabase, AllocationRules, AllocationRuleRow>,
+        CycleClosureLineRow,
+        BaseReferences<_$AppDatabase, CycleClosureLines, CycleClosureLineRow>,
       ),
-      AllocationRuleRow,
+      CycleClosureLineRow,
       PrefetchHooks Function()
     >;
 typedef $TransactionKindsCreateCompanionBuilder =
@@ -14327,6 +17780,343 @@ typedef $TransactionsProcessedTableManager =
       TransactionRow,
       PrefetchHooks Function({bool ownerId, bool kind})
     >;
+typedef $AllocationPoliciesCreateCompanionBuilder =
+    AllocationPoliciesCompanion Function({
+      required String id,
+      required String ownerId,
+      required int version,
+      required String rounding,
+      required int createdAt,
+      Value<int?> supersededAt,
+      Value<int> rowid,
+    });
+typedef $AllocationPoliciesUpdateCompanionBuilder =
+    AllocationPoliciesCompanion Function({
+      Value<String> id,
+      Value<String> ownerId,
+      Value<int> version,
+      Value<String> rounding,
+      Value<int> createdAt,
+      Value<int?> supersededAt,
+      Value<int> rowid,
+    });
+
+final class $AllocationPoliciesReferences
+    extends
+        BaseReferences<_$AppDatabase, AllocationPolicies, AllocationPolicyRow> {
+  $AllocationPoliciesReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static Users _ownerIdTable(_$AppDatabase db) =>
+      db.users.createAlias('allocation_policies__owner_id__users__id');
+
+  $UsersProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $UsersTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $AllocationPoliciesFilterComposer
+    extends Composer<_$AppDatabase, AllocationPolicies> {
+  $AllocationPoliciesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rounding => $composableBuilder(
+    column: $table.rounding,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get supersededAt => $composableBuilder(
+    column: $table.supersededAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $UsersFilterComposer get ownerId {
+    final $UsersFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $AllocationPoliciesOrderingComposer
+    extends Composer<_$AppDatabase, AllocationPolicies> {
+  $AllocationPoliciesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rounding => $composableBuilder(
+    column: $table.rounding,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get supersededAt => $composableBuilder(
+    column: $table.supersededAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $UsersOrderingComposer get ownerId {
+    final $UsersOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $AllocationPoliciesAnnotationComposer
+    extends Composer<_$AppDatabase, AllocationPolicies> {
+  $AllocationPoliciesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get rounding =>
+      $composableBuilder(column: $table.rounding, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get supersededAt => $composableBuilder(
+    column: $table.supersededAt,
+    builder: (column) => column,
+  );
+
+  $UsersAnnotationComposer get ownerId {
+    final $UsersAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $AllocationPoliciesTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          AllocationPolicies,
+          AllocationPolicyRow,
+          $AllocationPoliciesFilterComposer,
+          $AllocationPoliciesOrderingComposer,
+          $AllocationPoliciesAnnotationComposer,
+          $AllocationPoliciesCreateCompanionBuilder,
+          $AllocationPoliciesUpdateCompanionBuilder,
+          (AllocationPolicyRow, $AllocationPoliciesReferences),
+          AllocationPolicyRow,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $AllocationPoliciesTableManager(_$AppDatabase db, AllocationPolicies table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $AllocationPoliciesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $AllocationPoliciesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $AllocationPoliciesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> rounding = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int?> supersededAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AllocationPoliciesCompanion(
+                id: id,
+                ownerId: ownerId,
+                version: version,
+                rounding: rounding,
+                createdAt: createdAt,
+                supersededAt: supersededAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required int version,
+                required String rounding,
+                required int createdAt,
+                Value<int?> supersededAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AllocationPoliciesCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                version: version,
+                rounding: rounding,
+                createdAt: createdAt,
+                supersededAt: supersededAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<AllocationPolicies, AllocationPolicyRow>(table),
+                  $AllocationPoliciesReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $AllocationPoliciesReferences
+                            ._ownerIdTable(db),
+                        referencedColumn: $AllocationPoliciesReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $AllocationPoliciesProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      AllocationPolicies,
+      AllocationPolicyRow,
+      $AllocationPoliciesFilterComposer,
+      $AllocationPoliciesOrderingComposer,
+      $AllocationPoliciesAnnotationComposer,
+      $AllocationPoliciesCreateCompanionBuilder,
+      $AllocationPoliciesUpdateCompanionBuilder,
+      (AllocationPolicyRow, $AllocationPoliciesReferences),
+      AllocationPolicyRow,
+      PrefetchHooks Function({bool ownerId})
+    >;
 typedef $BudgetMovementsCreateCompanionBuilder =
     BudgetMovementsCompanion Function({
       required String id,
@@ -14702,6 +18492,728 @@ typedef $BudgetMovementsProcessedTableManager =
       (BudgetMovementRow, $BudgetMovementsReferences),
       BudgetMovementRow,
       PrefetchHooks Function({bool ownerId})
+    >;
+typedef $ClosureMovementsCreateCompanionBuilder =
+    ClosureMovementsCompanion Function({
+      required String closureId,
+      required String movementId,
+      required String ownerId,
+      Value<int> rowid,
+    });
+typedef $ClosureMovementsUpdateCompanionBuilder =
+    ClosureMovementsCompanion Function({
+      Value<String> closureId,
+      Value<String> movementId,
+      Value<String> ownerId,
+      Value<int> rowid,
+    });
+
+class $ClosureMovementsFilterComposer
+    extends Composer<_$AppDatabase, ClosureMovements> {
+  $ClosureMovementsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get closureId => $composableBuilder(
+    column: $table.closureId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get movementId => $composableBuilder(
+    column: $table.movementId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $ClosureMovementsOrderingComposer
+    extends Composer<_$AppDatabase, ClosureMovements> {
+  $ClosureMovementsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get closureId => $composableBuilder(
+    column: $table.closureId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get movementId => $composableBuilder(
+    column: $table.movementId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $ClosureMovementsAnnotationComposer
+    extends Composer<_$AppDatabase, ClosureMovements> {
+  $ClosureMovementsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get closureId =>
+      $composableBuilder(column: $table.closureId, builder: (column) => column);
+
+  GeneratedColumn<String> get movementId => $composableBuilder(
+    column: $table.movementId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+}
+
+class $ClosureMovementsTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          ClosureMovements,
+          ClosureMovementRow,
+          $ClosureMovementsFilterComposer,
+          $ClosureMovementsOrderingComposer,
+          $ClosureMovementsAnnotationComposer,
+          $ClosureMovementsCreateCompanionBuilder,
+          $ClosureMovementsUpdateCompanionBuilder,
+          (
+            ClosureMovementRow,
+            BaseReferences<_$AppDatabase, ClosureMovements, ClosureMovementRow>,
+          ),
+          ClosureMovementRow,
+          PrefetchHooks Function()
+        > {
+  $ClosureMovementsTableManager(_$AppDatabase db, ClosureMovements table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $ClosureMovementsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $ClosureMovementsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $ClosureMovementsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> closureId = const Value.absent(),
+                Value<String> movementId = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ClosureMovementsCompanion(
+                closureId: closureId,
+                movementId: movementId,
+                ownerId: ownerId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String closureId,
+                required String movementId,
+                required String ownerId,
+                Value<int> rowid = const Value.absent(),
+              }) => ClosureMovementsCompanion.insert(
+                closureId: closureId,
+                movementId: movementId,
+                ownerId: ownerId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<ClosureMovements, ClosureMovementRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    ClosureMovements,
+                    ClosureMovementRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $ClosureMovementsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      ClosureMovements,
+      ClosureMovementRow,
+      $ClosureMovementsFilterComposer,
+      $ClosureMovementsOrderingComposer,
+      $ClosureMovementsAnnotationComposer,
+      $ClosureMovementsCreateCompanionBuilder,
+      $ClosureMovementsUpdateCompanionBuilder,
+      (
+        ClosureMovementRow,
+        BaseReferences<_$AppDatabase, ClosureMovements, ClosureMovementRow>,
+      ),
+      ClosureMovementRow,
+      PrefetchHooks Function()
+    >;
+typedef $DerogationsCreateCompanionBuilder = DerogationsCompanion Function({
+  required String id,
+  required String ownerId,
+  required String movementId,
+  required int amountMinor,
+  required String reason,
+  required int createdAt,
+  Value<int> rowid,
+});
+typedef $DerogationsUpdateCompanionBuilder = DerogationsCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String> movementId,
+  Value<int> amountMinor,
+  Value<String> reason,
+  Value<int> createdAt,
+  Value<int> rowid,
+});
+
+final class $DerogationsReferences
+    extends BaseReferences<_$AppDatabase, Derogations, DerogationRow> {
+  $DerogationsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static Users _ownerIdTable(_$AppDatabase db) =>
+      db.users.createAlias('derogations__owner_id__users__id');
+
+  $UsersProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $UsersTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $DerogationsFilterComposer extends Composer<_$AppDatabase, Derogations> {
+  $DerogationsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get movementId => $composableBuilder(
+    column: $table.movementId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $UsersFilterComposer get ownerId {
+    final $UsersFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $DerogationsOrderingComposer
+    extends Composer<_$AppDatabase, Derogations> {
+  $DerogationsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get movementId => $composableBuilder(
+    column: $table.movementId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $UsersOrderingComposer get ownerId {
+    final $UsersOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $DerogationsAnnotationComposer
+    extends Composer<_$AppDatabase, Derogations> {
+  $DerogationsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get movementId => $composableBuilder(
+    column: $table.movementId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $UsersAnnotationComposer get ownerId {
+    final $UsersAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $DerogationsTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          Derogations,
+          DerogationRow,
+          $DerogationsFilterComposer,
+          $DerogationsOrderingComposer,
+          $DerogationsAnnotationComposer,
+          $DerogationsCreateCompanionBuilder,
+          $DerogationsUpdateCompanionBuilder,
+          (DerogationRow, $DerogationsReferences),
+          DerogationRow,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $DerogationsTableManager(_$AppDatabase db, Derogations table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $DerogationsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $DerogationsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $DerogationsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> movementId = const Value.absent(),
+                Value<int> amountMinor = const Value.absent(),
+                Value<String> reason = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DerogationsCompanion(
+                id: id,
+                ownerId: ownerId,
+                movementId: movementId,
+                amountMinor: amountMinor,
+                reason: reason,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required String movementId,
+                required int amountMinor,
+                required String reason,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => DerogationsCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                movementId: movementId,
+                amountMinor: amountMinor,
+                reason: reason,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<Derogations, DerogationRow>(table),
+                  $DerogationsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $DerogationsReferences._ownerIdTable(
+                          db,
+                        ),
+                        referencedColumn: $DerogationsReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $DerogationsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      Derogations,
+      DerogationRow,
+      $DerogationsFilterComposer,
+      $DerogationsOrderingComposer,
+      $DerogationsAnnotationComposer,
+      $DerogationsCreateCompanionBuilder,
+      $DerogationsUpdateCompanionBuilder,
+      (DerogationRow, $DerogationsReferences),
+      DerogationRow,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $AllocationRulesCreateCompanionBuilder =
+    AllocationRulesCompanion Function({
+      required String policyId,
+      required String ownerId,
+      required String envelopeId,
+      required int sortRank,
+      required int basisPoints,
+      Value<int> rowid,
+    });
+typedef $AllocationRulesUpdateCompanionBuilder =
+    AllocationRulesCompanion Function({
+      Value<String> policyId,
+      Value<String> ownerId,
+      Value<String> envelopeId,
+      Value<int> sortRank,
+      Value<int> basisPoints,
+      Value<int> rowid,
+    });
+
+class $AllocationRulesFilterComposer
+    extends Composer<_$AppDatabase, AllocationRules> {
+  $AllocationRulesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get policyId => $composableBuilder(
+    column: $table.policyId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get envelopeId => $composableBuilder(
+    column: $table.envelopeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortRank => $composableBuilder(
+    column: $table.sortRank,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get basisPoints => $composableBuilder(
+    column: $table.basisPoints,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $AllocationRulesOrderingComposer
+    extends Composer<_$AppDatabase, AllocationRules> {
+  $AllocationRulesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get policyId => $composableBuilder(
+    column: $table.policyId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get envelopeId => $composableBuilder(
+    column: $table.envelopeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortRank => $composableBuilder(
+    column: $table.sortRank,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get basisPoints => $composableBuilder(
+    column: $table.basisPoints,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $AllocationRulesAnnotationComposer
+    extends Composer<_$AppDatabase, AllocationRules> {
+  $AllocationRulesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get policyId =>
+      $composableBuilder(column: $table.policyId, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get envelopeId => $composableBuilder(
+    column: $table.envelopeId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sortRank =>
+      $composableBuilder(column: $table.sortRank, builder: (column) => column);
+
+  GeneratedColumn<int> get basisPoints => $composableBuilder(
+    column: $table.basisPoints,
+    builder: (column) => column,
+  );
+}
+
+class $AllocationRulesTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          AllocationRules,
+          AllocationRuleRow,
+          $AllocationRulesFilterComposer,
+          $AllocationRulesOrderingComposer,
+          $AllocationRulesAnnotationComposer,
+          $AllocationRulesCreateCompanionBuilder,
+          $AllocationRulesUpdateCompanionBuilder,
+          (
+            AllocationRuleRow,
+            BaseReferences<_$AppDatabase, AllocationRules, AllocationRuleRow>,
+          ),
+          AllocationRuleRow,
+          PrefetchHooks Function()
+        > {
+  $AllocationRulesTableManager(_$AppDatabase db, AllocationRules table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $AllocationRulesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $AllocationRulesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $AllocationRulesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> policyId = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> envelopeId = const Value.absent(),
+                Value<int> sortRank = const Value.absent(),
+                Value<int> basisPoints = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AllocationRulesCompanion(
+                policyId: policyId,
+                ownerId: ownerId,
+                envelopeId: envelopeId,
+                sortRank: sortRank,
+                basisPoints: basisPoints,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String policyId,
+                required String ownerId,
+                required String envelopeId,
+                required int sortRank,
+                required int basisPoints,
+                Value<int> rowid = const Value.absent(),
+              }) => AllocationRulesCompanion.insert(
+                policyId: policyId,
+                ownerId: ownerId,
+                envelopeId: envelopeId,
+                sortRank: sortRank,
+                basisPoints: basisPoints,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<AllocationRules, AllocationRuleRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    AllocationRules,
+                    AllocationRuleRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $AllocationRulesProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      AllocationRules,
+      AllocationRuleRow,
+      $AllocationRulesFilterComposer,
+      $AllocationRulesOrderingComposer,
+      $AllocationRulesAnnotationComposer,
+      $AllocationRulesCreateCompanionBuilder,
+      $AllocationRulesUpdateCompanionBuilder,
+      (
+        AllocationRuleRow,
+        BaseReferences<_$AppDatabase, AllocationRules, AllocationRuleRow>,
+      ),
+      AllocationRuleRow,
+      PrefetchHooks Function()
     >;
 typedef $AccountFunctionsCreateCompanionBuilder =
     AccountFunctionsCompanion Function({
@@ -19239,18 +23751,30 @@ class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $UsersTableManager get users => $UsersTableManager(_db, _db.users);
+  $CycleSettingsTableManager get cycleSettings =>
+      $CycleSettingsTableManager(_db, _db.cycleSettings);
   $EnvelopesTableManager get envelopes =>
       $EnvelopesTableManager(_db, _db.envelopes);
-  $AllocationPoliciesTableManager get allocationPolicies =>
-      $AllocationPoliciesTableManager(_db, _db.allocationPolicies);
-  $AllocationRulesTableManager get allocationRules =>
-      $AllocationRulesTableManager(_db, _db.allocationRules);
+  $EnvelopeCarryRulesTableManager get envelopeCarryRules =>
+      $EnvelopeCarryRulesTableManager(_db, _db.envelopeCarryRules);
+  $CycleClosuresTableManager get cycleClosures =>
+      $CycleClosuresTableManager(_db, _db.cycleClosures);
+  $CycleClosureLinesTableManager get cycleClosureLines =>
+      $CycleClosureLinesTableManager(_db, _db.cycleClosureLines);
   $TransactionKindsTableManager get transactionKinds =>
       $TransactionKindsTableManager(_db, _db.transactionKinds);
   $TransactionsTableManager get transactions =>
       $TransactionsTableManager(_db, _db.transactions);
+  $AllocationPoliciesTableManager get allocationPolicies =>
+      $AllocationPoliciesTableManager(_db, _db.allocationPolicies);
   $BudgetMovementsTableManager get budgetMovements =>
       $BudgetMovementsTableManager(_db, _db.budgetMovements);
+  $ClosureMovementsTableManager get closureMovements =>
+      $ClosureMovementsTableManager(_db, _db.closureMovements);
+  $DerogationsTableManager get derogations =>
+      $DerogationsTableManager(_db, _db.derogations);
+  $AllocationRulesTableManager get allocationRules =>
+      $AllocationRulesTableManager(_db, _db.allocationRules);
   $AccountFunctionsTableManager get accountFunctions =>
       $AccountFunctionsTableManager(_db, _db.accountFunctions);
   $AccountsTableManager get accounts =>

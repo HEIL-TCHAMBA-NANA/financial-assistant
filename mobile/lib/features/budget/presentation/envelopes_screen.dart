@@ -7,6 +7,7 @@ import 'package:financial_assistant/core/ui/widgets.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
+import 'package:financial_assistant/features/budget/presentation/cycle_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/messages.dart';
 
 /// Enveloppes : positions, argent non affecté, déficits (US-045, ADR-026,
@@ -83,8 +84,9 @@ class _OverviewList extends StatelessWidget {
               ),
             ),
           ),
+        const _CycleCard(),
         Card(
-          margin: const EdgeInsets.all(16),
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: ListTile(
             key: const Key('unassigned-total'),
             leading: const Icon(Icons.inbox_outlined),
@@ -164,3 +166,35 @@ IconData _icon(EnvelopeCode code) => switch (code) {
   EnvelopeCode.tithe => Icons.church_outlined,
   EnvelopeCode.savingsSub => Icons.subdirectory_arrow_right,
 };
+
+/// Cycle en cours et clôture à faire (V0.2 lot 2).
+class _CycleCard extends ConsumerWidget {
+  const _CycleCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final report = ref.watch(cycleReportProvider(null)).value;
+    final closable = ref.watch(closureProposalProvider).value;
+    if (report == null) return const SizedBox.shrink();
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      color: closable != null
+          ? Theme.of(context).colorScheme.secondaryContainer
+          : null,
+      child: ListTile(
+        key: const Key('open-cycle'),
+        leading: const Icon(Icons.date_range),
+        title: Text('Cycle ${formatCycle(report.cycle)}'),
+        subtitle: Text(
+          closable != null
+              ? 'Le cycle ${formatCycle(closable.cycle)} est à clôturer.'
+              : report.titheReminder
+              ? 'Dîme à verser pendant ce cycle.'
+              : 'Bilan, clôtures et reports.',
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/cycle'),
+      ),
+    );
+  }
+}

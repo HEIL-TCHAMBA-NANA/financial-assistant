@@ -5,7 +5,7 @@ import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/features/accounting/domain/accounting_error.dart';
 import 'package:financial_assistant/features/accounting/domain/accounting_ledger.dart';
 import 'package:financial_assistant/features/accounting/domain/canonical_payload.dart';
-import 'package:financial_assistant/features/accounting/domain/commands.dart';
+import 'package:financial_assistant/features/budget/application/budget_command.dart';
 import 'package:financial_assistant/features/budget/application/budget_repository.dart';
 import 'package:financial_assistant/features/budget/domain/budget_register.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
@@ -114,6 +114,7 @@ final class BudgetService {
     required String? toEnvelopeId,
     required Money amount,
     String? note,
+    String? derogationReason,
   }) async {
     if (!amount.isPositive || amount.currency != currency) {
       throw const BudgetException(BudgetErrorCode.invalidAmount);
@@ -136,6 +137,9 @@ final class BudgetService {
         'to': toEnvelopeId ?? '',
         'amount': amount.toDecimalString(),
         'note': CanonicalText(note ?? ''),
+        'derogation_reason': ?(derogationReason == null
+            ? null
+            : CanonicalText(derogationReason)),
       },
       () async {
         final wallet = await _wallets.wallet(ownerId, walletId);
@@ -156,6 +160,7 @@ final class BudgetService {
           toEnvelopeId: toEnvelopeId,
           amountMinor: amount.minor,
           note: note,
+          derogationReason: derogationReason,
           at: _clock(),
         );
       },
@@ -333,40 +338,16 @@ final class BudgetService {
     String key,
     Map<String, Object> payload,
     Future<String> Function() action,
-  ) {
-    if (!idempotencyKeyPattern.hasMatch(key)) {
-      throw const AccountingException(
-        AccountingErrorCode.invalidIdempotencyKey,
-      );
-    }
-    final hash = payloadHash(payload);
-    final command = payload['command']! as String;
-    return _uow.run(() async {
-      final existing = await _repo.receipt(ownerId, key);
-      if (existing != null) {
-        if (existing.hash == hash && existing.command == command) {
-          return existing.resultId;
-        }
-        throw const BudgetException(BudgetErrorCode.idempotencyConflict);
-      }
-      if (await _ledger.findByIdempotencyKey(ownerId, key) != null) {
-        throw const BudgetException(BudgetErrorCode.idempotencyConflict);
-      }
-      final result = await action();
-      final claimed = await _repo.claimReceipt(
-        ownerId: ownerId,
-        key: key,
-        command: command,
-        hash: hash,
-        resultId: result,
-        at: _clock(),
-      );
-      if (!claimed) {
-        throw const BudgetException(BudgetErrorCode.idempotencyConflict);
-      }
-      return result;
-    });
-  }
+  ) => runBudgetCommand(
+    receipts: _repo,
+    ledger: _ledger,
+    unitOfWork: _uow,
+    clock: _clock,
+    ownerId: ownerId,
+    key: key,
+    payload: payload,
+    action: action,
+  );
 }
 
 /// Solde d'une enveloppe : total et détail par portefeuille.

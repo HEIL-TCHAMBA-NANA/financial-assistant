@@ -9,7 +9,8 @@
     "H-2",
     "H-4",
     "ADR-028",
-    "ADR-083"
+    "ADR-083",
+    "D-4"
   ],
   "input": {
     "currency": "XAF",
@@ -53,7 +54,8 @@
         "amount": "10000",
         "fee": "200",
         "fee_mode": "ADDED_AT_SOURCE",
-        "envelope": "SAVINGS"
+        "envelope": "SAVINGS",
+        "derogation": "Frais de transfert pris sur Savings"
       },
       {
         "op": "transfer",
@@ -64,7 +66,8 @@
         "fee": "100",
         "fee_mode": "DEDUCTED_AT_DESTINATION",
         "envelope": "PERSONAL_USAGE",
-        "fee_envelope": "SAVINGS"
+        "fee_envelope": "SAVINGS",
+        "derogation": "Frais de transfert pris sur Savings"
       },
       {
         "op": "fee",

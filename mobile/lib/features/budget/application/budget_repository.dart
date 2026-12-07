@@ -28,6 +28,7 @@ abstract interface class BudgetRepository implements ReceiptStore {
     required String? toEnvelopeId,
     required int amountMinor,
     String? note,
+    String? derogationReason,
     required DateTime at,
   });
 

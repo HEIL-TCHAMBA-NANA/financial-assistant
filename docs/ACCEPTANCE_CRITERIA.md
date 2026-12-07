@@ -209,3 +209,7 @@ Statut des critères :
 - **Testés automatiquement, non testés sur appareil réel :** AC-042-01, AC-043-01, AC-044-01, AC-045-01, AC-047-01, AC-049-01 et AC-148-01.
 - **AC-144-01 :** méthode implémentée et testée, mais **non validée par le propriétaire**. Elle est donc désactivée.
 - **Hors lot 1 :** AC-046-01 (US-046 reportée ; seules les sous-enveloppes de Savings, à un niveau, sont livrées) et AC-048-01 (dérogations, V0.2 lot 2).
+
+## État V0.2 lot 2 (7 décembre 2026)
+- **Testés automatiquement, non testés sur appareil réel :** AC-019-01, AC-048-01, AC-051-01, AC-052-01, AC-054-01, AC-055-01, AC-058-01 et AC-059-01.
+- AC-051-01 : règles persistées ; leur modification n'est pas proposée en POR (ADR-084).

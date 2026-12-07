@@ -6,7 +6,11 @@ import 'package:financial_assistant/core/database/app_database.dart';
 /// conservées restent intactes : on obtient une base « telle qu'une
 /// ancienne version l'aurait laissée », pour tester une migration réelle.
 Future<void> downgradeSchema(AppDatabase db, int version) async {
-  const byVersion = {5: AppDatabase.v5Entities, 6: AppDatabase.v6Entities};
+  const byVersion = {
+    5: AppDatabase.v5Entities,
+    6: AppDatabase.v6Entities,
+    7: AppDatabase.v7Entities,
+  };
   for (var v = AppDatabase.latestVersion; v > version; v--) {
     for (final name in byVersion[v]!.reversed) {
       final type = name.startsWith('trg_')

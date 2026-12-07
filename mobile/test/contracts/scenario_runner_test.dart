@@ -10,6 +10,10 @@ import 'package:financial_assistant/core/money/allocation.dart';
 import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/core/security/recovery_key.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
+import 'package:financial_assistant/features/budget/application/cycle_service.dart';
+import 'package:financial_assistant/features/budget/domain/cycle.dart';
+import 'package:financial_assistant/features/budget/domain/cycle_ledger.dart';
+import 'package:financial_assistant/features/budget/infrastructure/sqlite_cycle_store.dart';
 import 'package:financial_assistant/features/budget/domain/budget_register.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_budget_store.dart';
@@ -39,6 +43,7 @@ final Map<String, Future<Object?> Function(_Json input)> _runners = {
   'wallet_ops': _runWalletOps,
   'operations': _runOperations,
   'envelopes': _runEnvelopes,
+  'cycles': _runCycles,
   'recovery_key_encode': _runRecoveryEncode,
   'recovery_key_parse': _runRecoveryParse,
 };
@@ -531,11 +536,24 @@ Future<Object?> _runOperations(_Json input) async {
 /// désigne par son code (`SAVINGS`…) ou, pour une sous-enveloppe, par
 /// `SAVINGS/<libellé>` ; `null` désigne la position non affectée ou, selon
 /// la commande, le choix par défaut.
-Future<Object?> _runEnvelopes(_Json input) async {
+Future<Object?> _runEnvelopes(_Json input) => _runBudget(input);
+
+/// Cycle financier (V0.2 lot 2, ADR-084, D-1 à D-4) : mêmes commandes que
+/// `envelopes`, plus une horloge réglable (`set_now`), une date par
+/// commande (`date`), `close_cycle` et `change_start_day`.
+Future<Object?> _runCycles(_Json input) => _runBudget(input, cycles: true);
+
+DateTime _dayAt(String d) {
+  final c = CivilDay.parse(d);
+  return DateTime.utc(c.year, c.month, c.day, 10);
+}
+
+Future<Object?> _runBudget(_Json input, {bool cycles = false}) async {
   final db = AppDatabase.inMemory();
   try {
+    var now = DateTime.utc(2026, 12, 2, 10);
     final ledger = SqliteAccountingLedger(db);
-    final store = SqliteBudgetStore(db);
+    final store = SqliteBudgetStore(db, clock: () => now);
     final wallets = WalletService(
       ledger: ledger,
       budget: store,
@@ -554,12 +572,19 @@ Future<Object?> _runEnvelopes(_Json input) async {
       ledger: ledger,
       wallets: wallets,
       unitOfWork: DriftUnitOfWork(db),
+      clock: () => now,
+    );
+    final cycleService = CycleService(
+      cycles: SqliteCycleStore(db),
+      budget: store,
+      ledger: ledger,
+      unitOfWork: DriftUnitOfWork(db),
+      clock: () => now,
     );
     final owner = await wallets.bootstrap();
     final currency = Currency(input['currency']! as String);
     Money money(Object? v) => Money.parse(v! as String, currency);
     Money? optMoney(Object? v) => v == null ? null : money(v);
-    final at = DateTime.utc(2026, 12, 2, 10);
     String name(Envelope e) => e.isMain ? e.code.code : 'SAVINGS/${e.label}';
     Future<String?> env(Object? ref) async {
       if (ref == null) return null;
@@ -573,16 +598,46 @@ Future<Object?> _runEnvelopes(_Json input) async {
     final txs = <String, String>{};
     final results = <String>[];
     for (final c in (input['commands']! as List<Object?>).cast<_Json>()) {
-      final key = c['key']! as String;
+      final key = c['key'] as String? ?? '';
+      final at = c['date'] is String ? _dayAt(c['date']! as String) : now;
       try {
         switch (c['op']) {
+          case 'set_now' when cycles:
+            now = _dayAt(c['date']! as String);
+          case 'close_cycle' when cycles:
+            await cycleService.close(
+              ownerId: owner,
+              idempotencyKey: key,
+              cycleStart: CivilDay.parse(c['start']! as String),
+              sweeps: [
+                for (final w in (c['sweeps']! as List<Object?>).cast<_Json>())
+                  (
+                    walletId: walletIds[w['wallet']]!,
+                    envelopeId: (await env(w['envelope']))!,
+                    amountMinor: int.parse(w['amount']! as String),
+                  ),
+              ],
+              overrunCauses: {
+                for (final MapEntry(:key, :value)
+                    in ((c['causes'] ?? const <String, Object?>{})
+                            as Map<String, Object?>)
+                        .entries)
+                  (await env(key))!: OverrunCause.fromCode(value! as String),
+              },
+            );
+          case 'change_start_day' when cycles:
+            await cycleService.changeStartDay(
+              ownerId: owner,
+              idempotencyKey: key,
+              startDay: c['day']! as int,
+            );
           case 'create_wallet':
             walletIds[c['ref']! as String] = (await wallets.createWallet(
               ownerId: owner,
               idempotencyKey: key,
               label: c['label']! as String,
               type: WalletType.fromCode(c['type']! as String),
-              occurredAt: DateTime.utc(2026, 12, 1),
+              occurredAt: cycles ? at : DateTime.utc(2026, 12, 1),
               opening: optMoney(c['opening']),
             )).id;
           case 'income':
@@ -604,6 +659,7 @@ Future<Object?> _runEnvelopes(_Json input) async {
               occurredAt: at,
               envelopeId: await env(c['envelope']),
               confirmNegativeBalance: c['confirm_negative'] == true,
+              derogationReason: c['derogation'] as String?,
             );
           case 'refund':
             txs[c['ref']! as String] = await ops.recordRefund(
@@ -623,6 +679,7 @@ Future<Object?> _runEnvelopes(_Json input) async {
               amount: money(c['amount']),
               occurredAt: at,
               envelopeId: await env(c['envelope']),
+              derogationReason: c['derogation'] as String?,
             );
           case 'cancel':
             await ops.cancel(
@@ -645,6 +702,7 @@ Future<Object?> _runEnvelopes(_Json input) async {
               envelopeId: await env(c['envelope']),
               feeEnvelopeId: await env(c['fee_envelope']),
               confirmNegativeBalance: c['confirm_negative'] == true,
+              derogationReason: c['derogation'] as String?,
             );
           case 'fee':
             await wallets.recordFee(
@@ -655,6 +713,7 @@ Future<Object?> _runEnvelopes(_Json input) async {
               occurredAt: at,
               envelopeId: await env(c['envelope']),
               confirmNegativeBalance: c['confirm_negative'] == true,
+              derogationReason: c['derogation'] as String?,
             );
           case 'reallocate':
             await budget.reallocate(
@@ -664,6 +723,7 @@ Future<Object?> _runEnvelopes(_Json input) async {
               fromEnvelopeId: await env(c['from']),
               toEnvelopeId: await env(c['to']),
               amount: money(c['amount']),
+              derogationReason: c['derogation'] as String?,
             );
           case 'change_policy':
             final rules = (c['rules']! as Map<String, Object?>);
@@ -716,8 +776,53 @@ Future<Object?> _runEnvelopes(_Json input) async {
       'positions': positions,
       'savings_total': o.savingsTotal.toDecimalString(),
       'consistent': o.inconsistentWallets.isEmpty,
+      if (cycles) ...await _cycleOutput(cycleService, owner, byId, name),
     };
   } finally {
     await db.close();
   }
+}
+
+Future<_Json> _cycleOutput(
+  CycleService service,
+  String owner,
+  Map<String, Envelope> byId,
+  String Function(Envelope) name,
+) async {
+  String envName(String? id) => id == null ? 'UNASSIGNED' : name(byId[id]!);
+  _Json line(ClosureLine l) => {
+    'opening': '${l.opening}',
+    'inflows': '${l.inflows}',
+    'outflows': '${l.outflows}',
+    'closing': '${l.closing}',
+    if (l.toSavings != BigInt.zero) 'to_savings': '${l.toSavings}',
+    if (l.retained != BigInt.zero) 'retained': '${l.retained}',
+    if (l.overrunCause != null) 'cause': l.overrunCause!.code,
+  };
+  final closures = await service.closures(owner);
+  final current = await service.report(owner);
+  final closable = await service.closableCycle(owner);
+  return {
+    'closures': [
+      for (final k in closures)
+        {
+          'cycle': '${k.cycle}',
+          'lines': {for (final l in k.lines) envName(l.envelopeId): line(l)},
+        },
+    ],
+    'current': {
+      'cycle': '${current.cycle}',
+      'late_movements': {for (final f in current.late) f.movementId}.length,
+      'tithe_reminder': current.titheReminder,
+      'rows': {
+        for (final MapEntry(:key, :value) in current.rows.entries)
+          envName(key): line(value),
+      },
+    },
+    'closable': closable == null ? null : '$closable',
+    'derogations': [
+      for (final d in await service.derogations(owner))
+        {'amount': '${d.amountMinor}', 'reason': d.reason},
+    ],
+  };
 }

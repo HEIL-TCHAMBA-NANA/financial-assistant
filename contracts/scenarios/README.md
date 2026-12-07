@@ -77,3 +77,15 @@ Règles :
   - `change_policy` (`rules` : code → points de base).
 - `expected.positions` : par portefeuille, positions **non nulles** (`UNASSIGNED` pour la position non affectée) ; `expected.savings_total` : Savings et sous-enveloppes ; `expected.consistent` : somme des positions = solde de chaque portefeuille.
 - Les règles d'affectation H-1 à H-5 sont des hypothèses en attente de validation du propriétaire (plan V0.2 lot 1) : un changement de décision modifiera ces scénarios.
+- `derogation` (facultatif) sur `expense`, `correct`, `transfer`, `fee` et `reallocate` : justification d'une sortie de Savings (V0.2 lot 2, D-4). Sans elle, une telle sortie est refusée avec `DEROGATION_REQUIRED`.
+
+## Cycle financier (`cycles`, V0.2 lot 2, ADR-084)
+- Mêmes commandes que `envelopes`, plus :
+  - `set_now` (`date`, sans `key`) : horloge du moteur (date civile, 10 h UTC) ;
+  - `date` facultative sur toute commande datée : date réelle de l'opération (à défaut, l'horloge) ;
+  - `close_cycle` (`start`, `sweeps` : liste `{wallet, envelope, amount}` validée par le propriétaire, `causes` facultatives : code → `URGENCY` | `INSUFFICIENT_BUDGET`) ;
+  - `change_start_day` (`day`).
+- Codes d'erreur : `CYCLE_NOT_CLOSABLE`, `INVALID_CLOSURE`, `INVALID_START_DAY`, `CYCLE_CHANGE_PENDING`, `DEROGATION_REQUIRED`.
+- `expected.closures` : bilans figés (`cycle` = `début..fin`), par enveloppe : `opening`, `inflows`, `outflows` (valeur absolue), `closing`, et si non nuls `to_savings`, `retained`, `cause`.
+- `expected.current` : cycle en cours (`rows` : même forme), nombre d'opérations tardives, rappel de dîme ; `expected.closable` : premier cycle terminé non clôturé ou `null` ; `expected.derogations` : sorties de Savings justifiées.
+- Les décisions D-1 à D-4 (BUSINESS_RULES) fondent les valeurs attendues ; elles ont été calculées à la main, indépendamment du moteur.

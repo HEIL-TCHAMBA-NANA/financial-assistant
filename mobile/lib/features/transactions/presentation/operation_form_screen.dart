@@ -5,6 +5,7 @@ import 'package:financial_assistant/core/ids/id_generator.dart';
 import 'package:financial_assistant/core/time/civil_time_zone.dart';
 import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/core/ui/widgets.dart';
+import 'package:financial_assistant/features/budget/domain/budget_register.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/transactions/domain/category.dart';
 import 'package:financial_assistant/features/transactions/domain/operation.dart';
@@ -108,7 +109,10 @@ class _FormState extends ConsumerState<OperationFormScreen> {
     }
   }
 
-  Future<void> _submit({bool confirmNegative = false}) async {
+  Future<void> _submit({
+    bool confirmNegative = false,
+    String? derogationReason,
+  }) async {
     final amount = parseXafInput(_amount.text);
     final fee = _fee.text.trim().isEmpty ? null : parseXafInput(_fee.text);
     if (amount == null ||
@@ -158,6 +162,7 @@ class _FormState extends ConsumerState<OperationFormScreen> {
           fee: _kind == OperationKind.expense ? fee : null,
           confirmNegativeBalance: confirmNegative,
           envelopeId: _kind == OperationKind.expenseRefund ? null : envelopeId,
+          derogationReason: derogationReason,
         );
       } else if (_isRefund) {
         await s.recordRefund(
@@ -192,6 +197,7 @@ class _FormState extends ConsumerState<OperationFormScreen> {
           fee: fee,
           confirmNegativeBalance: confirmNegative,
           envelopeId: envelopeId,
+          derogationReason: derogationReason,
         );
       }
       refreshAll(ref);
@@ -210,7 +216,27 @@ class _FormState extends ConsumerState<OperationFormScreen> {
               'faite automatiquement.',
           confirmLabel: 'Confirmer la dépense',
         );
-        if (ok) await _submit(confirmNegative: true);
+        if (ok) {
+          await _submit(
+            confirmNegative: true,
+            derogationReason: derogationReason,
+          );
+        }
+        return;
+      }
+      setState(() => _error = operationErrorMessage(e));
+    } on BudgetException catch (e) {
+      if (!mounted) return;
+      if (e.code == BudgetErrorCode.derogationRequired &&
+          derogationReason == null) {
+        setState(() => _busy = false);
+        final reason = await askDerogationReason(context);
+        if (reason != null) {
+          await _submit(
+            confirmNegative: confirmNegative,
+            derogationReason: reason,
+          );
+        }
         return;
       }
       setState(() => _error = operationErrorMessage(e));

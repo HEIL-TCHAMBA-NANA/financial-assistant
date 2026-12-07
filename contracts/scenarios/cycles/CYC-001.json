@@ -1,0 +1,217 @@
+{
+  "format_version": 1,
+  "id": "CYC-001",
+  "kind": "cycles",
+  "description": "Clôture : reste de Personal Usage et Personal Help proposé vers Savings, part conservée sur validation, déficit de Help reporté tel quel et qualifié ; versement compté dans le cycle suivant, trésorerie inchangée.",
+  "references": [
+    "US-052",
+    "US-055",
+    "US-058",
+    "US-059",
+    "RM-014",
+    "INV-020",
+    "INV-021",
+    "D-1",
+    "D-2",
+    "ADR-084"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      { "op": "set_now", "date": "2026-11-20" },
+      {
+        "op": "create_wallet",
+        "key": "k-c001-w1",
+        "ref": "cash",
+        "label": "Cash",
+        "type": "CASH",
+        "opening": "50000",
+        "date": "2026-11-10"
+      },
+      {
+        "op": "reallocate",
+        "key": "k-c001-a1",
+        "wallet": "cash",
+        "from": null,
+        "to": "PERSONAL_USAGE",
+        "amount": "20000"
+      },
+      {
+        "op": "reallocate",
+        "key": "k-c001-a2",
+        "wallet": "cash",
+        "from": null,
+        "to": "PERSONAL_HELP",
+        "amount": "5000"
+      },
+      {
+        "op": "expense",
+        "key": "k-c001-e1",
+        "ref": "e1",
+        "wallet": "cash",
+        "amount": "12000",
+        "envelope": "PERSONAL_USAGE",
+        "date": "2026-11-25"
+      },
+      {
+        "op": "expense",
+        "key": "k-c001-e2",
+        "ref": "e2",
+        "wallet": "cash",
+        "amount": "3000",
+        "envelope": "HELP",
+        "date": "2026-11-26"
+      },
+      {
+        "op": "close_cycle",
+        "key": "k-c001-c0",
+        "start": "2026-11-09",
+        "sweeps": []
+      },
+      { "op": "set_now", "date": "2026-12-10" },
+      {
+        "op": "close_cycle",
+        "key": "k-c001-c1",
+        "start": "2026-11-09",
+        "sweeps": [
+          { "wallet": "cash", "envelope": "PERSONAL_USAGE", "amount": "9000" }
+        ]
+      },
+      {
+        "op": "close_cycle",
+        "key": "k-c001-c2",
+        "start": "2026-11-09",
+        "sweeps": [],
+        "causes": { "PERSONAL_USAGE": "URGENCY" }
+      },
+      {
+        "op": "close_cycle",
+        "key": "k-c001-c3",
+        "start": "2026-11-09",
+        "sweeps": [
+          { "wallet": "cash", "envelope": "PERSONAL_USAGE", "amount": "6000" },
+          { "wallet": "cash", "envelope": "PERSONAL_HELP", "amount": "5000" }
+        ],
+        "causes": { "HELP": "URGENCY" }
+      },
+      {
+        "op": "close_cycle",
+        "key": "k-c001-c3",
+        "start": "2026-11-09",
+        "sweeps": [
+          { "wallet": "cash", "envelope": "PERSONAL_USAGE", "amount": "6000" },
+          { "wallet": "cash", "envelope": "PERSONAL_HELP", "amount": "5000" }
+        ],
+        "causes": { "HELP": "URGENCY" }
+      },
+      {
+        "op": "close_cycle",
+        "key": "k-c001-c4",
+        "start": "2026-11-09",
+        "sweeps": []
+      }
+    ]
+  },
+  "expected": {
+    "results": [
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "CYCLE_NOT_CLOSABLE",
+      "OK",
+      "INVALID_CLOSURE",
+      "INVALID_CLOSURE",
+      "OK",
+      "OK",
+      "CYCLE_NOT_CLOSABLE"
+    ],
+    "balances": { "cash": "35000" },
+    "positions": {
+      "cash": {
+        "UNASSIGNED": "25000",
+        "SAVINGS": "11000",
+        "PERSONAL_USAGE": "2000",
+        "HELP": "-3000"
+      }
+    },
+    "savings_total": "11000",
+    "consistent": true,
+    "closures": [
+      {
+        "cycle": "2026-11-09..2026-12-08",
+        "lines": {
+          "UNASSIGNED": {
+            "opening": "0",
+            "inflows": "50000",
+            "outflows": "25000",
+            "closing": "25000"
+          },
+          "PERSONAL_USAGE": {
+            "opening": "0",
+            "inflows": "20000",
+            "outflows": "12000",
+            "closing": "8000",
+            "to_savings": "6000",
+            "retained": "2000"
+          },
+          "PERSONAL_HELP": {
+            "opening": "0",
+            "inflows": "5000",
+            "outflows": "0",
+            "closing": "5000",
+            "to_savings": "5000"
+          },
+          "HELP": {
+            "opening": "0",
+            "inflows": "0",
+            "outflows": "3000",
+            "closing": "-3000",
+            "cause": "URGENCY"
+          }
+        }
+      }
+    ],
+    "current": {
+      "cycle": "2026-12-09..2027-01-08",
+      "late_movements": 0,
+      "tithe_reminder": false,
+      "rows": {
+        "UNASSIGNED": {
+          "opening": "25000",
+          "inflows": "0",
+          "outflows": "0",
+          "closing": "25000"
+        },
+        "SAVINGS": {
+          "opening": "0",
+          "inflows": "11000",
+          "outflows": "0",
+          "closing": "11000"
+        },
+        "PERSONAL_USAGE": {
+          "opening": "8000",
+          "inflows": "0",
+          "outflows": "6000",
+          "closing": "2000"
+        },
+        "PERSONAL_HELP": {
+          "opening": "5000",
+          "inflows": "0",
+          "outflows": "5000",
+          "closing": "0"
+        },
+        "HELP": {
+          "opening": "-3000",
+          "inflows": "0",
+          "outflows": "0",
+          "closing": "-3000"
+        }
+      }
+    },
+    "closable": null,
+    "derogations": []
+  }
+}

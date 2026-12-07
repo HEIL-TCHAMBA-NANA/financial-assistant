@@ -53,3 +53,8 @@ Même sémantique métier et UUID que SQLite; migrations Django distinctes, fixt
 - Le registre budgétaire est distinct du journal comptable et il est écrit dans la même transaction (ADR-083, INV-014). Les positions d'enveloppes sont des projections, jamais des soldes stockés.
 - Détail des tables : ACCOUNTING_SCHEMA, version 6.
 - `AppDatabase.transaction` rejoue l'ouverture d'une transaction refusée par un verrou (SQLITE_BUSY), parce que la bibliothèque sqlite3mc précompilée n'honore pas `busy_timeout`. Seule l'ouverture est rejouée ; aucune instruction n'a encore été exécutée à ce moment.
+
+## Décisions du 7 décembre 2026 — schéma v7 (V0.2 lot 2)
+- Le bilan d'un cycle est une projection du registre budgétaire ; seul le bilan figé d'une clôture est stocké, immuable (ADR-084, INV-026).
+- Les versements de clôture et les dérogations sont écrits dans la même transaction que leur mouvement.
+- Détail des tables : ACCOUNTING_SCHEMA, version 7.

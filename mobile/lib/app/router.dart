@@ -1,5 +1,7 @@
 import 'package:go_router/go_router.dart';
 
+import 'package:financial_assistant/features/budget/presentation/close_cycle_screen.dart';
+import 'package:financial_assistant/features/budget/presentation/cycle_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/envelope_detail_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/envelopes_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/policy_screen.dart';
@@ -36,6 +38,16 @@ GoRouter buildRouter() => GoRouter(
     GoRoute(
       path: '/envelopes/policy',
       builder: (context, state) => const PolicyScreen(),
+    ),
+    GoRoute(path: '/cycle', builder: (context, state) => const CycleScreen()),
+    GoRoute(
+      path: '/cycle/close',
+      builder: (context, state) => const CloseCycleScreen(),
+    ),
+    GoRoute(
+      path: '/cycle/:start',
+      builder: (context, state) =>
+          ClosedCycleScreen(start: state.pathParameters['start']!),
     ),
     GoRoute(
       path: '/envelopes/:id',

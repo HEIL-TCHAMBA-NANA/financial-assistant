@@ -6,6 +6,7 @@ import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/core/ui/widgets.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
+import 'package:financial_assistant/features/budget/domain/budget_register.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/budget/presentation/messages.dart';
 
@@ -53,7 +54,7 @@ class _ReallocateState extends ConsumerState<ReallocateScreen> {
     return m?.minor ?? BigInt.zero;
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit({String? derogationReason}) async {
     final amount = parseXafInput(_amount.text);
     if (amount == null || amount.isZero) {
       setState(
@@ -81,9 +82,20 @@ class _ReallocateState extends ConsumerState<ReallocateScreen> {
             toEnvelopeId: _id(_to!),
             amount: amount,
             note: _note.text.trim().isEmpty ? null : _note.text,
+            derogationReason: derogationReason,
           );
       refreshBudget(ref);
       if (mounted) popWithMessage(context, 'Réaffectation enregistrée.');
+    } on BudgetException catch (e) {
+      if (!mounted) return;
+      if (e.code == BudgetErrorCode.derogationRequired &&
+          derogationReason == null) {
+        setState(() => _busy = false);
+        final reason = await askDerogationReason(context);
+        if (reason != null) await _submit(derogationReason: reason);
+        return;
+      }
+      setState(() => _error = budgetErrorMessage(e));
     } on Exception catch (e) {
       if (mounted) setState(() => _error = budgetErrorMessage(e));
     } finally {

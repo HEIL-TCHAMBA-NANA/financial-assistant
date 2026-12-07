@@ -1,0 +1,54 @@
+{
+  "format_version": 1,
+  "id": "CYC-003",
+  "kind": "cycles",
+  "description": "Jour de début : borné à 1–28, appliqué au cycle suivant sans rétroactivité, un seul changement en attente ; cycle non clôturé proposé à la clôture une fois terminé.",
+  "references": [
+    "US-052",
+    "RM-014",
+    "INV-020",
+    "ADR-084"
+  ],
+  "input": {
+    "currency": "XAF",
+    "commands": [
+      { "op": "set_now", "date": "2026-11-20" },
+      {
+        "op": "create_wallet",
+        "key": "k-c003-w1",
+        "ref": "cash",
+        "label": "Cash",
+        "type": "CASH",
+        "opening": "10000",
+        "date": "2026-11-10"
+      },
+      { "op": "change_start_day", "key": "k-c003-s0", "day": 29 },
+      { "op": "change_start_day", "key": "k-c003-s1", "day": 15 },
+      { "op": "change_start_day", "key": "k-c003-s2", "day": 20 },
+      { "op": "set_now", "date": "2027-01-20" }
+    ]
+  },
+  "expected": {
+    "results": ["OK", "OK", "INVALID_START_DAY", "OK", "CYCLE_CHANGE_PENDING", "OK"],
+    "balances": { "cash": "10000" },
+    "positions": { "cash": { "UNASSIGNED": "10000" } },
+    "savings_total": "0",
+    "consistent": true,
+    "closures": [],
+    "current": {
+      "cycle": "2027-01-15..2027-02-14",
+      "late_movements": 0,
+      "tithe_reminder": false,
+      "rows": {
+        "UNASSIGNED": {
+          "opening": "10000",
+          "inflows": "0",
+          "outflows": "0",
+          "closing": "10000"
+        }
+      }
+    },
+    "closable": "2026-11-09..2026-12-08",
+    "derogations": []
+  }
+}

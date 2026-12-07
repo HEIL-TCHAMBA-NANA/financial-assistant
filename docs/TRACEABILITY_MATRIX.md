@@ -212,3 +212,19 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | INV-014 (atomicité comptable/budgétaire) | `budget_test.dart` (`_FailingRegister`) |
 | H-1 à H-5 (hypothèses d'affectation) | ENV-002, ENV-003, `budget_test.dart` — **à valider par le propriétaire** |
 | Verrous SQLite | `app_database_test.dart`, `ledger_test.dart` (deux connexions) |
+
+## V0.2 lot 2 — cycle financier (ADR-084)
+| Élément | Tests |
+|---|---|
+| US-019 / AC-019-01, US-052 / AC-052-01 (cycle 9–8, sans chevauchement) | `cycle_test.dart` (calendrier, propriété), CYC-001, CYC-003 |
+| RM-014 (jour de début 1–28, non rétroactif) | `cycle_test.dart`, CYC-003 |
+| US-048 / AC-048-01, RM-017, D-4 (dérogation Savings) | `cycle_test.dart`, `cycle_ui_test.dart`, CYC-002, ENV-003 |
+| US-051 / AC-051-01 (règles de report persistées) | `cycle_test.dart` (règles par défaut), migration v6 → v7 |
+| US-054 / AC-054-01 (budget restant) | `cycle_test.dart`, CYC-001, CYC-002 |
+| US-055 / AC-055-01 (cause de dépassement) | `cycle_test.dart`, `cycle_ui_test.dart`, CYC-001 |
+| US-058 / AC-058-01, INV-032 (clôture idempotente, bilan conservé) | `cycle_test.dart`, CYC-001 (rejeu) |
+| US-059 / AC-059-01, D-1 (3500 + 4000 vers Savings) | `cycle_test.dart`, `cycle_ui_test.dart`, CYC-001 |
+| D-2 (déficit reporté tel quel) | CYC-001, `cycle_ui_test.dart` |
+| D-3, INV-026 (opérations tardives, bilan figé) | `cycle_test.dart`, CYC-002 |
+| INV-021 (clôture sans effet sur la trésorerie) | `cycle_test.dart`, CYC-001 |
+| RM-024 (rappel de dîme) | `cycle_test.dart`, CYC-002 |

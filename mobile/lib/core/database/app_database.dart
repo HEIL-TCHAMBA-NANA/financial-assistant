@@ -18,7 +18,9 @@ part 'app_database.g.dart';
 /// - 5 (V0.1 lot 5) : réglages et clés de récupération, dans la base
 ///   chiffrée (`schema/security_v5.drift`);
 /// - 6 (V0.2 lot 1) : registre budgétaire, enveloppes, politiques de
-///   répartition (`schema/budget_v6.drift`, ADR-083).
+///   répartition (`schema/budget_v6.drift`, ADR-083) ;
+/// - 7 (V0.2 lot 2) : cycle financier, clôtures, reports, dérogations
+///   (`schema/cycle_v7.drift`, ADR-084).
 ///
 /// Chaque étape de migration s'exécute dans sa propre transaction SQLite,
 /// `user_version` compris : une migration interrompue laisse la base dans
@@ -30,6 +32,7 @@ part 'app_database.g.dart';
     'schema/transactions_v4.drift',
     'schema/security_v5.drift',
     'schema/budget_v6.drift',
+    'schema/cycle_v7.drift',
   },
 )
 class AppDatabase extends _$AppDatabase {
@@ -43,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   /// pour simuler une interruption.
   final void Function(int version)? _onMigrationStep;
 
-  static const latestVersion = 6;
+  static const latestVersion = 7;
 
   /// Nouvelles tentatives d'ouverture d'une transaction refusée par un
   /// verrou (SQLITE_BUSY) ; au-delà, l'erreur est remontée.
@@ -123,6 +126,7 @@ class AppDatabase extends _$AppDatabase {
     4: _toV4,
     5: _toV5,
     6: _toV6,
+    7: _toV7,
   };
 
   /// Entités créées par la version 2, dans l'ordre du fichier `.drift`.
@@ -269,6 +273,37 @@ class AppDatabase extends _$AppDatabase {
     'trg_residuals_no_update',
     'trg_residuals_no_delete',
   ];
+
+  /// Entités créées par la version 7, dans l'ordre du fichier `.drift`.
+  static const v7Entities = [
+    'cycle_settings',
+    'envelope_carry_rules',
+    'cycle_closures',
+    'cycle_closure_lines',
+    'closure_movements',
+    'derogations',
+    'trg_cycle_settings_immutable',
+    'trg_cycle_settings_no_delete',
+    'trg_carry_rules_immutable',
+    'trg_carry_rules_no_delete',
+    'trg_closures_immutable',
+    'trg_closures_no_delete',
+    'trg_closures_in_order',
+    'trg_closure_lines_immutable',
+    'trg_closure_lines_no_delete',
+    'trg_closure_movements_immutable',
+    'trg_closure_movements_no_delete',
+    'trg_derogations_immutable',
+    'trg_derogations_no_delete',
+  ];
+
+  /// Cycle financier. Aucune donnée existante n'est modifiée ; le jour de
+  /// début (9 par défaut) et les règles de report sont créés au démarrage
+  /// (`ensureDefaults`), comme pour un nouveau propriétaire.
+  Future<void> _toV7(Migrator m) async {
+    await _createEntities(m, v7Entities);
+    _onMigrationStep?.call(7);
+  }
 
   /// Registre budgétaire. Pour chaque portefeuille existant dont le solde
   /// est non nul, un mouvement d'initialisation place ce solde dans la
