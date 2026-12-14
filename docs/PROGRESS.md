@@ -173,3 +173,9 @@ PR #8 fusionnée (merge 717bbd1). La CI de `main` a échoué ensuite (run 477711
 - **Résultats** : 551 tests réussis (3 ignorés : captures) ; analyse propre.
 - **Dossier** : `V0.2.1_DELIVERY.md`.
 - **Données réelles : non autorisées.** Restent S7, S9, H1 à H4, les décisions de F1 et la réserve L-1 (REAL_DATA_READINESS).
+
+### Clé de signature de production (US-145), 14 décembre 2026
+- Clé créée par le propriétaire le 7 décembre 2026 : `~/financial-assistant-signing/release.jks`, RSA 4096, valable jusqu'au 24 avril 2054, hors dépôt.
+- Empreinte SHA-256 du certificat (publique, à comparer avant chaque mise à jour) : `2B:96:E9:87:16:11:2B:33:5B:99:A4:7B:9B:71:10:FB:94:F8:CE:E2:3D:82:97:C1:59:65:44:AA:32:35:E8:0B`.
+- APK prod 0.2.1+2 signé, vérifié par `apksigner verify --print-certs` (schéma v2, un signataire, empreinte identique).
+- Reste au propriétaire : sauvegarder la clé sur deux supports en deux lieux, et garder le mot de passe séparément.

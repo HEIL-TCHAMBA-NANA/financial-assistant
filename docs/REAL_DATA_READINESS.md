@@ -61,7 +61,7 @@ Légende : **I** implémenté, **A** testé automatiquement, **CI** validé par 
 | S6 | I, A, CI ; D : G9, G10 (désinstallation, réinstallation, restauration) | **Oui** |
 | S7 | I, A ; D : **non fait** (pas de second téléphone, G11) | **Non** |
 | S8 | A, CI ; D : clé mal recopiée (G6), fichier d'une autre variante (G8), fichier dev avec la clé prod (G10) | **Oui** |
-| S9 | Procédure prête (`security/RELEASE_SIGNING.md`) ; **clé de production non créée** (décision du propriétaire) | **Non** |
+| S9 | Clé de production créée par le propriétaire ; APK prod signé et vérifié par `apksigner` (empreinte `2B:96:E9:…:E8:0B`, PROGRESS) ; sauvegarde de la clé sur deux supports : à déclarer | **Oui, sauf la sauvegarde de la clé** |
 | S10 | I, A, CI ; D : I1 (aucune autorisation d'exécution) | **Oui** |
 | S11 | A, CI (TechLog, clés masquées) | **Oui** |
 | S12 | I, A ; D : capture bloquée, miniature des récents vide (S9, I3). L-1 corrigée par un écran neutre (D-9), testée automatiquement ; **D à refaire** | **À vérifier sur appareil** |
@@ -76,4 +76,4 @@ Légende : **I** implémenté, **A** testé automatiquement, **CI** validé par 
 | H3 | À faire avec la vraie clé et la vraie sauvegarde, à la mise en service | **Non** |
 | H4 | En attente : CI verte et fusion de la PR V0.2.1, puis validation du propriétaire | **Non** |
 
-**Conclusion : les données réelles ne sont pas autorisées.** Il reste S7, S9, H1 à H4, et la vérification de L-1 sur appareil. Cette autorisation reste la décision du propriétaire (§4).
+**Conclusion : les données réelles ne sont pas autorisées.** Il reste S7, la sauvegarde de la clé de signature (S9), H1 à H4, et la vérification de L-1 sur appareil. Cette autorisation reste la décision du propriétaire (§4).
