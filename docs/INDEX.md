@@ -44,3 +44,5 @@ ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0),
 - plans/V0.1-LOT5-SECURITY.md : plan du lot 5 (sécurité), non implémenté.
 - screenshots/v0.1-lot4/ : captures du lot 4 (rendu automatisé).
 - MANUAL_TESTS_V0.1.md : recette consolidée de V0.1 (lots 3 à 5).
+- MANUAL_TESTS_V0.2.1.md : recette générale de la POR et ses résultats (7 décembre 2026).
+- V0.2.1_DELIVERY.md : dossier de livraison de la V0.2.1 (24 points).

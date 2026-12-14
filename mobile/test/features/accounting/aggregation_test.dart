@@ -200,14 +200,30 @@ void main() {
       }
     }();
 
+    // sqlite3mc précompilé ignore `busy_timeout` : une lecture qui tombe
+    // pendant la validation de l'écriture reçoit SQLITE_BUSY (code 5) au
+    // lieu d'attendre. Un client SQLite la rejoue ; chaque lecture réussie
+    // est contrôlée. (Échec intermittent de la CI de main, run 47771118138.)
+    var busy = 0;
+    Future<BigInt> read() async {
+      while (true) {
+        try {
+          return (await reader.balanceOf(owner, cash.id)).minor;
+        } on Object catch (e) {
+          if (!'$e'.contains('database is locked') || ++busy > 1000) rethrow;
+          await Future<void>.delayed(const Duration(milliseconds: 2));
+        }
+      }
+    }
+
     final seen = <BigInt>[];
     var done = false;
     final finished = writing.whenComplete(() => done = true);
     while (!done) {
-      seen.add((await reader.balanceOf(owner, cash.id)).minor);
+      seen.add(await read());
     }
     await finished;
-    seen.add((await reader.balanceOf(owner, cash.id)).minor);
+    seen.add(await read());
 
     final step = BigInt.from(2 * k);
     for (var i = 0; i < seen.length; i++) {
@@ -219,7 +235,7 @@ void main() {
     // ignore: avoid_print
     print(
       'Lectures concurrentes : ${seen.length}, valeurs distinctes : '
-      '${seen.toSet().length}',
+      '${seen.toSet().length}, lectures rejouées (SQLITE_BUSY) : $busy',
     );
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

@@ -232,3 +232,8 @@ Les versions et dépendances suivent ROADMAP. Les critères sont dans ACCEPTANCE
 ## Avancement V0.2 lot 3 (7 décembre 2026, ADR-085)
 - **Implémentés et testés automatiquement :** US-082 (minimal), 117, 118, 119 et 121 ; décision D-5.
 - **Hors POR :** rappel de sauvegarde périodique, suppression des anciennes bases conservées (décision du propriétaire).
+
+## V0.2.1 (7 décembre 2026)
+- **US-147 :** recette exécutée sur le téléphone du propriétaire, en version courte (`MANUAL_TESTS_V0.2.1.md`) ; défauts R-1 à R-3 corrigés.
+- **US-145 :** procédure prête ; clé de production à créer par le propriétaire.
+- **Proposé (décision du propriétaire) :** masquage de l'application dès sa sortie (limitation L-1).

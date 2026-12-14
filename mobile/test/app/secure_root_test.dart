@@ -51,6 +51,31 @@ void main() {
     expect(c.database, isNull);
   });
 
+  testWidgets('L-1 : écran neutre dès que l\'application quitte le premier '
+      'plan, retiré au retour', (tester) async {
+    WalletUiHarness.phoneSize(tester);
+    final c = SessionController(
+      environment: AppEnvironment.prod,
+      authenticator: FakeAuthenticator(),
+      openDatabase: () async => AppDatabase.inMemory(),
+    );
+    await tester.pumpWidget(
+      SecureAppRoot(controller: c, overrides: appOverrides),
+    );
+    await settle(tester);
+    expect(find.text('Portefeuilles'), findsWidgets);
+    expect(find.byKey(const Key('privacy-cover')), findsNothing);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(find.byKey(const Key('privacy-cover')), findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(find.byKey(const Key('privacy-cover')), findsNothing);
+    expect(find.text('Portefeuilles'), findsWidgets);
+  });
+
   testWidgets('déverrouillage → application ; verrouillage → écran '
       'verrouillé, base fermée', (tester) async {
     WalletUiHarness.phoneSize(tester);

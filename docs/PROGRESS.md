@@ -160,3 +160,22 @@ PR #7 fusionnée (merge 6b7e35b) ; CI de `main` verte (run 47765377213).
   - tableau de bord : disponible courant (D-5), protégé, réservé, non affecté, trésorerie comptable, cycle.
 - **Résultats :** 548 tests réussis (2 ignorés) ; analyse propre.
 - **Non testé sur appareil réel** (sélecteur de documents, réinstallation, autre appareil).
+
+### V0.2, lot 3 — fusionné
+PR #8 fusionnée (merge 717bbd1). La CI de `main` a échoué ensuite (run 47771118138) sur un test intermittent à deux connexions (SQLITE_BUSY), corrigé dans V0.2.1.
+
+### V0.2.1 — stabilisation et recette POR (branche `feature/v0.2.1-por`)
+- **Recette sur appareil réel** (7 décembre 2026, Pixel 4a 5G, Android 14), pilotée par Claude via adb ; authentifications et choix de fichiers faits par le propriétaire.
+  - **OK** : S1 à S11, S14, H, F, E, G1 à G10, G12, I ; une partie de A, B et C.
+  - **Non fait** : S12, S13, G11, le reste de A.
+  - Détail : `MANUAL_TESTS_V0.2.1.md`.
+- **Défauts corrigés** : R-1 (sens des transferts), R-2 (interface en français), R-3 (libellé des frais) ; vérifiés sur le téléphone.
+- **Résultats** : 551 tests réussis (3 ignorés : captures) ; analyse propre.
+- **Dossier** : `V0.2.1_DELIVERY.md`.
+- **Données réelles : non autorisées.** Restent S7, S9, H1 à H4, les décisions de F1 et la réserve L-1 (REAL_DATA_READINESS).
+
+### Clé de signature de production (US-145), 14 décembre 2026
+- Clé créée par le propriétaire le 7 décembre 2026 : `~/financial-assistant-signing/release.jks`, RSA 4096, valable jusqu'au 24 avril 2054, hors dépôt.
+- Empreinte SHA-256 du certificat (publique, à comparer avant chaque mise à jour) : `2B:96:E9:87:16:11:2B:33:5B:99:A4:7B:9B:71:10:FB:94:F8:CE:E2:3D:82:97:C1:59:65:44:AA:32:35:E8:0B`.
+- APK prod 0.2.1+2 signé, vérifié par `apksigner verify --print-certs` (schéma v2, un signataire, empreinte identique).
+- Reste au propriétaire : sauvegarder la clé sur deux supports en deux lieux, et garder le mot de passe séparément.

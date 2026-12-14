@@ -6,9 +6,15 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:financial_assistant/app/restore_panel.dart';
+import 'package:financial_assistant/app/session_controller.dart';
+import 'package:financial_assistant/core/config/app_environment.dart';
 import 'package:financial_assistant/core/money/money.dart';
+import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
 
+import '../support/fake_document_store.dart';
+import '../support/security_fakes.dart';
 import '../support/wallet_ui_harness.dart';
 
 /// Captures des écrans du lot 3 (données fictives), produites seulement à la
@@ -139,7 +145,7 @@ void main() {
     );
     await tester.enterText(find.byKey(const Key('wallet-opening')), '20000');
     await shot('02-creation');
-    await tester.pageBack();
+    await tester.back();
     await h.settle(tester);
     await tap(find.text('Orange Money'));
     await shot('03-detail-historique');
@@ -152,19 +158,19 @@ void main() {
     await tap(find.text('Enregistrer'));
     await shot('05-confirmation-solde-negatif');
     await tap(find.text('Annuler'));
-    await tester.pageBack();
+    await tester.back();
     await h.settle(tester);
     await tap(find.text('Rapprocher'));
     await tester.enterText(find.byKey(const Key('observed-amount')), '0');
     await tap(find.text('Comparer'));
     await shot('06-rapprochement-ecart');
-    await tester.pageBack();
+    await tester.back();
     await h.settle(tester);
     await tap(find.textContaining('Cartes liées'));
     await shot('07-cartes-liees');
-    await tester.pageBack();
+    await tester.back();
     await h.settle(tester);
-    await tester.pageBack();
+    await tester.back();
     await h.settle(tester);
     await tap(find.byTooltip('Portefeuilles archivés'));
     await shot('08-archives');
@@ -295,15 +301,15 @@ void main() {
       'Cahiers et stylos',
     );
     await shot('02-nouvelle-depense');
-    await tester.pageBack();
+    await tester.back();
     await h.settle(tester);
     await tap(find.text('Santé').last);
     await shot('03-detail-depense-remboursements');
     await tap(find.text('Rembourser'));
     await shot('04-remboursement');
-    await tester.pageBack();
+    await tester.back();
     await h.settle(tester);
-    await tester.pageBack();
+    await tester.back();
     await h.settle(tester);
     await tap(find.byTooltip('Filtres'));
     await shot('05-filtres');
@@ -311,5 +317,159 @@ void main() {
     await tap(find.byTooltip('Catégories'));
     await shot('06-categories');
     expect(expenseId, isNotEmpty);
+  });
+
+  testWidgets('captures des écrans de V0.2', skip: !_enabled, (tester) async {
+    await tester.runAsync(_loadFonts);
+    WalletUiHarness.phoneSize(tester);
+    var now = DateTime.utc(2026, 11, 20, 9);
+    final h = WalletUiHarness(clock: () => now);
+    late String caisseId;
+    addTearDown(h.close);
+    await tester.runAsync(() async {
+      final o = await h.service.bootstrap();
+      var n = 0;
+      String k() => 'shot5-${n++}-key';
+      final caisse = await h.service.createWallet(
+        ownerId: o,
+        idempotencyKey: k(),
+        label: 'Caisse maison',
+        type: WalletType.cash,
+        occurredAt: DateTime.utc(2026, 11, 10, 9),
+        opening: Money(30000, Currency.xaf),
+      );
+      caisseId = caisse.id;
+      final momo = await h.service.createWallet(
+        ownerId: o,
+        idempotencyKey: k(),
+        label: 'Orange Money',
+        type: WalletType.mobileMoney,
+        occurredAt: DateTime.utc(2026, 11, 10, 9),
+      );
+      await h.operations.recordIncome(
+        ownerId: o,
+        idempotencyKey: k(),
+        walletId: momo.id,
+        amount: Money(120000, Currency.xaf),
+        occurredAt: DateTime.utc(2026, 11, 12, 9),
+        note: 'Cours de soutien (fictif)',
+      );
+      final env = {
+        for (final e in await h.budget.envelopes(o))
+          if (e.isMain) e.code: e.id,
+      };
+      await h.operations.recordExpense(
+        ownerId: o,
+        idempotencyKey: k(),
+        walletId: momo.id,
+        amount: Money(21000, Currency.xaf),
+        occurredAt: DateTime.utc(2026, 11, 18, 9),
+        note: 'Courses',
+      );
+      await h.operations.recordExpense(
+        ownerId: o,
+        idempotencyKey: k(),
+        walletId: caisse.id,
+        amount: Money(15000, Currency.xaf),
+        occurredAt: DateTime.utc(2026, 11, 25, 9),
+        envelopeId: env[EnvelopeCode.help],
+        note: 'Aide à un proche',
+      );
+      await h.budget.reallocate(
+        ownerId: o,
+        idempotencyKey: k(),
+        walletId: caisse.id,
+        fromEnvelopeId: null,
+        toEnvelopeId: env[EnvelopeCode.savings],
+        amount: Money(10000, Currency.xaf),
+      );
+    });
+    now = DateTime.utc(2026, 12, 10, 9);
+
+    final boundary = GlobalKey();
+    await tester.pumpWidget(RepaintBoundary(key: boundary, child: h.app()));
+    await h.settle(tester);
+
+    Future<void> shot(String name) async {
+      await h.settle(tester);
+      await tester.runAsync(() async {
+        final ro =
+            boundary.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
+        final image = await ro.toImage(pixelRatio: 2.625);
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
+        final f = File('../docs/screenshots/v0.2/$name.png');
+        await f.parent.create(recursive: true);
+        await f.writeAsBytes(png!.buffer.asUint8List());
+      });
+    }
+
+    Future<void> tap(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await h.settle(tester);
+    }
+
+    await shot('01-accueil-tableau-de-bord');
+    await tap(find.text('Enveloppes').last);
+    await shot('02-enveloppes');
+    await tap(find.byKey(const Key('open-policy')));
+    await shot('03-politique');
+    await tester.back();
+    await h.settle(tester);
+    await tap(find.byKey(const Key('open-cycle')));
+    await shot('04-cycle');
+    await tap(find.byKey(const Key('open-close-cycle')));
+    await shot('05-cloture');
+    await tester.back();
+    await h.settle(tester);
+    await tester.back();
+    await h.settle(tester);
+    await tap(find.byKey(const Key('open-reallocate')));
+    await tap(find.byKey(const Key('realloc-wallet')));
+    await tap(find.text('Caisse maison').last);
+    await tap(find.byKey(ValueKey('realloc-from-$caisseId')));
+    await tap(find.textContaining('Savings (').last);
+    await tap(find.byKey(ValueKey('realloc-to-$caisseId')));
+    await tap(find.textContaining('Personal Usage (').last);
+    await tester.enterText(find.byKey(const Key('realloc-amount')), '2000');
+    await tap(find.byKey(const Key('realloc-submit')));
+    await tester.enterText(
+      find.byKey(const Key('prompt-text')),
+      'Médicaments imprévus',
+    );
+    await shot('06-derogation-savings');
+    await tap(find.text('Annuler').last);
+    await tester.back();
+    await h.settle(tester);
+    await tap(find.text('Réglages').last);
+    await shot('07-reglages-sauvegarde');
+
+    final session = SessionController(
+      environment: AppEnvironment.prod,
+      authenticator: FakeAuthenticator(),
+      openDatabase: () async => throw StateError('non utilisé'),
+      restoreDatabase: (file, key) async => throw StateError('non utilisé'),
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: boundary,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(colorSchemeSeed: const Color(0xFF166534)),
+          home: Scaffold(
+            body: SafeArea(
+              child: RestorePanel(
+                controller: session,
+                documents: FakeDocumentStore(File('/nonexistent')),
+                workDir: () async => Directory.systemTemp,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await shot('08-restauration');
   });
 }
