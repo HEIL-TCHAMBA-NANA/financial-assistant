@@ -157,6 +157,16 @@ class SecurityScreen extends ConsumerWidget {
             title: const Text('Restaurer une sauvegarde'),
             onTap: () => _restore(context, ref),
           ),
+          ListTile(
+            key: const Key('recovery-copies'),
+            leading: const Icon(Icons.history),
+            title: const Text('Copies de récupération'),
+            subtitle: const Text(
+              'Anciennes données mises de côté par une restauration',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/settings/recovery-copies'),
+          ),
         ],
       ),
     );

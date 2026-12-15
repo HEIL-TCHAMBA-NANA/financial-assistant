@@ -30,3 +30,10 @@ String formatDateTime(DateTime utc) {
   String two(int v) => v.toString().padLeft(2, '0');
   return '${two(t.day)}/${two(t.month)}/${t.year} ${two(t.hour)}:${two(t.minute)}';
 }
+
+/// Taille de fichier : « 472 Ko », « 1,4 Mo ».
+String formatFileSize(int bytes) {
+  if (bytes < 1024 * 1024) return '${(bytes / 1024).ceil()} Ko';
+  final mb = (bytes / (1024 * 1024)).toStringAsFixed(1);
+  return '${mb.replaceAll('.', ',')} Mo';
+}

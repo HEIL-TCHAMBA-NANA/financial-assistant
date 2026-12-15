@@ -7,6 +7,7 @@ import 'package:financial_assistant/features/budget/presentation/envelopes_scree
 import 'package:financial_assistant/features/budget/presentation/policy_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/reallocate_screen.dart';
 
+import 'package:financial_assistant/features/security/presentation/recovery_copies_screen.dart';
 import 'package:financial_assistant/features/security/presentation/recovery_key_screen.dart';
 import 'package:financial_assistant/features/security/presentation/security_screen.dart';
 import 'package:financial_assistant/features/transactions/presentation/categories_screen.dart';
@@ -84,6 +85,10 @@ GoRouter buildRouter() => GoRouter(
     GoRoute(
       path: '/settings/recovery-key',
       builder: (context, state) => const RecoveryKeyScreen(),
+    ),
+    GoRoute(
+      path: '/settings/recovery-copies',
+      builder: (context, state) => const RecoveryCopiesScreen(),
     ),
     GoRoute(
       path: '/categories',

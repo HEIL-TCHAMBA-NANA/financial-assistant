@@ -227,3 +227,12 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 ### V0.2.2 — maintenance (15 décembre 2026)
 - MNT-007, MNT-001, MNT-002, MNT-005 implémentés sur `feature/v0.2.2-maintenance` ; schéma v8.
 - Version 0.2.2+3. Candidate **non installée** en production.
+
+### V0.2.2 — mise en service (15 décembre 2026)
+- Sauvegarde du jour (11 h 27) présente sur l'ordinateur avant l'installation.
+- APK 0.2.2+3 installé par-dessus la 0.2.1 sur le Pixel du propriétaire à 21 h 46, sans désinstallation ni ouverture par Claude. sha256 `7301553c…8a2a`, certificat identique, tag `v0.2.2` → `0646a3e`.
+- Vérification après migration v7 → v8 faite par le propriétaire : « tout est bon ».
+
+### V0.2.3 — copies de récupération (15 décembre 2026)
+- MNT-004 implémenté sur `feat/v0.2.3-recovery-copies` (ADR-088) ; études MNT-003 et MNT-006 rédigées.
+- Version 0.2.3+4, schéma v8 inchangé. **Non installée** en production. Non testée sur un vrai téléphone : à inclure dans la recette V1.0.

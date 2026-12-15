@@ -143,6 +143,11 @@ Si les soldes concordent, aucun ajustement n'est fait.
 2. Saisis la clé de récupération.
 3. L'application vérifie tout avant de remplacer quoi que ce soit. L'ancienne base est conservée.
 
+**Copies de récupération** (à partir de la 0.2.3) : Réglages → **Copies de récupération** montre les anciennes données mises de côté par une restauration.
+- Elles restent sur ce téléphone et ne remplacent pas une sauvegarde.
+- Tu peux en supprimer une à la fois, après deux confirmations et une authentification. La plus récente est toujours gardée.
+- Rien n'est supprimé automatiquement.
+
 ## 14. Perte ou vol du téléphone
 
 - Les données sont chiffrées et protégées par le verrouillage : un voleur ne peut pas les lire sans déverrouiller le téléphone.

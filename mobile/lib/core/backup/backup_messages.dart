@@ -26,6 +26,10 @@ String backupMessage(String? code) => switch (code) {
   'KEY_UNREADABLE' =>
     'Le magasin de clés Android ne répond pas. Redémarrez le téléphone, puis '
         'réessayez. Rien n\'a été modifié.',
+  'COPY_PROTECTED' =>
+    'Cette copie est protégée : elle ne peut pas être supprimée.',
+  'COPY_NOT_FOUND' => 'Cette copie n\'existe plus.',
+  'DELETE_FAILED' => 'La copie n\'a pas pu être supprimée.',
   'AUTH_FAILED' => 'Authentification annulée ou refusée.',
   'NO_FILE' => 'Choisissez d\'abord le fichier de sauvegarde.',
   _ => 'Opération impossible. Rien n\'a été modifié.',

@@ -53,3 +53,7 @@ ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0),
 - RELEASE_PROCEDURE.md : livraison des mises à jour et procédure de retour arrière.
 - plans/V1.0-GLOBAL-PLAN.md : plan global jusqu'à V1.0, validé (Missions 014 et 015, ADR-086).
 - DECISIONS_PENDING.md : décisions métier ouvertes DM-02 à DM-20, regroupées par lot.
+- adr/ADR-087.md : périmètre bloquant du scan de compilation.
+- adr/ADR-088.md : copies de récupération (consultation, suppression unitaire).
+- studies/MNT-003-WALLET-TYPE-STUDY.md : étude du changement de type d'un portefeuille.
+- studies/MNT-006-KEY-AUTH-STUDY.md : étude du lien entre clé de chiffrement et authentification.
