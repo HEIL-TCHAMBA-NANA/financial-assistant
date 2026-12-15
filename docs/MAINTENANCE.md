@@ -51,12 +51,12 @@ Une **correction de données réelles**, par exemple une opération mal saisie, 
 | Chaque semaine | Sauvegarde copiée hors du téléphone | Propriétaire |
 | Chaque fin de cycle (le 8) | Rapprochement de chaque portefeuille, puis clôture du cycle | Propriétaire |
 | Chaque mois | Vérifier que la clé papier est lisible et en place, dans ses deux lieux | Propriétaire |
-| Avant le **6 janvier 2027** | Réévaluer les exceptions de sécurité de compilation (`security/BUILD_VULNERABILITIES.md`). Sans décision, la CI échoue ; une prolongation exige l'accord du propriétaire | Claude, puis propriétaire |
+| **2 janvier 2027** (échéance le 6) | Réévaluer les trois exceptions de sécurité de compilation (MNT-007). Correction des dépendances privilégiée ; **aucun renouvellement automatique** : une prolongation exige une décision explicite du propriétaire. Sans décision, la CI échoue le 6 janvier | Claude, puis propriétaire |
 | Avant chaque version | Vérifier l'empreinte de signature (`RELEASE_PROCEDURE.md` §2) | Claude |
 | Chaque trimestre | Restauration d'essai de la dernière sauvegarde sur un second téléphone à soi, puis effacement de cette copie | Propriétaire seul |
 
 ## 5. Phase d'observation
-- Période : de la mise en service (15 décembre 2026) jusqu'à la fin du premier cycle complet, du 9 janvier au 8 février 2027.
+- Période **validée par le propriétaire** : de la mise en service (15 décembre 2026) au **8 février 2027**, fin du premier cycle complet.
 - Objectif : mesurer les vrais besoins avant toute nouvelle fonctionnalité.
 - Pendant cette période :
   - seuls des correctifs V0.2.x validés par le propriétaire peuvent être livrés ;

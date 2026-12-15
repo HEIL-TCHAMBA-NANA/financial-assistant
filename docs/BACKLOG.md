@@ -241,10 +241,19 @@ Les versions et dépendances suivent ROADMAP. Les critères sont dans ACCEPTANCE
 ## Après la mise en service (15 décembre 2026)
 - **US-145** et **US-147** : terminées. Clé de production créée, APK signé installé ; recette complémentaire faite le 15 décembre.
 - **L-1** : corrigée (D-9) et vérifiée sur le téléphone.
-- **Candidats P4**, non priorisés et à décider après la phase d'observation (`KNOWN_ISSUES.md`) :
-  - renommer un portefeuille (KI-001), en préservant l'historique ;
-  - changer le type d'un portefeuille (KI-002) ;
-  - rappel de sauvegarde (KI-007) ;
-  - nettoyage des bases conservées après une restauration (KI-006).
-- **Candidat P3** : retirer le bandeau « données fictives » en production (KI-005).
-- Aucune de ces évolutions n'est commencée.
+- Voir le backlog de maintenance ci-dessous.
+
+## Backlog de maintenance (enregistré le 15 décembre 2026 sur décision du propriétaire)
+**Aucune implémentation autorisée pour le moment.** Chaque point exige une autorisation explicite du propriétaire avant tout développement ; données fictives uniquement.
+
+| Id | Point | Type | Lien |
+|---|---|---|---|
+| MNT-001 | Correction du bandeau « données fictives » en production | Correction (P3) | KI-005 |
+| MNT-002 | Renommage des portefeuilles **sans modification de leur historique comptable** | Évolution (P4) | KI-001 |
+| MNT-003 | **Étude** du changement de type des portefeuilles | Étude (P4) | KI-002 |
+| MNT-004 | Politique sécurisée de conservation et de nettoyage des anciennes bases après restauration | Étude puis évolution (P4) | KI-006 |
+| MNT-005 | Rappel local de sauvegarde (sans réseau) | Évolution (P4) | KI-007 |
+| MNT-006 | **Étude** du renforcement du lien entre l'authentification et l'accès à la clé de chiffrement | Étude sécurité | KI-011, ADR-081 |
+| MNT-007 | Réévaluation des trois exceptions de sécurité de compilation : **2 janvier 2027** (échéance 6 janvier) ; correction des dépendances privilégiée ; aucun renouvellement automatique | Sécurité | `security/BUILD_VULNERABILITIES.md` |
+
+Règles maintenues : **aucune suppression physique** de portefeuille ; archivage **uniquement à solde nul** (KI-003, KI-004).

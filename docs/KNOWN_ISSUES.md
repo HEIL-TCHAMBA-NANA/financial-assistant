@@ -2,7 +2,7 @@
 
 Référence de suivi pendant l'utilisation réelle (à partir de la version 0.2.1+2). La classification P0 à P4 et le traitement sont décrits dans `MAINTENANCE.md`.
 
-Une **limitation** n'est pas un bug : certaines résultent de décisions métier ou d'architecture et sont voulues. Aucune de ces entrées n'est en cours de correction ; toute évolution sera décidée par le propriétaire après la phase d'observation.
+Une **limitation** n'est pas un bug : certaines résultent de décisions métier ou d'architecture et sont voulues. Aucune de ces entrées n'est en cours de correction. Les évolutions retenues sont inscrites au backlog de maintenance (`BACKLOG.md`, MNT-001 à MNT-006) ; aucune implémentation n'est autorisée pour le moment. L'interdiction de suppression physique (KI-004) et la condition de solde nul pour l'archivage (KI-003) sont **maintenues** par décision du propriétaire (15 décembre 2026).
 
 | Id | Constat | Nature | Priorité | Origine | Contournement |
 |---|---|---|---|---|---|
@@ -16,6 +16,7 @@ Une **limitation** n'est pas un bug : certaines résultent de décisions métier
 | KI-008 | Montants en FCFA uniquement, une seule personne | Limitation de périmètre | — | Périmètre de la POR | — |
 | KI-009 | L'annulation d'une opération d'un cycle passé compte dans le cycle en cours | Décision | — | La contre-passation est datée du jour de l'annulation (ADR-067) | — |
 | KI-010 | Compensation cumulative des arrondis désactivée | Décision D-7 | — | Les arrondis se font au plus fort reste, sans perte d'un franc | — |
+| KI-011 | La clé de chiffrement de la base n'est pas liée à l'authentification (accès root sur téléphone déverrouillé) | Risque résiduel accepté | — | ADR-081 : éviter l'invalidation de la clé à l'ajout d'une empreinte | Étude MNT-006 |
 
 ## Règle permanente
 Toute évolution future de KI-001 à KI-004 doit préserver l'historique financier : renommer ou « supprimer » un portefeuille ne doit jamais effacer ses écritures. Une suppression, si elle est un jour décidée, ne pourra être qu'un masquage.
