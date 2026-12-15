@@ -200,6 +200,5 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
   - `MAINTENANCE.md` ;
   - `RELEASE_PROCEDURE.md`.
 - Phase d'observation ouverte jusqu'au 8 février 2027 au moins. V0.3 non commencée.
-- Restent au propriétaire :
-  - confirmer H3 (clé papier en deux lieux, première sauvegarde hors du téléphone) ;
-  - nettoyer le S20-3R (données de test) quand il le souhaite.
+- H3 confirmé par le propriétaire le 15 décembre 2026 : clé de récupération notée sur papier, première sauvegarde copiée hors du téléphone.
+- S20-3R nettoyé le 15 décembre 2026 avec l'accord du propriétaire : prod de test (données fictives) désinstallée, sauvegarde fictive supprimée.
