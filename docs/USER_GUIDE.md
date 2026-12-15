@@ -133,6 +133,12 @@ Si les soldes concordent, aucun ajustement n'est fait.
 
 **Revenu exceptionnel** (V0.3) : ouvre le revenu dans l'historique, puis **Répartir autrement**. C'est possible une seule fois par revenu. Baisser Savings demande une justification. Si tu corriges ensuite le montant du revenu, il repart avec ta répartition habituelle.
 
+**Revenus attendus et estimation** (V0.3) : dans **Cycle**, touche la flèche montante.
+- Ajoute d'abord tes sources (salaire, cours…). Pour une source saisonnière, choisis le premier et le dernier mois.
+- Ajoute ensuite un revenu attendu. Il n'est **pas** compté dans ton argent.
+- Quand l'argent arrive, enregistre le revenu normalement, puis reviens toucher **Reçu** sur l'attente.
+- L'estimation de fin de cycle demande un budget de cycle. Elle montre deux montants : sans les revenus attendus, et si tous arrivent.
+
 ## 12. Clôture et reports
 
 À la fin d'un cycle : **Cycle → Clôturer le cycle**.

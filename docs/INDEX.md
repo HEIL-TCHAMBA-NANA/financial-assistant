@@ -59,3 +59,4 @@ ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0),
 - studies/MNT-006-KEY-AUTH-STUDY.md : étude du lien entre clé de chiffrement et authentification.
 - adr/ADR-089.md : plans de cycle, plafonds et alertes.
 - adr/ADR-090.md : rééquilibrage, répartition alternative et profil.
+- adr/ADR-091.md : sources, revenus attendus et estimation de fin de cycle.

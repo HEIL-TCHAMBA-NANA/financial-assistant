@@ -353,6 +353,9 @@ void main() {
         'alert_thresholds',
         'allocation_alternatives',
         'owner_profiles',
+        'income_sources',
+        'expected_incomes',
+        'income_transaction_sources',
       };
       for (final t in [...added, 'category_essentials']) {
         expect(before.keys, isNot(contains(t)));

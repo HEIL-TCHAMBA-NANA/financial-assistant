@@ -102,6 +102,13 @@ class CycleScreen extends ConsumerWidget {
             ),
           if (cycle == null)
             IconButton(
+              key: const Key('open-income'),
+              tooltip: 'Revenus et prévisions',
+              icon: const Icon(Icons.trending_up),
+              onPressed: () => context.push('/cycle/income'),
+            ),
+          if (cycle == null)
+            IconButton(
               key: const Key('cycle-start-day'),
               tooltip: 'Jour de début',
               icon: const Icon(Icons.event_repeat),

@@ -1,0 +1,110 @@
+-- Sources de revenus et revenus attendus, version 11 de la base (V0.3
+-- lot 2, ADR-091). Ajouts seulement : aucune table existante n'est modifiée.
+-- Un revenu attendu n'est jamais de l'argent (RM-007, INV-007) : aucune de
+-- ces tables n'entre dans un solde.
+
+import 'accounting_v2.drift';
+
+-- Fenêtre saisonnière en mois civils, bornes comprises ; elle peut passer
+-- l'année (9 à 5 : septembre à mai).
+CREATE TABLE income_sources (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  label TEXT NOT NULL CHECK (length(trim(label)) >= 1 AND length(label) <= 60),
+  label_search TEXT NOT NULL,
+  nature TEXT NOT NULL CHECK (nature IN ('REGULAR', 'SEASONAL', 'OCCASIONAL')),
+  season_from INTEGER CHECK (season_from IS NULL OR season_from BETWEEN 1 AND 12),
+  season_to INTEGER CHECK (season_to IS NULL OR season_to BETWEEN 1 AND 12),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  archived_at INTEGER,
+  UNIQUE (id, owner_id),
+  CHECK ((nature = 'SEASONAL') = (season_from IS NOT NULL)),
+  CHECK ((season_from IS NULL) = (season_to IS NULL))
+) STRICT AS IncomeSourceRow;
+
+CREATE UNIQUE INDEX uq_income_sources_active_label
+  ON income_sources (owner_id, label_search) WHERE archived_at IS NULL;
+
+-- Montant et date figés : modifier une attente l'annule et en crée une
+-- autre. received_transaction_id : revenu réel qui l'a réalisée.
+CREATE TABLE expected_incomes (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL,
+  source_id TEXT NOT NULL,
+  amount_minor INTEGER NOT NULL
+    CHECK (amount_minor BETWEEN 1 AND 1000000000000000),
+  expected_on TEXT NOT NULL
+    CHECK (expected_on GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+  created_at INTEGER NOT NULL,
+  cancelled_at INTEGER,
+  received_transaction_id TEXT UNIQUE,
+  CHECK (cancelled_at IS NULL OR received_transaction_id IS NULL),
+  FOREIGN KEY (source_id, owner_id) REFERENCES income_sources (id, owner_id),
+  FOREIGN KEY (received_transaction_id, owner_id)
+    REFERENCES transactions (id, owner_id)
+) STRICT AS ExpectedIncomeRow;
+
+CREATE INDEX idx_expected_incomes_owner
+  ON expected_incomes (owner_id, expected_on);
+
+-- Source d'un revenu réel : métadonnée modifiable, sans effet comptable.
+-- source_id nul : source retirée.
+CREATE TABLE income_transaction_sources (
+  transaction_id TEXT NOT NULL PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  source_id TEXT,
+  updated_at INTEGER NOT NULL,
+  FOREIGN KEY (transaction_id, owner_id) REFERENCES transactions (id, owner_id),
+  FOREIGN KEY (source_id, owner_id) REFERENCES income_sources (id, owner_id)
+) STRICT AS IncomeTransactionSourceRow;
+
+CREATE TRIGGER trg_income_sources_identity BEFORE UPDATE ON income_sources
+WHEN NEW.id IS NOT OLD.id OR NEW.owner_id IS NOT OLD.owner_id
+  OR NEW.created_at IS NOT OLD.created_at
+BEGIN SELECT RAISE(ABORT, 'INCOME_SOURCE_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_income_sources_no_delete BEFORE DELETE ON income_sources
+BEGIN SELECT RAISE(ABORT, 'INCOME_SOURCE_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_expected_incomes_insert BEFORE INSERT ON expected_incomes
+WHEN NEW.cancelled_at IS NOT NULL OR NEW.received_transaction_id IS NOT NULL
+BEGIN SELECT RAISE(ABORT, 'EXPECTED_INCOME_INVALID'); END;
+
+CREATE TRIGGER trg_expected_incomes_update BEFORE UPDATE ON expected_incomes
+WHEN NEW.id IS NOT OLD.id OR NEW.owner_id IS NOT OLD.owner_id
+  OR NEW.source_id IS NOT OLD.source_id
+  OR NEW.amount_minor IS NOT OLD.amount_minor
+  OR NEW.expected_on IS NOT OLD.expected_on
+  OR NEW.created_at IS NOT OLD.created_at
+  OR OLD.cancelled_at IS NOT NULL
+BEGIN SELECT RAISE(ABORT, 'EXPECTED_INCOME_IMMUTABLE'); END;
+
+-- Réalisée seulement par un revenu réel validé et non annulé.
+CREATE TRIGGER trg_expected_incomes_received
+BEFORE UPDATE OF received_transaction_id ON expected_incomes
+WHEN NEW.received_transaction_id IS NOT NULL
+  AND NEW.received_transaction_id IS NOT OLD.received_transaction_id
+  AND NOT EXISTS (
+    SELECT 1 FROM transactions WHERE id = NEW.received_transaction_id
+      AND kind = 'INCOME' AND status = 'POSTED')
+BEGIN SELECT RAISE(ABORT, 'EXPECTED_INCOME_INVALID'); END;
+
+CREATE TRIGGER trg_expected_incomes_no_delete BEFORE DELETE ON expected_incomes
+BEGIN SELECT RAISE(ABORT, 'EXPECTED_INCOME_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_income_tx_sources_insert
+BEFORE INSERT ON income_transaction_sources
+WHEN (SELECT kind FROM transactions WHERE id = NEW.transaction_id)
+  IS NOT 'INCOME'
+BEGIN SELECT RAISE(ABORT, 'INCOME_SOURCE_INVALID'); END;
+
+CREATE TRIGGER trg_income_tx_sources_identity
+BEFORE UPDATE ON income_transaction_sources
+WHEN NEW.transaction_id IS NOT OLD.transaction_id
+  OR NEW.owner_id IS NOT OLD.owner_id
+BEGIN SELECT RAISE(ABORT, 'INCOME_SOURCE_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_income_tx_sources_no_delete
+BEFORE DELETE ON income_transaction_sources
+BEGIN SELECT RAISE(ABORT, 'INCOME_SOURCE_IMMUTABLE'); END;

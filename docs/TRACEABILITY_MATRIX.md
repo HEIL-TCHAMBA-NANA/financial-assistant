@@ -253,3 +253,5 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | US-050 / AC-050-01, US-056 / AC-056-01, US-057 / AC-057-01 | `adjustment_test.dart`, `profile_and_adjustment_ui_test.dart` |
 | US-017 / AC-017-01, US-018 / AC-018-01, US-022 / AC-022-01 | `profile_and_adjustment_ui_test.dart`, `plan_test.dart` (versions) |
 | Migration v9 → v10 | `schema_migration_test.dart`, `backup_archive_test.dart` |
+| US-075 / AC-075-01, US-076 / AC-076-01, US-077 / AC-077-01 (TEST-008), EF-046, EF-048 | `income_test.dart`, `income_ui_test.dart` |
+| Migration v10 → v11 | `schema_migration_test.dart`, `backup_archive_test.dart` |

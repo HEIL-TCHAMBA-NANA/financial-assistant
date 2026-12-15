@@ -26,7 +26,9 @@ part 'app_database.g.dart';
 /// - 9 (V0.3 lot 1) : plans de cycle, plafonds, seuils d'alerte, catégories
 ///   essentielles (`schema/planning_v9.drift`, ADR-089) ;
 /// - 10 (V0.3 lot 1) : répartition alternative d'un revenu, profil
-///   (`schema/profile_v10.drift`, ADR-090).
+///   (`schema/profile_v10.drift`, ADR-090) ;
+/// - 11 (V0.3 lot 2) : sources de revenus, revenus attendus
+///   (`schema/income_v11.drift`, ADR-091).
 ///
 /// Chaque étape de migration s'exécute dans sa propre transaction SQLite,
 /// `user_version` compris : une migration interrompue laisse la base dans
@@ -42,6 +44,7 @@ part 'app_database.g.dart';
     'schema/maintenance_v8.drift',
     'schema/planning_v9.drift',
     'schema/profile_v10.drift',
+    'schema/income_v11.drift',
   },
 )
 class AppDatabase extends _$AppDatabase {
@@ -55,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   /// pour simuler une interruption.
   final void Function(int version)? _onMigrationStep;
 
-  static const latestVersion = 10;
+  static const latestVersion = 11;
 
   /// Nouvelles tentatives d'ouverture d'une transaction refusée par un
   /// verrou (SQLITE_BUSY) ; au-delà, l'erreur est remontée.
@@ -139,6 +142,7 @@ class AppDatabase extends _$AppDatabase {
     8: _toV8,
     9: _toV9,
     10: _toV10,
+    11: _toV11,
   };
 
   /// Entités créées par la version 2, dans l'ordre du fichier `.drift`.
@@ -321,6 +325,30 @@ class AppDatabase extends _$AppDatabase {
     'trg_backup_events_no_update',
     'trg_backup_events_no_delete',
   ];
+
+  /// Entités créées par la version 11, dans l'ordre du fichier `.drift`.
+  static const v11Entities = [
+    'income_sources',
+    'uq_income_sources_active_label',
+    'expected_incomes',
+    'idx_expected_incomes_owner',
+    'income_transaction_sources',
+    'trg_income_sources_identity',
+    'trg_income_sources_no_delete',
+    'trg_expected_incomes_insert',
+    'trg_expected_incomes_update',
+    'trg_expected_incomes_received',
+    'trg_expected_incomes_no_delete',
+    'trg_income_tx_sources_insert',
+    'trg_income_tx_sources_identity',
+    'trg_income_tx_sources_no_delete',
+  ];
+
+  /// Sources de revenus et revenus attendus : tables vides en ajout.
+  Future<void> _toV11(Migrator m) async {
+    await _createEntities(m, v11Entities);
+    _onMigrationStep?.call(11);
+  }
 
   /// Entités créées par la version 10, dans l'ordre du fichier `.drift`.
   static const v10Entities = [
