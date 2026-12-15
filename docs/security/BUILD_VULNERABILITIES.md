@@ -32,19 +32,10 @@ Exceptions définies dans `mobile/tool/security/build-vuln-exceptions.json`, cha
 
 ## MNT-007 — correction des dépendances (15 décembre 2026, V0.2.2)
 - Versions imposées dans l'outillage (`android/settings.gradle.kts` et `android/build.gradle.kts`) : bcprov, bcpkix, bcutil **1.87** ; Netty **4.1.142.Final**.
-- Compilation réelle (`assembleProdRelease`) : seules ces versions sont résolues, y compris pour signer l'APK.
-- Non-régression : APK recompilé avec les mêmes 442 entrées et la même signature v2. Seul diffère le bloc d'informations de dépendances qu'AGP ajoute à l'APK.
-- Disparues du scan : bcprov 1.81, netty 4.1.93.
-- **Reste** : bcprov 1.79 et 1.80.2, netty 4.1.110. Ils ne viennent que de la compilation incluse du SDK Flutter (`flutter_tools/gradle`) :
-  - configurations `testRuntimeClasspath` et `kotlinBouncyCastleConfiguration` ;
-  - jamais résolues lors d'une compilation de l'application ;
-  - signalées parce que le scan résout toutes les configurations.
-  Flutter 3.50.3 n'y change rien.
-- Exceptions resserrées à ces versions, **échéance inchangée** (6 janvier 2027). Aucune exception ajoutée ni renouvelée.
-- **Décision du propriétaire requise avant le 6 janvier 2027.** Options :
-  1. limiter le scan de l'environnement de compilation aux configurations réellement utilisées par nos compilations (recommandé, documenté) ;
-  2. nouvelle exception étroite pour ces configurations internes de Flutter ;
-  3. attendre une mise à jour de Flutter.
+- **Correction d'une erreur** : la première version de cette section (PR #17) affirmait qu'une compilation réelle ne résolvait plus aucune ancienne version. C'était faux : bcprov, bcpkix et bcutil 1.79 étaient encore résolus par des configurations détachées d'AGP (`com.android.tools:sdk-common`), hors de portée des premières règles. Une règle de métadonnées dans `android/build.gradle.kts` corrige ce cas.
+- Mesure après correction (`assembleDevDebug` et `assembleProdRelease`) : seulement BouncyCastle 1.87 et Netty 4.1.142.Final.
+- Le scan bloquant porte désormais sur les composants réellement résolus (ADR-087) ; le rapport complet reste produit pour information.
+- **Les trois exceptions sont retirées** ; aucune n'est ajoutée ni renouvelée. Le tableau ci-dessus est conservé pour l'historique.
 
 ## Réévaluation programmée (décision du 15 décembre 2026)
 - Date : **2 janvier 2027**, avant l'échéance du 6 janvier 2027 (MNT-007).

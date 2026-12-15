@@ -8,13 +8,12 @@ Mis à jour le 15 décembre 2026. À lire en premier pour reprendre le travail.
 | Élément | État |
 |---|---|
 | Version en cours | V0.2.2 (maintenance) |
-| Lot en cours | V0.2.2 sur `feature/v0.2.2-maintenance` : MNT-007, MNT-001, MNT-002, MNT-005 implémentés et testés ; PR, CI, puis candidate signée (non installée) |
+| Lot en cours | V0.2.2 : PR #17 fusionnée (MNT-007, 001, 002, 005) ; complément MNT-007 sur `feature/v0.2.2-scan-perimeter` (ADR-087) ; puis candidate signée (non installée) |
 | Schéma | v8 (`maintenance_v8.drift`) ; migration v7 → v8 testée (données fictives, interruption) |
 | Version | 0.2.2+3 |
 | Décisions prises | DM-01, DM-15 |
 | Décisions restantes | DM-02 à DM-14, DM-16 à DM-20 (`DECISIONS_PENDING.md`). Prochain groupe bloquant : groupe 2, au début de V0.3-1 |
 | Production | V0.2.1+2 en usage réel ; aucune installation sans autorisation explicite (la fusion d'une PR n'autorise pas l'installation) |
-| Décision à demander | MNT-007 : alertes restantes venant de configurations internes du SDK Flutter (options dans `security/BUILD_VULNERABILITIES.md`), avant le 6 janvier 2027 |
 
 Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 
@@ -38,7 +37,7 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 - Push et PR autorisés par la Mission 015 ; jamais de force push ni de réécriture d'historique.
 
 ## Échéances
-- **2 janvier 2027** : réévaluation des trois exceptions de sécurité (MNT-007), correction des dépendances privilégiée, aucun renouvellement automatique. Échéance dure : 6 janvier 2027 (la CI échoue ensuite).
+- 2 janvier 2027 : réévaluation des exceptions (MNT-007) **sans objet**, les trois exceptions sont retirées (ADR-087).
 - **8 février 2027** : fin du premier cycle complet, puis bilan de la phase d'observation.
 
 ## Décisions à demander au propriétaire
@@ -46,4 +45,4 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 - priorités après observation.
 
 ## Prochaine action précise
-Ouvrir la PR V0.2.2, vérifier la CI, fusionner si conforme ; compiler la candidate 0.2.2+3 signée (même identité) **sans l'installer**. Ensuite V0.2.3 : présenter la politique détaillée MNT-004 avant toute implémentation pouvant supprimer des données ; études MNT-003 et MNT-006.
+Fusionner le complément MNT-007 si la CI est verte ; compiler la candidate 0.2.2+3 signée **sans l'installer**. Ensuite V0.2.3 : présenter la politique détaillée MNT-004 avant toute implémentation pouvant supprimer des données ; études MNT-003 et MNT-006.

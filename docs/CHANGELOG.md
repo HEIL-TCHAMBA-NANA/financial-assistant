@@ -69,3 +69,4 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 - MNT-002 : renommage tracé d'un portefeuille (schéma v8, `wallet_label_changes`) ; historique comptable intact.
 - MNT-005 : rappel de sauvegarde sur l'accueil après 7 jours (schéma v8, `backup_events`) ; ni notification, ni permission, ni réseau.
 - Version 0.2.2+3 ; non installée en production (autorisation explicite requise).
+- ADR-087 : scan bloquant limité aux composants réellement résolus par la compilation ; rapport complet pour information. Correction d'un oubli de MNT-007 (bcprov 1.79 encore résolu par des configurations détachées d'AGP) ; les trois exceptions sont retirées.

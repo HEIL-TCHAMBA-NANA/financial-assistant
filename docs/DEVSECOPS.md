@@ -120,7 +120,7 @@ Mesuré le 6 décembre 2026 : l'API GitHub refuse la protection de branche et le
 - `tool/security_scan.sh` :
   1. Gitleaks ;
   2. composants distribués, bloquant (71 paquets Dart et 49 composants Gradle) ;
-  3. compilation : rapport, et blocage des alertes critiques sans exception (101 alertes, 55 avis, 3 avis critiques sous exception jusqu'au 6 janvier 2027) ;
+  3. compilation : rapport, et blocage des alertes critiques sans exception (depuis ADR-087, sur les composants réellement résolus : 11 alertes, 8 avis, aucun critique, aucune exception au 15 décembre 2026) ;
   4. deux SBOM CycloneDX (120 composants distribués, 652 de compilation).
   Sorties dans `mobile/build/security/`, publiées par la CI (`security-reports`, 30 jours).
 - Analyse des alertes : `security/BUILD_VULNERABILITIES.md`.

@@ -6,9 +6,11 @@
 #     paquets Dart hors dépendances de développement et dépendances Gradle
 #     verrouillées de devReleaseRuntimeClasspath et prodReleaseRuntimeClasspath
 #     (android/app/gradle.lockfile).
-#  3. Environnement de COMPILATION — rapport, bloquant pour une vulnérabilité
+#  3. Environnement de COMPILATION (ADR-087) — bloquant pour une vulnérabilité
 #     critique (CVSS >= 9.0) sans exception valide
-#     (tool/security/build-vuln-exceptions.json) : outillage Dart et Gradle.
+#     (tool/security/build-vuln-exceptions.json), sur l'outillage Dart et les
+#     composants Gradle résolus par une compilation réelle ; rapport complet
+#     de tout ce que Gradle peut résoudre, pour information.
 #  4. SBOM CycloneDX 1.6 des deux périmètres.
 # OSV-Scanner envoie à api.osv.dev les seuls noms et versions des paquets.
 # Sorties : mobile/build/security/. Images épinglées par digest
@@ -63,23 +65,50 @@ if [ -e "$METADATA" ]; then
   exit 1
 fi
 trap 'rm -f "$METADATA"; (cd "$MOBILE/android" && ./gradlew --stop -q) || true' EXIT
+# Périmètre bloquant (ADR-087) : composants résolus par une compilation
+# réelle, mesurés à chaque passage. Avant la génération des métadonnées,
+# dont la présence activerait la vérification pendant la compilation.
+mkdir -p "$OUT/build-used"
+USED="$OUT/build-used/gradle.lockfile"
+(cd "$MOBILE/android" && FA_RESOLVED_OUT="$USED.raw" ./gradlew -q \
+  -I ../tool/security/record-resolved.init.gradle.kts \
+  buildEnvironment :app:assembleDevDebug :app:assembleProdRelease > /dev/null)
+sort -u "$USED.raw" > "$USED"
+# Relevé vide ou partiel : échec, jamais « 0 vulnérabilité ».
+if [ "$(wc -l < "$USED")" -lt 200 ] ||
+   ! grep -q '^com.android.tools.build:gradle:' "$USED"; then
+  echo "Échec : relevé des composants de compilation incomplet."; exit 1
+fi
 (cd "$MOBILE/android" && ./gradlew -q --write-verification-metadata sha256 \
   buildEnvironment :app:dependencies > /dev/null)
 BUILD=(-L /repo/mobile/pubspec.lock
        -L /repo/mobile/android/gradle/verification-metadata.xml)
-set +e
-osv scan source --format json "${BUILD[@]}" > "$OUT/osv-build.json" \
-  2> "$OUT/osv-build.log"
-status=$?
-set -e
-# 0 : aucune vulnérabilité ; 1 : vulnérabilités trouvées ; autre : erreur.
-if [ "$status" -gt 1 ]; then
-  cat "$OUT/osv-build.log"; echo "Échec : OSV-Scanner (code $status)."; exit 1
-fi
-check_osv_errors "$OUT/osv-build.log"
+USED_SCAN=(-L /repo/mobile/pubspec.lock
+           -L /repo/mobile/build/security/build-used/gradle.lockfile)
+
+# $1 : nom du rapport ; suite : arguments OSV.
+osv_json() {
+  local name="$1" status=0; shift
+  osv scan source --format json "$@" > "$OUT/$name.json" \
+    2> "$OUT/$name.log" || status=$?
+  # 0 : aucune vulnérabilité ; 1 : vulnérabilités trouvées ; autre : erreur.
+  if [ "$status" -gt 1 ]; then
+    cat "$OUT/$name.log"; echo "Échec : OSV-Scanner (code $status)."; exit 1
+  fi
+  check_osv_errors "$OUT/$name.log"
+}
+osv_json osv-build "${USED_SCAN[@]}"
+osv_json osv-build-full "${BUILD[@]}"
+echo "--- Utilisé par la compilation (bloquant)"
 (cd "$MOBILE" && dart run tool/security/supply_chain.dart build-policy \
   "$OUT/osv-build.json" tool/security/build-vuln-exceptions.json \
   "$OUT/build-vulnerabilities.md")
+echo "--- Tout ce que Gradle peut résoudre (information, non bloquant)"
+(cd "$MOBILE" && dart run tool/security/supply_chain.dart build-policy \
+  "$OUT/osv-build-full.json" tool/security/build-vuln-exceptions.json \
+  "$OUT/build-vulnerabilities-full.md") || true
+[ -s "$OUT/build-vulnerabilities-full.md" ] || {
+  echo "Échec : rapport complet absent."; exit 1; }
 
 echo "=== 4. SBOM CycloneDX 1.6"
 osv scan source --all-packages --format cyclonedx-1-6 "${DIST[@]}" \

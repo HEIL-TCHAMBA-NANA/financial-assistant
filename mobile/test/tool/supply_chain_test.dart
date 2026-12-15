@@ -159,7 +159,8 @@ void main() {
 
     test('fichier d\'exceptions réel : valide et justifié', () {
       final r = evaluateBuildPolicy(
-        osvJson: File('test/tool/osv_build_fixture.json').readAsStringSync(),
+        osvJson: File('test/tool/osv_build_used_fixture.json')
+            .readAsStringSync(),
         exceptionsJson: File('tool/security/build-vuln-exceptions.json')
             .readAsStringSync(),
         today: today,

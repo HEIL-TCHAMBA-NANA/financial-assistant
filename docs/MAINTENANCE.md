@@ -51,7 +51,7 @@ Une **correction de données réelles**, par exemple une opération mal saisie, 
 | Chaque semaine | Sauvegarde copiée hors du téléphone | Propriétaire |
 | Chaque fin de cycle (le 8) | Rapprochement de chaque portefeuille, puis clôture du cycle | Propriétaire |
 | Chaque mois | Vérifier que la clé papier est lisible et en place, dans ses deux lieux | Propriétaire |
-| **2 janvier 2027** (échéance le 6) | Réévaluer les trois exceptions de sécurité de compilation (MNT-007). Correction des dépendances privilégiée ; **aucun renouvellement automatique** : une prolongation exige une décision explicite du propriétaire. Sans décision, la CI échoue le 6 janvier | Claude, puis propriétaire |
+| ~~2 janvier 2027~~ | Réévaluation des exceptions de compilation (MNT-007) : **sans objet**, les trois exceptions sont retirées (ADR-087). | — |
 | Avant chaque version | Vérifier l'empreinte de signature (`RELEASE_PROCEDURE.md` §2) | Claude |
 | Chaque trimestre | Restauration d'essai de la dernière sauvegarde sur un second téléphone à soi, puis effacement de cette copie | Propriétaire seul |
 
