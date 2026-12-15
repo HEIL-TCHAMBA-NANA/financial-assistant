@@ -25,3 +25,10 @@ Lire README.md, docs/INDEX.md, BUSINESS_RULES, DOMAIN_MODEL, DATABASE_DESIGN, FI
   - aucune désinstallation, réinitialisation ou modification de la production sans autorisation explicite.
 - Développement : variante dev, émulateur ou second téléphone, données fictives. Livraison : `docs/RELEASE_PROCEDURE.md`, installation par-dessus, jamais de désinstallation.
 - Phase d'observation : seuls des correctifs V0.2.x validés. V0.3 et suivantes, le backend, l'IA, le RAG et le web ne sont pas commencés.
+
+## Mission 015 (15 décembre 2026, ADR-086)
+Développement autonome encadré jusqu'à **V1.0** (plan `docs/plans/V1.0-GLOBAL-PLAN.md`) :
+- une PR par lot ;
+- la règle « une story à la fois, plan validé » s'applique par lot, avec un plan de lot écrit avant le code ;
+- décisions métier ouvertes : `docs/DECISIONS_PENDING.md` ;
+- arrêt à V1.0.

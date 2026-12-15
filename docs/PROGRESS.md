@@ -213,3 +213,13 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - Audit de la documentation, du backlog et du code : implémenté, partiel (US-046, 060, 083 à 089, 097, 099, 108, 113, 115), restant ; contradictions C-1 à C-11.
 - Plan proposé : `plans/V1.0-GLOBAL-PLAN.md` (V0.2.2 et V0.2.3 de maintenance, V0.3, V0.4, V0.5, V1.0 ; migrations v8 à v16 indicatives ; décisions DM-01 à DM-20 ; autonomie par ADR-086 à rédiger).
 - Aucun code applicatif modifié. En attente de validation.
+
+### Mission 015 — démarrage (15 décembre 2026)
+- Plan V1.0 validé ; ADR-086 (autonomie encadrée jusqu'à V1.0).
+- DM-01 validée (découpage). DM-15 définitive : identifiants `com.cloudnana.financialassistant` et `.dev`, vérifiés dans Gradle et dans l'APK de production (ADR-055).
+- Contradictions C-1 à C-11 résolues :
+  - ROADMAP, ADR-031, ADR-055 ;
+  - DOMAIN_MODEL, DATABASE_DESIGN, UI_UX ;
+  - BACKLOG, CLAUDE.md.
+- 8 US partielles identifiées (BACKLOG).
+- Décisions restantes consolidées dans `DECISIONS_PENDING.md`, en 5 groupes.

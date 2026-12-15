@@ -58,3 +58,12 @@ Même sémantique métier et UUID que SQLite; migrations Django distinctes, fixt
 - Le bilan d'un cycle est une projection du registre budgétaire ; seul le bilan figé d'une clôture est stocké, immuable (ADR-084, INV-026).
 - Les versements de clôture et les dérogations sont écrits dans la même transaction que leur mouvement.
 - Détail des tables : ACCOUNTING_SCHEMA, version 7.
+
+## Précision du 15 décembre 2026 (plan V1.0, C-9)
+Les tables `debts` et `receivables` (V0.4-1) reposeront sur des comptes du registre comptable, pas sur une colonne indépendante. Il faudra ajouter à ADR-064 deux fonctions de compte : **DEBT** (famille LIABILITY) et **RECEIVABLE** (famille ASSET, non liquide). Un ADR dédié sera rédigé avant la migration.
+
+Règles déjà fixées :
+- la trésorerie reste la somme des seuls comptes WALLET ;
+- une créance est exclue de la trésorerie et du disponible (INV-011) ;
+- un emprunt n'est pas un revenu (INV-005) ;
+- le remboursement d'une créance n'est pas un revenu (INV-022).

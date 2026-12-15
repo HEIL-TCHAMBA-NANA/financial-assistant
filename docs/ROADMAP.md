@@ -35,17 +35,22 @@ Utilisation réelle quotidienne pendant au moins un cycle complet (jusqu'au 8 f�
 
 Les étapes suivantes restent inchangées et **ne sont pas commencées** : V0.3, V0.4, V0.5, backend Django, synchronisation, IA, RAG, web. Leurs priorités seront revues avec les retours d'usage.
 
-## Proposition Mission 014 — jusqu'à V1.0 (15 décembre 2026, **à valider**)
+## Plan jusqu'à V1.0 — **validé** le 15 décembre 2026 (Missions 014 et 015, DM-01, ADR-086)
 L'observation se poursuit en parallèle du développement : elle ne bloque plus. Détail : `plans/V1.0-GLOBAL-PLAN.md`.
 
 | Étape | Contenu | Statut |
 |---|---|---|
-| V0.2.2 | MNT-007 (dépendances de compilation, avant le 6 janvier 2027), MNT-001 (bandeau), MNT-002 (renommage tracé), MNT-005 (rappel de sauvegarde in-app) | proposé |
-| V0.2.3 | MNT-004 (anciennes bases, après décision) | proposé |
-| V0.3 — Gestion budgétaire avancée | Plans et plafonds par cycle, suivi des consommations, prévisions, alertes, sources et saisonnalité des revenus, statistiques et rapports, écarts prévu/réalisé, rééquilibrage | proposé |
-| V0.4 — Planification financière | Dettes, créances, récurrences, échéancier, objectifs et objectifs d'épargne, fonds d'urgence, périodes sans revenu, dépenses importantes, patrimoine net simple | proposé |
-| V0.5 — Coach et discipline | Moteur de règles déterministe local (sans IA ni réseau), alertes, achats et délais de réflexion, habitudes, bilans, protection de l'épargne | proposé |
-| V1.0 — MVP personnel complet | Navigation harmonisée, tableaux de bord, masquage, audit, export, performance, recette consolidée | proposé |
+| V0.2.2 | MNT-007 (dépendances de compilation, avant le 6 janvier 2027), MNT-001 (bandeau), MNT-002 (renommage tracé), MNT-005 (rappel de sauvegarde in-app) | planifié |
+| V0.2.3 | MNT-004 (anciennes bases, après décision) | planifié |
+| V0.3 — Gestion budgétaire avancée | Plans et plafonds par cycle, suivi des consommations, prévisions, alertes, sources et saisonnalité des revenus, statistiques et rapports, écarts prévu/réalisé, rééquilibrage | planifié |
+| V0.4 — Planification financière | Dettes, créances, récurrences, échéancier, objectifs et objectifs d'épargne, fonds d'urgence, périodes sans revenu, dépenses importantes, patrimoine net simple | planifié |
+| V0.5 — Coach et discipline | Moteur de règles déterministe local (sans IA ni réseau), alertes, achats et délais de réflexion, habitudes, bilans, protection de l'épargne | planifié |
+| V1.0 — MVP personnel complet | Navigation harmonisée, tableaux de bord, masquage, audit, export, performance, recette consolidée | planifié |
 | Après V1.0 | V1.1 backend et sync, V1.2 IA, V1.3 RAG, V1.4 web, V2.0 patrimoine, V3.0 public | inchangé |
 
-Si cette proposition est validée, elle remplace les définitions antérieures de V0.3 (« cycle, clôture, rapprochement », livrés en V0.2) et de V0.4/V0.5 (contradictions C-1 à C-3 du plan).
+**Ce plan remplace** les définitions antérieures de cette page (contradictions C-1 à C-3) :
+- V0.3 n'est plus « cycle, clôture et rapprochement » : livrés en V0.2 ;
+- la saisonnalité des revenus passe en V0.3 ; les récurrences et prévisions de trésorerie restent en V0.4 ;
+- les achats (wishlist) restent en V0.5, comme outil de discipline.
+
+Le nombre de migrations (v8 à v16) est indicatif : il peut être adapté si c'est techniquement justifié, sans perte de données ni affaiblissement des invariants (DM-01).

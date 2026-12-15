@@ -3,13 +3,17 @@
 Mis à jour le 15 décembre 2026. À lire en premier pour reprendre le travail.
 
 ## Mission en cours
-**Mission 014 — préparation du plan jusqu'à V1.0** (15 décembre 2026) : plan proposé dans `plans/V1.0-GLOBAL-PLAN.md`, **en attente de validation** ; aucun code applicatif modifié. Décisions DM-01 à DM-20 à prendre selon les lots.
+**Mission 015 — jusqu'à V1.0** (ADR-086, plan `plans/V1.0-GLOBAL-PLAN.md` validé le 15 décembre 2026).
 
-Mission précédente : la Mission 011 (POR, ADR-082) est **close** :
-- V0.2.1 validée par le propriétaire ;
-- données réelles autorisées et mises en service.
+| Élément | État |
+|---|---|
+| Version en cours | V0.2.2 (maintenance) |
+| Lot en cours | Plan documentaire (PR `docs/plan-v1.0`), puis V0.2.2 : MNT-007, MNT-001, MNT-002, MNT-005 |
+| Décisions prises | DM-01, DM-15 |
+| Décisions restantes | DM-02 à DM-14, DM-16 à DM-20 (`DECISIONS_PENDING.md`). Prochain groupe bloquant : groupe 2, au début de V0.3-1 |
+| Production | V0.2.1+2 en usage réel ; aucune installation sans autorisation explicite |
 
-Production : **maintenance et observation en usage réel** jusqu'au **8 février 2027**, en parallèle du développement (Mission 014 : l'observation ne bloque plus).
+Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 
 ## État
 | Élément | État |
