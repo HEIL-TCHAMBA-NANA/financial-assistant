@@ -206,3 +206,18 @@ Une notification SMS a intercepté un tap. La lecture d'écran suivante a donc p
 
 ### Limitation constatée
 - **L-1** : l'application au premier plan reste visible en direct dans l'écran des applications récentes. La protection FLAG_SECURE bloque les captures, pas cet affichage. Un masquage dès la sortie de l'application est possible ; c'est une décision du propriétaire.
+
+## Recette complémentaire du 15 décembre 2026 (APK prod signé avec la clé de production)
+APK 0.2.1+2 signé par la clé du propriétaire (empreinte `2B:96:E9:…:E8:0B`, vérifiée par `apksigner`). Données fictives. Pilotage par Claude via adb ; authentifications, réglages Android et choix de fichiers faits par le propriétaire.
+
+| # | Téléphone | Résultat | Observation |
+|---|---|---|---|
+| Installation | Pixel 4a (5G), Android 14 | OK | Prod de recette (clé de débogage) désinstallée ; prod signée installée ; ouverture vide |
+| S8 | Pixel | OK | Clé de récupération de test confirmée (groupes 3 et 11) |
+| G1 | Pixel | OK | « Sauvegarde chiffrée et vérifiée (2 portefeuille(s), 2 opération(s)) » ; copie sur l'ordinateur |
+| L-1 | Pixel | OK | Application au premier plan : écran vert uni dans les récents (observé par le propriétaire) |
+| S12 | Pixel | OK | Empreinte ajoutée dans Android : données toujours accessibles |
+| S13 | Pixel | OK | Verrouillage retiré puis remis, empreintes réenregistrées : authentification demandée, données intactes ; la clé a survécu |
+| S7 / G11 | S20-3R, Android 8.1, 32 bits | OK | Ancienne version de test 0.0.1 désinstallée (accord du propriétaire). Prod signée installée, ouverture vide (sqlite3mc fonctionne en armeabi-v7a). Restauration du fichier du Pixel avec la clé : 50 000 + 25 000 = 75 000. Données toujours présentes après fermeture et réouverture ; capture d'écran vide |
+
+Avec la recette du 7 décembre, tous les points de sécurité et de restauration sont testés sur appareil réel. Seule une partie des points A de V0.1 n'a pas été rejouée sur téléphone ; ils sont couverts par les tests automatiques.

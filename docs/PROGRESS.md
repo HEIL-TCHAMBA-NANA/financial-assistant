@@ -179,3 +179,6 @@ PR #8 fusionnée (merge 717bbd1). La CI de `main` a échoué ensuite (run 477711
 - Empreinte SHA-256 du certificat (publique, à comparer avant chaque mise à jour) : `2B:96:E9:87:16:11:2B:33:5B:99:A4:7B:9B:71:10:FB:94:F8:CE:E2:3D:82:97:C1:59:65:44:AA:32:35:E8:0B`.
 - APK prod 0.2.1+2 signé, vérifié par `apksigner verify --print-certs` (schéma v2, un signataire, empreinte identique).
 - Reste au propriétaire : sauvegarder la clé sur deux supports en deux lieux, et garder le mot de passe séparément.
+
+### Recette complémentaire (15 décembre 2026)
+Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restauration sur un second téléphone (S7/G11, S20-3R, Android 8.1) sont OK. Le propriétaire déclare avoir sauvegardé la clé de signature. REAL_DATA_READINESS : il ne reste que H3 (à la mise en service) et la décision écrite du propriétaire.

@@ -59,21 +59,21 @@ Légende : **I** implémenté, **A** testé automatiquement, **CI** validé par 
 | S4 | I, A, CI ; D : S4 à S7 OK | **Oui** |
 | S5 | I, A, CI ; D : G1, G2 | **Oui** |
 | S6 | I, A, CI ; D : G9, G10 (désinstallation, réinstallation, restauration) | **Oui** |
-| S7 | I, A ; D : **non fait** (pas de second téléphone, G11) | **Non** |
+| S7 | I, A ; D : restauration sur un second téléphone (S20-3R, Android 8.1) le 15 décembre 2026 | **Oui** |
 | S8 | A, CI ; D : clé mal recopiée (G6), fichier d'une autre variante (G8), fichier dev avec la clé prod (G10) | **Oui** |
-| S9 | Clé de production créée par le propriétaire ; APK prod signé et vérifié par `apksigner` (empreinte `2B:96:E9:…:E8:0B`, PROGRESS) ; sauvegarde de la clé sur deux supports : à déclarer | **Oui, sauf la sauvegarde de la clé** |
+| S9 | Clé de production créée par le propriétaire ; APK prod signé et vérifié par `apksigner` (empreinte `2B:96:E9:…:E8:0B`, PROGRESS) ; clé sauvegardée par le propriétaire (déclaration du 15 décembre 2026) | **Oui** |
 | S10 | I, A, CI ; D : I1 (aucune autorisation d'exécution) | **Oui** |
 | S11 | A, CI (TechLog, clés masquées) | **Oui** |
-| S12 | I, A ; D : capture bloquée, miniature des récents vide (S9, I3). L-1 corrigée par un écran neutre (D-9), testée automatiquement ; **D à refaire** | **À vérifier sur appareil** |
+| S12 | I, A ; D : capture bloquée, miniature des récents vide (S9, I3). L-1 corrigée par un écran neutre (D-9) : A, et D le 15 décembre 2026 (écran vert dans les récents) | **Oui** |
 | S13 | CI de la PR V0.2.1 ; exceptions valides jusqu'au **6 janvier 2027** | Voir CI de la PR |
 | F1 | Périmètre POR implémenté ; décisions D-6 à D-8 prises le 7 décembre 2026 (H-1 à H-5 validées, arrondis simples, transition courte) | **Oui** |
 | F2 | A, CI (propriétés, atomicité, idempotence) | **Oui** |
 | F3 | A, CI : migrations v2 → v7 avec données, migration chiffrée ; D : mise à jour de la dev et de la prod sans perte (B1) | **Oui** |
 | F4 | A, CI (scénarios WALLET, TXN, ENV, CYC, RECOVERY) | **Oui** |
 | F5 | Défauts R-1 à R-3 (mineurs) corrigés ; aucune anomalie ouverte | **Oui** |
-| H1 | Recette sur le téléphone du propriétaire, en mode avion. **Version courte** : S12, S13, G11 et une partie de A non faits | **Non** |
-| H2 | Réinstallation : faite (G9, G10). Autre appareil : non fait | **Non** |
+| H1 | Recettes du 7 et du 15 décembre 2026 sur le téléphone du propriétaire : sécurité, restauration, budget et cycle OK ; une partie des points A de V0.1 couverte par les seuls tests automatiques (décision du propriétaire) | **Oui, version courte acceptée par le propriétaire** |
+| H2 | Réinstallation (G9, G10) et autre appareil (S7, 15 décembre 2026), avec le propriétaire | **Oui** |
 | H3 | À faire avec la vraie clé et la vraie sauvegarde, à la mise en service | **Non** |
 | H4 | En attente : CI verte et fusion de la PR V0.2.1, puis validation du propriétaire | **Non** |
 
-**Conclusion : les données réelles ne sont pas autorisées.** Il reste S7, la sauvegarde de la clé de signature (S9), H1 à H4, et la vérification de L-1 sur appareil. Cette autorisation reste la décision du propriétaire (§4).
+**Conclusion (15 décembre 2026) : les données réelles ne sont pas encore autorisées.** Tous les critères techniques sont satisfaits. Restent H3 (clé de récupération réelle et première sauvegarde réelle en deux lieux, à la mise en service) et la signature écrite du propriétaire (§4). Cette autorisation reste la décision du propriétaire (§4).
