@@ -70,3 +70,10 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 - MNT-005 : rappel de sauvegarde sur l'accueil après 7 jours (schéma v8, `backup_events`) ; ni notification, ni permission, ni réseau.
 - Version 0.2.2+3 ; non installée en production (autorisation explicite requise).
 - ADR-087 : scan bloquant limité aux composants réellement résolus par la compilation ; rapport complet pour information. Correction d'un oubli de MNT-007 (bcprov 1.79 encore résolu par des configurations détachées d'AGP) ; les trois exceptions sont retirées.
+- **Installée en production le 15 décembre 2026**, par-dessus la 0.2.1, avec l'autorisation du propriétaire ; vérifiée par lui. Tag `v0.2.2` (`0646a3e`).
+
+## 1.8.0 — 15 décembre 2026 (V0.2.3)
+- MNT-004 : écran « Copies de récupération » et suppression unitaire protégée (ADR-088, DM-13 validée). Pas de migration ; `sqlite3` 3.9.3, déjà embarqué, devient une dépendance directe.
+- Études MNT-003 (type de portefeuille) et MNT-006 (clé et authentification), sans implémentation.
+- KI-012 : une copie de récupération ne peut pas encore être restaurée depuis l'application.
+- Version 0.2.3+4 ; non installée en production.

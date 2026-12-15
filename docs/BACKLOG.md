@@ -250,10 +250,10 @@ Les versions et dépendances suivent ROADMAP. Les critères sont dans ACCEPTANCE
 |---|---|---|---|
 | MNT-001 | Correction du bandeau « données fictives » en production | Correction (P3) — **fait (V0.2.2)** | KI-005 |
 | MNT-002 | Renommage des portefeuilles **sans modification de leur historique comptable** | Évolution (P4) — **fait (V0.2.2, schéma v8)** | KI-001 |
-| MNT-003 | **Étude** du changement de type des portefeuilles | Étude (P4) | KI-002 |
-| MNT-004 | Politique sécurisée de conservation et de nettoyage des anciennes bases après restauration | Étude puis évolution (P4) | KI-006 |
+| MNT-003 | **Étude** du changement de type des portefeuilles | Étude (P4) — **faite** (`studies/MNT-003-WALLET-TYPE-STUDY.md`) | KI-002 |
+| MNT-004 | Politique sécurisée de conservation et de nettoyage des anciennes bases après restauration | Évolution (P4) — **fait (V0.2.3, ADR-088)** | KI-006 |
 | MNT-005 | Rappel local de sauvegarde (sans réseau) | Évolution (P4) — **fait (V0.2.2, schéma v8)** | KI-007 |
-| MNT-006 | **Étude** du renforcement du lien entre l'authentification et l'accès à la clé de chiffrement | Étude sécurité | KI-011, ADR-081 |
+| MNT-006 | **Étude** du renforcement du lien entre l'authentification et l'accès à la clé de chiffrement | Étude sécurité — **faite** (`studies/MNT-006-KEY-AUTH-STUDY.md`) | KI-011, ADR-081 |
 | MNT-007 | Réévaluation des trois exceptions de sécurité de compilation : **2 janvier 2027** (échéance 6 janvier) ; correction des dépendances privilégiée ; aucun renouvellement automatique — **fait en V0.2.2** : dépendances corrigées, exceptions retirées (ADR-087) | Sécurité | `security/BUILD_VULNERABILITIES.md` |
 
 Règles maintenues : **aucune suppression physique** de portefeuille ; archivage **uniquement à solde nul** (KI-003, KI-004).

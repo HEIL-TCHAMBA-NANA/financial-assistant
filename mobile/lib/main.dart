@@ -6,6 +6,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:financial_assistant/app/dependencies.dart';
 import 'package:financial_assistant/app/secure_root.dart';
 import 'package:financial_assistant/app/session_controller.dart';
+import 'package:financial_assistant/core/backup/backup_providers.dart';
+import 'package:financial_assistant/core/backup/recovery_copies.dart';
 import 'package:financial_assistant/core/backup/restore.dart';
 import 'package:financial_assistant/core/config/app_environment.dart';
 import 'package:financial_assistant/core/database/encrypted_database.dart';
@@ -33,5 +35,13 @@ void main() {
     restoreDatabase: (backup, key) async =>
         (await gate()).restore(backup: backup, key: key),
   );
-  runApp(SecureAppRoot(controller: controller, overrides: appOverrides));
+  runApp(
+    SecureAppRoot(
+      controller: controller,
+      overrides: [
+        ...appOverrides,
+        recoveryCopyStoreProvider.overrideWithValue(RecoveryCopyStore(gate)),
+      ],
+    ),
+  );
 }

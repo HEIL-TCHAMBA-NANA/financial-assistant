@@ -1,7 +1,7 @@
 name: financial_assistant
 description: "Assistant financier personnel, local d'abord (XAF)."
 publish_to: 'none'
-version: 0.2.2+3
+version: 0.2.3+4
 
 environment:
   sdk: ^3.13.2
@@ -24,6 +24,9 @@ dependencies:
   local_auth: 3.0.2
   # Déjà présent (dépendance de drift_flutter) : emplacement du fichier de base.
   path_provider: ^2.1.6
+  # Déjà présent (dépendance de drift) : lecture seule des copies de
+  # récupération, sans migration (ADR-088).
+  sqlite3: ^3.9.3
 
 dev_dependencies:
   flutter_test:

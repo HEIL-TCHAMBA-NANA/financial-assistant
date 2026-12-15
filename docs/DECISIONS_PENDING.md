@@ -8,7 +8,7 @@ Mis à jour le 15 décembre 2026 (Mission 015).
 ## Tableau de synthèse
 | Groupe | Id | Question | Recommandation | Lot | Bloquante |
 |---|---|---|---|---|---|
-| **1 — Maintenance** | DM-13 | Politique des copies de récupération après restauration | Politique P-1 (§DM-13) | V0.2.3 | Avant toute fonction de suppression |
+| **1 — Maintenance** | DM-13 | Politique des copies de récupération après restauration | **Validée** : politique P-1 (ADR-088) | V0.2.3 | — |
 | | DM-14 | Changement de type d'un portefeuille | Non pour l'instant ; réexaminer après observation | Étude MNT-003 | Non bloquante |
 | | DM-16 | Lier l'accès à la clé de la base à l'authentification | Conserver ADR-081 ; étude seulement | Étude MNT-006, puis V1.0-3 | V1.0-3 |
 | **2 — V0.3** | DM-02 | Granularité du budget prévu | Par enveloppe, ventilation par catégorie facultative | V0.3-1 | Début de V0.3-1 |
@@ -34,6 +34,7 @@ Pour limiter les interruptions, je te présenterai chaque groupe en une seule fo
 ## Groupe 1 — Maintenance
 
 ### DM-13 — Copies de récupération après restauration (MNT-004)
+- **DÉCIDÉE le 15 décembre 2026** : politique P-1 validée par le propriétaire (ADR-088).
 - **Question** : comment consulter et supprimer les anciennes bases conservées après une restauration (`…before-restore-<instant>`) ?
 - **Principes déjà fixés par toi** :
   - copies toujours chiffrées ;
