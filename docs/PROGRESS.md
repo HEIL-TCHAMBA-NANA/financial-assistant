@@ -182,3 +182,8 @@ PR #8 fusionnée (merge 717bbd1). La CI de `main` a échoué ensuite (run 477711
 
 ### Recette complémentaire (15 décembre 2026)
 Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restauration sur un second téléphone (S7/G11, S20-3R, Android 8.1) sont OK. Le propriétaire déclare avoir sauvegardé la clé de signature. REAL_DATA_READINESS : il ne reste que H3 (à la mise en service) et la décision écrite du propriétaire.
+
+### Autorisation des données réelles (15 décembre 2026)
+- **Décision écrite du propriétaire**, 15 décembre 2026 : « fusionne la 11 et aussi je veux déjà pouvoir saisir mes vraies soldes ».
+- Portée : **données réelles autorisées à partir de la version 0.2.1+2, commit 82fafa2** (APK prod signé par la clé de production, empreinte ci-dessus). Aucun build debug avec des données réelles.
+- H3 se fait à la mise en service (V0.2.1_DELIVERY §24) : clé de récupération réelle notée sur papier en deux lieux, première sauvegarde réelle copiée hors du téléphone.
