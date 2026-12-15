@@ -57,3 +57,4 @@ ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0),
 - adr/ADR-088.md : copies de récupération (consultation, suppression unitaire).
 - studies/MNT-003-WALLET-TYPE-STUDY.md : étude du changement de type d'un portefeuille.
 - studies/MNT-006-KEY-AUTH-STUDY.md : étude du lien entre clé de chiffrement et authentification.
+- adr/ADR-089.md : plans de cycle, plafonds et alertes.

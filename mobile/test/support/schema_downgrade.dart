@@ -11,6 +11,7 @@ Future<void> downgradeSchema(AppDatabase db, int version) async {
     6: AppDatabase.v6Entities,
     7: AppDatabase.v7Entities,
     8: AppDatabase.v8Entities,
+    9: AppDatabase.v9Entities,
   };
   for (var v = AppDatabase.latestVersion; v > version; v--) {
     for (final name in byVersion[v]!.reversed) {

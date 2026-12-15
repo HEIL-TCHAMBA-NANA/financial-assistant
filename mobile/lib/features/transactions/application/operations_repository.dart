@@ -13,6 +13,13 @@ abstract interface class OperationsRepository implements ReceiptStore {
 
   Future<void> renameCategory(String id, String label, String labelSearch);
 
+  Future<void> setCategoryEssential(
+    String ownerId,
+    String id,
+    bool essential,
+    DateTime at,
+  );
+
   Future<void> archiveCategory(String id, DateTime at);
 
   /// Libellé normalisé déjà pris par une catégorie active de même nature.

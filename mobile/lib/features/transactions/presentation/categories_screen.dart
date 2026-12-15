@@ -95,6 +95,8 @@ class CategoriesScreen extends ConsumerWidget {
                         ),
                         subtitle: c.archived
                             ? const Text('Archivée — historique conservé')
+                            : c.essential
+                            ? const Text('Dépense essentielle')
                             : null,
                         trailing: c.archived
                             ? null
@@ -119,6 +121,17 @@ class CategoriesScreen extends ConsumerWidget {
                                         label: label,
                                       ),
                                     );
+                                  } else if (v == 'essential') {
+                                    await _run(
+                                      context,
+                                      ref,
+                                      (o) => s.setCategoryEssential(
+                                        ownerId: o,
+                                        idempotencyKey: _key(),
+                                        categoryId: c.id,
+                                        essential: !c.essential,
+                                      ),
+                                    );
                                   } else {
                                     await _run(
                                       context,
@@ -131,12 +144,21 @@ class CategoriesScreen extends ConsumerWidget {
                                     );
                                   }
                                 },
-                                itemBuilder: (context) => const [
-                                  PopupMenuItem(
+                                itemBuilder: (context) => [
+                                  if (c.kind == CategoryKind.expense)
+                                    PopupMenuItem(
+                                      value: 'essential',
+                                      child: Text(
+                                        c.essential
+                                            ? 'Marquer non essentielle'
+                                            : 'Marquer essentielle',
+                                      ),
+                                    ),
+                                  const PopupMenuItem(
                                     value: 'rename',
                                     child: Text('Renommer'),
                                   ),
-                                  PopupMenuItem(
+                                  const PopupMenuItem(
                                     value: 'archive',
                                     child: Text('Archiver'),
                                   ),

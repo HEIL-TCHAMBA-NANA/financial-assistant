@@ -95,6 +95,13 @@ class CycleScreen extends ConsumerWidget {
         actions: [
           if (cycle == null)
             IconButton(
+              key: const Key('open-plan'),
+              tooltip: 'Budget du cycle',
+              icon: const Icon(Icons.fact_check_outlined),
+              onPressed: () => context.push('/cycle/plan'),
+            ),
+          if (cycle == null)
+            IconButton(
               key: const Key('cycle-start-day'),
               tooltip: 'Jour de début',
               icon: const Icon(Icons.event_repeat),

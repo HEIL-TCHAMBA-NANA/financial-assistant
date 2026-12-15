@@ -15,9 +15,12 @@ import 'package:financial_assistant/features/accounting/infrastructure/sqlite_ac
 ///
 /// La version 1 (V0.0) n'avait aucune table : une base v1 est une base
 /// vide dont `user_version` vaut 1, exactement ce que V0.0 produisait.
-const _snapshotPath = 'test/core/schema/schema_v8.sql';
+const _snapshotPath = 'test/core/schema/schema_v9.sql';
 
-/// Instantané figé de la version 7 (V0.2.1, production).
+/// Instantané figé de la version 8 (V0.2.2, production).
+const _v8SnapshotPath = 'test/core/schema/schema_v8.sql';
+
+/// Instantané figé de la version 7 (V0.2.1).
 const _v7SnapshotPath = 'test/core/schema/schema_v7.sql';
 
 /// Instantané figé de la version 5.
@@ -152,7 +155,7 @@ void main() {
     },
   );
 
-  test('les versions 2 à 8 créent toutes les entités des fichiers .drift', () {
+  test('les versions 2 à 9 créent toutes les entités des fichiers .drift', () {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     expect(db.allSchemaEntities.map((e) => e.entityName).toSet(), {
@@ -163,6 +166,7 @@ void main() {
       ...AppDatabase.v6Entities,
       ...AppDatabase.v7Entities,
       ...AppDatabase.v8Entities,
+      ...AppDatabase.v9Entities,
     });
   });
 
@@ -905,6 +909,73 @@ void main() {
         "SELECT name FROM sqlite_master WHERE name = 'cycle_closures'",
       );
       expect(tables, isEmpty);
+    });
+  });
+
+  group('v8 → v9 (planification)', () {
+    late Directory dir;
+    late File file;
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('fa_v9_');
+      file = File('${dir.path}/v8.sqlite');
+    });
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    const owner = '11111111-1111-4111-8111-111111111111';
+    String category(int n, String kind, String label, int isDefault) =>
+        'INSERT INTO categories (id, owner_id, kind, label, label_search, '
+        'is_default, created_at) VALUES '
+        "('0000000$n-0000-4000-8000-000000000000', '$owner', '$kind', "
+        "'$label', '$label', $isDefault, 0)";
+    List<String> v8Setup() => [
+      ...snapshotStatements(_v8SnapshotPath),
+      "INSERT INTO users VALUES ('$owner', 0)",
+      category(1, 'EXPENSE', 'Alimentation', 1),
+      category(2, 'EXPENSE', 'Loisirs', 1),
+      category(3, 'EXPENSE', 'Transport', 0),
+      category(4, 'INCOME', 'Logement', 1),
+      'PRAGMA user_version = 8',
+    ];
+
+    test('schéma identique à une base neuve ; catégories conservées ; seules '
+        'les catégories d\'origine prévues sont essentielles', () async {
+      await raw(file, 'SELECT 1', setup: v8Setup());
+      final db = AppDatabase(NativeDatabase(file));
+      addTearDown(db.close);
+      final fresh = AppDatabase.inMemory();
+      addTearDown(fresh.close);
+      expect(await schemaOfDb(db), await schemaOfDb(fresh));
+      expect(
+        (await db.customSelect('SELECT id FROM categories').get()).length,
+        4,
+      );
+      final essential = await db
+          .customSelect(
+            'SELECT c.label FROM category_essentials x '
+            'JOIN categories c ON c.id = x.category_id WHERE x.essential = 1',
+          )
+          .get();
+      expect(essential.map((r) => r.read<String>('label')), ['Alimentation']);
+    });
+
+    test('interrompue : base v8 intacte', () async {
+      await raw(file, 'SELECT 1', setup: v8Setup());
+      final db = AppDatabase(
+        NativeDatabase(file),
+        onMigrationStep: (v) {
+          if (v == 9) throw StateError('interruption simulée');
+        },
+      );
+      await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));
+      await db.close();
+      expect(await userVersion(file), 8);
+      final executor = NativeDatabase(file, enableMigrations: false);
+      await executor.ensureOpen(_Raw());
+      expect(
+        await schemaOf(executor),
+        File(_v8SnapshotPath).readAsStringSync().trimRight(),
+      );
+      await executor.close();
     });
   });
 }

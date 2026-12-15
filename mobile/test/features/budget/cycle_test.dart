@@ -52,6 +52,7 @@ final class CycleFixture {
       wallets: wallets,
       repository: SqliteOperationsRepository(db),
       unitOfWork: DriftUnitOfWork(db),
+      clock: () => now,
     );
     budget = BudgetService(
       repository: store,

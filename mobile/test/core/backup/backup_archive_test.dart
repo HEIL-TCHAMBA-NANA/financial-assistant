@@ -337,16 +337,24 @@ void main() {
     expect(await balances(restored), before);
   });
 
-  test(
-    'V0.2.1 (v7) → v8 : mise à jour sur place et restauration d\'une '
-    'sauvegarde v7, chaque ligne conservée ; interruption sans perte',
-    () async {
+  for (final (release, old) in [('0.2.1', 7), ('0.2.2', 8)]) {
+    test('V$release (v$old) → version courante : mise à jour sur place et '
+        'restauration d\'une sauvegarde v$old, chaque ligne conservée ; '
+        'interruption sans perte', () async {
       final db = await populated();
-      await downgradeSchema(db, 7);
+      await downgradeSchema(db, old);
       final before = await contents(db);
       expect(before['transactions'], isNotEmpty);
       expect(before['budget_lines'], isNotEmpty);
-      expect(before.keys, isNot(contains('backup_events')));
+      final added = {
+        if (old < 8) ...['wallet_label_changes', 'backup_events'],
+        'cycle_plans',
+        'cycle_plan_lines',
+        'alert_thresholds',
+      };
+      for (final t in [...added, 'category_essentials']) {
+        expect(before.keys, isNot(contains(t)));
+      }
       final out = await backupOf(db);
       await db.close();
 
@@ -356,19 +364,21 @@ void main() {
             .getSingle();
         expect(v.data.values.first, AppDatabase.latestVersion);
         final after = await contents(migrated);
-        expect(after.remove('wallet_label_changes'), isEmpty);
-        expect(after.remove('backup_events'), isEmpty);
+        for (final t in added) {
+          expect(after.remove(t), isEmpty, reason: t);
+        }
+        expect(after.remove('category_essentials'), isNotNull);
         expect(after, before);
       }
 
-      // Mise à jour interrompue : la base v7 chiffrée reste intacte.
+      // Mise à jour interrompue : la base chiffrée reste intacte.
       final interrupted = AppDatabase(
         NativeDatabase(
           main,
           setup: EncryptedDatabase.keyedSetup(deviceKey.hex),
         ),
         onMigrationStep: (v) {
-          if (v == 8) throw StateError('interruption simulée');
+          if (v == old + 1) throw StateError('interruption simulée');
         },
       );
       await expectLater(
@@ -394,7 +404,7 @@ void main() {
         staging: staging,
         environment: env,
       );
-      expect(info.schemaVersion, 7);
+      expect(info.schemaVersion, old);
       final restored = await EncryptedDatabase.openVerified(
         staging,
         deviceKey,
@@ -402,8 +412,8 @@ void main() {
       );
       addTearDown(restored.close);
       await expectMigrated(restored);
-    },
-  );
+    });
+  }
 
   test(
     'installation : l\'ancienne base est conservée, jamais supprimée',

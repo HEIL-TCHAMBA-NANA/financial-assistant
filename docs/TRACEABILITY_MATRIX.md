@@ -248,3 +248,5 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | Lecture concurrente (SQLITE_BUSY) | `test/features/accounting/aggregation_test.dart` |
 | REAL_DATA_READINESS | `REAL_DATA_READINESS.md` (évaluation V0.2.1), `V0.2.1_DELIVERY.md` §19 |
 | D-9 / L-1 (écran neutre hors premier plan) | `test/app/secure_root_test.dart` (« L-1 ») ; appareil : à vérifier |
+| US-053 / AC-053-01, US-054, US-055, AC-109-01 (plans, plafonds, alertes) | `plan_test.dart`, `plan_ui_test.dart` |
+| Migration v8 → v9 | `schema_migration_test.dart`, `backup_archive_test.dart` |

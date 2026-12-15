@@ -41,8 +41,8 @@ L'observation se poursuit en parallèle du développement : elle ne bloque plus.
 | Étape | Contenu | Statut |
 |---|---|---|
 | V0.2.2 | MNT-007 (dépendances de compilation, avant le 6 janvier 2027), MNT-001 (bandeau), MNT-002 (renommage tracé), MNT-005 (rappel de sauvegarde in-app) | **en production** (15 décembre 2026) |
-| V0.2.3 | MNT-004 (copies de récupération, ADR-088) ; études MNT-003 et MNT-006 | implémenté, non installé |
-| V0.3 — Gestion budgétaire avancée | Plans et plafonds par cycle, suivi des consommations, prévisions, alertes, sources et saisonnalité des revenus, statistiques et rapports, écarts prévu/réalisé, rééquilibrage | planifié |
+| V0.2.3 | MNT-004 (copies de récupération, ADR-088) ; études MNT-003 et MNT-006 | fusionné (PR #20), non installé |
+| V0.3 — Gestion budgétaire avancée | Plans et plafonds par cycle, suivi des consommations, prévisions, alertes, sources et saisonnalité des revenus, statistiques et rapports, écarts prévu/réalisé, rééquilibrage | **en cours** (lot 1) |
 | V0.4 — Planification financière | Dettes, créances, récurrences, échéancier, objectifs et objectifs d'épargne, fonds d'urgence, périodes sans revenu, dépenses importantes, patrimoine net simple | planifié |
 | V0.5 — Coach et discipline | Moteur de règles déterministe local (sans IA ni réseau), alertes, achats et délais de réflexion, habitudes, bilans, protection de l'épargne | planifié |
 | V1.0 — MVP personnel complet | Navigation harmonisée, tableaux de bord, masquage, audit, export, performance, recette consolidée | planifié |

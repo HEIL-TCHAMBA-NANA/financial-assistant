@@ -12,8 +12,10 @@ import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
+import 'package:financial_assistant/features/budget/application/plan_service.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_budget_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_cycle_store.dart';
+import 'package:financial_assistant/features/budget/infrastructure/sqlite_plan_store.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 import 'package:financial_assistant/features/transactions/application/operations_service.dart';
@@ -47,6 +49,14 @@ final class WalletUiHarness {
       unitOfWork: DriftUnitOfWork(db),
       clock: clock,
     );
+    plans = PlanService(
+      plans: SqlitePlanStore(db),
+      cycles: SqliteCycleStore(db),
+      budget: SqliteBudgetStore(db, clock: clock),
+      ledger: SqliteAccountingLedger(db),
+      unitOfWork: DriftUnitOfWork(db),
+      clock: clock,
+    );
     cycles = CycleService(
       cycles: SqliteCycleStore(db),
       budget: SqliteBudgetStore(db, clock: clock),
@@ -61,6 +71,7 @@ final class WalletUiHarness {
   late final OperationsService operations;
   late final BudgetService budget;
   late final CycleService cycles;
+  late final PlanService plans;
 
   /// Application complète, ou un seul écran ([home]) avec les mêmes
   /// dépendances.
@@ -72,6 +83,8 @@ final class WalletUiHarness {
       operationsServiceProvider.overrideWithValue(operations),
       budgetServiceProvider.overrideWithValue(budget),
       cycleServiceProvider.overrideWithValue(cycles),
+      planServiceProvider.overrideWithValue(plans),
+      planSetupProvider.overrideWithValue(operations.ensureDefaultCategories),
       homeHeaderProvider.overrideWithValue(const DashboardCard()),
     ],
     child: home == null

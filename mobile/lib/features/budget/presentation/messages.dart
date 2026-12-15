@@ -37,6 +37,19 @@ String budgetErrorText(BudgetErrorCode code) => switch (code) {
     'Le jour de début doit être compris entre 1 et 28.',
   BudgetErrorCode.cycleChangePending =>
     'Un changement de jour de début est déjà prévu pour le prochain cycle.',
+  BudgetErrorCode.invalidPlan =>
+    'Plan invalide : prévoyez d\'abord un montant pour l\'enveloppe, puis '
+        'pour ses catégories actives.',
+  BudgetErrorCode.planBreakdownExceeds =>
+    'Le total prévu par catégorie dépasse le montant prévu pour '
+        'l\'enveloppe.',
+  BudgetErrorCode.planCycleNotOpen =>
+    'Seuls le cycle en cours et le suivant peuvent être planifiés.',
+  BudgetErrorCode.planChanged =>
+    'Le plan a changé entre-temps. Relisez-le, puis recommencez.',
+  BudgetErrorCode.invalidThresholds =>
+    'Les seuils doivent être compris entre 1 et 100 %, le premier plus petit '
+        'que le second.',
   BudgetErrorCode.inconsistent =>
     'Le registre budgétaire a refusé l\'opération. Aucune donnée n\'a été '
         'modifiée.',

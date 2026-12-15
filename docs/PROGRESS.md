@@ -236,3 +236,9 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 ### V0.2.3 — copies de récupération (15 décembre 2026)
 - MNT-004 implémenté sur `feat/v0.2.3-recovery-copies` (ADR-088) ; études MNT-003 et MNT-006 rédigées.
 - Version 0.2.3+4, schéma v8 inchangé. **Non installée** en production. Non testée sur un vrai téléphone : à inclure dans la recette V1.0.
+
+### V0.3 lot 1, partie A — plans et plafonds (15 décembre 2026)
+- V0.2.3 fusionnée (PR #20).
+- Écran « Budget du cycle », alertes sur l'accueil, seuils réglables, catégories essentielles (US-053, US-054 complété, US-055 ; ADR-089).
+- Reste dans le lot : rééquilibrage (US-056, 057), répartition alternative (US-050), profil, devise et préférences (US-017, 018, 022).
+- Non testé sur un vrai téléphone.

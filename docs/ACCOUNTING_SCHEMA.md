@@ -278,3 +278,14 @@ Tables :
 Migration v7 → v8 : création seule. Testée sur instantané, depuis une base v7 réelle obtenue par migration d'une base v3 avec données (libellé conservé), et en cas d'interruption (base v7 intacte, identique à l'instantané v7).
 
 Service : `renameWallet` (commande `rename_wallet` v1, idempotente) ; erreur `LABEL_UNCHANGED` si le nom est identique ; refus d'un portefeuille archivé.
+
+## Version 9 — planification (V0.3 lot 1, ADR-089)
+- Fichier : `mobile/lib/core/database/schema/planning_v9.drift`. Instantané : `mobile/test/core/schema/schema_v9.sql`.
+- Aucune table existante n'est modifiée. Aucune de ces tables n'entre dans un solde.
+
+Tables :
+- `category_essentials (category_id, essential)` : dépense essentielle ou non, modifiable ; sans ligne, non essentielle.
+- `cycle_plans (cycle_start, version)` et `cycle_plan_lines (envelope_id, category_id?, planned_minor, cap_minor?)` : plans versionnés, figés (`PLAN_IMMUTABLE`).
+- `alert_thresholds (warning_percent, limit_percent)` : seuils versionnés, en ajout seul ; sans ligne, 80 et 100.
+
+Migration v8 → v9 : création, puis marquage des catégories de dépense d'origine portant encore un des cinq noms prévus. Testée sur instantané, après interruption (base v8 intacte), et par mise à jour et restauration de bases et sauvegardes v7 et v8 chiffrées.

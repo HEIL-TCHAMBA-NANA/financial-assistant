@@ -6,6 +6,7 @@ import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/core/ui/widgets.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/budget/presentation/cycle_screen.dart';
+import 'package:financial_assistant/features/budget/presentation/plan_screen.dart';
 
 /// Tableau de bord minimal (US-082, RM-022, décision D-5) : trésorerie
 /// comptable et disponible courant distingués, argent protégé, réservé et
@@ -20,6 +21,7 @@ class DashboardCard extends ConsumerWidget {
     final o = ref.watch(budgetOverviewProvider).value;
     final cycle = ref.watch(cycleReportProvider(null)).value;
     final closable = ref.watch(closureProposalProvider).value;
+    final plan = ref.watch(planReportProvider(false)).value;
     if (o == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall;
@@ -65,6 +67,25 @@ class DashboardCard extends ConsumerWidget {
                     : 'Cycle ${formatCycle(closable.cycle)} à clôturer',
               ),
               onTap: () => context.push('/cycle'),
+            ),
+          if (plan != null)
+            ListTile(
+              key: const Key('dashboard-plan'),
+              dense: true,
+              leading: Icon(
+                plan.alerts.isEmpty
+                    ? Icons.fact_check_outlined
+                    : Icons.warning_amber_outlined,
+              ),
+              title: Text(switch (plan.alerts) {
+                [] =>
+                  plan.plan == null
+                      ? 'Préparer le budget du cycle'
+                      : 'Budget du cycle : aucun plafond approché',
+                [final p] => alertText(plan, p),
+                final l => '${l.length} plafonds approchés ou atteints',
+              }),
+              onTap: () => context.push('/cycle/plan'),
             ),
         ],
       ),

@@ -77,3 +77,7 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 - Études MNT-003 (type de portefeuille) et MNT-006 (clé et authentification), sans implémentation.
 - KI-012 : une copie de récupération ne peut pas encore être restaurée depuis l'application.
 - Version 0.2.3+4 ; non installée en production.
+
+## 1.9.0 — 15 décembre 2026 (V0.3 lot 1, partie A)
+- DM-02 à DM-05 décidées. ADR-089 : budget prévu, plafonds, suivi, alertes, catégories essentielles ; schéma v9.
+- Non installé en production.

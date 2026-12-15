@@ -31,14 +31,19 @@ final class SqliteOperationsRepository implements OperationsRepository {
     label: r.read<String>('label'),
     isDefault: r.read<int>('is_default') == 1,
     archived: r.read<int?>('archived_at') != null,
+    essential: r.read<int>('essential') == 1,
   );
+
+  static const _categoryColumns =
+      'SELECT c.*, coalesce((SELECT x.essential FROM category_essentials x '
+      'WHERE x.category_id = c.id), 0) AS essential FROM categories c ';
 
   @override
   Future<List<Category>> categories(String ownerId) async => [
     for (final r
         in await _db
             .customSelect(
-              'SELECT * FROM categories WHERE owner_id = ? '
+              '${_categoryColumns}WHERE owner_id = ? '
               'ORDER BY kind, archived_at IS NOT NULL, label_search, id',
               variables: [Variable(ownerId)],
             )
@@ -50,7 +55,7 @@ final class SqliteOperationsRepository implements OperationsRepository {
   Future<Category?> category(String ownerId, String id) async {
     final r = await _db
         .customSelect(
-          'SELECT * FROM categories WHERE id = ? AND owner_id = ?',
+          '${_categoryColumns}WHERE id = ? AND owner_id = ?',
           variables: [Variable(id), Variable(ownerId)],
         )
         .getSingleOrNull();
@@ -79,6 +84,25 @@ final class SqliteOperationsRepository implements OperationsRepository {
         'UPDATE categories SET label = ?, label_search = ? WHERE id = ?',
         variables: [Variable(label), Variable(labelSearch), Variable(id)],
       );
+
+  @override
+  Future<void> setCategoryEssential(
+    String ownerId,
+    String id,
+    bool essential,
+    DateTime at,
+  ) => _db.customInsert(
+    'INSERT INTO category_essentials (category_id, owner_id, category_kind, '
+    "essential, updated_at) VALUES (?, ?, 'EXPENSE', ?, ?) "
+    'ON CONFLICT (category_id) DO UPDATE SET '
+    'essential = excluded.essential, updated_at = excluded.updated_at',
+    variables: [
+      Variable(id),
+      Variable(ownerId),
+      Variable(essential ? 1 : 0),
+      Variable(_ms(at)),
+    ],
+  );
 
   @override
   Future<void> archiveCategory(String id, DateTime at) => _db.customUpdate(

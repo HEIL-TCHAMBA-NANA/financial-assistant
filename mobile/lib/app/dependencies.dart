@@ -5,8 +5,10 @@ import 'package:financial_assistant/core/ui/home_header.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
+import 'package:financial_assistant/features/budget/application/plan_service.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_budget_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_cycle_store.dart';
+import 'package:financial_assistant/features/budget/infrastructure/sqlite_plan_store.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/budget/presentation/dashboard_card.dart';
 import 'package:financial_assistant/features/transactions/application/operations_service.dart';
@@ -45,6 +47,19 @@ final appOverrides = [
       repository: SqliteBudgetStore(db),
       ledger: SqliteAccountingLedger(db),
       wallets: ref.watch(walletServiceProvider),
+      unitOfWork: DriftUnitOfWork(db),
+    );
+  }),
+  planSetupProvider.overrideWith(
+    (ref) => ref.watch(operationsServiceProvider).ensureDefaultCategories,
+  ),
+  planServiceProvider.overrideWith((ref) {
+    final db = ref.watch(appDatabaseProvider);
+    return PlanService(
+      plans: SqlitePlanStore(db),
+      cycles: SqliteCycleStore(db),
+      budget: SqliteBudgetStore(db),
+      ledger: SqliteAccountingLedger(db),
       unitOfWork: DriftUnitOfWork(db),
     );
   }),

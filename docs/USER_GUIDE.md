@@ -123,6 +123,12 @@ Si les soldes concordent, aucun ajustement n'est fait.
 - Un cycle va du 9 d'un mois au 8 du mois suivant. Le jour de début se règle de 1 à 28 dans l'écran **Cycle** ; un changement ne s'applique qu'au cycle suivant, jamais au passé.
 - L'écran Cycle, accessible depuis l'accueil ou l'onglet Enveloppes, montre pour chaque enveloppe le début, les entrées, les sorties et le reste, ainsi que les déficits et le rappel « **Dîme à verser** ».
 
+**Budget du cycle** (à partir de la V0.3) : depuis l'accueil, touche la ligne **Budget du cycle**.
+- Touche une enveloppe pour prévoir un montant, et un plafond si tu veux une alerte. Tu peux ensuite détailler par catégorie.
+- Un budget ne déplace pas d'argent et ne bloque aucune dépense.
+- Alertes à 80 % et 100 % du plafond, réglables avec la cloche en haut de l'écran.
+- L'onglet **Suivant** prépare le prochain cycle ; **Reprendre le dernier budget** recopie le précédent.
+
 ## 12. Clôture et reports
 
 À la fin d'un cycle : **Cycle → Clôturer le cycle**.
