@@ -247,3 +247,8 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - Partie A fusionnée (PR #21).
 - Rééquilibrage (US-056, 057), répartition alternative (US-050), profil, devise et préférences (US-017, 018, 022) ; ADR-090.
 - Non testé sur un vrai téléphone.
+
+### V0.3 lot 2 (15 décembre 2026)
+- Partie B du lot 1 fusionnée (PR #22).
+- Sources et saisonnalité (US-075, 076), revenus attendus (US-077), estimation de fin de cycle (EF-046, EF-048) ; ADR-091.
+- Non testé sur un vrai téléphone.

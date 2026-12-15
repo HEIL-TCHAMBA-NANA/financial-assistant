@@ -6,11 +6,13 @@ import 'package:financial_assistant/features/budget/application/adjustment_servi
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
 import 'package:financial_assistant/features/budget/application/cycle_repository.dart';
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
+import 'package:financial_assistant/features/budget/application/income_service.dart';
 import 'package:financial_assistant/features/budget/application/plan_service.dart';
 import 'package:financial_assistant/features/budget/domain/adjustment.dart';
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/cycle_ledger.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
+import 'package:financial_assistant/features/budget/domain/income.dart';
 
 /// Service budgétaire, fourni par la couche `app` (ou un test).
 final budgetServiceProvider = Provider<BudgetService>(
@@ -106,6 +108,35 @@ final incomeAllocationProvider =
       final owner = await ref.watch(ownerProvider.future);
       return ref.watch(adjustmentServiceProvider).incomeAllocation(owner, id);
     });
+
+/// Sources, revenus attendus et estimation, fournis par la couche `app`.
+final incomeServiceProvider = Provider<IncomeService>(
+  (ref) => throw UnimplementedError('incomeServiceProvider non fourni'),
+);
+
+final incomeReportProvider = FutureProvider<IncomeReport>((ref) async {
+  ref.watch(dataRevisionProvider);
+  final owner = await ref.watch(ownerProvider.future);
+  return ref.watch(incomeServiceProvider).report(owner);
+});
+
+typedef IncomeSourceChoice = ({
+  ({RealIncome income, String? sourceId})? income,
+  List<IncomeSource> sources,
+});
+
+final incomeSourceProvider = FutureProvider.family<IncomeSourceChoice, String>((
+  ref,
+  id,
+) async {
+  ref.watch(dataRevisionProvider);
+  final owner = await ref.watch(ownerProvider.future);
+  final service = ref.watch(incomeServiceProvider);
+  return (
+    income: await service.incomeSource(owner, id),
+    sources: await service.sources(owner),
+  );
+});
 
 /// Après une commande : toutes les vues se rechargent.
 void refreshBudget(WidgetRef ref) =>

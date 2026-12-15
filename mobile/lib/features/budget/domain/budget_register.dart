@@ -80,7 +80,16 @@ enum BudgetErrorCode {
   /// Rééquilibrage et répartition alternative (V0.3 lot 1).
   proposalChanged('PROPOSAL_CHANGED'),
   alternativeUnavailable('ALTERNATIVE_UNAVAILABLE'),
-  alternativeUnchanged('ALTERNATIVE_UNCHANGED');
+  alternativeUnchanged('ALTERNATIVE_UNCHANGED'),
+
+  /// Sources et revenus attendus (V0.3 lot 2).
+  incomeSourceNotFound('INCOME_SOURCE_NOT_FOUND'),
+  incomeSourceDuplicate('INCOME_SOURCE_DUPLICATE'),
+  incomeSourceInUse('INCOME_SOURCE_IN_USE'),
+  invalidSeason('INVALID_SEASON'),
+  invalidExpectedDate('INVALID_EXPECTED_DATE'),
+  expectedIncomeClosed('EXPECTED_INCOME_CLOSED'),
+  incomeNotEligible('INCOME_NOT_ELIGIBLE');
 
   const BudgetErrorCode(this.code);
 

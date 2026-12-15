@@ -204,6 +204,14 @@ class OperationDetailScreen extends ConsumerWidget {
                       ),
                       child: const Text('Répartir autrement'),
                     ),
+                  if (active && it.kind == TransactionKind.income)
+                    FilledButton.tonal(
+                      key: const Key('open-income-source'),
+                      onPressed: () => context.push(
+                        '/operations/${it.transactionId}/source',
+                      ),
+                      child: const Text('Source du revenu'),
+                    ),
                   if (active &&
                       it.kind == TransactionKind.expense &&
                       (remaining?.isPositive ?? false))

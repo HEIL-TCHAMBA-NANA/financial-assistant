@@ -7,6 +7,7 @@ import 'package:financial_assistant/core/ui/widgets.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/budget/presentation/cycle_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/plan_screen.dart';
+import 'package:financial_assistant/features/budget/domain/income.dart';
 
 /// Tableau de bord minimal (US-082, RM-022, décision D-5) : trésorerie
 /// comptable et disponible courant distingués, argent protégé, réservé et
@@ -22,6 +23,13 @@ class DashboardCard extends ConsumerWidget {
     final cycle = ref.watch(cycleReportProvider(null)).value;
     final closable = ref.watch(closureProposalProvider).value;
     final plan = ref.watch(planReportProvider(false)).value;
+    final late =
+        ref
+            .watch(incomeReportProvider)
+            .value
+            ?.withStatus(ExpectedStatus.late)
+            .length ??
+        0;
     if (o == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall;
@@ -86,6 +94,18 @@ class DashboardCard extends ConsumerWidget {
                 final l => '${l.length} plafonds approchés ou atteints',
               }),
               onTap: () => context.push('/cycle/plan'),
+            ),
+          if (late > 0)
+            ListTile(
+              key: const Key('dashboard-late-income'),
+              dense: true,
+              leading: const Icon(Icons.warning_amber_outlined),
+              title: Text(
+                late == 1
+                    ? '1 revenu attendu est en retard'
+                    : '$late revenus attendus sont en retard',
+              ),
+              onTap: () => context.push('/cycle/income'),
             ),
         ],
       ),

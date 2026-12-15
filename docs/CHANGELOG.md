@@ -85,3 +85,7 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 ## 1.9.1 — 15 décembre 2026 (V0.3 lot 1, partie B)
 - ADR-090 : rééquilibrage, répartition alternative d'un revenu, profil et préférences ; schéma v10. Lot V0.3-1 complet.
 - Non installé en production.
+
+## 1.9.2 — 15 décembre 2026 (V0.3 lot 2)
+- ADR-091 : sources de revenus et saisonnalité, revenus attendus, estimation de fin de cycle ; schéma v11.
+- Non installé en production.

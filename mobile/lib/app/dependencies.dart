@@ -6,9 +6,11 @@ import 'package:financial_assistant/features/accounting/infrastructure/sqlite_ac
 import 'package:financial_assistant/features/budget/application/adjustment_service.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
+import 'package:financial_assistant/features/budget/application/income_service.dart';
 import 'package:financial_assistant/features/budget/application/plan_service.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_budget_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_cycle_store.dart';
+import 'package:financial_assistant/features/budget/infrastructure/sqlite_income_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_plan_store.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/budget/presentation/dashboard_card.dart';
@@ -74,6 +76,17 @@ final appOverrides = [
     final db = ref.watch(appDatabaseProvider);
     return PlanService(
       plans: SqlitePlanStore(db),
+      cycles: SqliteCycleStore(db),
+      budget: SqliteBudgetStore(db),
+      ledger: SqliteAccountingLedger(db),
+      unitOfWork: DriftUnitOfWork(db),
+    );
+  }),
+  incomeServiceProvider.overrideWith((ref) {
+    final db = ref.watch(appDatabaseProvider);
+    return IncomeService(
+      incomes: SqliteIncomeStore(db),
+      plans: ref.watch(planServiceProvider),
       cycles: SqliteCycleStore(db),
       budget: SqliteBudgetStore(db),
       ledger: SqliteAccountingLedger(db),

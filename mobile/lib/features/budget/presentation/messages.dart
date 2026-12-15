@@ -57,6 +57,21 @@ String budgetErrorText(BudgetErrorCode code) => switch (code) {
         'réparti autrement, ou n\'a pas suivi la politique.',
   BudgetErrorCode.alternativeUnchanged =>
     'Cette répartition est identique à celle déjà appliquée.',
+  BudgetErrorCode.incomeSourceNotFound =>
+    'Cette source de revenus est introuvable ou archivée.',
+  BudgetErrorCode.incomeSourceDuplicate =>
+    'Une autre source active porte déjà ce nom.',
+  BudgetErrorCode.incomeSourceInUse =>
+    'Un revenu est encore attendu de cette source : annulez d\'abord cette '
+        'attente.',
+  BudgetErrorCode.invalidSeason =>
+    'Choisissez le premier et le dernier mois de la saison.',
+  BudgetErrorCode.invalidExpectedDate =>
+    'La date prévue doit être aujourd\'hui ou plus tard, dans les deux ans.',
+  BudgetErrorCode.expectedIncomeClosed =>
+    'Ce revenu attendu a déjà été reçu, annulé ou modifié.',
+  BudgetErrorCode.incomeNotEligible =>
+    'Ce revenu est annulé ou déjà relié à une autre attente.',
   BudgetErrorCode.inconsistent =>
     'Le registre budgétaire a refusé l\'opération. Aucune donnée n\'a été '
         'modifiée.',

@@ -297,3 +297,14 @@ Migration v8 → v9 : création, puis marquage des catégories de dépense d'ori
 - Contre-passation d'un revenu : lignes opposées à sa répartition **et** à sa répartition alternative.
 
 Migration v9 → v10 : création seule. Testée sur instantané, après interruption, et depuis des bases et sauvegardes chiffrées v7 et v8.
+
+## Version 11 — sources et revenus attendus (V0.3 lot 2, ADR-091)
+- Fichier : `mobile/lib/core/database/schema/income_v11.drift`. Instantané : `mobile/test/core/schema/schema_v11.sql`.
+- Aucune table existante n'est modifiée. Aucune de ces tables n'entre dans un solde.
+
+Tables :
+- `income_sources (label, nature, season_from?, season_to?, archived_at?)` : nom unique parmi les sources actives ; saison exigée si et seulement si la nature est `SEASONAL`.
+- `expected_incomes (source_id, amount_minor, expected_on, cancelled_at?, received_transaction_id? UNIQUE)` : montant et date figés ; réalisée seulement par un revenu `INCOME` validé (`EXPECTED_INCOME_INVALID`).
+- `income_transaction_sources (transaction_id, source_id?)` : source d'un revenu réel, modifiable.
+
+Migration v10 → v11 : création seule. Testée sur instantané, après interruption, et depuis des bases et sauvegardes chiffrées v7 et v8.
