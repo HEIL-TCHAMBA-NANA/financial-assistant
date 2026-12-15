@@ -24,6 +24,19 @@ abstract interface class WalletRepository {
 
   Future<List<WalletStatusEvent>> statusEvents(String walletId);
 
+  /// Trace le changement puis change le libellé (MNT-002) ; la base refuse
+  /// tout changement de libellé non tracé.
+  Future<void> renameWallet(
+    String ownerId,
+    String walletId,
+    String oldLabel,
+    String newLabel,
+    DateTime at,
+  );
+
+  /// Historique des libellés, du plus ancien au plus récent.
+  Future<List<WalletLabelChange>> labelChanges(String walletId);
+
   Future<void> insertInstrument(String ownerId, AccessInstrument instrument);
 
   Future<AccessInstrument?> instrument(String ownerId, String instrumentId);

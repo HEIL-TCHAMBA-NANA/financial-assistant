@@ -40,8 +40,8 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('structure d\'un portefeuille figée ; libellé modifiable ; aucune '
-      'suppression', () async {
+  test('structure d\'un portefeuille figée ; libellé modifiable s\'il est '
+      'tracé (MNT-002) ; aucune suppression', () async {
     for (final (col, value) in [
       ('type', 'BANK_ACCOUNT'),
       ('currency', 'EUR'),
@@ -55,6 +55,18 @@ void main() {
         reason: col,
       );
     }
+    await expectLater(
+      f.exec("UPDATE wallets SET label = 'Caisse principale'"),
+      throwsSql('WALLET_LABEL_UNTRACKED'),
+    );
+    await f.exec('INSERT INTO wallet_label_changes VALUES (?, ?, ?, ?, ?, ?)', [
+      SqlFixture.ids.newId(),
+      owner,
+      wallet.id,
+      wallet.label,
+      'Caisse principale',
+      1,
+    ]);
     await f.exec("UPDATE wallets SET label = 'Caisse principale'");
     await expectLater(
       f.exec('DELETE FROM wallets'),

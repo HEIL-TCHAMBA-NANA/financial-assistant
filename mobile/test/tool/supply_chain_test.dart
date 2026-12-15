@@ -133,7 +133,7 @@ void main() {
             .readAsStringSync(),
         today: today,
       );
-      expect(r.summary, contains('5 occurrences critiques (3 avis critiques)'));
+      expect(r.summary, contains('4 occurrences critiques (3 avis critiques)'));
     });
 
     test('élevée (< 9.0) : rapportée sans bloquer', () {

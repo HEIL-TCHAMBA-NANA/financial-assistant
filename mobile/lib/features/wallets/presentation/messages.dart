@@ -12,6 +12,7 @@ String errorMessage(Object error) => switch (error) {
     WalletErrorCode.walletNotArchived => 'Ce portefeuille est déjà actif.',
     WalletErrorCode.invalidLabel =>
       'Le libellé doit contenir de 1 à 60 caractères, sur une seule ligne.',
+    WalletErrorCode.labelUnchanged => 'Ce portefeuille porte déjà ce nom.',
     WalletErrorCode.invalidNote =>
       'La note ne peut pas dépasser 280 caractères.',
     WalletErrorCode.invalidAmount =>

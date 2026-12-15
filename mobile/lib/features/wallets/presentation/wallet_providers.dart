@@ -69,6 +69,7 @@ final walletDetailProvider = FutureProvider.family<WalletDetail, String>((
     hasOpening: await s.hasActiveOpening(wallet),
     instruments: await s.instruments(walletId),
     events: await s.statusEvents(walletId),
+    labelChanges: await s.labelChanges(walletId),
   );
 });
 
@@ -90,6 +91,7 @@ final class WalletDetail {
     required this.hasOpening,
     required this.instruments,
     required this.events,
+    this.labelChanges = const [],
   });
 
   final Wallet wallet;
@@ -98,4 +100,5 @@ final class WalletDetail {
   final bool hasOpening;
   final List<AccessInstrument> instruments;
   final List<WalletStatusEvent> events;
+  final List<WalletLabelChange> labelChanges;
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:financial_assistant/core/backup/backup_archive.dart';
+import 'package:financial_assistant/core/backup/backup_reminder.dart';
 import 'package:financial_assistant/core/backup/backup_service.dart';
 import 'package:financial_assistant/core/backup/document_store.dart';
 import 'package:financial_assistant/core/backup/restore.dart';
@@ -80,6 +81,7 @@ void main() {
     docs.cancel = true;
     expect(await service(db, docs).create(), isNull);
     expect(external.existsSync(), isFalse);
+    expect(await lastBackupAt(db), isNull, reason: 'annulée : non tracée');
 
     docs.cancel = false;
     final info = await service(db, docs).create();
@@ -87,6 +89,11 @@ void main() {
     expect(docs.saved, ['financial-assistant-prod-20261207-0905.fabackup']);
     expect(external.existsSync(), isTrue);
     expect(Directory('${dir.path}/cache').listSync(), isEmpty);
+    expect(
+      await lastBackupAt(db),
+      DateTime(2026, 12, 7, 9, 5).toUtc(),
+      reason: 'sauvegarde réussie tracée pour le rappel (MNT-005)',
+    );
     await db.close();
   });
 

@@ -577,6 +577,48 @@ final class WalletService implements WalletLookup, OwnerSession {
     },
   );
 
+  // --- MNT-002 : renommage tracé ---------------------------------------------
+
+  /// Change le libellé d'un portefeuille actif. Aucun effet comptable :
+  /// écritures, soldes et enveloppes inchangés ; l'ancien libellé reste
+  /// dans l'historique.
+  Future<void> renameWallet({
+    required String ownerId,
+    required String idempotencyKey,
+    required String walletId,
+    required String label,
+  }) async {
+    checkLabel(label);
+    await _idempotent(
+      ownerId,
+      idempotencyKey,
+      {
+        'command': 'rename_wallet',
+        'version': '1',
+        'owner_id': ownerId,
+        'wallet_id': walletId,
+        'label': CanonicalText(label),
+      },
+      () async {
+        final wallet = await _activeWallet(ownerId, walletId);
+        if (wallet.label == label) {
+          throw const WalletException(WalletErrorCode.labelUnchanged);
+        }
+        await _repo.renameWallet(
+          ownerId,
+          walletId,
+          wallet.label,
+          label,
+          _clock(),
+        );
+        return walletId;
+      },
+    );
+  }
+
+  Future<List<WalletLabelChange>> labelChanges(String walletId) =>
+      _repo.labelChanges(walletId);
+
   // --- Instruments d'accès -----------------------------------------------------
 
   Future<AccessInstrument> addInstrument({

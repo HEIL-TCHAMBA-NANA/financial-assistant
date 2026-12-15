@@ -102,6 +102,36 @@ class WalletDetailScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _rename(BuildContext context, WidgetRef ref, Wallet w) async {
+    final label = await showDialog<String>(
+      context: context,
+      builder: (_) => TextPromptDialog(
+        title: 'Renommer le portefeuille',
+        label: 'Nouveau nom',
+        helper:
+            'Seul le nom change : soldes, opérations et enveloppes restent '
+            'identiques. L\'ancien nom reste visible dans l\'historique.',
+        maxLength: 60,
+        initialText: w.label,
+        singleLine: true,
+        confirmLabel: 'Renommer',
+      ),
+    );
+    if (label == null || !context.mounted) return;
+    final key = _newKey();
+    await _run(
+      context,
+      ref,
+      (s, owner) => s.renameWallet(
+        ownerId: owner,
+        idempotencyKey: key,
+        walletId: w.id,
+        label: label,
+      ),
+      'Portefeuille renommé.',
+    );
+  }
+
   Future<void> _archive(BuildContext context, WidgetRef ref, Wallet w) async {
     final ok = await confirmDialog(
       context,
@@ -184,6 +214,7 @@ class WalletDetailScreen extends ConsumerWidget {
               onSelected: (choice) => unawaited(switch (choice) {
                 'opening' => _recordOpening(context, ref, d.wallet),
                 'reverse-opening' => _reverseOpening(context, ref, d.wallet),
+                'rename' => _rename(context, ref, d.wallet),
                 'archive' => _archive(context, ref, d.wallet),
                 _ => _reactivate(context, ref, d.wallet),
               }),
@@ -198,6 +229,8 @@ class WalletDetailScreen extends ConsumerWidget {
                     value: 'reverse-opening',
                     child: Text('Corriger le solde d\'ouverture'),
                   ),
+                if (!d.wallet.archived)
+                  const PopupMenuItem(value: 'rename', child: Text('Renommer')),
                 if (!d.wallet.archived)
                   const PopupMenuItem(
                     value: 'archive',
@@ -324,6 +357,13 @@ class WalletDetailScreen extends ConsumerWidget {
                       : 'Réactivé',
                 ),
                 subtitle: Text(formatDateTime(ev.occurredAt)),
+              ),
+            for (final c in d.labelChanges.reversed)
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.edit_outlined),
+                title: Text('Renommé : « ${c.oldLabel} » → « ${c.newLabel} »'),
+                subtitle: Text(formatDateTime(c.changedAt)),
               ),
           ],
         ),

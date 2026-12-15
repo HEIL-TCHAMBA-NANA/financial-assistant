@@ -6,13 +6,13 @@ Une **limitation** n'est pas un bug : certaines résultent de décisions métier
 
 | Id | Constat | Nature | Priorité | Origine | Contournement |
 |---|---|---|---|---|---|
-| KI-001 | Un portefeuille ne peut pas être renommé | Limitation fonctionnelle | P4 | Non prévu en V0.1 (US-023 à 031) | Archiver, puis recréer (KI-003) |
+| KI-001 | Un portefeuille ne peut pas être renommé | Limitation fonctionnelle | P4 | Non prévu en V0.1 (US-023 à 031) | **Corrigé en 0.2.2 (MNT-002)**, actif après installation ; d'ici là : archiver, puis recréer |
 | KI-002 | Le type d'un portefeuille ne peut pas être modifié | Limitation, en partie voulue | P4 | Le type détermine les règles du portefeuille (ADR-072) | Archiver, puis recréer |
 | KI-003 | Archivage possible seulement avec un solde nul | Décision | — | Un portefeuille archivé ne doit pas contenir d'argent (comptabilité en partie double) | Transférer le solde, ou corriger l'ouverture, puis archiver |
 | KI-004 | Aucune suppression physique de portefeuille | Décision | — | Historique immuable (CLAUDE.md, ADR-067) : supprimer un portefeuille détruirait son historique financier | Archiver ; « Portefeuilles archivés » permet de le réactiver |
-| KI-005 | Le bandeau « Version de test — données fictives uniquement » reste affiché en production | Écart d'interface | P3 | Bandeau ajouté pour la période de test, non retiré à la mise en service | Aucun impact sur les données ; à ignorer |
+| KI-005 | Le bandeau « Version de test — données fictives uniquement » reste affiché en production | Écart d'interface | P3 | Bandeau ajouté pour la période de test, non retiré à la mise en service | **Corrigé en 0.2.2 (MNT-001)**, actif après installation ; d'ici là : à ignorer |
 | KI-006 | Les anciennes bases conservées après une restauration s'accumulent sur le téléphone | Limitation | P4 | Choix de sécurité : jamais de suppression automatique (V0.2.1_DELIVERY §20) | Aucun pour l'instant ; leur suppression demande une décision |
-| KI-007 | Pas de rappel automatique de sauvegarde | Limitation | P4 | Hors périmètre de la POR | Sauvegarde hebdomadaire manuelle (USER_GUIDE §13) |
+| KI-007 | Pas de rappel automatique de sauvegarde | Limitation | P4 | Hors périmètre de la POR | **Corrigé en 0.2.2 (MNT-005)** : bandeau sur l'accueil après 7 jours, actif après installation |
 | KI-008 | Montants en FCFA uniquement, une seule personne | Limitation de périmètre | — | Périmètre de la POR | — |
 | KI-009 | L'annulation d'une opération d'un cycle passé compte dans le cycle en cours | Décision | — | La contre-passation est datée du jour de l'annulation (ADR-067) | — |
 | KI-010 | Compensation cumulative des arrondis désactivée | Décision D-7 | — | Les arrondis se font au plus fort reste, sans perte d'un franc | — |

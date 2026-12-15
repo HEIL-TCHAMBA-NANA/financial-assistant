@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:financial_assistant/core/config/app_environment.dart';
 import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/core/ui/format.dart';
 
@@ -94,25 +95,34 @@ void showMessage(BuildContext context, String text) {
     ..showSnackBar(SnackBar(content: Text(text)));
 }
 
-/// Bandeau fixe rappelant que l'application ne contient que des données
-/// fictives (US-142 non validée).
+/// Bandeau rappelant que la variante de développement ne contient que des
+/// données fictives. Masqué en production, qui reçoit des données réelles
+/// depuis la mise en service du 15 décembre 2026 (MNT-001, V0.2.2).
 class FictitiousDataBanner extends StatelessWidget {
-  const FictitiousDataBanner({super.key});
+  const FictitiousDataBanner({super.key, this.environment});
+
+  /// Environnement imposé (tests) ; sinon celui de la variante compilée.
+  final AppEnvironment? environment;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    color: Theme.of(context).colorScheme.tertiaryContainer,
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-    child: Text(
-      'Version de test — données fictives uniquement',
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        color: Theme.of(context).colorScheme.onTertiaryContainer,
-        fontSize: 12,
+  Widget build(BuildContext context) {
+    final env = environment ?? AppEnvironment.current();
+    if (env == AppEnvironment.prod) return const SizedBox.shrink();
+    return Container(
+      key: const Key('fictitious-data-banner'),
+      width: double.infinity,
+      color: Theme.of(context).colorScheme.tertiaryContainer,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: Text(
+        'Version de développement — données fictives uniquement',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onTertiaryContainer,
+          fontSize: 12,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Saisie d'un montant dans une boîte de dialogue ; le contrôleur vit avec
@@ -180,6 +190,8 @@ class TextPromptDialog extends StatefulWidget {
     this.number = false,
     this.maxLength,
     this.confirmLabel = 'Valider',
+    this.initialText = '',
+    this.singleLine = false,
     super.key,
   });
 
@@ -190,12 +202,18 @@ class TextPromptDialog extends StatefulWidget {
   final int? maxLength;
   final String confirmLabel;
 
+  /// Texte proposé à l'ouverture (ex. nom actuel à modifier).
+  final String initialText;
+
+  /// Une seule ligne (libellés) : la touche Entrée valide.
+  final bool singleLine;
+
   @override
   State<TextPromptDialog> createState() => _TextPromptDialogState();
 }
 
 class _TextPromptDialogState extends State<TextPromptDialog> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(text: widget.initialText);
 
   @override
   void dispose() {
@@ -212,7 +230,7 @@ class _TextPromptDialogState extends State<TextPromptDialog> {
       autofocus: true,
       maxLength: widget.maxLength,
       minLines: 1,
-      maxLines: widget.number ? 1 : 3,
+      maxLines: widget.number || widget.singleLine ? 1 : 3,
       keyboardType: widget.number ? TextInputType.number : TextInputType.text,
       decoration: InputDecoration(
         labelText: widget.label,

@@ -15,7 +15,10 @@ import 'package:financial_assistant/features/accounting/infrastructure/sqlite_ac
 ///
 /// La version 1 (V0.0) n'avait aucune table : une base v1 est une base
 /// vide dont `user_version` vaut 1, exactement ce que V0.0 produisait.
-const _snapshotPath = 'test/core/schema/schema_v7.sql';
+const _snapshotPath = 'test/core/schema/schema_v8.sql';
+
+/// Instantané figé de la version 7 (V0.2.1, production).
+const _v7SnapshotPath = 'test/core/schema/schema_v7.sql';
 
 /// Instantané figé de la version 5.
 const _v5SnapshotPath = 'test/core/schema/schema_v5.sql';
@@ -149,7 +152,7 @@ void main() {
     },
   );
 
-  test('les versions 2 à 7 créent toutes les entités des fichiers .drift', () {
+  test('les versions 2 à 8 créent toutes les entités des fichiers .drift', () {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     expect(db.allSchemaEntities.map((e) => e.entityName).toSet(), {
@@ -159,6 +162,7 @@ void main() {
       ...AppDatabase.v5Entities,
       ...AppDatabase.v6Entities,
       ...AppDatabase.v7Entities,
+      ...AppDatabase.v8Entities,
     });
   });
 
@@ -668,6 +672,70 @@ void main() {
       expect(schema, await schemaOfDb(fresh));
     });
 
+    test(
+      'v3 → v7 puis v7 → v8 : libellé conservé, renommage tracé obligatoire',
+      () async {
+        await raw(file, 'SELECT 1', setup: v3Setup());
+        // Base v7 réelle (celle de V0.2.1) : migration arrêtée avant v8.
+        final v7 = AppDatabase(
+          NativeDatabase(file),
+          onMigrationStep: (v) {
+            if (v == 8) throw StateError('interruption simulée');
+          },
+        );
+        await expectLater(v7.customSelect('SELECT 1').get(), throwsA(anything));
+        await v7.close();
+        expect(await userVersion(file), 7);
+        final v7Executor = NativeDatabase(file, enableMigrations: false);
+        await v7Executor.ensureOpen(_Raw());
+        expect(
+          await schemaOf(v7Executor),
+          File(_v7SnapshotPath).readAsStringSync().trimRight(),
+          reason: 'v7 → v8 interrompue : base v7 intacte',
+        );
+        await v7Executor.close();
+
+        final db = AppDatabase(NativeDatabase(file));
+        addTearDown(db.close);
+        final w = await db
+            .customSelect('SELECT label FROM wallets')
+            .getSingle();
+        expect(w.read<String>('label'), 'Caisse fictive');
+        for (final t in ['wallet_label_changes', 'backup_events']) {
+          final n = await db
+              .customSelect('SELECT count(*) AS n FROM $t')
+              .getSingle();
+          expect(n.read<int>('n'), 0, reason: t);
+        }
+        await expectLater(
+          db.customStatement(
+            "UPDATE wallets SET label = 'Autre' WHERE id = '$walletRow'",
+          ),
+          throwsA(predicate((e) => '$e'.contains('WALLET_LABEL_UNTRACKED'))),
+        );
+        await expectLater(
+          db.customStatement(
+            'INSERT INTO wallet_label_changes VALUES '
+            "('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '$owner', '$walletRow', "
+            "'Mauvais', 'Autre', 5)",
+          ),
+          throwsA(predicate((e) => '$e'.contains('WALLET_LABEL_INVALID'))),
+        );
+        await db.customStatement(
+          'INSERT INTO wallet_label_changes VALUES '
+          "('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '$owner', '$walletRow', "
+          "'Caisse fictive', 'Caisse maison', 5)",
+        );
+        await db.customStatement(
+          "UPDATE wallets SET label = 'Caisse maison' WHERE id = '$walletRow'",
+        );
+        await expectLater(
+          db.customStatement('DELETE FROM wallet_label_changes'),
+          throwsA(predicate((e) => '$e'.contains('EVENT_IMMUTABLE'))),
+        );
+      },
+    );
+
     test('migration v3 → v4 interrompue : base v3 intacte', () async {
       await raw(file, 'SELECT 1', setup: v3Setup());
       final db = AppDatabase(
@@ -808,7 +876,7 @@ void main() {
       final db = AppDatabase(NativeDatabase(file));
       final schema = await schemaOfDb(db);
       await db.close();
-      expect(await userVersion(file), 7);
+      expect(await userVersion(file), AppDatabase.latestVersion);
       final fresh = AppDatabase.inMemory();
       addTearDown(fresh.close);
       expect(schema, await schemaOfDb(fresh));

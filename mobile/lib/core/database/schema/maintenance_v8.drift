@@ -1,0 +1,62 @@
+-- Schéma de maintenance, version 8 de la base (V0.2.2, MNT-002, MNT-005).
+-- Ajouts seulement : aucune table existante n'est modifiée.
+
+import 'wallets_v3.drift';
+
+-- Historique des libellés de portefeuille (MNT-002). Le changement de
+-- libellé n'a aucun effet comptable ; il est tracé et inaltérable.
+CREATE TABLE wallet_label_changes (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL,
+  wallet_id TEXT NOT NULL,
+  old_label TEXT NOT NULL
+    CHECK (length(trim(old_label)) >= 1 AND length(old_label) <= 60),
+  new_label TEXT NOT NULL
+    CHECK (length(trim(new_label)) >= 1 AND length(new_label) <= 60),
+  changed_at INTEGER NOT NULL,
+  CHECK (new_label <> old_label),
+  FOREIGN KEY (wallet_id, owner_id) REFERENCES wallets (id, owner_id)
+) STRICT AS WalletLabelChangeRow;
+
+CREATE INDEX idx_wallet_label_changes
+  ON wallet_label_changes (wallet_id, changed_at);
+
+-- Journal des sauvegardes portables réussies (MNT-005) : uniquement la date
+-- et la version de schéma, ni chemin ni nom de fichier.
+CREATE TABLE backup_events (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  created_at INTEGER NOT NULL,
+  schema_version INTEGER NOT NULL CHECK (schema_version >= 8)
+) STRICT AS BackupEventRow;
+
+-- Un changement de libellé part du libellé courant.
+CREATE TRIGGER trg_wallet_label_changes_insert
+BEFORE INSERT ON wallet_label_changes
+WHEN NEW.old_label IS NOT (SELECT w.label FROM wallets w
+                           WHERE w.id = NEW.wallet_id
+                             AND w.owner_id = NEW.owner_id)
+BEGIN SELECT RAISE(ABORT, 'WALLET_LABEL_INVALID'); END;
+
+CREATE TRIGGER trg_wallet_label_changes_no_update
+BEFORE UPDATE ON wallet_label_changes
+BEGIN SELECT RAISE(ABORT, 'EVENT_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_wallet_label_changes_no_delete
+BEFORE DELETE ON wallet_label_changes
+BEGIN SELECT RAISE(ABORT, 'EVENT_IMMUTABLE'); END;
+
+-- Tout changement de libellé doit correspondre au dernier changement tracé.
+CREATE TRIGGER trg_wallets_label_tracked BEFORE UPDATE OF label ON wallets
+WHEN NEW.label IS NOT OLD.label AND NOT EXISTS (
+  SELECT 1 FROM wallet_label_changes c
+  WHERE c.wallet_id = NEW.id AND c.old_label = OLD.label
+    AND c.new_label = NEW.label
+    AND c.rowid = (SELECT max(rowid) FROM wallet_label_changes
+                   WHERE wallet_id = NEW.id))
+BEGIN SELECT RAISE(ABORT, 'WALLET_LABEL_UNTRACKED'); END;
+
+CREATE TRIGGER trg_backup_events_no_update BEFORE UPDATE ON backup_events
+BEGIN SELECT RAISE(ABORT, 'EVENT_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_backup_events_no_delete BEFORE DELETE ON backup_events
+BEGIN SELECT RAISE(ABORT, 'EVENT_IMMUTABLE'); END;
