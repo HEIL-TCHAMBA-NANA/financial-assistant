@@ -98,6 +98,23 @@ void main() {
       r.read<String>('label'): r.read<int>('b'),
   };
 
+  /// Contenu complet de chaque table, dans un ordre stable.
+  Future<Map<String, List<String>>> contents(AppDatabase db) async {
+    final tables = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name NOT LIKE 'sqlite_%' ORDER BY name",
+        )
+        .get();
+    return {
+      for (final t in tables.map((r) => r.read<String>('name')))
+        t: [
+          for (final r in await db.customSelect('SELECT * FROM $t').get())
+            '${r.data}',
+        ]..sort(),
+    };
+  }
+
   Future<File> backupOf(AppDatabase db, {AppEnvironment e = env}) async {
     final out = File('${dir.path}/sauvegarde.fabackup');
     await BackupArchive.create(db: db, out: out, key: recovery, environment: e);
@@ -319,6 +336,74 @@ void main() {
     expect(v.data.values.first, AppDatabase.latestVersion);
     expect(await balances(restored), before);
   });
+
+  test(
+    'V0.2.1 (v7) → v8 : mise à jour sur place et restauration d\'une '
+    'sauvegarde v7, chaque ligne conservée ; interruption sans perte',
+    () async {
+      final db = await populated();
+      await downgradeSchema(db, 7);
+      final before = await contents(db);
+      expect(before['transactions'], isNotEmpty);
+      expect(before['budget_lines'], isNotEmpty);
+      expect(before.keys, isNot(contains('backup_events')));
+      final out = await backupOf(db);
+      await db.close();
+
+      Future<void> expectMigrated(AppDatabase migrated) async {
+        final v = await migrated
+            .customSelect('PRAGMA user_version')
+            .getSingle();
+        expect(v.data.values.first, AppDatabase.latestVersion);
+        final after = await contents(migrated);
+        expect(after.remove('wallet_label_changes'), isEmpty);
+        expect(after.remove('backup_events'), isEmpty);
+        expect(after, before);
+      }
+
+      // Mise à jour interrompue : la base v7 chiffrée reste intacte.
+      final interrupted = AppDatabase(
+        NativeDatabase(
+          main,
+          setup: EncryptedDatabase.keyedSetup(deviceKey.hex),
+        ),
+        onMigrationStep: (v) {
+          if (v == 8) throw StateError('interruption simulée');
+        },
+      );
+      await expectLater(
+        interrupted.customSelect('SELECT 1').get(),
+        throwsA(predicate((e) => '$e'.contains('interruption simulée'))),
+      );
+      await interrupted.close();
+
+      // Puis mise à jour normale de la même base.
+      final updated = await EncryptedDatabase.openVerified(
+        main,
+        deviceKey,
+        background: false,
+      );
+      addTearDown(updated.close);
+      await expectMigrated(updated);
+
+      final staging = File('${dir.path}/restore.staging');
+      final info = await BackupArchive.stage(
+        backup: out,
+        key: recovery,
+        deviceKey: deviceKey,
+        staging: staging,
+        environment: env,
+      );
+      expect(info.schemaVersion, 7);
+      final restored = await EncryptedDatabase.openVerified(
+        staging,
+        deviceKey,
+        background: false,
+      );
+      addTearDown(restored.close);
+      await expectMigrated(restored);
+    },
+  );
 
   test(
     'installation : l\'ancienne base est conservée, jamais supprimée',
