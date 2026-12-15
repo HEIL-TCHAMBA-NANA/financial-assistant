@@ -202,3 +202,9 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - Phase d'observation ouverte jusqu'au 8 février 2027 au moins. V0.3 non commencée.
 - H3 confirmé par le propriétaire le 15 décembre 2026 : clé de récupération notée sur papier, première sauvegarde copiée hors du téléphone.
 - S20-3R nettoyé le 15 décembre 2026 avec l'accord du propriétaire : prod de test (données fictives) désinstallée, sauvegarde fictive supprimée.
+
+### Passage en maintenance et observation (15 décembre 2026)
+- Clôture de la V0.2.1 validée par le propriétaire. PR #13 et #14 fusionnées, CI verte (`main` à `e4e37f0`).
+- Phase d'observation validée jusqu'au 8 février 2027. Aucun nouveau développement ; V0.3 non commencée.
+- Backlog de maintenance MNT-001 à MNT-007 enregistré (`BACKLOG.md`), sans implémentation autorisée.
+- Exceptions de sécurité : réévaluation le 2 janvier 2027, correction des dépendances privilégiée, aucun renouvellement automatique.

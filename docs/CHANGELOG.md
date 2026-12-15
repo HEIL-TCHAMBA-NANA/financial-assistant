@@ -57,3 +57,8 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 - Tag `v0.2.1` (`6dbea9f`) ; correspondance avec l'APK de production prouvée par recompilation identique.
 - Ajout de `V0.2.1_FINAL_REPORT.md`, `USER_GUIDE.md`, `KNOWN_ISSUES.md`, `MAINTENANCE.md` et `RELEASE_PROCEDURE.md`.
 - Règles de protection des données de production ; classification P0 à P4 ; phase d'observation ; procédure de mise à jour sans désinstallation.
+
+## 1.6.1 — 15 décembre 2026
+- Passage officiel en maintenance et observation (jusqu'au 8 février 2027).
+- Backlog de maintenance MNT-001 à MNT-007 ; KI-011 (lien authentification et clé).
+- Réévaluation des exceptions de sécurité programmée au 2 janvier 2027, sans renouvellement automatique.

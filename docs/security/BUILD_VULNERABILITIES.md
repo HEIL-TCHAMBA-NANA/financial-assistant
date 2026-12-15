@@ -30,6 +30,11 @@ Exceptions définies dans `mobile/tool/security/build-vuln-exceptions.json`, cha
 | GHSA-9pwp-9qqc-pr26 (CVE-2026-8763) | bcprov 1.79 et **1.80.2** (AGP, exécuté) | signature de l'APK | aucune validation de chaîne tierce avec contraintes de noms |
 | GHSA-c4c3-7fpv-j4q5 (CVE-2026-75595) | netty-handler 4.1.93 et 4.1.110 | Unified Test Platform, non exécutée | aucun serveur TLS |
 
+## Réévaluation programmée (décision du 15 décembre 2026)
+- Date : **2 janvier 2027**, avant l'échéance du 6 janvier 2027 (MNT-007).
+- Option privilégiée : corriger les dépendances concernées (BouncyCastle, Netty).
+- **Aucun renouvellement automatique** : toute prolongation exige une décision explicite du propriétaire.
+
 ## Politique (ADR-071)
 - Composant distribué : toute vulnérabilité connue bloque.
 - Environnement de compilation :
