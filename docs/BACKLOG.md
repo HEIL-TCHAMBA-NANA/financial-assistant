@@ -237,3 +237,14 @@ Les versions et dépendances suivent ROADMAP. Les critères sont dans ACCEPTANCE
 - **US-147 :** recette exécutée sur le téléphone du propriétaire, en version courte (`MANUAL_TESTS_V0.2.1.md`) ; défauts R-1 à R-3 corrigés.
 - **US-145 :** procédure prête ; clé de production à créer par le propriétaire.
 - **Proposé (décision du propriétaire) :** masquage de l'application dès sa sortie (limitation L-1).
+
+## Après la mise en service (15 décembre 2026)
+- **US-145** et **US-147** : terminées. Clé de production créée, APK signé installé ; recette complémentaire faite le 15 décembre.
+- **L-1** : corrigée (D-9) et vérifiée sur le téléphone.
+- **Candidats P4**, non priorisés et à décider après la phase d'observation (`KNOWN_ISSUES.md`) :
+  - renommer un portefeuille (KI-001), en préservant l'historique ;
+  - changer le type d'un portefeuille (KI-002) ;
+  - rappel de sauvegarde (KI-007) ;
+  - nettoyage des bases conservées après une restauration (KI-006).
+- **Candidat P3** : retirer le bandeau « données fictives » en production (KI-005).
+- Aucune de ces évolutions n'est commencée.

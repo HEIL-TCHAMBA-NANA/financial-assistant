@@ -187,3 +187,19 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - **Décision écrite du propriétaire**, 15 décembre 2026 : « fusionne la 11 et aussi je veux déjà pouvoir saisir mes vraies soldes ».
 - Portée : **données réelles autorisées à partir de la version 0.2.1+2, commit 82fafa2** (APK prod signé par la clé de production, empreinte ci-dessus). Aucun build debug avec des données réelles.
 - H3 se fait à la mise en service (V0.2.1_DELIVERY §24) : clé de récupération réelle notée sur papier en deux lieux, première sauvegarde réelle copiée hors du téléphone.
+
+### Clôture de la Mission 011 (15 décembre 2026)
+- V0.2.1 **validée par le propriétaire** ; PR #12 fusionnée (`1901c22`).
+- Mise en service sur le Pixel 4a : variantes de test et sauvegardes fictives supprimées, APK prod signé 0.2.1+2 installé. Saisie des données réelles par le propriétaire seul : Claude ne lit plus l'écran de production.
+- Correspondance APK et source prouvée : recompilation identique octet pour octet ; tag `v0.2.1` → `6dbea9f` (local). Copie de l'APK conservée hors dépôt.
+- CI de `main` : deux échecs d'origine réseau (erreur 429 de Maven Central, tests tous réussis) sur 3647315 et 1901c22 ; le second, relancé, est vert (run 49511553103).
+- Nouveaux documents :
+  - `V0.2.1_FINAL_REPORT.md` (bilan officiel) ;
+  - `USER_GUIDE.md` ;
+  - `KNOWN_ISSUES.md` ;
+  - `MAINTENANCE.md` ;
+  - `RELEASE_PROCEDURE.md`.
+- Phase d'observation ouverte jusqu'au 8 février 2027 au moins. V0.3 non commencée.
+- Restent au propriétaire :
+  - confirmer H3 (clé papier en deux lieux, première sauvegarde hors du téléphone) ;
+  - nettoyer le S20-3R (données de test) quand il le souhaite.

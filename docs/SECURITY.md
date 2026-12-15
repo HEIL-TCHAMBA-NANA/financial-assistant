@@ -34,3 +34,9 @@ Décision ADR-053 (5 décembre 2026) : V0.0/V0.1 en données fictives exclusivem
 - Clé de base non liée à l'authentification (choix pour éviter l'invalidation à l'ajout d'une empreinte) : un attaquant disposant d'un accès root sur le téléphone pourrait obtenir la clé.
 - Les chaînes Dart (clé hexadécimale transmise à SQLite) ne sont pas effacées de façon garantie de la mémoire ; elles disparaissent avec l'isolat de la base à sa fermeture.
 - Tant que la restauration (V0.2 lot 3) n'existe pas, la perte du Keystore rend la base illisible.
+
+## Production avec données réelles (15 décembre 2026)
+- Données réelles autorisées à partir de 0.2.1+2, uniquement avec l'APK prod signé par la clé de production (certificat SHA-256 `2B:96:E9:87:…:E8:0B`).
+- Règles impératives de protection des données de production : `MAINTENANCE.md` §1. Claude n'accède jamais à la base ni à l'écran de production, et ne demande jamais la clé de récupération ni les secrets de signature.
+- Mises à jour sans désinstallation, après sauvegarde du propriétaire, signature vérifiée : `RELEASE_PROCEDURE.md`.
+- Exceptions de compilation actives jusqu'au 6 janvier 2027 (`V0.2.1_FINAL_REPORT.md` §7).

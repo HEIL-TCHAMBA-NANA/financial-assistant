@@ -17,8 +17,8 @@ Objectif : une application **locale, sécurisée et utile au quotidien** au plus
 | V0.2 lot 1 — Enveloppes | 5 enveloppes configurables, politique versionnée, répartition automatique, compensation cumulative des arrondis, initialisation des affectations existantes (US-042 à 045, 049, 144, 148) | livré (PR #6) ; US-144 désactivée en attente de décision |
 | V0.2 lot 2 — Méthode | Réaffectations, protection de Savings, déficits ; cycle du 9 au 8, budget restant, clôture, reports essentiels, surplus vers Savings (US-047, 048, 051, 019, 052, 054, 055, 058, 059), avancés depuis V0.3 | livré (PR #7) |
 | V0.2 lot 3 — Sauvegarde | Sauvegarde chiffrée, restauration (réinstallation, autre appareil), vérification d'intégrité ; tableau de bord minimal (US-117 à 119, 121, 082 minimal) | livré (PR #8) |
-| V0.2.1 — Stabilisation | Recette complète sur téléphone, corrections, revue des critères REAL_DATA_READINESS (US-147) | terminé techniquement le 7 décembre 2026 (recette courte ; `V0.2.1_DELIVERY.md`) ; validation du propriétaire en attente |
-| **POR** | Mise en service avec données réelles, après signature du propriétaire | jalon |
+| V0.2.1 — Stabilisation | Recette complète sur téléphone, corrections, revue des critères REAL_DATA_READINESS (US-147) | **validée le 15 décembre 2026** (`V0.2.1_FINAL_REPORT.md`) |
+| **POR** | Mise en service avec données réelles, après signature du propriétaire | **atteint le 15 décembre 2026** (V0.2.1 validée, tag `v0.2.1`) |
 | Après la POR | V0.3 rapprochement avancé et analyses ; V0.4 objectifs, créances et dettes, saisonnalité, prévisions ; V0.5 achats et coach ; V1.0 MVP consolidé ; V1.1 backend et sync ; V1.2 IA ; V1.3 RAG ; V1.4 web ; V2.0 patrimoine | inchangé, reporté après la POR |
 
 Dépendances clés :
@@ -29,3 +29,8 @@ Le jalon MLP (après V0.3) est absorbé par la POR. Aucun calendrier garanti.
 
 
 Mise à jour du 6 décembre 2026 (ADR-080) : chaque lot reçoit une validation technique, avec CI et autorisation de fusion. La recette manuelle se fait **une fois par version**, pour V0.1 en fin de lot 5. La POR V0.2.1 reste l'objectif prioritaire ; REAL_DATA_READINESS reste bloquant.
+
+## Phase d'observation (à partir du 15 décembre 2026)
+Utilisation réelle quotidienne pendant au moins un cycle complet (jusqu'au 8 février 2027). Seuls des correctifs **V0.2.x** validés par le propriétaire peuvent être livrés (`MAINTENANCE.md`, `RELEASE_PROCEDURE.md`).
+
+Les étapes suivantes restent inchangées et **ne sont pas commencées** : V0.3, V0.4, V0.5, backend Django, synchronisation, IA, RAG, web. Leurs priorités seront revues avec les retours d'usage.

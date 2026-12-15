@@ -1,4 +1,8 @@
 # Financial Assistant — dossier de conception v1.1
+
+> **État au 15 décembre 2026 :** version **0.2.1** (tag `v0.2.1`) en **usage réel** sur le téléphone du propriétaire. Application Android locale, hors ligne, chiffrée. Phase d'observation en cours ; aucune nouvelle fonctionnalité en développement.
+> Références : `docs/V0.2.1_FINAL_REPORT.md` (bilan), `docs/USER_GUIDE.md` (utilisation), `docs/KNOWN_ISSUES.md`, `docs/MAINTENANCE.md`, `docs/RELEASE_PROCEDURE.md`.
+> Le paragraphe historique ci-dessous (« Aucun code applicatif livré ») date de la conception.
 Application Android personnelle, locale d'abord, en XAF. Aucun code applicatif livré. Lire CLAUDE.md puis docs/INDEX.md. Les données de test sont fictives; ne jamais déposer les soldes réels, SMS privés ou secrets dans Git. Les paramètres personnels sont des modèles configurables, pas des valeurs universelles. Les décisions conceptuelles sont validées; les expérimentations et arbitrages techniques signalés restent ouverts.
 
 ## Révision 1.1 (2 décembre 2026)

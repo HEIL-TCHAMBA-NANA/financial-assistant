@@ -248,3 +248,13 @@ Application au lot 4 :
 - Le démon Gradle est arrêté à la fin de `check.sh` et de `security_scan.sh` (aucun processus résiduel).
 - Contrôle de l'APK release prod à chaque jalon : `aapt2 dump badging app-prod-release.apk` (permissions attendues, toutes normales ou internes : `USE_BIOMETRIC` et `USE_FINGERPRINT` ajoutées par androidx.biometric, `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` interne à androidx ; **aucune permission réseau** — vérifié le 6 décembre 2026 sur `app-prod-release.apk`, 63,3 Mo) ; `dataExtractionRules` et `allowBackup=false` dans le manifeste fusionné.
 - Nouvelles dépendances distribuées : `flutter_secure_storage` 11.2.0, `local_auth` 3.0.2 (versions figées) et leurs composants Android (androidx.biometric, Tink…), analysés par OSV dans le périmètre bloquant.
+
+## Livraison en production (15 décembre 2026)
+- La Definition of Done d'une version livrée sur le téléphone de production ajoute les points suivants (`RELEASE_PROCEDURE.md` §1) :
+  - test de migration depuis le schéma installé ;
+  - tag Git sur le commit compilé ;
+  - vérification de l'empreinte de signature ;
+  - sauvegarde préalable par le propriétaire ;
+  - installation sans désinstallation.
+- Reproductibilité : l'APK 0.2.1+2 recompilé dans le même dossier est identique octet pour octet. Le chemin de compilation est inscrit dans `libapp.so` : il faut compiler depuis le même dossier pour comparer les sha256.
+- CI : les échecs de téléchargement Gradle (erreur 429) sont relancés, jamais ignorés. Une CI n'est considérée verte qu'après une exécution complète réussie.

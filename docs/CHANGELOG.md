@@ -51,3 +51,9 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 - Test de lecture concurrente stabilisé (SQLITE_BUSY rejoué).
 - Dossier de livraison `V0.2.1_DELIVERY.md` ; évaluation de REAL_DATA_READINESS : données réelles **non autorisées**.
 - Décisions du propriétaire D-6 à D-9 : H-1 à H-5 validées, arrondis simples, transition de cycle confirmée, écran neutre hors premier plan (L-1).
+
+## 1.6.0 — 15 décembre 2026 (clôture de la Mission 011)
+- V0.2.1 validée par le propriétaire ; données réelles autorisées (0.2.1+2, PR #12) et mises en service.
+- Tag `v0.2.1` (`6dbea9f`) ; correspondance avec l'APK de production prouvée par recompilation identique.
+- Ajout de `V0.2.1_FINAL_REPORT.md`, `USER_GUIDE.md`, `KNOWN_ISSUES.md`, `MAINTENANCE.md` et `RELEASE_PROCEDURE.md`.
+- Règles de protection des données de production ; classification P0 à P4 ; phase d'observation ; procédure de mise à jour sans désinstallation.

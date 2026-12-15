@@ -46,3 +46,8 @@ ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0),
 - MANUAL_TESTS_V0.1.md : recette consolidée de V0.1 (lots 3 à 5).
 - MANUAL_TESTS_V0.2.1.md : recette générale de la POR et ses résultats (7 décembre 2026).
 - V0.2.1_DELIVERY.md : dossier de livraison de la V0.2.1 (24 points).
+- V0.2.1_FINAL_REPORT.md : bilan final de la V0.2.1, référence officielle (15 décembre 2026).
+- USER_GUIDE.md : guide d'utilisation de la version 0.2.1.
+- KNOWN_ISSUES.md : limitations connues et signalements de l'usage réel.
+- MAINTENANCE.md : protection des données de production, classification P0 à P4, phase d'observation.
+- RELEASE_PROCEDURE.md : livraison des mises à jour et procédure de retour arrière.
