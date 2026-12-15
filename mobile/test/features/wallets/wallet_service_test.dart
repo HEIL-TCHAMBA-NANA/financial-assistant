@@ -100,6 +100,22 @@ final class _FailingRepository implements WalletRepository {
   }
 
   @override
+  Future<void> renameWallet(
+    String o,
+    String w,
+    String oldLabel,
+    String newLabel,
+    DateTime at,
+  ) async {
+    _maybeFail('renameWallet');
+    await inner.renameWallet(o, w, oldLabel, newLabel, at);
+  }
+
+  @override
+  Future<List<WalletLabelChange>> labelChanges(String w) =>
+      inner.labelChanges(w);
+
+  @override
   Future<Wallet?> wallet(String o, String w) => inner.wallet(o, w);
   @override
   Future<List<Wallet>> wallets(String o) => inner.wallets(o);
@@ -830,6 +846,100 @@ void main() {
       );
       await adjust(r);
       expect(await bal(cash), 9500);
+    });
+  });
+
+  group('MNT-002 Renommage tracé', () {
+    Future<void> rename(Wallet w, String label, {String? k}) =>
+        service.renameWallet(
+          ownerId: owner,
+          idempotencyKey: k ?? key(),
+          walletId: w.id,
+          label: label,
+        );
+
+    test('libellé changé, historique gardé, aucun effet comptable', () async {
+      final w = await create('Caisse', opening: 5000);
+      final before = await sql.select(
+        'SELECT count(*) AS n FROM transactions',
+        const [],
+      );
+      await rename(w, 'Caisse maison');
+      await rename(w, 'Tirelire 🐷');
+      expect((await service.wallet(owner, w.id)).label, 'Tirelire 🐷');
+      final changes = await service.labelChanges(w.id);
+      expect(
+        [for (final c in changes) (c.oldLabel, c.newLabel)],
+        [('Caisse', 'Caisse maison'), ('Caisse maison', 'Tirelire 🐷')],
+      );
+      expect(await bal(w), 5000);
+      final after = await sql.select(
+        'SELECT count(*) AS n FROM transactions',
+        const [],
+      );
+      expect(after.single.read<int>('n'), before.single.read<int>('n'));
+    });
+
+    test(
+      'libellé invalide, identique ou portefeuille archivé : refus',
+      () async {
+        final w = await create('Caisse', opening: 0);
+        await expectLater(
+          rename(w, '   '),
+          throwsWallet(WalletErrorCode.invalidLabel),
+        );
+        await expectLater(
+          rename(w, 'x' * 61),
+          throwsWallet(WalletErrorCode.invalidLabel),
+        );
+        await expectLater(
+          rename(w, 'Caisse'),
+          throwsWallet(WalletErrorCode.labelUnchanged),
+        );
+        await service.archiveWallet(
+          ownerId: owner,
+          idempotencyKey: key(),
+          walletId: w.id,
+        );
+        await expectLater(
+          rename(w, 'Autre'),
+          throwsWallet(WalletErrorCode.walletArchived),
+        );
+        expect(await service.labelChanges(w.id), isEmpty);
+      },
+    );
+
+    test(
+      'idempotence : rejeu sans effet, contenu différent en conflit',
+      () async {
+        final w = await create('Caisse', opening: 0);
+        await rename(w, 'MoMo perso', k: 'rename-key-01');
+        await rename(w, 'MoMo perso', k: 'rename-key-01');
+        expect(await service.labelChanges(w.id), hasLength(1));
+        await expectLater(
+          rename(w, 'Autre', k: 'rename-key-01'),
+          throwsWallet(WalletErrorCode.idempotencyConflict),
+        );
+      },
+    );
+
+    test('échec pendant le renommage : rien n\'est écrit', () async {
+      final w = await create('Caisse', opening: 0);
+      repo.failOn = 'renameWallet';
+      await expectLater(rename(w, 'Autre'), throwsA(isA<StateError>()));
+      repo.failOn = null;
+      expect((await service.wallet(owner, w.id)).label, 'Caisse');
+      expect(await service.labelChanges(w.id), isEmpty);
+    });
+
+    test('la base refuse un libellé changé sans trace', () async {
+      final w = await create('Caisse', opening: 0);
+      await expectLater(
+        db.customStatement(
+          "UPDATE wallets SET label = 'Autre' WHERE id = '${w.id}'",
+        ),
+        throwsA(predicate((e) => '$e'.contains('WALLET_LABEL_UNTRACKED'))),
+      );
     });
   });
 

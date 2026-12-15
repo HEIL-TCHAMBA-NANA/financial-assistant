@@ -182,6 +182,35 @@ void main() {
     expect(find.text('Aucun portefeuille archivé.'), findsOneWidget);
   });
 
+  testWidgets('renommage : nom changé, solde inchangé, ancien nom tracé', (
+    tester,
+  ) async {
+    await seed('Caisse', 2500);
+    await open(tester);
+    await tapText(tester, 'Caisse');
+    await tester.tap(find.byKey(const Key('wallet-menu')));
+    await h.settle(tester);
+    await tapText(tester, 'Renommer');
+    expect(find.widgetWithText(TextField, 'Caisse'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('prompt-text')), 'Caisse');
+    await tapText(tester, 'Renommer');
+    expect(find.text('Ce portefeuille porte déjà ce nom.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('wallet-menu')));
+    await h.settle(tester);
+    await tapText(tester, 'Renommer');
+    await tester.enterText(
+      find.byKey(const Key('prompt-text')),
+      'Caisse maison',
+    );
+    await tapText(tester, 'Renommer');
+    expect(find.text('Caisse maison'), findsWidgets);
+    expect(find.text(fcfa(2500)), findsWidgets);
+    expect(
+      find.text('Renommé : « Caisse » → « Caisse maison »'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('archivage refusé si le solde n\'est pas nul', (tester) async {
     await seed('Caisse', 500);
     await open(tester);

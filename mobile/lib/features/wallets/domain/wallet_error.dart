@@ -4,6 +4,7 @@ enum WalletErrorCode {
   walletArchived('WALLET_ARCHIVED'),
   walletNotArchived('WALLET_NOT_ARCHIVED'),
   invalidLabel('INVALID_LABEL'),
+  labelUnchanged('LABEL_UNCHANGED'),
   invalidNote('INVALID_NOTE'),
   invalidAmount('INVALID_AMOUNT'),
   sameWallet('SAME_WALLET'),

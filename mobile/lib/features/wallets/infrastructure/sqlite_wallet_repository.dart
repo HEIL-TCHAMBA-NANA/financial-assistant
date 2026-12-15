@@ -126,6 +126,50 @@ final class SqliteWalletRepository implements WalletRepository {
       ),
   ];
 
+  @override
+  Future<void> renameWallet(
+    String ownerId,
+    String walletId,
+    String oldLabel,
+    String newLabel,
+    DateTime at,
+  ) async {
+    await _db.customInsert(
+      'INSERT INTO wallet_label_changes (id, owner_id, wallet_id, old_label, '
+      'new_label, changed_at) VALUES (?, ?, ?, ?, ?, ?)',
+      variables: [
+        Variable(_ids.newId()),
+        Variable(ownerId),
+        Variable(walletId),
+        Variable(oldLabel),
+        Variable(newLabel),
+        Variable(_ms(at)),
+      ],
+    );
+    await _db.customUpdate(
+      'UPDATE wallets SET label = ? WHERE id = ? AND owner_id = ?',
+      variables: [Variable(newLabel), Variable(walletId), Variable(ownerId)],
+    );
+  }
+
+  @override
+  Future<List<WalletLabelChange>> labelChanges(String walletId) async => [
+    for (final r
+        in await _db
+            .customSelect(
+              'SELECT old_label, new_label, changed_at FROM '
+              'wallet_label_changes WHERE wallet_id = ? '
+              'ORDER BY changed_at, rowid',
+              variables: [Variable(walletId)],
+            )
+            .get())
+      WalletLabelChange(
+        r.read<String>('old_label'),
+        r.read<String>('new_label'),
+        _at(r.read<int>('changed_at')),
+      ),
+  ];
+
   AccessInstrument _instrument(QueryRow r) => AccessInstrument(
     id: r.read<String>('id'),
     walletId: r.read<String>('wallet_id'),

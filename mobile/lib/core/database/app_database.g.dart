@@ -214,6 +214,2092 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
   }
 }
 
+class AccountFunctions extends Table
+    with TableInfo<AccountFunctions, AccountFunctionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  AccountFunctions(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _familyMeta = const VerificationMeta('family');
+  late final GeneratedColumn<String> family = GeneratedColumn<String>(
+    'family',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (family IN (\'ASSET\', \'LIABILITY\', \'EQUITY\', \'INCOME\', \'EXPENSE\'))',
+  );
+  static const VerificationMeta _isSingletonMeta = const VerificationMeta(
+    'isSingleton',
+  );
+  late final GeneratedColumn<int> isSingleton = GeneratedColumn<int>(
+    'is_singleton',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (is_singleton IN (0, 1))',
+  );
+  static const VerificationMeta _isBoundedMeta = const VerificationMeta(
+    'isBounded',
+  );
+  late final GeneratedColumn<int> isBounded = GeneratedColumn<int>(
+    'is_bounded',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (is_bounded IN (0, 1))',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [code, family, isSingleton, isBounded];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'account_functions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AccountFunctionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('family')) {
+      context.handle(
+        _familyMeta,
+        family.isAcceptableOrUnknown(data['family']!, _familyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_familyMeta);
+    }
+    if (data.containsKey('is_singleton')) {
+      context.handle(
+        _isSingletonMeta,
+        isSingleton.isAcceptableOrUnknown(
+          data['is_singleton']!,
+          _isSingletonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_isSingletonMeta);
+    }
+    if (data.containsKey('is_bounded')) {
+      context.handle(
+        _isBoundedMeta,
+        isBounded.isAcceptableOrUnknown(data['is_bounded']!, _isBoundedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_isBoundedMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {code};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {code, family},
+  ];
+  @override
+  AccountFunctionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AccountFunctionRow(
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      family: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}family'],
+      )!,
+      isSingleton: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_singleton'],
+      )!,
+      isBounded: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_bounded'],
+      )!,
+    );
+  }
+
+  @override
+  AccountFunctions createAlias(String alias) {
+    return AccountFunctions(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const ['UNIQUE(code, family)'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class AccountFunctionRow extends DataClass
+    implements Insertable<AccountFunctionRow> {
+  final String code;
+  final String family;
+
+  /// 1 : au plus un compte par propriétaire et par devise (comptes génériques).
+  final int isSingleton;
+
+  /// 1 : solde opérationnel borné à 10^15 (portefeuilles, ADR-063).
+  final int isBounded;
+  const AccountFunctionRow({
+    required this.code,
+    required this.family,
+    required this.isSingleton,
+    required this.isBounded,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['code'] = Variable<String>(code);
+    map['family'] = Variable<String>(family);
+    map['is_singleton'] = Variable<int>(isSingleton);
+    map['is_bounded'] = Variable<int>(isBounded);
+    return map;
+  }
+
+  AccountFunctionsCompanion toCompanion(bool nullToAbsent) {
+    return AccountFunctionsCompanion(
+      code: Value(code),
+      family: Value(family),
+      isSingleton: Value(isSingleton),
+      isBounded: Value(isBounded),
+    );
+  }
+
+  factory AccountFunctionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AccountFunctionRow(
+      code: serializer.fromJson<String>(json['code']),
+      family: serializer.fromJson<String>(json['family']),
+      isSingleton: serializer.fromJson<int>(json['is_singleton']),
+      isBounded: serializer.fromJson<int>(json['is_bounded']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'code': serializer.toJson<String>(code),
+      'family': serializer.toJson<String>(family),
+      'is_singleton': serializer.toJson<int>(isSingleton),
+      'is_bounded': serializer.toJson<int>(isBounded),
+    };
+  }
+
+  AccountFunctionRow copyWith({
+    String? code,
+    String? family,
+    int? isSingleton,
+    int? isBounded,
+  }) => AccountFunctionRow(
+    code: code ?? this.code,
+    family: family ?? this.family,
+    isSingleton: isSingleton ?? this.isSingleton,
+    isBounded: isBounded ?? this.isBounded,
+  );
+  AccountFunctionRow copyWithCompanion(AccountFunctionsCompanion data) {
+    return AccountFunctionRow(
+      code: data.code.present ? data.code.value : this.code,
+      family: data.family.present ? data.family.value : this.family,
+      isSingleton: data.isSingleton.present
+          ? data.isSingleton.value
+          : this.isSingleton,
+      isBounded: data.isBounded.present ? data.isBounded.value : this.isBounded,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccountFunctionRow(')
+          ..write('code: $code, ')
+          ..write('family: $family, ')
+          ..write('isSingleton: $isSingleton, ')
+          ..write('isBounded: $isBounded')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(code, family, isSingleton, isBounded);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AccountFunctionRow &&
+          other.code == this.code &&
+          other.family == this.family &&
+          other.isSingleton == this.isSingleton &&
+          other.isBounded == this.isBounded);
+}
+
+class AccountFunctionsCompanion extends UpdateCompanion<AccountFunctionRow> {
+  final Value<String> code;
+  final Value<String> family;
+  final Value<int> isSingleton;
+  final Value<int> isBounded;
+  final Value<int> rowid;
+  const AccountFunctionsCompanion({
+    this.code = const Value.absent(),
+    this.family = const Value.absent(),
+    this.isSingleton = const Value.absent(),
+    this.isBounded = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AccountFunctionsCompanion.insert({
+    required String code,
+    required String family,
+    required int isSingleton,
+    required int isBounded,
+    this.rowid = const Value.absent(),
+  }) : code = Value(code),
+       family = Value(family),
+       isSingleton = Value(isSingleton),
+       isBounded = Value(isBounded);
+  static Insertable<AccountFunctionRow> custom({
+    Expression<String>? code,
+    Expression<String>? family,
+    Expression<int>? isSingleton,
+    Expression<int>? isBounded,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (code != null) 'code': code,
+      if (family != null) 'family': family,
+      if (isSingleton != null) 'is_singleton': isSingleton,
+      if (isBounded != null) 'is_bounded': isBounded,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AccountFunctionsCompanion copyWith({
+    Value<String>? code,
+    Value<String>? family,
+    Value<int>? isSingleton,
+    Value<int>? isBounded,
+    Value<int>? rowid,
+  }) {
+    return AccountFunctionsCompanion(
+      code: code ?? this.code,
+      family: family ?? this.family,
+      isSingleton: isSingleton ?? this.isSingleton,
+      isBounded: isBounded ?? this.isBounded,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (family.present) {
+      map['family'] = Variable<String>(family.value);
+    }
+    if (isSingleton.present) {
+      map['is_singleton'] = Variable<int>(isSingleton.value);
+    }
+    if (isBounded.present) {
+      map['is_bounded'] = Variable<int>(isBounded.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccountFunctionsCompanion(')
+          ..write('code: $code, ')
+          ..write('family: $family, ')
+          ..write('isSingleton: $isSingleton, ')
+          ..write('isBounded: $isBounded, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Accounts extends Table with TableInfo<Accounts, AccountRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  Accounts(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) = 36)',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES users(id)',
+  );
+  static const VerificationMeta _familyMeta = const VerificationMeta('family');
+  late final GeneratedColumn<String> family = GeneratedColumn<String>(
+    'family',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _functionMeta = const VerificationMeta(
+    'function',
+  );
+  late final GeneratedColumn<String> function = GeneratedColumn<String>(
+    'function',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(currency) = 3 AND currency GLOB \'[A-Z][A-Z][A-Z]\')',
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _archivedAtMeta = const VerificationMeta(
+    'archivedAt',
+  );
+  late final GeneratedColumn<int> archivedAt = GeneratedColumn<int>(
+    'archived_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    family,
+    function,
+    currency,
+    createdAt,
+    archivedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'accounts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AccountRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('family')) {
+      context.handle(
+        _familyMeta,
+        family.isAcceptableOrUnknown(data['family']!, _familyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_familyMeta);
+    }
+    if (data.containsKey('function')) {
+      context.handle(
+        _functionMeta,
+        function.isAcceptableOrUnknown(data['function']!, _functionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_functionMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('archived_at')) {
+      context.handle(
+        _archivedAtMeta,
+        archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {id, ownerId, currency},
+  ];
+  @override
+  AccountRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AccountRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      family: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}family'],
+      )!,
+      function: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}function'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      archivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}archived_at'],
+      ),
+    );
+  }
+
+  @override
+  Accounts createAlias(String alias) {
+    return Accounts(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'UNIQUE(id, owner_id, currency)',
+    'FOREIGN KEY(function, family)REFERENCES account_functions(code, family)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class AccountRow extends DataClass implements Insertable<AccountRow> {
+  final String id;
+  final String ownerId;
+  final String family;
+  final String function;
+  final String currency;
+  final int createdAt;
+  final int? archivedAt;
+  const AccountRow({
+    required this.id,
+    required this.ownerId,
+    required this.family,
+    required this.function,
+    required this.currency,
+    required this.createdAt,
+    this.archivedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['family'] = Variable<String>(family);
+    map['function'] = Variable<String>(function);
+    map['currency'] = Variable<String>(currency);
+    map['created_at'] = Variable<int>(createdAt);
+    if (!nullToAbsent || archivedAt != null) {
+      map['archived_at'] = Variable<int>(archivedAt);
+    }
+    return map;
+  }
+
+  AccountsCompanion toCompanion(bool nullToAbsent) {
+    return AccountsCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      family: Value(family),
+      function: Value(function),
+      currency: Value(currency),
+      createdAt: Value(createdAt),
+      archivedAt: archivedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(archivedAt),
+    );
+  }
+
+  factory AccountRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AccountRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      family: serializer.fromJson<String>(json['family']),
+      function: serializer.fromJson<String>(json['function']),
+      currency: serializer.fromJson<String>(json['currency']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
+      archivedAt: serializer.fromJson<int?>(json['archived_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'family': serializer.toJson<String>(family),
+      'function': serializer.toJson<String>(function),
+      'currency': serializer.toJson<String>(currency),
+      'created_at': serializer.toJson<int>(createdAt),
+      'archived_at': serializer.toJson<int?>(archivedAt),
+    };
+  }
+
+  AccountRow copyWith({
+    String? id,
+    String? ownerId,
+    String? family,
+    String? function,
+    String? currency,
+    int? createdAt,
+    Value<int?> archivedAt = const Value.absent(),
+  }) => AccountRow(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    family: family ?? this.family,
+    function: function ?? this.function,
+    currency: currency ?? this.currency,
+    createdAt: createdAt ?? this.createdAt,
+    archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+  );
+  AccountRow copyWithCompanion(AccountsCompanion data) {
+    return AccountRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      family: data.family.present ? data.family.value : this.family,
+      function: data.function.present ? data.function.value : this.function,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      archivedAt: data.archivedAt.present
+          ? data.archivedAt.value
+          : this.archivedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccountRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('family: $family, ')
+          ..write('function: $function, ')
+          ..write('currency: $currency, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('archivedAt: $archivedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    family,
+    function,
+    currency,
+    createdAt,
+    archivedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AccountRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.family == this.family &&
+          other.function == this.function &&
+          other.currency == this.currency &&
+          other.createdAt == this.createdAt &&
+          other.archivedAt == this.archivedAt);
+}
+
+class AccountsCompanion extends UpdateCompanion<AccountRow> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String> family;
+  final Value<String> function;
+  final Value<String> currency;
+  final Value<int> createdAt;
+  final Value<int?> archivedAt;
+  final Value<int> rowid;
+  const AccountsCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.family = const Value.absent(),
+    this.function = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.archivedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AccountsCompanion.insert({
+    required String id,
+    required String ownerId,
+    required String family,
+    required String function,
+    required String currency,
+    required int createdAt,
+    this.archivedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       family = Value(family),
+       function = Value(function),
+       currency = Value(currency),
+       createdAt = Value(createdAt);
+  static Insertable<AccountRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? family,
+    Expression<String>? function,
+    Expression<String>? currency,
+    Expression<int>? createdAt,
+    Expression<int>? archivedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (family != null) 'family': family,
+      if (function != null) 'function': function,
+      if (currency != null) 'currency': currency,
+      if (createdAt != null) 'created_at': createdAt,
+      if (archivedAt != null) 'archived_at': archivedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AccountsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String>? family,
+    Value<String>? function,
+    Value<String>? currency,
+    Value<int>? createdAt,
+    Value<int?>? archivedAt,
+    Value<int>? rowid,
+  }) {
+    return AccountsCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      family: family ?? this.family,
+      function: function ?? this.function,
+      currency: currency ?? this.currency,
+      createdAt: createdAt ?? this.createdAt,
+      archivedAt: archivedAt ?? this.archivedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (family.present) {
+      map['family'] = Variable<String>(family.value);
+    }
+    if (function.present) {
+      map['function'] = Variable<String>(function.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (archivedAt.present) {
+      map['archived_at'] = Variable<int>(archivedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccountsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('family: $family, ')
+          ..write('function: $function, ')
+          ..write('currency: $currency, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('archivedAt: $archivedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Wallets extends Table with TableInfo<Wallets, WalletRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  Wallets(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) = 36)',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES users(id)',
+  );
+  static const VerificationMeta _accountIdMeta = const VerificationMeta(
+    'accountId',
+  );
+  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
+    'account_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL UNIQUE',
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _accountFunctionMeta = const VerificationMeta(
+    'accountFunction',
+  );
+  late final GeneratedColumn<String> accountFunction = GeneratedColumn<String>(
+    'account_function',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (account_function = \'WALLET\')',
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (type IN (\'CASH\', \'MOBILE_MONEY\', \'PREPAID_CARD\', \'BANK_ACCOUNT\', \'OTHER\'))',
+  );
+  static const VerificationMeta _balancePolicyMeta = const VerificationMeta(
+    'balancePolicy',
+  );
+  late final GeneratedColumn<String> balancePolicy = GeneratedColumn<String>(
+    'balance_policy',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (balance_policy = \'NON_NEGATIVE\')',
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL CHECK (length(trim(label)) >= 1 AND length(label) <= 60)',
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    accountId,
+    currency,
+    accountFunction,
+    type,
+    balancePolicy,
+    label,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'wallets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WalletRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('account_id')) {
+      context.handle(
+        _accountIdMeta,
+        accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_accountIdMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyMeta);
+    }
+    if (data.containsKey('account_function')) {
+      context.handle(
+        _accountFunctionMeta,
+        accountFunction.isAcceptableOrUnknown(
+          data['account_function']!,
+          _accountFunctionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_accountFunctionMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('balance_policy')) {
+      context.handle(
+        _balancePolicyMeta,
+        balancePolicy.isAcceptableOrUnknown(
+          data['balance_policy']!,
+          _balancePolicyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_balancePolicyMeta);
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {id, ownerId},
+  ];
+  @override
+  WalletRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WalletRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      accountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}account_id'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      accountFunction: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}account_function'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      balancePolicy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}balance_policy'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  Wallets createAlias(String alias) {
+    return Wallets(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'UNIQUE(id, owner_id)',
+    'FOREIGN KEY(account_id, owner_id, currency, account_function)REFERENCES accounts(id, owner_id, currency, function)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class WalletRow extends DataClass implements Insertable<WalletRow> {
+  final String id;
+  final String ownerId;
+
+  /// Relation 1-1 avec un compte WALLET du même propriétaire et de la même devise.
+  final String accountId;
+  final String currency;
+  final String accountFunction;
+  final String type;
+  final String balancePolicy;
+
+  /// Libellé Unicode conservé tel que saisi, 1 à 60 caractères.
+  final String label;
+  final int createdAt;
+  const WalletRow({
+    required this.id,
+    required this.ownerId,
+    required this.accountId,
+    required this.currency,
+    required this.accountFunction,
+    required this.type,
+    required this.balancePolicy,
+    required this.label,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['account_id'] = Variable<String>(accountId);
+    map['currency'] = Variable<String>(currency);
+    map['account_function'] = Variable<String>(accountFunction);
+    map['type'] = Variable<String>(type);
+    map['balance_policy'] = Variable<String>(balancePolicy);
+    map['label'] = Variable<String>(label);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  WalletsCompanion toCompanion(bool nullToAbsent) {
+    return WalletsCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      accountId: Value(accountId),
+      currency: Value(currency),
+      accountFunction: Value(accountFunction),
+      type: Value(type),
+      balancePolicy: Value(balancePolicy),
+      label: Value(label),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory WalletRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WalletRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      accountId: serializer.fromJson<String>(json['account_id']),
+      currency: serializer.fromJson<String>(json['currency']),
+      accountFunction: serializer.fromJson<String>(json['account_function']),
+      type: serializer.fromJson<String>(json['type']),
+      balancePolicy: serializer.fromJson<String>(json['balance_policy']),
+      label: serializer.fromJson<String>(json['label']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'account_id': serializer.toJson<String>(accountId),
+      'currency': serializer.toJson<String>(currency),
+      'account_function': serializer.toJson<String>(accountFunction),
+      'type': serializer.toJson<String>(type),
+      'balance_policy': serializer.toJson<String>(balancePolicy),
+      'label': serializer.toJson<String>(label),
+      'created_at': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  WalletRow copyWith({
+    String? id,
+    String? ownerId,
+    String? accountId,
+    String? currency,
+    String? accountFunction,
+    String? type,
+    String? balancePolicy,
+    String? label,
+    int? createdAt,
+  }) => WalletRow(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    accountId: accountId ?? this.accountId,
+    currency: currency ?? this.currency,
+    accountFunction: accountFunction ?? this.accountFunction,
+    type: type ?? this.type,
+    balancePolicy: balancePolicy ?? this.balancePolicy,
+    label: label ?? this.label,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  WalletRow copyWithCompanion(WalletsCompanion data) {
+    return WalletRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      accountFunction: data.accountFunction.present
+          ? data.accountFunction.value
+          : this.accountFunction,
+      type: data.type.present ? data.type.value : this.type,
+      balancePolicy: data.balancePolicy.present
+          ? data.balancePolicy.value
+          : this.balancePolicy,
+      label: data.label.present ? data.label.value : this.label,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WalletRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('accountId: $accountId, ')
+          ..write('currency: $currency, ')
+          ..write('accountFunction: $accountFunction, ')
+          ..write('type: $type, ')
+          ..write('balancePolicy: $balancePolicy, ')
+          ..write('label: $label, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerId,
+    accountId,
+    currency,
+    accountFunction,
+    type,
+    balancePolicy,
+    label,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WalletRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.accountId == this.accountId &&
+          other.currency == this.currency &&
+          other.accountFunction == this.accountFunction &&
+          other.type == this.type &&
+          other.balancePolicy == this.balancePolicy &&
+          other.label == this.label &&
+          other.createdAt == this.createdAt);
+}
+
+class WalletsCompanion extends UpdateCompanion<WalletRow> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String> accountId;
+  final Value<String> currency;
+  final Value<String> accountFunction;
+  final Value<String> type;
+  final Value<String> balancePolicy;
+  final Value<String> label;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const WalletsCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.accountFunction = const Value.absent(),
+    this.type = const Value.absent(),
+    this.balancePolicy = const Value.absent(),
+    this.label = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WalletsCompanion.insert({
+    required String id,
+    required String ownerId,
+    required String accountId,
+    required String currency,
+    required String accountFunction,
+    required String type,
+    required String balancePolicy,
+    required String label,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       accountId = Value(accountId),
+       currency = Value(currency),
+       accountFunction = Value(accountFunction),
+       type = Value(type),
+       balancePolicy = Value(balancePolicy),
+       label = Value(label),
+       createdAt = Value(createdAt);
+  static Insertable<WalletRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? accountId,
+    Expression<String>? currency,
+    Expression<String>? accountFunction,
+    Expression<String>? type,
+    Expression<String>? balancePolicy,
+    Expression<String>? label,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (accountId != null) 'account_id': accountId,
+      if (currency != null) 'currency': currency,
+      if (accountFunction != null) 'account_function': accountFunction,
+      if (type != null) 'type': type,
+      if (balancePolicy != null) 'balance_policy': balancePolicy,
+      if (label != null) 'label': label,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WalletsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String>? accountId,
+    Value<String>? currency,
+    Value<String>? accountFunction,
+    Value<String>? type,
+    Value<String>? balancePolicy,
+    Value<String>? label,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return WalletsCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      accountId: accountId ?? this.accountId,
+      currency: currency ?? this.currency,
+      accountFunction: accountFunction ?? this.accountFunction,
+      type: type ?? this.type,
+      balancePolicy: balancePolicy ?? this.balancePolicy,
+      label: label ?? this.label,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (accountId.present) {
+      map['account_id'] = Variable<String>(accountId.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (accountFunction.present) {
+      map['account_function'] = Variable<String>(accountFunction.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (balancePolicy.present) {
+      map['balance_policy'] = Variable<String>(balancePolicy.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WalletsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('accountId: $accountId, ')
+          ..write('currency: $currency, ')
+          ..write('accountFunction: $accountFunction, ')
+          ..write('type: $type, ')
+          ..write('balancePolicy: $balancePolicy, ')
+          ..write('label: $label, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class WalletLabelChanges extends Table
+    with TableInfo<WalletLabelChanges, WalletLabelChangeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  WalletLabelChanges(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) = 36)',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _walletIdMeta = const VerificationMeta(
+    'walletId',
+  );
+  late final GeneratedColumn<String> walletId = GeneratedColumn<String>(
+    'wallet_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _oldLabelMeta = const VerificationMeta(
+    'oldLabel',
+  );
+  late final GeneratedColumn<String> oldLabel = GeneratedColumn<String>(
+    'old_label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(trim(old_label)) >= 1 AND length(old_label) <= 60)',
+  );
+  static const VerificationMeta _newLabelMeta = const VerificationMeta(
+    'newLabel',
+  );
+  late final GeneratedColumn<String> newLabel = GeneratedColumn<String>(
+    'new_label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(trim(new_label)) >= 1 AND length(new_label) <= 60)',
+  );
+  static const VerificationMeta _changedAtMeta = const VerificationMeta(
+    'changedAt',
+  );
+  late final GeneratedColumn<int> changedAt = GeneratedColumn<int>(
+    'changed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerId,
+    walletId,
+    oldLabel,
+    newLabel,
+    changedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'wallet_label_changes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WalletLabelChangeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('wallet_id')) {
+      context.handle(
+        _walletIdMeta,
+        walletId.isAcceptableOrUnknown(data['wallet_id']!, _walletIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_walletIdMeta);
+    }
+    if (data.containsKey('old_label')) {
+      context.handle(
+        _oldLabelMeta,
+        oldLabel.isAcceptableOrUnknown(data['old_label']!, _oldLabelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_oldLabelMeta);
+    }
+    if (data.containsKey('new_label')) {
+      context.handle(
+        _newLabelMeta,
+        newLabel.isAcceptableOrUnknown(data['new_label']!, _newLabelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_newLabelMeta);
+    }
+    if (data.containsKey('changed_at')) {
+      context.handle(
+        _changedAtMeta,
+        changedAt.isAcceptableOrUnknown(data['changed_at']!, _changedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_changedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WalletLabelChangeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WalletLabelChangeRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      walletId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wallet_id'],
+      )!,
+      oldLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}old_label'],
+      )!,
+      newLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}new_label'],
+      )!,
+      changedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}changed_at'],
+      )!,
+    );
+  }
+
+  @override
+  WalletLabelChanges createAlias(String alias) {
+    return WalletLabelChanges(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'CHECK(new_label <> old_label)',
+    'FOREIGN KEY(wallet_id, owner_id)REFERENCES wallets(id, owner_id)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class WalletLabelChangeRow extends DataClass
+    implements Insertable<WalletLabelChangeRow> {
+  final String id;
+  final String ownerId;
+  final String walletId;
+  final String oldLabel;
+  final String newLabel;
+  final int changedAt;
+  const WalletLabelChangeRow({
+    required this.id,
+    required this.ownerId,
+    required this.walletId,
+    required this.oldLabel,
+    required this.newLabel,
+    required this.changedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['wallet_id'] = Variable<String>(walletId);
+    map['old_label'] = Variable<String>(oldLabel);
+    map['new_label'] = Variable<String>(newLabel);
+    map['changed_at'] = Variable<int>(changedAt);
+    return map;
+  }
+
+  WalletLabelChangesCompanion toCompanion(bool nullToAbsent) {
+    return WalletLabelChangesCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      walletId: Value(walletId),
+      oldLabel: Value(oldLabel),
+      newLabel: Value(newLabel),
+      changedAt: Value(changedAt),
+    );
+  }
+
+  factory WalletLabelChangeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WalletLabelChangeRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      walletId: serializer.fromJson<String>(json['wallet_id']),
+      oldLabel: serializer.fromJson<String>(json['old_label']),
+      newLabel: serializer.fromJson<String>(json['new_label']),
+      changedAt: serializer.fromJson<int>(json['changed_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'wallet_id': serializer.toJson<String>(walletId),
+      'old_label': serializer.toJson<String>(oldLabel),
+      'new_label': serializer.toJson<String>(newLabel),
+      'changed_at': serializer.toJson<int>(changedAt),
+    };
+  }
+
+  WalletLabelChangeRow copyWith({
+    String? id,
+    String? ownerId,
+    String? walletId,
+    String? oldLabel,
+    String? newLabel,
+    int? changedAt,
+  }) => WalletLabelChangeRow(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    walletId: walletId ?? this.walletId,
+    oldLabel: oldLabel ?? this.oldLabel,
+    newLabel: newLabel ?? this.newLabel,
+    changedAt: changedAt ?? this.changedAt,
+  );
+  WalletLabelChangeRow copyWithCompanion(WalletLabelChangesCompanion data) {
+    return WalletLabelChangeRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      walletId: data.walletId.present ? data.walletId.value : this.walletId,
+      oldLabel: data.oldLabel.present ? data.oldLabel.value : this.oldLabel,
+      newLabel: data.newLabel.present ? data.newLabel.value : this.newLabel,
+      changedAt: data.changedAt.present ? data.changedAt.value : this.changedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WalletLabelChangeRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('walletId: $walletId, ')
+          ..write('oldLabel: $oldLabel, ')
+          ..write('newLabel: $newLabel, ')
+          ..write('changedAt: $changedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, ownerId, walletId, oldLabel, newLabel, changedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WalletLabelChangeRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.walletId == this.walletId &&
+          other.oldLabel == this.oldLabel &&
+          other.newLabel == this.newLabel &&
+          other.changedAt == this.changedAt);
+}
+
+class WalletLabelChangesCompanion
+    extends UpdateCompanion<WalletLabelChangeRow> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String> walletId;
+  final Value<String> oldLabel;
+  final Value<String> newLabel;
+  final Value<int> changedAt;
+  final Value<int> rowid;
+  const WalletLabelChangesCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.walletId = const Value.absent(),
+    this.oldLabel = const Value.absent(),
+    this.newLabel = const Value.absent(),
+    this.changedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WalletLabelChangesCompanion.insert({
+    required String id,
+    required String ownerId,
+    required String walletId,
+    required String oldLabel,
+    required String newLabel,
+    required int changedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       walletId = Value(walletId),
+       oldLabel = Value(oldLabel),
+       newLabel = Value(newLabel),
+       changedAt = Value(changedAt);
+  static Insertable<WalletLabelChangeRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? walletId,
+    Expression<String>? oldLabel,
+    Expression<String>? newLabel,
+    Expression<int>? changedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (walletId != null) 'wallet_id': walletId,
+      if (oldLabel != null) 'old_label': oldLabel,
+      if (newLabel != null) 'new_label': newLabel,
+      if (changedAt != null) 'changed_at': changedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WalletLabelChangesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String>? walletId,
+    Value<String>? oldLabel,
+    Value<String>? newLabel,
+    Value<int>? changedAt,
+    Value<int>? rowid,
+  }) {
+    return WalletLabelChangesCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      walletId: walletId ?? this.walletId,
+      oldLabel: oldLabel ?? this.oldLabel,
+      newLabel: newLabel ?? this.newLabel,
+      changedAt: changedAt ?? this.changedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (walletId.present) {
+      map['wallet_id'] = Variable<String>(walletId.value);
+    }
+    if (oldLabel.present) {
+      map['old_label'] = Variable<String>(oldLabel.value);
+    }
+    if (newLabel.present) {
+      map['new_label'] = Variable<String>(newLabel.value);
+    }
+    if (changedAt.present) {
+      map['changed_at'] = Variable<int>(changedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WalletLabelChangesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('walletId: $walletId, ')
+          ..write('oldLabel: $oldLabel, ')
+          ..write('newLabel: $newLabel, ')
+          ..write('changedAt: $changedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class BackupEvents extends Table with TableInfo<BackupEvents, BackupEventRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  BackupEvents(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) = 36)',
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (schema_version >= 8)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, createdAt, schemaVersion];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'backup_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BackupEventRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_schemaVersionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BackupEventRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BackupEventRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+    );
+  }
+
+  @override
+  BackupEvents createAlias(String alias) {
+    return BackupEvents(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class BackupEventRow extends DataClass implements Insertable<BackupEventRow> {
+  final String id;
+  final int createdAt;
+  final int schemaVersion;
+  const BackupEventRow({
+    required this.id,
+    required this.createdAt,
+    required this.schemaVersion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<int>(createdAt);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    return map;
+  }
+
+  BackupEventsCompanion toCompanion(bool nullToAbsent) {
+    return BackupEventsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      schemaVersion: Value(schemaVersion),
+    );
+  }
+
+  factory BackupEventRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BackupEventRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
+      schemaVersion: serializer.fromJson<int>(json['schema_version']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'created_at': serializer.toJson<int>(createdAt),
+      'schema_version': serializer.toJson<int>(schemaVersion),
+    };
+  }
+
+  BackupEventRow copyWith({String? id, int? createdAt, int? schemaVersion}) =>
+      BackupEventRow(
+        id: id ?? this.id,
+        createdAt: createdAt ?? this.createdAt,
+        schemaVersion: schemaVersion ?? this.schemaVersion,
+      );
+  BackupEventRow copyWithCompanion(BackupEventsCompanion data) {
+    return BackupEventRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BackupEventRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('schemaVersion: $schemaVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, createdAt, schemaVersion);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BackupEventRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.schemaVersion == this.schemaVersion);
+}
+
+class BackupEventsCompanion extends UpdateCompanion<BackupEventRow> {
+  final Value<String> id;
+  final Value<int> createdAt;
+  final Value<int> schemaVersion;
+  final Value<int> rowid;
+  const BackupEventsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BackupEventsCompanion.insert({
+    required String id,
+    required int createdAt,
+    required int schemaVersion,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       schemaVersion = Value(schemaVersion);
+  static Insertable<BackupEventRow> custom({
+    Expression<String>? id,
+    Expression<int>? createdAt,
+    Expression<int>? schemaVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BackupEventsCompanion copyWith({
+    Value<String>? id,
+    Value<int>? createdAt,
+    Value<int>? schemaVersion,
+    Value<int>? rowid,
+  }) {
+    return BackupEventsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BackupEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class CycleSettings extends Table
     with TableInfo<CycleSettings, CycleSettingRow> {
   @override
@@ -5460,1400 +7546,6 @@ class AllocationRulesCompanion extends UpdateCompanion<AllocationRuleRow> {
           ..write('envelopeId: $envelopeId, ')
           ..write('sortRank: $sortRank, ')
           ..write('basisPoints: $basisPoints, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class AccountFunctions extends Table
-    with TableInfo<AccountFunctions, AccountFunctionRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  AccountFunctions(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _codeMeta = const VerificationMeta('code');
-  late final GeneratedColumn<String> code = GeneratedColumn<String>(
-    'code',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL PRIMARY KEY',
-  );
-  static const VerificationMeta _familyMeta = const VerificationMeta('family');
-  late final GeneratedColumn<String> family = GeneratedColumn<String>(
-    'family',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (family IN (\'ASSET\', \'LIABILITY\', \'EQUITY\', \'INCOME\', \'EXPENSE\'))',
-  );
-  static const VerificationMeta _isSingletonMeta = const VerificationMeta(
-    'isSingleton',
-  );
-  late final GeneratedColumn<int> isSingleton = GeneratedColumn<int>(
-    'is_singleton',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (is_singleton IN (0, 1))',
-  );
-  static const VerificationMeta _isBoundedMeta = const VerificationMeta(
-    'isBounded',
-  );
-  late final GeneratedColumn<int> isBounded = GeneratedColumn<int>(
-    'is_bounded',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (is_bounded IN (0, 1))',
-  );
-  @override
-  List<GeneratedColumn> get $columns => [code, family, isSingleton, isBounded];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'account_functions';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<AccountFunctionRow> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('code')) {
-      context.handle(
-        _codeMeta,
-        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_codeMeta);
-    }
-    if (data.containsKey('family')) {
-      context.handle(
-        _familyMeta,
-        family.isAcceptableOrUnknown(data['family']!, _familyMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_familyMeta);
-    }
-    if (data.containsKey('is_singleton')) {
-      context.handle(
-        _isSingletonMeta,
-        isSingleton.isAcceptableOrUnknown(
-          data['is_singleton']!,
-          _isSingletonMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_isSingletonMeta);
-    }
-    if (data.containsKey('is_bounded')) {
-      context.handle(
-        _isBoundedMeta,
-        isBounded.isAcceptableOrUnknown(data['is_bounded']!, _isBoundedMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_isBoundedMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {code};
-  @override
-  List<Set<GeneratedColumn>> get uniqueKeys => [
-    {code, family},
-  ];
-  @override
-  AccountFunctionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return AccountFunctionRow(
-      code: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}code'],
-      )!,
-      family: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}family'],
-      )!,
-      isSingleton: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}is_singleton'],
-      )!,
-      isBounded: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}is_bounded'],
-      )!,
-    );
-  }
-
-  @override
-  AccountFunctions createAlias(String alias) {
-    return AccountFunctions(attachedDatabase, alias);
-  }
-
-  @override
-  bool get isStrict => true;
-  @override
-  List<String> get customConstraints => const ['UNIQUE(code, family)'];
-  @override
-  bool get dontWriteConstraints => true;
-}
-
-class AccountFunctionRow extends DataClass
-    implements Insertable<AccountFunctionRow> {
-  final String code;
-  final String family;
-
-  /// 1 : au plus un compte par propriétaire et par devise (comptes génériques).
-  final int isSingleton;
-
-  /// 1 : solde opérationnel borné à 10^15 (portefeuilles, ADR-063).
-  final int isBounded;
-  const AccountFunctionRow({
-    required this.code,
-    required this.family,
-    required this.isSingleton,
-    required this.isBounded,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['code'] = Variable<String>(code);
-    map['family'] = Variable<String>(family);
-    map['is_singleton'] = Variable<int>(isSingleton);
-    map['is_bounded'] = Variable<int>(isBounded);
-    return map;
-  }
-
-  AccountFunctionsCompanion toCompanion(bool nullToAbsent) {
-    return AccountFunctionsCompanion(
-      code: Value(code),
-      family: Value(family),
-      isSingleton: Value(isSingleton),
-      isBounded: Value(isBounded),
-    );
-  }
-
-  factory AccountFunctionRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return AccountFunctionRow(
-      code: serializer.fromJson<String>(json['code']),
-      family: serializer.fromJson<String>(json['family']),
-      isSingleton: serializer.fromJson<int>(json['is_singleton']),
-      isBounded: serializer.fromJson<int>(json['is_bounded']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'code': serializer.toJson<String>(code),
-      'family': serializer.toJson<String>(family),
-      'is_singleton': serializer.toJson<int>(isSingleton),
-      'is_bounded': serializer.toJson<int>(isBounded),
-    };
-  }
-
-  AccountFunctionRow copyWith({
-    String? code,
-    String? family,
-    int? isSingleton,
-    int? isBounded,
-  }) => AccountFunctionRow(
-    code: code ?? this.code,
-    family: family ?? this.family,
-    isSingleton: isSingleton ?? this.isSingleton,
-    isBounded: isBounded ?? this.isBounded,
-  );
-  AccountFunctionRow copyWithCompanion(AccountFunctionsCompanion data) {
-    return AccountFunctionRow(
-      code: data.code.present ? data.code.value : this.code,
-      family: data.family.present ? data.family.value : this.family,
-      isSingleton: data.isSingleton.present
-          ? data.isSingleton.value
-          : this.isSingleton,
-      isBounded: data.isBounded.present ? data.isBounded.value : this.isBounded,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('AccountFunctionRow(')
-          ..write('code: $code, ')
-          ..write('family: $family, ')
-          ..write('isSingleton: $isSingleton, ')
-          ..write('isBounded: $isBounded')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(code, family, isSingleton, isBounded);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is AccountFunctionRow &&
-          other.code == this.code &&
-          other.family == this.family &&
-          other.isSingleton == this.isSingleton &&
-          other.isBounded == this.isBounded);
-}
-
-class AccountFunctionsCompanion extends UpdateCompanion<AccountFunctionRow> {
-  final Value<String> code;
-  final Value<String> family;
-  final Value<int> isSingleton;
-  final Value<int> isBounded;
-  final Value<int> rowid;
-  const AccountFunctionsCompanion({
-    this.code = const Value.absent(),
-    this.family = const Value.absent(),
-    this.isSingleton = const Value.absent(),
-    this.isBounded = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  AccountFunctionsCompanion.insert({
-    required String code,
-    required String family,
-    required int isSingleton,
-    required int isBounded,
-    this.rowid = const Value.absent(),
-  }) : code = Value(code),
-       family = Value(family),
-       isSingleton = Value(isSingleton),
-       isBounded = Value(isBounded);
-  static Insertable<AccountFunctionRow> custom({
-    Expression<String>? code,
-    Expression<String>? family,
-    Expression<int>? isSingleton,
-    Expression<int>? isBounded,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (code != null) 'code': code,
-      if (family != null) 'family': family,
-      if (isSingleton != null) 'is_singleton': isSingleton,
-      if (isBounded != null) 'is_bounded': isBounded,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  AccountFunctionsCompanion copyWith({
-    Value<String>? code,
-    Value<String>? family,
-    Value<int>? isSingleton,
-    Value<int>? isBounded,
-    Value<int>? rowid,
-  }) {
-    return AccountFunctionsCompanion(
-      code: code ?? this.code,
-      family: family ?? this.family,
-      isSingleton: isSingleton ?? this.isSingleton,
-      isBounded: isBounded ?? this.isBounded,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (code.present) {
-      map['code'] = Variable<String>(code.value);
-    }
-    if (family.present) {
-      map['family'] = Variable<String>(family.value);
-    }
-    if (isSingleton.present) {
-      map['is_singleton'] = Variable<int>(isSingleton.value);
-    }
-    if (isBounded.present) {
-      map['is_bounded'] = Variable<int>(isBounded.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('AccountFunctionsCompanion(')
-          ..write('code: $code, ')
-          ..write('family: $family, ')
-          ..write('isSingleton: $isSingleton, ')
-          ..write('isBounded: $isBounded, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class Accounts extends Table with TableInfo<Accounts, AccountRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  Accounts(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) = 36)',
-  );
-  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
-    'ownerId',
-  );
-  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
-    'owner_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES users(id)',
-  );
-  static const VerificationMeta _familyMeta = const VerificationMeta('family');
-  late final GeneratedColumn<String> family = GeneratedColumn<String>(
-    'family',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  static const VerificationMeta _functionMeta = const VerificationMeta(
-    'function',
-  );
-  late final GeneratedColumn<String> function = GeneratedColumn<String>(
-    'function',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  static const VerificationMeta _currencyMeta = const VerificationMeta(
-    'currency',
-  );
-  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
-    'currency',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (length(currency) = 3 AND currency GLOB \'[A-Z][A-Z][A-Z]\')',
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  static const VerificationMeta _archivedAtMeta = const VerificationMeta(
-    'archivedAt',
-  );
-  late final GeneratedColumn<int> archivedAt = GeneratedColumn<int>(
-    'archived_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: '',
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    ownerId,
-    family,
-    function,
-    currency,
-    createdAt,
-    archivedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'accounts';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<AccountRow> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('owner_id')) {
-      context.handle(
-        _ownerIdMeta,
-        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_ownerIdMeta);
-    }
-    if (data.containsKey('family')) {
-      context.handle(
-        _familyMeta,
-        family.isAcceptableOrUnknown(data['family']!, _familyMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_familyMeta);
-    }
-    if (data.containsKey('function')) {
-      context.handle(
-        _functionMeta,
-        function.isAcceptableOrUnknown(data['function']!, _functionMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_functionMeta);
-    }
-    if (data.containsKey('currency')) {
-      context.handle(
-        _currencyMeta,
-        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_currencyMeta);
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('archived_at')) {
-      context.handle(
-        _archivedAtMeta,
-        archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  List<Set<GeneratedColumn>> get uniqueKeys => [
-    {id, ownerId, currency},
-  ];
-  @override
-  AccountRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return AccountRow(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      ownerId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}owner_id'],
-      )!,
-      family: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}family'],
-      )!,
-      function: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}function'],
-      )!,
-      currency: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}currency'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}created_at'],
-      )!,
-      archivedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}archived_at'],
-      ),
-    );
-  }
-
-  @override
-  Accounts createAlias(String alias) {
-    return Accounts(attachedDatabase, alias);
-  }
-
-  @override
-  bool get isStrict => true;
-  @override
-  List<String> get customConstraints => const [
-    'UNIQUE(id, owner_id, currency)',
-    'FOREIGN KEY(function, family)REFERENCES account_functions(code, family)',
-  ];
-  @override
-  bool get dontWriteConstraints => true;
-}
-
-class AccountRow extends DataClass implements Insertable<AccountRow> {
-  final String id;
-  final String ownerId;
-  final String family;
-  final String function;
-  final String currency;
-  final int createdAt;
-  final int? archivedAt;
-  const AccountRow({
-    required this.id,
-    required this.ownerId,
-    required this.family,
-    required this.function,
-    required this.currency,
-    required this.createdAt,
-    this.archivedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['owner_id'] = Variable<String>(ownerId);
-    map['family'] = Variable<String>(family);
-    map['function'] = Variable<String>(function);
-    map['currency'] = Variable<String>(currency);
-    map['created_at'] = Variable<int>(createdAt);
-    if (!nullToAbsent || archivedAt != null) {
-      map['archived_at'] = Variable<int>(archivedAt);
-    }
-    return map;
-  }
-
-  AccountsCompanion toCompanion(bool nullToAbsent) {
-    return AccountsCompanion(
-      id: Value(id),
-      ownerId: Value(ownerId),
-      family: Value(family),
-      function: Value(function),
-      currency: Value(currency),
-      createdAt: Value(createdAt),
-      archivedAt: archivedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(archivedAt),
-    );
-  }
-
-  factory AccountRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return AccountRow(
-      id: serializer.fromJson<String>(json['id']),
-      ownerId: serializer.fromJson<String>(json['owner_id']),
-      family: serializer.fromJson<String>(json['family']),
-      function: serializer.fromJson<String>(json['function']),
-      currency: serializer.fromJson<String>(json['currency']),
-      createdAt: serializer.fromJson<int>(json['created_at']),
-      archivedAt: serializer.fromJson<int?>(json['archived_at']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'owner_id': serializer.toJson<String>(ownerId),
-      'family': serializer.toJson<String>(family),
-      'function': serializer.toJson<String>(function),
-      'currency': serializer.toJson<String>(currency),
-      'created_at': serializer.toJson<int>(createdAt),
-      'archived_at': serializer.toJson<int?>(archivedAt),
-    };
-  }
-
-  AccountRow copyWith({
-    String? id,
-    String? ownerId,
-    String? family,
-    String? function,
-    String? currency,
-    int? createdAt,
-    Value<int?> archivedAt = const Value.absent(),
-  }) => AccountRow(
-    id: id ?? this.id,
-    ownerId: ownerId ?? this.ownerId,
-    family: family ?? this.family,
-    function: function ?? this.function,
-    currency: currency ?? this.currency,
-    createdAt: createdAt ?? this.createdAt,
-    archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
-  );
-  AccountRow copyWithCompanion(AccountsCompanion data) {
-    return AccountRow(
-      id: data.id.present ? data.id.value : this.id,
-      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
-      family: data.family.present ? data.family.value : this.family,
-      function: data.function.present ? data.function.value : this.function,
-      currency: data.currency.present ? data.currency.value : this.currency,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      archivedAt: data.archivedAt.present
-          ? data.archivedAt.value
-          : this.archivedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('AccountRow(')
-          ..write('id: $id, ')
-          ..write('ownerId: $ownerId, ')
-          ..write('family: $family, ')
-          ..write('function: $function, ')
-          ..write('currency: $currency, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('archivedAt: $archivedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    ownerId,
-    family,
-    function,
-    currency,
-    createdAt,
-    archivedAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is AccountRow &&
-          other.id == this.id &&
-          other.ownerId == this.ownerId &&
-          other.family == this.family &&
-          other.function == this.function &&
-          other.currency == this.currency &&
-          other.createdAt == this.createdAt &&
-          other.archivedAt == this.archivedAt);
-}
-
-class AccountsCompanion extends UpdateCompanion<AccountRow> {
-  final Value<String> id;
-  final Value<String> ownerId;
-  final Value<String> family;
-  final Value<String> function;
-  final Value<String> currency;
-  final Value<int> createdAt;
-  final Value<int?> archivedAt;
-  final Value<int> rowid;
-  const AccountsCompanion({
-    this.id = const Value.absent(),
-    this.ownerId = const Value.absent(),
-    this.family = const Value.absent(),
-    this.function = const Value.absent(),
-    this.currency = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.archivedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  AccountsCompanion.insert({
-    required String id,
-    required String ownerId,
-    required String family,
-    required String function,
-    required String currency,
-    required int createdAt,
-    this.archivedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       ownerId = Value(ownerId),
-       family = Value(family),
-       function = Value(function),
-       currency = Value(currency),
-       createdAt = Value(createdAt);
-  static Insertable<AccountRow> custom({
-    Expression<String>? id,
-    Expression<String>? ownerId,
-    Expression<String>? family,
-    Expression<String>? function,
-    Expression<String>? currency,
-    Expression<int>? createdAt,
-    Expression<int>? archivedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (ownerId != null) 'owner_id': ownerId,
-      if (family != null) 'family': family,
-      if (function != null) 'function': function,
-      if (currency != null) 'currency': currency,
-      if (createdAt != null) 'created_at': createdAt,
-      if (archivedAt != null) 'archived_at': archivedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  AccountsCompanion copyWith({
-    Value<String>? id,
-    Value<String>? ownerId,
-    Value<String>? family,
-    Value<String>? function,
-    Value<String>? currency,
-    Value<int>? createdAt,
-    Value<int?>? archivedAt,
-    Value<int>? rowid,
-  }) {
-    return AccountsCompanion(
-      id: id ?? this.id,
-      ownerId: ownerId ?? this.ownerId,
-      family: family ?? this.family,
-      function: function ?? this.function,
-      currency: currency ?? this.currency,
-      createdAt: createdAt ?? this.createdAt,
-      archivedAt: archivedAt ?? this.archivedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (ownerId.present) {
-      map['owner_id'] = Variable<String>(ownerId.value);
-    }
-    if (family.present) {
-      map['family'] = Variable<String>(family.value);
-    }
-    if (function.present) {
-      map['function'] = Variable<String>(function.value);
-    }
-    if (currency.present) {
-      map['currency'] = Variable<String>(currency.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<int>(createdAt.value);
-    }
-    if (archivedAt.present) {
-      map['archived_at'] = Variable<int>(archivedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('AccountsCompanion(')
-          ..write('id: $id, ')
-          ..write('ownerId: $ownerId, ')
-          ..write('family: $family, ')
-          ..write('function: $function, ')
-          ..write('currency: $currency, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('archivedAt: $archivedAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class Wallets extends Table with TableInfo<Wallets, WalletRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  Wallets(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) = 36)',
-  );
-  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
-    'ownerId',
-  );
-  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
-    'owner_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES users(id)',
-  );
-  static const VerificationMeta _accountIdMeta = const VerificationMeta(
-    'accountId',
-  );
-  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
-    'account_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL UNIQUE',
-  );
-  static const VerificationMeta _currencyMeta = const VerificationMeta(
-    'currency',
-  );
-  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
-    'currency',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  static const VerificationMeta _accountFunctionMeta = const VerificationMeta(
-    'accountFunction',
-  );
-  late final GeneratedColumn<String> accountFunction = GeneratedColumn<String>(
-    'account_function',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (account_function = \'WALLET\')',
-  );
-  static const VerificationMeta _typeMeta = const VerificationMeta('type');
-  late final GeneratedColumn<String> type = GeneratedColumn<String>(
-    'type',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (type IN (\'CASH\', \'MOBILE_MONEY\', \'PREPAID_CARD\', \'BANK_ACCOUNT\', \'OTHER\'))',
-  );
-  static const VerificationMeta _balancePolicyMeta = const VerificationMeta(
-    'balancePolicy',
-  );
-  late final GeneratedColumn<String> balancePolicy = GeneratedColumn<String>(
-    'balance_policy',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (balance_policy = \'NON_NEGATIVE\')',
-  );
-  static const VerificationMeta _labelMeta = const VerificationMeta('label');
-  late final GeneratedColumn<String> label = GeneratedColumn<String>(
-    'label',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints:
-        'NOT NULL CHECK (length(trim(label)) >= 1 AND length(label) <= 60)',
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    ownerId,
-    accountId,
-    currency,
-    accountFunction,
-    type,
-    balancePolicy,
-    label,
-    createdAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'wallets';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<WalletRow> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('owner_id')) {
-      context.handle(
-        _ownerIdMeta,
-        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_ownerIdMeta);
-    }
-    if (data.containsKey('account_id')) {
-      context.handle(
-        _accountIdMeta,
-        accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_accountIdMeta);
-    }
-    if (data.containsKey('currency')) {
-      context.handle(
-        _currencyMeta,
-        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_currencyMeta);
-    }
-    if (data.containsKey('account_function')) {
-      context.handle(
-        _accountFunctionMeta,
-        accountFunction.isAcceptableOrUnknown(
-          data['account_function']!,
-          _accountFunctionMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_accountFunctionMeta);
-    }
-    if (data.containsKey('type')) {
-      context.handle(
-        _typeMeta,
-        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_typeMeta);
-    }
-    if (data.containsKey('balance_policy')) {
-      context.handle(
-        _balancePolicyMeta,
-        balancePolicy.isAcceptableOrUnknown(
-          data['balance_policy']!,
-          _balancePolicyMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_balancePolicyMeta);
-    }
-    if (data.containsKey('label')) {
-      context.handle(
-        _labelMeta,
-        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_labelMeta);
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  List<Set<GeneratedColumn>> get uniqueKeys => [
-    {id, ownerId},
-  ];
-  @override
-  WalletRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return WalletRow(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      ownerId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}owner_id'],
-      )!,
-      accountId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}account_id'],
-      )!,
-      currency: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}currency'],
-      )!,
-      accountFunction: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}account_function'],
-      )!,
-      type: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type'],
-      )!,
-      balancePolicy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}balance_policy'],
-      )!,
-      label: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}label'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}created_at'],
-      )!,
-    );
-  }
-
-  @override
-  Wallets createAlias(String alias) {
-    return Wallets(attachedDatabase, alias);
-  }
-
-  @override
-  bool get isStrict => true;
-  @override
-  List<String> get customConstraints => const [
-    'UNIQUE(id, owner_id)',
-    'FOREIGN KEY(account_id, owner_id, currency, account_function)REFERENCES accounts(id, owner_id, currency, function)',
-  ];
-  @override
-  bool get dontWriteConstraints => true;
-}
-
-class WalletRow extends DataClass implements Insertable<WalletRow> {
-  final String id;
-  final String ownerId;
-
-  /// Relation 1-1 avec un compte WALLET du même propriétaire et de la même devise.
-  final String accountId;
-  final String currency;
-  final String accountFunction;
-  final String type;
-  final String balancePolicy;
-
-  /// Libellé Unicode conservé tel que saisi, 1 à 60 caractères.
-  final String label;
-  final int createdAt;
-  const WalletRow({
-    required this.id,
-    required this.ownerId,
-    required this.accountId,
-    required this.currency,
-    required this.accountFunction,
-    required this.type,
-    required this.balancePolicy,
-    required this.label,
-    required this.createdAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['owner_id'] = Variable<String>(ownerId);
-    map['account_id'] = Variable<String>(accountId);
-    map['currency'] = Variable<String>(currency);
-    map['account_function'] = Variable<String>(accountFunction);
-    map['type'] = Variable<String>(type);
-    map['balance_policy'] = Variable<String>(balancePolicy);
-    map['label'] = Variable<String>(label);
-    map['created_at'] = Variable<int>(createdAt);
-    return map;
-  }
-
-  WalletsCompanion toCompanion(bool nullToAbsent) {
-    return WalletsCompanion(
-      id: Value(id),
-      ownerId: Value(ownerId),
-      accountId: Value(accountId),
-      currency: Value(currency),
-      accountFunction: Value(accountFunction),
-      type: Value(type),
-      balancePolicy: Value(balancePolicy),
-      label: Value(label),
-      createdAt: Value(createdAt),
-    );
-  }
-
-  factory WalletRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return WalletRow(
-      id: serializer.fromJson<String>(json['id']),
-      ownerId: serializer.fromJson<String>(json['owner_id']),
-      accountId: serializer.fromJson<String>(json['account_id']),
-      currency: serializer.fromJson<String>(json['currency']),
-      accountFunction: serializer.fromJson<String>(json['account_function']),
-      type: serializer.fromJson<String>(json['type']),
-      balancePolicy: serializer.fromJson<String>(json['balance_policy']),
-      label: serializer.fromJson<String>(json['label']),
-      createdAt: serializer.fromJson<int>(json['created_at']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'owner_id': serializer.toJson<String>(ownerId),
-      'account_id': serializer.toJson<String>(accountId),
-      'currency': serializer.toJson<String>(currency),
-      'account_function': serializer.toJson<String>(accountFunction),
-      'type': serializer.toJson<String>(type),
-      'balance_policy': serializer.toJson<String>(balancePolicy),
-      'label': serializer.toJson<String>(label),
-      'created_at': serializer.toJson<int>(createdAt),
-    };
-  }
-
-  WalletRow copyWith({
-    String? id,
-    String? ownerId,
-    String? accountId,
-    String? currency,
-    String? accountFunction,
-    String? type,
-    String? balancePolicy,
-    String? label,
-    int? createdAt,
-  }) => WalletRow(
-    id: id ?? this.id,
-    ownerId: ownerId ?? this.ownerId,
-    accountId: accountId ?? this.accountId,
-    currency: currency ?? this.currency,
-    accountFunction: accountFunction ?? this.accountFunction,
-    type: type ?? this.type,
-    balancePolicy: balancePolicy ?? this.balancePolicy,
-    label: label ?? this.label,
-    createdAt: createdAt ?? this.createdAt,
-  );
-  WalletRow copyWithCompanion(WalletsCompanion data) {
-    return WalletRow(
-      id: data.id.present ? data.id.value : this.id,
-      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
-      accountId: data.accountId.present ? data.accountId.value : this.accountId,
-      currency: data.currency.present ? data.currency.value : this.currency,
-      accountFunction: data.accountFunction.present
-          ? data.accountFunction.value
-          : this.accountFunction,
-      type: data.type.present ? data.type.value : this.type,
-      balancePolicy: data.balancePolicy.present
-          ? data.balancePolicy.value
-          : this.balancePolicy,
-      label: data.label.present ? data.label.value : this.label,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('WalletRow(')
-          ..write('id: $id, ')
-          ..write('ownerId: $ownerId, ')
-          ..write('accountId: $accountId, ')
-          ..write('currency: $currency, ')
-          ..write('accountFunction: $accountFunction, ')
-          ..write('type: $type, ')
-          ..write('balancePolicy: $balancePolicy, ')
-          ..write('label: $label, ')
-          ..write('createdAt: $createdAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    ownerId,
-    accountId,
-    currency,
-    accountFunction,
-    type,
-    balancePolicy,
-    label,
-    createdAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is WalletRow &&
-          other.id == this.id &&
-          other.ownerId == this.ownerId &&
-          other.accountId == this.accountId &&
-          other.currency == this.currency &&
-          other.accountFunction == this.accountFunction &&
-          other.type == this.type &&
-          other.balancePolicy == this.balancePolicy &&
-          other.label == this.label &&
-          other.createdAt == this.createdAt);
-}
-
-class WalletsCompanion extends UpdateCompanion<WalletRow> {
-  final Value<String> id;
-  final Value<String> ownerId;
-  final Value<String> accountId;
-  final Value<String> currency;
-  final Value<String> accountFunction;
-  final Value<String> type;
-  final Value<String> balancePolicy;
-  final Value<String> label;
-  final Value<int> createdAt;
-  final Value<int> rowid;
-  const WalletsCompanion({
-    this.id = const Value.absent(),
-    this.ownerId = const Value.absent(),
-    this.accountId = const Value.absent(),
-    this.currency = const Value.absent(),
-    this.accountFunction = const Value.absent(),
-    this.type = const Value.absent(),
-    this.balancePolicy = const Value.absent(),
-    this.label = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  WalletsCompanion.insert({
-    required String id,
-    required String ownerId,
-    required String accountId,
-    required String currency,
-    required String accountFunction,
-    required String type,
-    required String balancePolicy,
-    required String label,
-    required int createdAt,
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       ownerId = Value(ownerId),
-       accountId = Value(accountId),
-       currency = Value(currency),
-       accountFunction = Value(accountFunction),
-       type = Value(type),
-       balancePolicy = Value(balancePolicy),
-       label = Value(label),
-       createdAt = Value(createdAt);
-  static Insertable<WalletRow> custom({
-    Expression<String>? id,
-    Expression<String>? ownerId,
-    Expression<String>? accountId,
-    Expression<String>? currency,
-    Expression<String>? accountFunction,
-    Expression<String>? type,
-    Expression<String>? balancePolicy,
-    Expression<String>? label,
-    Expression<int>? createdAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (ownerId != null) 'owner_id': ownerId,
-      if (accountId != null) 'account_id': accountId,
-      if (currency != null) 'currency': currency,
-      if (accountFunction != null) 'account_function': accountFunction,
-      if (type != null) 'type': type,
-      if (balancePolicy != null) 'balance_policy': balancePolicy,
-      if (label != null) 'label': label,
-      if (createdAt != null) 'created_at': createdAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  WalletsCompanion copyWith({
-    Value<String>? id,
-    Value<String>? ownerId,
-    Value<String>? accountId,
-    Value<String>? currency,
-    Value<String>? accountFunction,
-    Value<String>? type,
-    Value<String>? balancePolicy,
-    Value<String>? label,
-    Value<int>? createdAt,
-    Value<int>? rowid,
-  }) {
-    return WalletsCompanion(
-      id: id ?? this.id,
-      ownerId: ownerId ?? this.ownerId,
-      accountId: accountId ?? this.accountId,
-      currency: currency ?? this.currency,
-      accountFunction: accountFunction ?? this.accountFunction,
-      type: type ?? this.type,
-      balancePolicy: balancePolicy ?? this.balancePolicy,
-      label: label ?? this.label,
-      createdAt: createdAt ?? this.createdAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (ownerId.present) {
-      map['owner_id'] = Variable<String>(ownerId.value);
-    }
-    if (accountId.present) {
-      map['account_id'] = Variable<String>(accountId.value);
-    }
-    if (currency.present) {
-      map['currency'] = Variable<String>(currency.value);
-    }
-    if (accountFunction.present) {
-      map['account_function'] = Variable<String>(accountFunction.value);
-    }
-    if (type.present) {
-      map['type'] = Variable<String>(type.value);
-    }
-    if (balancePolicy.present) {
-      map['balance_policy'] = Variable<String>(balancePolicy.value);
-    }
-    if (label.present) {
-      map['label'] = Variable<String>(label.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<int>(createdAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('WalletsCompanion(')
-          ..write('id: $id, ')
-          ..write('ownerId: $ownerId, ')
-          ..write('accountId: $accountId, ')
-          ..write('currency: $currency, ')
-          ..write('accountFunction: $accountFunction, ')
-          ..write('type: $type, ')
-          ..write('balancePolicy: $balancePolicy, ')
-          ..write('label: $label, ')
-          ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -13245,6 +13937,39 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final Users users = Users(this);
+  late final AccountFunctions accountFunctions = AccountFunctions(this);
+  late final Accounts accounts = Accounts(this);
+  late final Wallets wallets = Wallets(this);
+  late final WalletLabelChanges walletLabelChanges = WalletLabelChanges(this);
+  late final Index idxWalletLabelChanges = Index(
+    'idx_wallet_label_changes',
+    'CREATE INDEX idx_wallet_label_changes ON wallet_label_changes (wallet_id, changed_at)',
+  );
+  late final BackupEvents backupEvents = BackupEvents(this);
+  late final Trigger trgWalletLabelChangesInsert = Trigger(
+    'CREATE TRIGGER trg_wallet_label_changes_insert BEFORE INSERT ON wallet_label_changes WHEN NEW.old_label IS NOT (SELECT w.label FROM wallets AS w WHERE w.id = NEW.wallet_id AND w.owner_id = NEW.owner_id) BEGIN SELECT RAISE (ABORT, \'WALLET_LABEL_INVALID\');END',
+    'trg_wallet_label_changes_insert',
+  );
+  late final Trigger trgWalletLabelChangesNoUpdate = Trigger(
+    'CREATE TRIGGER trg_wallet_label_changes_no_update BEFORE UPDATE ON wallet_label_changes BEGIN SELECT RAISE (ABORT, \'EVENT_IMMUTABLE\');END',
+    'trg_wallet_label_changes_no_update',
+  );
+  late final Trigger trgWalletLabelChangesNoDelete = Trigger(
+    'CREATE TRIGGER trg_wallet_label_changes_no_delete BEFORE DELETE ON wallet_label_changes BEGIN SELECT RAISE (ABORT, \'EVENT_IMMUTABLE\');END',
+    'trg_wallet_label_changes_no_delete',
+  );
+  late final Trigger trgWalletsLabelTracked = Trigger(
+    'CREATE TRIGGER trg_wallets_label_tracked BEFORE UPDATE OF label ON wallets WHEN NEW.label IS NOT OLD.label AND NOT EXISTS (SELECT 1 FROM wallet_label_changes AS c WHERE c.wallet_id = NEW.id AND c.old_label = OLD.label AND c.new_label = NEW.label AND c."rowid" = (SELECT max("rowid") FROM wallet_label_changes WHERE wallet_id = NEW.id)) BEGIN SELECT RAISE (ABORT, \'WALLET_LABEL_UNTRACKED\');END',
+    'trg_wallets_label_tracked',
+  );
+  late final Trigger trgBackupEventsNoUpdate = Trigger(
+    'CREATE TRIGGER trg_backup_events_no_update BEFORE UPDATE ON backup_events BEGIN SELECT RAISE (ABORT, \'EVENT_IMMUTABLE\');END',
+    'trg_backup_events_no_update',
+  );
+  late final Trigger trgBackupEventsNoDelete = Trigger(
+    'CREATE TRIGGER trg_backup_events_no_delete BEFORE DELETE ON backup_events BEGIN SELECT RAISE (ABORT, \'EVENT_IMMUTABLE\');END',
+    'trg_backup_events_no_delete',
+  );
   late final CycleSettings cycleSettings = CycleSettings(this);
   late final Envelopes envelopes = Envelopes(this);
   late final EnvelopeCarryRules envelopeCarryRules = EnvelopeCarryRules(this);
@@ -13317,9 +14042,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'CREATE UNIQUE INDEX uq_policies_active ON allocation_policies (owner_id) WHERE superseded_at IS NULL',
   );
   late final AllocationRules allocationRules = AllocationRules(this);
-  late final AccountFunctions accountFunctions = AccountFunctions(this);
-  late final Accounts accounts = Accounts(this);
-  late final Wallets wallets = Wallets(this);
   late final BudgetLines budgetLines = BudgetLines(this);
   late final Index idxBudgetLinesPosition = Index(
     'idx_budget_lines_position',
@@ -13676,6 +14398,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     users,
+    accountFunctions,
+    accounts,
+    wallets,
+    walletLabelChanges,
+    idxWalletLabelChanges,
+    backupEvents,
+    trgWalletLabelChangesInsert,
+    trgWalletLabelChangesNoUpdate,
+    trgWalletLabelChangesNoDelete,
+    trgWalletsLabelTracked,
+    trgBackupEventsNoUpdate,
+    trgBackupEventsNoDelete,
     cycleSettings,
     envelopes,
     envelopeCarryRules,
@@ -13703,9 +14437,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     uqEnvelopesMainCode,
     uqPoliciesActive,
     allocationRules,
-    accountFunctions,
-    accounts,
-    wallets,
     budgetLines,
     idxBudgetLinesPosition,
     idxBudgetLinesEnvelope,
@@ -13806,6 +14537,48 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'wallet_label_changes',
+        limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'wallet_label_changes',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'wallet_label_changes',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'wallets',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'backup_events',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'backup_events',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'cycle_settings',
@@ -14374,6 +15147,44 @@ final class $UsersReferences
     extends BaseReferences<_$AppDatabase, Users, UserRow> {
   $UsersReferences(super.$_db, super.$_table, super.$_typedResult);
 
+  static MultiTypedResultKey<Accounts, List<AccountRow>> _accountsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.accounts,
+    aliasName: 'users__id__accounts__owner_id',
+  );
+
+  $AccountsProcessedTableManager get accountsRefs {
+    final manager = $AccountsTableManager(
+      $_db,
+      $_db.accounts,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_accountsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<Wallets, List<WalletRow>> _walletsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.wallets,
+    aliasName: 'users__id__wallets__owner_id',
+  );
+
+  $WalletsProcessedTableManager get walletsRefs {
+    final manager = $WalletsTableManager(
+      $_db,
+      $_db.wallets,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_walletsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<CycleSettings, List<CycleSettingRow>>
   _cycleSettingsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.cycleSettings,
@@ -14506,44 +15317,6 @@ final class $UsersReferences
     );
   }
 
-  static MultiTypedResultKey<Accounts, List<AccountRow>> _accountsRefsTable(
-    _$AppDatabase db,
-  ) => MultiTypedResultKey.fromTable(
-    db.accounts,
-    aliasName: 'users__id__accounts__owner_id',
-  );
-
-  $AccountsProcessedTableManager get accountsRefs {
-    final manager = $AccountsTableManager(
-      $_db,
-      $_db.accounts,
-    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_accountsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<Wallets, List<WalletRow>> _walletsRefsTable(
-    _$AppDatabase db,
-  ) => MultiTypedResultKey.fromTable(
-    db.wallets,
-    aliasName: 'users__id__wallets__owner_id',
-  );
-
-  $WalletsProcessedTableManager get walletsRefs {
-    final manager = $WalletsTableManager(
-      $_db,
-      $_db.wallets,
-    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_walletsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
   static MultiTypedResultKey<Categories, List<CategoryRow>>
   _categoriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.categories,
@@ -14600,6 +15373,56 @@ class $UsersFilterComposer extends Composer<_$AppDatabase, Users> {
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> accountsRefs(
+    Expression<bool> Function($AccountsFilterComposer f) f,
+  ) {
+    final $AccountsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $AccountsFilterComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> walletsRefs(
+    Expression<bool> Function($WalletsFilterComposer f) f,
+  ) {
+    final $WalletsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.wallets,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $WalletsFilterComposer(
+            $db: $db,
+            $table: $db.wallets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<bool> cycleSettingsRefs(
     Expression<bool> Function($CycleSettingsFilterComposer f) f,
@@ -14776,56 +15599,6 @@ class $UsersFilterComposer extends Composer<_$AppDatabase, Users> {
     return f(composer);
   }
 
-  Expression<bool> accountsRefs(
-    Expression<bool> Function($AccountsFilterComposer f) f,
-  ) {
-    final $AccountsFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.accounts,
-      getReferencedColumn: (t) => t.ownerId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $AccountsFilterComposer(
-            $db: $db,
-            $table: $db.accounts,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> walletsRefs(
-    Expression<bool> Function($WalletsFilterComposer f) f,
-  ) {
-    final $WalletsFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.wallets,
-      getReferencedColumn: (t) => t.ownerId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $WalletsFilterComposer(
-            $db: $db,
-            $table: $db.wallets,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
   Expression<bool> categoriesRefs(
     Expression<bool> Function($CategoriesFilterComposer f) f,
   ) {
@@ -14909,6 +15682,56 @@ class $UsersAnnotationComposer extends Composer<_$AppDatabase, Users> {
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> accountsRefs<T extends Object>(
+    Expression<T> Function($AccountsAnnotationComposer a) f,
+  ) {
+    final $AccountsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $AccountsAnnotationComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> walletsRefs<T extends Object>(
+    Expression<T> Function($WalletsAnnotationComposer a) f,
+  ) {
+    final $WalletsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.wallets,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $WalletsAnnotationComposer(
+            $db: $db,
+            $table: $db.wallets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<T> cycleSettingsRefs<T extends Object>(
     Expression<T> Function($CycleSettingsAnnotationComposer a) f,
@@ -15085,56 +15908,6 @@ class $UsersAnnotationComposer extends Composer<_$AppDatabase, Users> {
     return f(composer);
   }
 
-  Expression<T> accountsRefs<T extends Object>(
-    Expression<T> Function($AccountsAnnotationComposer a) f,
-  ) {
-    final $AccountsAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.accounts,
-      getReferencedColumn: (t) => t.ownerId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $AccountsAnnotationComposer(
-            $db: $db,
-            $table: $db.accounts,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<T> walletsRefs<T extends Object>(
-    Expression<T> Function($WalletsAnnotationComposer a) f,
-  ) {
-    final $WalletsAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.wallets,
-      getReferencedColumn: (t) => t.ownerId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $WalletsAnnotationComposer(
-            $db: $db,
-            $table: $db.wallets,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
   Expression<T> categoriesRefs<T extends Object>(
     Expression<T> Function($CategoriesAnnotationComposer a) f,
   ) {
@@ -15200,6 +15973,8 @@ class $UsersTableManager
           (UserRow, $UsersReferences),
           UserRow,
           PrefetchHooks Function({
+            bool accountsRefs,
+            bool walletsRefs,
             bool cycleSettingsRefs,
             bool envelopesRefs,
             bool cycleClosuresRefs,
@@ -15207,8 +15982,6 @@ class $UsersTableManager
             bool allocationPoliciesRefs,
             bool budgetMovementsRefs,
             bool derogationsRefs,
-            bool accountsRefs,
-            bool walletsRefs,
             bool categoriesRefs,
             bool commandReceiptsRefs,
           })
@@ -15249,6 +16022,8 @@ class $UsersTableManager
               .toList(),
           prefetchHooksCallback:
               ({
+                accountsRefs = false,
+                walletsRefs = false,
                 cycleSettingsRefs = false,
                 envelopesRefs = false,
                 cycleClosuresRefs = false,
@@ -15256,14 +16031,14 @@ class $UsersTableManager
                 allocationPoliciesRefs = false,
                 budgetMovementsRefs = false,
                 derogationsRefs = false,
-                accountsRefs = false,
-                walletsRefs = false,
                 categoriesRefs = false,
                 commandReceiptsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (accountsRefs) db.accounts,
+                    if (walletsRefs) db.wallets,
                     if (cycleSettingsRefs) db.cycleSettings,
                     if (envelopesRefs) db.envelopes,
                     if (cycleClosuresRefs) db.cycleClosures,
@@ -15271,14 +16046,46 @@ class $UsersTableManager
                     if (allocationPoliciesRefs) db.allocationPolicies,
                     if (budgetMovementsRefs) db.budgetMovements,
                     if (derogationsRefs) db.derogations,
-                    if (accountsRefs) db.accounts,
-                    if (walletsRefs) db.wallets,
                     if (categoriesRefs) db.categories,
                     if (commandReceiptsRefs) db.commandReceipts,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (accountsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          UserRow,
+                          Users,
+                          AccountRow,
+                          Accounts
+                        >(
+                          currentTable: table,
+                          referencedTable: $UsersReferences._accountsRefsTable(
+                            db,
+                          ),
+                          managerFromTypedResult: (p0) =>
+                              $UsersReferences(db, table, p0).accountsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (walletsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          UserRow,
+                          Users,
+                          WalletRow,
+                          Wallets
+                        >(
+                          currentTable: table,
+                          referencedTable: $UsersReferences._walletsRefsTable(
+                            db,
+                          ),
+                          managerFromTypedResult: (p0) =>
+                              $UsersReferences(db, table, p0).walletsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
                       if (cycleSettingsRefs)
                         await $_getPrefetchedDataByColumns<
                           UserRow,
@@ -15398,40 +16205,6 @@ class $UsersTableManager
                           referencedColumn: 'owner_id',
                           typedResults: items,
                         ),
-                      if (accountsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          UserRow,
-                          Users,
-                          AccountRow,
-                          Accounts
-                        >(
-                          currentTable: table,
-                          referencedTable: $UsersReferences._accountsRefsTable(
-                            db,
-                          ),
-                          managerFromTypedResult: (p0) =>
-                              $UsersReferences(db, table, p0).accountsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'owner_id',
-                          typedResults: items,
-                        ),
-                      if (walletsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          UserRow,
-                          Users,
-                          WalletRow,
-                          Wallets
-                        >(
-                          currentTable: table,
-                          referencedTable: $UsersReferences._walletsRefsTable(
-                            db,
-                          ),
-                          managerFromTypedResult: (p0) =>
-                              $UsersReferences(db, table, p0).walletsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'owner_id',
-                          typedResults: items,
-                        ),
                       if (categoriesRefs)
                         await $_getPrefetchedDataByColumns<
                           UserRow,
@@ -15488,6 +16261,8 @@ typedef $UsersProcessedTableManager =
       (UserRow, $UsersReferences),
       UserRow,
       PrefetchHooks Function({
+        bool accountsRefs,
+        bool walletsRefs,
         bool cycleSettingsRefs,
         bool envelopesRefs,
         bool cycleClosuresRefs,
@@ -15495,11 +16270,1342 @@ typedef $UsersProcessedTableManager =
         bool allocationPoliciesRefs,
         bool budgetMovementsRefs,
         bool derogationsRefs,
-        bool accountsRefs,
-        bool walletsRefs,
         bool categoriesRefs,
         bool commandReceiptsRefs,
       })
+    >;
+typedef $AccountFunctionsCreateCompanionBuilder =
+    AccountFunctionsCompanion Function({
+      required String code,
+      required String family,
+      required int isSingleton,
+      required int isBounded,
+      Value<int> rowid,
+    });
+typedef $AccountFunctionsUpdateCompanionBuilder =
+    AccountFunctionsCompanion Function({
+      Value<String> code,
+      Value<String> family,
+      Value<int> isSingleton,
+      Value<int> isBounded,
+      Value<int> rowid,
+    });
+
+class $AccountFunctionsFilterComposer
+    extends Composer<_$AppDatabase, AccountFunctions> {
+  $AccountFunctionsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get family => $composableBuilder(
+    column: $table.family,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get isSingleton => $composableBuilder(
+    column: $table.isSingleton,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get isBounded => $composableBuilder(
+    column: $table.isBounded,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $AccountFunctionsOrderingComposer
+    extends Composer<_$AppDatabase, AccountFunctions> {
+  $AccountFunctionsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get family => $composableBuilder(
+    column: $table.family,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get isSingleton => $composableBuilder(
+    column: $table.isSingleton,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get isBounded => $composableBuilder(
+    column: $table.isBounded,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $AccountFunctionsAnnotationComposer
+    extends Composer<_$AppDatabase, AccountFunctions> {
+  $AccountFunctionsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get family =>
+      $composableBuilder(column: $table.family, builder: (column) => column);
+
+  GeneratedColumn<int> get isSingleton => $composableBuilder(
+    column: $table.isSingleton,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get isBounded =>
+      $composableBuilder(column: $table.isBounded, builder: (column) => column);
+}
+
+class $AccountFunctionsTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          AccountFunctions,
+          AccountFunctionRow,
+          $AccountFunctionsFilterComposer,
+          $AccountFunctionsOrderingComposer,
+          $AccountFunctionsAnnotationComposer,
+          $AccountFunctionsCreateCompanionBuilder,
+          $AccountFunctionsUpdateCompanionBuilder,
+          (
+            AccountFunctionRow,
+            BaseReferences<_$AppDatabase, AccountFunctions, AccountFunctionRow>,
+          ),
+          AccountFunctionRow,
+          PrefetchHooks Function()
+        > {
+  $AccountFunctionsTableManager(_$AppDatabase db, AccountFunctions table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $AccountFunctionsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $AccountFunctionsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $AccountFunctionsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> code = const Value.absent(),
+                Value<String> family = const Value.absent(),
+                Value<int> isSingleton = const Value.absent(),
+                Value<int> isBounded = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AccountFunctionsCompanion(
+                code: code,
+                family: family,
+                isSingleton: isSingleton,
+                isBounded: isBounded,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String code,
+                required String family,
+                required int isSingleton,
+                required int isBounded,
+                Value<int> rowid = const Value.absent(),
+              }) => AccountFunctionsCompanion.insert(
+                code: code,
+                family: family,
+                isSingleton: isSingleton,
+                isBounded: isBounded,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<AccountFunctions, AccountFunctionRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    AccountFunctions,
+                    AccountFunctionRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $AccountFunctionsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      AccountFunctions,
+      AccountFunctionRow,
+      $AccountFunctionsFilterComposer,
+      $AccountFunctionsOrderingComposer,
+      $AccountFunctionsAnnotationComposer,
+      $AccountFunctionsCreateCompanionBuilder,
+      $AccountFunctionsUpdateCompanionBuilder,
+      (
+        AccountFunctionRow,
+        BaseReferences<_$AppDatabase, AccountFunctions, AccountFunctionRow>,
+      ),
+      AccountFunctionRow,
+      PrefetchHooks Function()
+    >;
+typedef $AccountsCreateCompanionBuilder = AccountsCompanion Function({
+  required String id,
+  required String ownerId,
+  required String family,
+  required String function,
+  required String currency,
+  required int createdAt,
+  Value<int?> archivedAt,
+  Value<int> rowid,
+});
+typedef $AccountsUpdateCompanionBuilder = AccountsCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String> family,
+  Value<String> function,
+  Value<String> currency,
+  Value<int> createdAt,
+  Value<int?> archivedAt,
+  Value<int> rowid,
+});
+
+final class $AccountsReferences
+    extends BaseReferences<_$AppDatabase, Accounts, AccountRow> {
+  $AccountsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static Users _ownerIdTable(_$AppDatabase db) =>
+      db.users.createAlias('accounts__owner_id__users__id');
+
+  $UsersProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $UsersTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $AccountsFilterComposer extends Composer<_$AppDatabase, Accounts> {
+  $AccountsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get family => $composableBuilder(
+    column: $table.family,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get function => $composableBuilder(
+    column: $table.function,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $UsersFilterComposer get ownerId {
+    final $UsersFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $AccountsOrderingComposer extends Composer<_$AppDatabase, Accounts> {
+  $AccountsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get family => $composableBuilder(
+    column: $table.family,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get function => $composableBuilder(
+    column: $table.function,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $UsersOrderingComposer get ownerId {
+    final $UsersOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $AccountsAnnotationComposer extends Composer<_$AppDatabase, Accounts> {
+  $AccountsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get family =>
+      $composableBuilder(column: $table.family, builder: (column) => column);
+
+  GeneratedColumn<String> get function =>
+      $composableBuilder(column: $table.function, builder: (column) => column);
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => column,
+  );
+
+  $UsersAnnotationComposer get ownerId {
+    final $UsersAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $AccountsTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          Accounts,
+          AccountRow,
+          $AccountsFilterComposer,
+          $AccountsOrderingComposer,
+          $AccountsAnnotationComposer,
+          $AccountsCreateCompanionBuilder,
+          $AccountsUpdateCompanionBuilder,
+          (AccountRow, $AccountsReferences),
+          AccountRow,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $AccountsTableManager(_$AppDatabase db, Accounts table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $AccountsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $AccountsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $AccountsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> family = const Value.absent(),
+                Value<String> function = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int?> archivedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AccountsCompanion(
+                id: id,
+                ownerId: ownerId,
+                family: family,
+                function: function,
+                currency: currency,
+                createdAt: createdAt,
+                archivedAt: archivedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required String family,
+                required String function,
+                required String currency,
+                required int createdAt,
+                Value<int?> archivedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AccountsCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                family: family,
+                function: function,
+                currency: currency,
+                createdAt: createdAt,
+                archivedAt: archivedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<Accounts, AccountRow>(table),
+                  $AccountsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $AccountsReferences._ownerIdTable(db),
+                        referencedColumn: $AccountsReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $AccountsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      Accounts,
+      AccountRow,
+      $AccountsFilterComposer,
+      $AccountsOrderingComposer,
+      $AccountsAnnotationComposer,
+      $AccountsCreateCompanionBuilder,
+      $AccountsUpdateCompanionBuilder,
+      (AccountRow, $AccountsReferences),
+      AccountRow,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $WalletsCreateCompanionBuilder = WalletsCompanion Function({
+  required String id,
+  required String ownerId,
+  required String accountId,
+  required String currency,
+  required String accountFunction,
+  required String type,
+  required String balancePolicy,
+  required String label,
+  required int createdAt,
+  Value<int> rowid,
+});
+typedef $WalletsUpdateCompanionBuilder = WalletsCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String> accountId,
+  Value<String> currency,
+  Value<String> accountFunction,
+  Value<String> type,
+  Value<String> balancePolicy,
+  Value<String> label,
+  Value<int> createdAt,
+  Value<int> rowid,
+});
+
+final class $WalletsReferences
+    extends BaseReferences<_$AppDatabase, Wallets, WalletRow> {
+  $WalletsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static Users _ownerIdTable(_$AppDatabase db) =>
+      db.users.createAlias('wallets__owner_id__users__id');
+
+  $UsersProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $UsersTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $WalletsFilterComposer extends Composer<_$AppDatabase, Wallets> {
+  $WalletsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accountId => $composableBuilder(
+    column: $table.accountId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accountFunction => $composableBuilder(
+    column: $table.accountFunction,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get balancePolicy => $composableBuilder(
+    column: $table.balancePolicy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $UsersFilterComposer get ownerId {
+    final $UsersFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $WalletsOrderingComposer extends Composer<_$AppDatabase, Wallets> {
+  $WalletsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accountId => $composableBuilder(
+    column: $table.accountId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accountFunction => $composableBuilder(
+    column: $table.accountFunction,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get balancePolicy => $composableBuilder(
+    column: $table.balancePolicy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $UsersOrderingComposer get ownerId {
+    final $UsersOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $WalletsAnnotationComposer extends Composer<_$AppDatabase, Wallets> {
+  $WalletsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get accountId =>
+      $composableBuilder(column: $table.accountId, builder: (column) => column);
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<String> get accountFunction => $composableBuilder(
+    column: $table.accountFunction,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get balancePolicy => $composableBuilder(
+    column: $table.balancePolicy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $UsersAnnotationComposer get ownerId {
+    final $UsersAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $WalletsTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          Wallets,
+          WalletRow,
+          $WalletsFilterComposer,
+          $WalletsOrderingComposer,
+          $WalletsAnnotationComposer,
+          $WalletsCreateCompanionBuilder,
+          $WalletsUpdateCompanionBuilder,
+          (WalletRow, $WalletsReferences),
+          WalletRow,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $WalletsTableManager(_$AppDatabase db, Wallets table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $WalletsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $WalletsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $WalletsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> accountId = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<String> accountFunction = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> balancePolicy = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WalletsCompanion(
+                id: id,
+                ownerId: ownerId,
+                accountId: accountId,
+                currency: currency,
+                accountFunction: accountFunction,
+                type: type,
+                balancePolicy: balancePolicy,
+                label: label,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required String accountId,
+                required String currency,
+                required String accountFunction,
+                required String type,
+                required String balancePolicy,
+                required String label,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => WalletsCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                accountId: accountId,
+                currency: currency,
+                accountFunction: accountFunction,
+                type: type,
+                balancePolicy: balancePolicy,
+                label: label,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<Wallets, WalletRow>(table),
+                  $WalletsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $WalletsReferences._ownerIdTable(db),
+                        referencedColumn: $WalletsReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $WalletsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      Wallets,
+      WalletRow,
+      $WalletsFilterComposer,
+      $WalletsOrderingComposer,
+      $WalletsAnnotationComposer,
+      $WalletsCreateCompanionBuilder,
+      $WalletsUpdateCompanionBuilder,
+      (WalletRow, $WalletsReferences),
+      WalletRow,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $WalletLabelChangesCreateCompanionBuilder =
+    WalletLabelChangesCompanion Function({
+      required String id,
+      required String ownerId,
+      required String walletId,
+      required String oldLabel,
+      required String newLabel,
+      required int changedAt,
+      Value<int> rowid,
+    });
+typedef $WalletLabelChangesUpdateCompanionBuilder =
+    WalletLabelChangesCompanion Function({
+      Value<String> id,
+      Value<String> ownerId,
+      Value<String> walletId,
+      Value<String> oldLabel,
+      Value<String> newLabel,
+      Value<int> changedAt,
+      Value<int> rowid,
+    });
+
+class $WalletLabelChangesFilterComposer
+    extends Composer<_$AppDatabase, WalletLabelChanges> {
+  $WalletLabelChangesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get walletId => $composableBuilder(
+    column: $table.walletId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get oldLabel => $composableBuilder(
+    column: $table.oldLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get newLabel => $composableBuilder(
+    column: $table.newLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $WalletLabelChangesOrderingComposer
+    extends Composer<_$AppDatabase, WalletLabelChanges> {
+  $WalletLabelChangesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get walletId => $composableBuilder(
+    column: $table.walletId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get oldLabel => $composableBuilder(
+    column: $table.oldLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get newLabel => $composableBuilder(
+    column: $table.newLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get changedAt => $composableBuilder(
+    column: $table.changedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $WalletLabelChangesAnnotationComposer
+    extends Composer<_$AppDatabase, WalletLabelChanges> {
+  $WalletLabelChangesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get walletId =>
+      $composableBuilder(column: $table.walletId, builder: (column) => column);
+
+  GeneratedColumn<String> get oldLabel =>
+      $composableBuilder(column: $table.oldLabel, builder: (column) => column);
+
+  GeneratedColumn<String> get newLabel =>
+      $composableBuilder(column: $table.newLabel, builder: (column) => column);
+
+  GeneratedColumn<int> get changedAt =>
+      $composableBuilder(column: $table.changedAt, builder: (column) => column);
+}
+
+class $WalletLabelChangesTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          WalletLabelChanges,
+          WalletLabelChangeRow,
+          $WalletLabelChangesFilterComposer,
+          $WalletLabelChangesOrderingComposer,
+          $WalletLabelChangesAnnotationComposer,
+          $WalletLabelChangesCreateCompanionBuilder,
+          $WalletLabelChangesUpdateCompanionBuilder,
+          (
+            WalletLabelChangeRow,
+            BaseReferences<
+              _$AppDatabase,
+              WalletLabelChanges,
+              WalletLabelChangeRow
+            >,
+          ),
+          WalletLabelChangeRow,
+          PrefetchHooks Function()
+        > {
+  $WalletLabelChangesTableManager(_$AppDatabase db, WalletLabelChanges table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $WalletLabelChangesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $WalletLabelChangesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $WalletLabelChangesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> walletId = const Value.absent(),
+                Value<String> oldLabel = const Value.absent(),
+                Value<String> newLabel = const Value.absent(),
+                Value<int> changedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WalletLabelChangesCompanion(
+                id: id,
+                ownerId: ownerId,
+                walletId: walletId,
+                oldLabel: oldLabel,
+                newLabel: newLabel,
+                changedAt: changedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required String walletId,
+                required String oldLabel,
+                required String newLabel,
+                required int changedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => WalletLabelChangesCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                walletId: walletId,
+                oldLabel: oldLabel,
+                newLabel: newLabel,
+                changedAt: changedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<WalletLabelChanges, WalletLabelChangeRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    WalletLabelChanges,
+                    WalletLabelChangeRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $WalletLabelChangesProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      WalletLabelChanges,
+      WalletLabelChangeRow,
+      $WalletLabelChangesFilterComposer,
+      $WalletLabelChangesOrderingComposer,
+      $WalletLabelChangesAnnotationComposer,
+      $WalletLabelChangesCreateCompanionBuilder,
+      $WalletLabelChangesUpdateCompanionBuilder,
+      (
+        WalletLabelChangeRow,
+        BaseReferences<_$AppDatabase, WalletLabelChanges, WalletLabelChangeRow>,
+      ),
+      WalletLabelChangeRow,
+      PrefetchHooks Function()
+    >;
+typedef $BackupEventsCreateCompanionBuilder = BackupEventsCompanion Function({
+  required String id,
+  required int createdAt,
+  required int schemaVersion,
+  Value<int> rowid,
+});
+typedef $BackupEventsUpdateCompanionBuilder = BackupEventsCompanion Function({
+  Value<String> id,
+  Value<int> createdAt,
+  Value<int> schemaVersion,
+  Value<int> rowid,
+});
+
+class $BackupEventsFilterComposer
+    extends Composer<_$AppDatabase, BackupEvents> {
+  $BackupEventsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $BackupEventsOrderingComposer
+    extends Composer<_$AppDatabase, BackupEvents> {
+  $BackupEventsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $BackupEventsAnnotationComposer
+    extends Composer<_$AppDatabase, BackupEvents> {
+  $BackupEventsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+}
+
+class $BackupEventsTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          BackupEvents,
+          BackupEventRow,
+          $BackupEventsFilterComposer,
+          $BackupEventsOrderingComposer,
+          $BackupEventsAnnotationComposer,
+          $BackupEventsCreateCompanionBuilder,
+          $BackupEventsUpdateCompanionBuilder,
+          (
+            BackupEventRow,
+            BaseReferences<_$AppDatabase, BackupEvents, BackupEventRow>,
+          ),
+          BackupEventRow,
+          PrefetchHooks Function()
+        > {
+  $BackupEventsTableManager(_$AppDatabase db, BackupEvents table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $BackupEventsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $BackupEventsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $BackupEventsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BackupEventsCompanion(
+                id: id,
+                createdAt: createdAt,
+                schemaVersion: schemaVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int createdAt,
+                required int schemaVersion,
+                Value<int> rowid = const Value.absent(),
+              }) => BackupEventsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                schemaVersion: schemaVersion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<BackupEvents, BackupEventRow>(table),
+                  BaseReferences<_$AppDatabase, BackupEvents, BackupEventRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $BackupEventsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      BackupEvents,
+      BackupEventRow,
+      $BackupEventsFilterComposer,
+      $BackupEventsOrderingComposer,
+      $BackupEventsAnnotationComposer,
+      $BackupEventsCreateCompanionBuilder,
+      $BackupEventsUpdateCompanionBuilder,
+      (
+        BackupEventRow,
+        BaseReferences<_$AppDatabase, BackupEvents, BackupEventRow>,
+      ),
+      BackupEventRow,
+      PrefetchHooks Function()
     >;
 typedef $CycleSettingsCreateCompanionBuilder = CycleSettingsCompanion Function({
   required String id,
@@ -19215,936 +21321,6 @@ typedef $AllocationRulesProcessedTableManager =
       AllocationRuleRow,
       PrefetchHooks Function()
     >;
-typedef $AccountFunctionsCreateCompanionBuilder =
-    AccountFunctionsCompanion Function({
-      required String code,
-      required String family,
-      required int isSingleton,
-      required int isBounded,
-      Value<int> rowid,
-    });
-typedef $AccountFunctionsUpdateCompanionBuilder =
-    AccountFunctionsCompanion Function({
-      Value<String> code,
-      Value<String> family,
-      Value<int> isSingleton,
-      Value<int> isBounded,
-      Value<int> rowid,
-    });
-
-class $AccountFunctionsFilterComposer
-    extends Composer<_$AppDatabase, AccountFunctions> {
-  $AccountFunctionsFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get code => $composableBuilder(
-    column: $table.code,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get family => $composableBuilder(
-    column: $table.family,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get isSingleton => $composableBuilder(
-    column: $table.isSingleton,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get isBounded => $composableBuilder(
-    column: $table.isBounded,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $AccountFunctionsOrderingComposer
-    extends Composer<_$AppDatabase, AccountFunctions> {
-  $AccountFunctionsOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get code => $composableBuilder(
-    column: $table.code,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get family => $composableBuilder(
-    column: $table.family,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get isSingleton => $composableBuilder(
-    column: $table.isSingleton,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get isBounded => $composableBuilder(
-    column: $table.isBounded,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $AccountFunctionsAnnotationComposer
-    extends Composer<_$AppDatabase, AccountFunctions> {
-  $AccountFunctionsAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get code =>
-      $composableBuilder(column: $table.code, builder: (column) => column);
-
-  GeneratedColumn<String> get family =>
-      $composableBuilder(column: $table.family, builder: (column) => column);
-
-  GeneratedColumn<int> get isSingleton => $composableBuilder(
-    column: $table.isSingleton,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get isBounded =>
-      $composableBuilder(column: $table.isBounded, builder: (column) => column);
-}
-
-class $AccountFunctionsTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          AccountFunctions,
-          AccountFunctionRow,
-          $AccountFunctionsFilterComposer,
-          $AccountFunctionsOrderingComposer,
-          $AccountFunctionsAnnotationComposer,
-          $AccountFunctionsCreateCompanionBuilder,
-          $AccountFunctionsUpdateCompanionBuilder,
-          (
-            AccountFunctionRow,
-            BaseReferences<_$AppDatabase, AccountFunctions, AccountFunctionRow>,
-          ),
-          AccountFunctionRow,
-          PrefetchHooks Function()
-        > {
-  $AccountFunctionsTableManager(_$AppDatabase db, AccountFunctions table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $AccountFunctionsFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $AccountFunctionsOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $AccountFunctionsAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> code = const Value.absent(),
-                Value<String> family = const Value.absent(),
-                Value<int> isSingleton = const Value.absent(),
-                Value<int> isBounded = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => AccountFunctionsCompanion(
-                code: code,
-                family: family,
-                isSingleton: isSingleton,
-                isBounded: isBounded,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String code,
-                required String family,
-                required int isSingleton,
-                required int isBounded,
-                Value<int> rowid = const Value.absent(),
-              }) => AccountFunctionsCompanion.insert(
-                code: code,
-                family: family,
-                isSingleton: isSingleton,
-                isBounded: isBounded,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<AccountFunctions, AccountFunctionRow>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    AccountFunctions,
-                    AccountFunctionRow
-                  >(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $AccountFunctionsProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      AccountFunctions,
-      AccountFunctionRow,
-      $AccountFunctionsFilterComposer,
-      $AccountFunctionsOrderingComposer,
-      $AccountFunctionsAnnotationComposer,
-      $AccountFunctionsCreateCompanionBuilder,
-      $AccountFunctionsUpdateCompanionBuilder,
-      (
-        AccountFunctionRow,
-        BaseReferences<_$AppDatabase, AccountFunctions, AccountFunctionRow>,
-      ),
-      AccountFunctionRow,
-      PrefetchHooks Function()
-    >;
-typedef $AccountsCreateCompanionBuilder = AccountsCompanion Function({
-  required String id,
-  required String ownerId,
-  required String family,
-  required String function,
-  required String currency,
-  required int createdAt,
-  Value<int?> archivedAt,
-  Value<int> rowid,
-});
-typedef $AccountsUpdateCompanionBuilder = AccountsCompanion Function({
-  Value<String> id,
-  Value<String> ownerId,
-  Value<String> family,
-  Value<String> function,
-  Value<String> currency,
-  Value<int> createdAt,
-  Value<int?> archivedAt,
-  Value<int> rowid,
-});
-
-final class $AccountsReferences
-    extends BaseReferences<_$AppDatabase, Accounts, AccountRow> {
-  $AccountsReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static Users _ownerIdTable(_$AppDatabase db) =>
-      db.users.createAlias('accounts__owner_id__users__id');
-
-  $UsersProcessedTableManager get ownerId {
-    final $_column = $_itemColumn<String>('owner_id')!;
-
-    final manager = $UsersTableManager(
-      $_db,
-      $_db.users,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
-class $AccountsFilterComposer extends Composer<_$AppDatabase, Accounts> {
-  $AccountsFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get family => $composableBuilder(
-    column: $table.family,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get function => $composableBuilder(
-    column: $table.function,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get currency => $composableBuilder(
-    column: $table.currency,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get archivedAt => $composableBuilder(
-    column: $table.archivedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $UsersFilterComposer get ownerId {
-    final $UsersFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.ownerId,
-      referencedTable: $db.users,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $UsersFilterComposer(
-            $db: $db,
-            $table: $db.users,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $AccountsOrderingComposer extends Composer<_$AppDatabase, Accounts> {
-  $AccountsOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get family => $composableBuilder(
-    column: $table.family,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get function => $composableBuilder(
-    column: $table.function,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get currency => $composableBuilder(
-    column: $table.currency,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get archivedAt => $composableBuilder(
-    column: $table.archivedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $UsersOrderingComposer get ownerId {
-    final $UsersOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.ownerId,
-      referencedTable: $db.users,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $UsersOrderingComposer(
-            $db: $db,
-            $table: $db.users,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $AccountsAnnotationComposer extends Composer<_$AppDatabase, Accounts> {
-  $AccountsAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get family =>
-      $composableBuilder(column: $table.family, builder: (column) => column);
-
-  GeneratedColumn<String> get function =>
-      $composableBuilder(column: $table.function, builder: (column) => column);
-
-  GeneratedColumn<String> get currency =>
-      $composableBuilder(column: $table.currency, builder: (column) => column);
-
-  GeneratedColumn<int> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<int> get archivedAt => $composableBuilder(
-    column: $table.archivedAt,
-    builder: (column) => column,
-  );
-
-  $UsersAnnotationComposer get ownerId {
-    final $UsersAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.ownerId,
-      referencedTable: $db.users,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $UsersAnnotationComposer(
-            $db: $db,
-            $table: $db.users,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $AccountsTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          Accounts,
-          AccountRow,
-          $AccountsFilterComposer,
-          $AccountsOrderingComposer,
-          $AccountsAnnotationComposer,
-          $AccountsCreateCompanionBuilder,
-          $AccountsUpdateCompanionBuilder,
-          (AccountRow, $AccountsReferences),
-          AccountRow,
-          PrefetchHooks Function({bool ownerId})
-        > {
-  $AccountsTableManager(_$AppDatabase db, Accounts table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $AccountsFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $AccountsOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $AccountsAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> ownerId = const Value.absent(),
-                Value<String> family = const Value.absent(),
-                Value<String> function = const Value.absent(),
-                Value<String> currency = const Value.absent(),
-                Value<int> createdAt = const Value.absent(),
-                Value<int?> archivedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => AccountsCompanion(
-                id: id,
-                ownerId: ownerId,
-                family: family,
-                function: function,
-                currency: currency,
-                createdAt: createdAt,
-                archivedAt: archivedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String ownerId,
-                required String family,
-                required String function,
-                required String currency,
-                required int createdAt,
-                Value<int?> archivedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => AccountsCompanion.insert(
-                id: id,
-                ownerId: ownerId,
-                family: family,
-                function: function,
-                currency: currency,
-                createdAt: createdAt,
-                archivedAt: archivedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<Accounts, AccountRow>(table),
-                  $AccountsReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({ownerId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (ownerId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.ownerId,
-                        referencedTable: $AccountsReferences._ownerIdTable(db),
-                        referencedColumn: $AccountsReferences
-                            ._ownerIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $AccountsProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      Accounts,
-      AccountRow,
-      $AccountsFilterComposer,
-      $AccountsOrderingComposer,
-      $AccountsAnnotationComposer,
-      $AccountsCreateCompanionBuilder,
-      $AccountsUpdateCompanionBuilder,
-      (AccountRow, $AccountsReferences),
-      AccountRow,
-      PrefetchHooks Function({bool ownerId})
-    >;
-typedef $WalletsCreateCompanionBuilder = WalletsCompanion Function({
-  required String id,
-  required String ownerId,
-  required String accountId,
-  required String currency,
-  required String accountFunction,
-  required String type,
-  required String balancePolicy,
-  required String label,
-  required int createdAt,
-  Value<int> rowid,
-});
-typedef $WalletsUpdateCompanionBuilder = WalletsCompanion Function({
-  Value<String> id,
-  Value<String> ownerId,
-  Value<String> accountId,
-  Value<String> currency,
-  Value<String> accountFunction,
-  Value<String> type,
-  Value<String> balancePolicy,
-  Value<String> label,
-  Value<int> createdAt,
-  Value<int> rowid,
-});
-
-final class $WalletsReferences
-    extends BaseReferences<_$AppDatabase, Wallets, WalletRow> {
-  $WalletsReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static Users _ownerIdTable(_$AppDatabase db) =>
-      db.users.createAlias('wallets__owner_id__users__id');
-
-  $UsersProcessedTableManager get ownerId {
-    final $_column = $_itemColumn<String>('owner_id')!;
-
-    final manager = $UsersTableManager(
-      $_db,
-      $_db.users,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
-class $WalletsFilterComposer extends Composer<_$AppDatabase, Wallets> {
-  $WalletsFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get accountId => $composableBuilder(
-    column: $table.accountId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get currency => $composableBuilder(
-    column: $table.currency,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get accountFunction => $composableBuilder(
-    column: $table.accountFunction,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get type => $composableBuilder(
-    column: $table.type,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get balancePolicy => $composableBuilder(
-    column: $table.balancePolicy,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get label => $composableBuilder(
-    column: $table.label,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $UsersFilterComposer get ownerId {
-    final $UsersFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.ownerId,
-      referencedTable: $db.users,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $UsersFilterComposer(
-            $db: $db,
-            $table: $db.users,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $WalletsOrderingComposer extends Composer<_$AppDatabase, Wallets> {
-  $WalletsOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get accountId => $composableBuilder(
-    column: $table.accountId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get currency => $composableBuilder(
-    column: $table.currency,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get accountFunction => $composableBuilder(
-    column: $table.accountFunction,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get type => $composableBuilder(
-    column: $table.type,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get balancePolicy => $composableBuilder(
-    column: $table.balancePolicy,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get label => $composableBuilder(
-    column: $table.label,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $UsersOrderingComposer get ownerId {
-    final $UsersOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.ownerId,
-      referencedTable: $db.users,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $UsersOrderingComposer(
-            $db: $db,
-            $table: $db.users,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $WalletsAnnotationComposer extends Composer<_$AppDatabase, Wallets> {
-  $WalletsAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get accountId =>
-      $composableBuilder(column: $table.accountId, builder: (column) => column);
-
-  GeneratedColumn<String> get currency =>
-      $composableBuilder(column: $table.currency, builder: (column) => column);
-
-  GeneratedColumn<String> get accountFunction => $composableBuilder(
-    column: $table.accountFunction,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get type =>
-      $composableBuilder(column: $table.type, builder: (column) => column);
-
-  GeneratedColumn<String> get balancePolicy => $composableBuilder(
-    column: $table.balancePolicy,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get label =>
-      $composableBuilder(column: $table.label, builder: (column) => column);
-
-  GeneratedColumn<int> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  $UsersAnnotationComposer get ownerId {
-    final $UsersAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.ownerId,
-      referencedTable: $db.users,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $UsersAnnotationComposer(
-            $db: $db,
-            $table: $db.users,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $WalletsTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          Wallets,
-          WalletRow,
-          $WalletsFilterComposer,
-          $WalletsOrderingComposer,
-          $WalletsAnnotationComposer,
-          $WalletsCreateCompanionBuilder,
-          $WalletsUpdateCompanionBuilder,
-          (WalletRow, $WalletsReferences),
-          WalletRow,
-          PrefetchHooks Function({bool ownerId})
-        > {
-  $WalletsTableManager(_$AppDatabase db, Wallets table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $WalletsFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $WalletsOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $WalletsAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> ownerId = const Value.absent(),
-                Value<String> accountId = const Value.absent(),
-                Value<String> currency = const Value.absent(),
-                Value<String> accountFunction = const Value.absent(),
-                Value<String> type = const Value.absent(),
-                Value<String> balancePolicy = const Value.absent(),
-                Value<String> label = const Value.absent(),
-                Value<int> createdAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => WalletsCompanion(
-                id: id,
-                ownerId: ownerId,
-                accountId: accountId,
-                currency: currency,
-                accountFunction: accountFunction,
-                type: type,
-                balancePolicy: balancePolicy,
-                label: label,
-                createdAt: createdAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String ownerId,
-                required String accountId,
-                required String currency,
-                required String accountFunction,
-                required String type,
-                required String balancePolicy,
-                required String label,
-                required int createdAt,
-                Value<int> rowid = const Value.absent(),
-              }) => WalletsCompanion.insert(
-                id: id,
-                ownerId: ownerId,
-                accountId: accountId,
-                currency: currency,
-                accountFunction: accountFunction,
-                type: type,
-                balancePolicy: balancePolicy,
-                label: label,
-                createdAt: createdAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<Wallets, WalletRow>(table),
-                  $WalletsReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({ownerId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (ownerId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.ownerId,
-                        referencedTable: $WalletsReferences._ownerIdTable(db),
-                        referencedColumn: $WalletsReferences
-                            ._ownerIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $WalletsProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      Wallets,
-      WalletRow,
-      $WalletsFilterComposer,
-      $WalletsOrderingComposer,
-      $WalletsAnnotationComposer,
-      $WalletsCreateCompanionBuilder,
-      $WalletsUpdateCompanionBuilder,
-      (WalletRow, $WalletsReferences),
-      WalletRow,
-      PrefetchHooks Function({bool ownerId})
-    >;
 typedef $BudgetLinesCreateCompanionBuilder = BudgetLinesCompanion Function({
   required String movementId,
   required int lineNo,
@@ -23751,6 +24927,15 @@ class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $UsersTableManager get users => $UsersTableManager(_db, _db.users);
+  $AccountFunctionsTableManager get accountFunctions =>
+      $AccountFunctionsTableManager(_db, _db.accountFunctions);
+  $AccountsTableManager get accounts =>
+      $AccountsTableManager(_db, _db.accounts);
+  $WalletsTableManager get wallets => $WalletsTableManager(_db, _db.wallets);
+  $WalletLabelChangesTableManager get walletLabelChanges =>
+      $WalletLabelChangesTableManager(_db, _db.walletLabelChanges);
+  $BackupEventsTableManager get backupEvents =>
+      $BackupEventsTableManager(_db, _db.backupEvents);
   $CycleSettingsTableManager get cycleSettings =>
       $CycleSettingsTableManager(_db, _db.cycleSettings);
   $EnvelopesTableManager get envelopes =>
@@ -23775,11 +24960,6 @@ class $AppDatabaseManager {
       $DerogationsTableManager(_db, _db.derogations);
   $AllocationRulesTableManager get allocationRules =>
       $AllocationRulesTableManager(_db, _db.allocationRules);
-  $AccountFunctionsTableManager get accountFunctions =>
-      $AccountFunctionsTableManager(_db, _db.accountFunctions);
-  $AccountsTableManager get accounts =>
-      $AccountsTableManager(_db, _db.accounts);
-  $WalletsTableManager get wallets => $WalletsTableManager(_db, _db.wallets);
   $BudgetLinesTableManager get budgetLines =>
       $BudgetLinesTableManager(_db, _db.budgetLines);
   $AllocationResidualsTableManager get allocationResiduals =>

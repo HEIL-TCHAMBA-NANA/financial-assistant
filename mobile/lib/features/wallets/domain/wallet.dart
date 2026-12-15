@@ -174,3 +174,13 @@ final class WalletStatusEvent {
   final WalletStatusAction action;
   final DateTime occurredAt;
 }
+
+/// Changement de libellé (MNT-002) : sans effet comptable, tracé et
+/// inaltérable.
+final class WalletLabelChange {
+  const WalletLabelChange(this.oldLabel, this.newLabel, this.changedAt);
+
+  final String oldLabel;
+  final String newLabel;
+  final DateTime changedAt;
+}

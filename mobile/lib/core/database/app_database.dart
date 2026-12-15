@@ -20,7 +20,9 @@ part 'app_database.g.dart';
 /// - 6 (V0.2 lot 1) : registre budgétaire, enveloppes, politiques de
 ///   répartition (`schema/budget_v6.drift`, ADR-083) ;
 /// - 7 (V0.2 lot 2) : cycle financier, clôtures, reports, dérogations
-///   (`schema/cycle_v7.drift`, ADR-084).
+///   (`schema/cycle_v7.drift`, ADR-084) ;
+/// - 8 (V0.2.2) : historique des libellés de portefeuille et journal des
+///   sauvegardes (`schema/maintenance_v8.drift`, MNT-002, MNT-005).
 ///
 /// Chaque étape de migration s'exécute dans sa propre transaction SQLite,
 /// `user_version` compris : une migration interrompue laisse la base dans
@@ -33,6 +35,7 @@ part 'app_database.g.dart';
     'schema/security_v5.drift',
     'schema/budget_v6.drift',
     'schema/cycle_v7.drift',
+    'schema/maintenance_v8.drift',
   },
 )
 class AppDatabase extends _$AppDatabase {
@@ -46,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
   /// pour simuler une interruption.
   final void Function(int version)? _onMigrationStep;
 
-  static const latestVersion = 7;
+  static const latestVersion = 8;
 
   /// Nouvelles tentatives d'ouverture d'une transaction refusée par un
   /// verrou (SQLITE_BUSY) ; au-delà, l'erreur est remontée.
@@ -127,6 +130,7 @@ class AppDatabase extends _$AppDatabase {
     5: _toV5,
     6: _toV6,
     7: _toV7,
+    8: _toV8,
   };
 
   /// Entités créées par la version 2, dans l'ordre du fichier `.drift`.
@@ -296,6 +300,26 @@ class AppDatabase extends _$AppDatabase {
     'trg_derogations_immutable',
     'trg_derogations_no_delete',
   ];
+
+  /// Entités créées par la version 8, dans l'ordre du fichier `.drift`.
+  static const v8Entities = [
+    'wallet_label_changes',
+    'idx_wallet_label_changes',
+    'backup_events',
+    'trg_wallet_label_changes_insert',
+    'trg_wallet_label_changes_no_update',
+    'trg_wallet_label_changes_no_delete',
+    'trg_wallets_label_tracked',
+    'trg_backup_events_no_update',
+    'trg_backup_events_no_delete',
+  ];
+
+  /// Maintenance V0.2.2 : deux tables en ajout seul ; aucune donnée
+  /// existante n'est modifiée. Les libellés actuels restent tels quels.
+  Future<void> _toV8(Migrator m) async {
+    await _createEntities(m, v8Entities);
+    _onMigrationStep?.call(8);
+  }
 
   /// Cycle financier. Aucune donnée existante n'est modifiée ; le jour de
   /// début (9 par défaut) et les règles de report sont créés au démarrage
