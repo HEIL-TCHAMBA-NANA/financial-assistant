@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:financial_assistant/core/backup/backup_reminder_banner.dart';
 import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/core/ui/home_header.dart';
 import 'package:financial_assistant/core/ui/navigation.dart';
@@ -38,6 +39,7 @@ class WalletsScreen extends ConsumerWidget {
       body: Column(
         children: [
           const FictitiousDataBanner(),
+          const BackupReminderBanner(),
           Expanded(
             child: wallets.when(
               loading: () => const Center(child: CircularProgressIndicator()),

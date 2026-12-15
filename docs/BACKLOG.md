@@ -248,13 +248,13 @@ Les versions et dépendances suivent ROADMAP. Les critères sont dans ACCEPTANCE
 
 | Id | Point | Type | Lien |
 |---|---|---|---|
-| MNT-001 | Correction du bandeau « données fictives » en production | Correction (P3) | KI-005 |
-| MNT-002 | Renommage des portefeuilles **sans modification de leur historique comptable** | Évolution (P4) | KI-001 |
+| MNT-001 | Correction du bandeau « données fictives » en production | Correction (P3) — **fait (V0.2.2)** | KI-005 |
+| MNT-002 | Renommage des portefeuilles **sans modification de leur historique comptable** | Évolution (P4) — **fait (V0.2.2, schéma v8)** | KI-001 |
 | MNT-003 | **Étude** du changement de type des portefeuilles | Étude (P4) | KI-002 |
 | MNT-004 | Politique sécurisée de conservation et de nettoyage des anciennes bases après restauration | Étude puis évolution (P4) | KI-006 |
-| MNT-005 | Rappel local de sauvegarde (sans réseau) | Évolution (P4) | KI-007 |
+| MNT-005 | Rappel local de sauvegarde (sans réseau) | Évolution (P4) — **fait (V0.2.2, schéma v8)** | KI-007 |
 | MNT-006 | **Étude** du renforcement du lien entre l'authentification et l'accès à la clé de chiffrement | Étude sécurité | KI-011, ADR-081 |
-| MNT-007 | Réévaluation des trois exceptions de sécurité de compilation : **2 janvier 2027** (échéance 6 janvier) ; correction des dépendances privilégiée ; aucun renouvellement automatique | Sécurité | `security/BUILD_VULNERABILITIES.md` |
+| MNT-007 | Réévaluation des trois exceptions de sécurité de compilation : **2 janvier 2027** (échéance 6 janvier) ; correction des dépendances privilégiée ; aucun renouvellement automatique — **dépendances corrigées en V0.2.2** ; reste une décision sur les configurations internes de Flutter | Sécurité | `security/BUILD_VULNERABILITIES.md` |
 
 Règles maintenues : **aucune suppression physique** de portefeuille ; archivage **uniquement à solde nul** (KI-003, KI-004).
 

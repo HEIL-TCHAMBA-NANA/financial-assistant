@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:financial_assistant/core/backup/backup_archive.dart';
+import 'package:financial_assistant/core/backup/backup_reminder.dart';
 import 'package:financial_assistant/core/backup/document_store.dart';
 import 'package:financial_assistant/core/config/app_environment.dart';
 import 'package:financial_assistant/core/database/app_database.dart';
@@ -49,7 +50,15 @@ final class BackupService {
         environment: environment,
       );
       final saved = await documents.save(out, suggestedName());
-      return saved ? info : null;
+      if (!saved) return null;
+      // Le fichier est enregistré : la sauvegarde a réussi même si la
+      // trace du rappel (MNT-005) échouait ; le rappel resterait affiché.
+      try {
+        await recordBackupEvent(db, _clock());
+      } on Exception {
+        // Sans conséquence sur la sauvegarde elle-même.
+      }
+      return info;
     } finally {
       if (out.existsSync()) out.deleteSync();
     }

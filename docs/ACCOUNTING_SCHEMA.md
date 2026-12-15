@@ -265,3 +265,16 @@ Tables :
 - Toutes ces tables sont en ajout seul (triggers d'immuabilité).
 
 Migration v6 → v7 : création seule ; réglage par défaut (jour 9) et règles de report créés au démarrage. Testée sur instantané, sur base v6 avec données et en cas d'interruption (base v6 intacte).
+
+## Version 8 — maintenance (V0.2.2, 15 décembre 2026)
+- Fichier : `mobile/lib/core/database/schema/maintenance_v8.drift`. Instantané : `mobile/test/core/schema/schema_v8.sql`.
+- Aucune table existante n'est modifiée ; aucune donnée existante n'est réécrite.
+
+Tables :
+- `wallet_label_changes (wallet_id, old_label, new_label, changed_at)` : historique des libellés (MNT-002), en ajout seul. À l'insertion, `old_label` doit être le libellé courant (`WALLET_LABEL_INVALID`) ; `new_label` doit différer.
+- `backup_events (created_at, schema_version ≥ 8)` : sauvegardes réussies (MNT-005), sans chemin ni nom de fichier, en ajout seul.
+- Trigger `trg_wallets_label_tracked` : un changement de `wallets.label` est refusé s'il ne correspond pas au dernier changement tracé (`WALLET_LABEL_UNTRACKED`). Le libellé n'a aucun effet comptable.
+
+Migration v7 → v8 : création seule. Testée sur instantané, depuis une base v7 réelle obtenue par migration d'une base v3 avec données (libellé conservé), et en cas d'interruption (base v7 intacte, identique à l'instantané v7).
+
+Service : `renameWallet` (commande `rename_wallet` v1, idempotente) ; erreur `LABEL_UNCHANGED` si le nom est identique ; refus d'un portefeuille archivé.

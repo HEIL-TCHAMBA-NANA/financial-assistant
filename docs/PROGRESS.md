@@ -223,3 +223,7 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
   - BACKLOG, CLAUDE.md.
 - 8 US partielles identifiées (BACKLOG).
 - Décisions restantes consolidées dans `DECISIONS_PENDING.md`, en 5 groupes.
+
+### V0.2.2 — maintenance (15 décembre 2026)
+- MNT-007, MNT-001, MNT-002, MNT-005 implémentés sur `feature/v0.2.2-maintenance` ; schéma v8.
+- Version 0.2.2+3. Candidate **non installée** en production.

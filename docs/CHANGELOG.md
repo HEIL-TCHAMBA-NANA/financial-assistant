@@ -62,3 +62,10 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 - Passage officiel en maintenance et observation (jusqu'au 8 février 2027).
 - Backlog de maintenance MNT-001 à MNT-007 ; KI-011 (lien authentification et clé).
 - Réévaluation des exceptions de sécurité programmée au 2 janvier 2027, sans renouvellement automatique.
+
+## 1.7.0 — 15 décembre 2026 (V0.2.2, candidate)
+- MNT-007 : BouncyCastle 1.87 et Netty 4.1.142.Final imposés dans l'outillage de compilation ; APK inchangé (mêmes entrées, même signature v2). Exceptions resserrées (1.81 et netty 4.1.93 retirés), échéance inchangée ; aucune exception ajoutée ni renouvelée.
+- MNT-001 : bandeau « données fictives » masqué en production, gardé en dev.
+- MNT-002 : renommage tracé d'un portefeuille (schéma v8, `wallet_label_changes`) ; historique comptable intact.
+- MNT-005 : rappel de sauvegarde sur l'accueil après 7 jours (schéma v8, `backup_events`) ; ni notification, ni permission, ni réseau.
+- Version 0.2.2+3 ; non installée en production (autorisation explicite requise).

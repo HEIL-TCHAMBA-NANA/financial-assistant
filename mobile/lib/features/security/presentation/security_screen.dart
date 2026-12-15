@@ -49,6 +49,7 @@ class SecurityScreen extends ConsumerWidget {
     }
     try {
       final info = await ref.read(backupServiceProvider).create();
+      ref.invalidate(backupReminderProvider);
       if (!context.mounted) return;
       showMessage(
         context,

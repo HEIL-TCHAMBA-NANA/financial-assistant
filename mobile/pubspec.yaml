@@ -1,7 +1,7 @@
 name: financial_assistant
 description: "Assistant financier personnel, local d'abord (XAF)."
 publish_to: 'none'
-version: 0.2.1+2
+version: 0.2.2+3
 
 environment:
   sdk: ^3.13.2
