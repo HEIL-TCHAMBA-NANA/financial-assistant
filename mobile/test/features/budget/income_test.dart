@@ -327,6 +327,24 @@ void main() {
     },
   );
 
+  test(
+    'revenu tardif : compté dans le cycle suivant, comme le bilan',
+    () async {
+      await f.income(cash, 10000, '2026-10-10');
+      f.now = noon('2026-11-10');
+      final p = (await f.cycles.proposal(f.owner))!;
+      await f.cycles.close(
+        ownerId: f.owner,
+        idempotencyKey: f.key(),
+        cycleStart: p.cycle.start,
+        sweeps: p.sweeps,
+      );
+      expect((await report()).realInCycle, BigInt.zero);
+      await f.income(cash, 700, '2026-10-12');
+      expect((await report()).realInCycle, BigInt.from(700));
+    },
+  );
+
   test('dates et montants refusés', () async {
     final s = await source('Salaire');
     for (final on in ['2026-10-09', '2029-01-01']) {

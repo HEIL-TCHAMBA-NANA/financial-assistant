@@ -102,13 +102,6 @@ class CycleScreen extends ConsumerWidget {
             ),
           if (cycle == null)
             IconButton(
-              key: const Key('open-income'),
-              tooltip: 'Revenus et prévisions',
-              icon: const Icon(Icons.trending_up),
-              onPressed: () => context.push('/cycle/income'),
-            ),
-          if (cycle == null)
-            IconButton(
               key: const Key('cycle-start-day'),
               tooltip: 'Jour de début',
               icon: const Icon(Icons.event_repeat),
@@ -158,6 +151,22 @@ class _ReportView extends ConsumerWidget {
                 : 'Cycle non clôturé.',
           ),
         ),
+        if (r.isCurrent) ...[
+          ListTile(
+            key: const Key('open-income'),
+            leading: const Icon(Icons.trending_up),
+            title: const Text('Revenus et prévisions'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/cycle/income'),
+          ),
+          ListTile(
+            key: const Key('open-statistics'),
+            leading: const Icon(Icons.bar_chart),
+            title: const Text('Statistiques'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/cycle/statistics'),
+          ),
+        ],
         if (proposal != null)
           Card(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

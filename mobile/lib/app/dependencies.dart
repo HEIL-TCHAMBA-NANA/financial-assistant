@@ -8,10 +8,12 @@ import 'package:financial_assistant/features/budget/application/budget_service.d
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
 import 'package:financial_assistant/features/budget/application/income_service.dart';
 import 'package:financial_assistant/features/budget/application/plan_service.dart';
+import 'package:financial_assistant/features/budget/application/statistics_service.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_budget_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_cycle_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_income_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_plan_store.dart';
+import 'package:financial_assistant/features/budget/infrastructure/sqlite_statistics_store.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/budget/presentation/dashboard_card.dart';
 import 'package:financial_assistant/features/profile/application/profile_service.dart';
@@ -80,6 +82,14 @@ final appOverrides = [
       budget: SqliteBudgetStore(db),
       ledger: SqliteAccountingLedger(db),
       unitOfWork: DriftUnitOfWork(db),
+    );
+  }),
+  statisticsServiceProvider.overrideWith((ref) {
+    final db = ref.watch(appDatabaseProvider);
+    return StatisticsService(
+      stats: SqliteStatisticsStore(db),
+      cycles: SqliteCycleStore(db),
+      plans: SqlitePlanStore(db),
     );
   }),
   incomeServiceProvider.overrideWith((ref) {
