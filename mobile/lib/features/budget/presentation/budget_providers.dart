@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/core/ui/data_revision.dart';
+import 'package:financial_assistant/features/budget/application/adjustment_service.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
 import 'package:financial_assistant/features/budget/application/cycle_repository.dart';
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
 import 'package:financial_assistant/features/budget/application/plan_service.dart';
+import 'package:financial_assistant/features/budget/domain/adjustment.dart';
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/cycle_ledger.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
@@ -86,6 +88,24 @@ final planReportProvider = FutureProvider.family<PlanReport, bool>((
   await ref.watch(planSetupProvider)(owner);
   return ref.watch(planServiceProvider).report(owner, next: next);
 });
+
+/// Rééquilibrage et répartition alternative, fournis par la couche `app`.
+final adjustmentServiceProvider = Provider<AdjustmentService>(
+  (ref) => throw UnimplementedError('adjustmentServiceProvider non fourni'),
+);
+
+final rebalanceProvider = FutureProvider<RebalanceProposal>((ref) async {
+  ref.watch(dataRevisionProvider);
+  final owner = await ref.watch(ownerProvider.future);
+  return ref.watch(adjustmentServiceProvider).rebalanceProposal(owner);
+});
+
+final incomeAllocationProvider =
+    FutureProvider.family<IncomeAllocation?, String>((ref, id) async {
+      ref.watch(dataRevisionProvider);
+      final owner = await ref.watch(ownerProvider.future);
+      return ref.watch(adjustmentServiceProvider).incomeAllocation(owner, id);
+    });
 
 /// Après une commande : toutes les vues se rechargent.
 void refreshBudget(WidgetRef ref) =>

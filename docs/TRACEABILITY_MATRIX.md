@@ -250,3 +250,6 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | D-9 / L-1 (écran neutre hors premier plan) | `test/app/secure_root_test.dart` (« L-1 ») ; appareil : à vérifier |
 | US-053 / AC-053-01, US-054, US-055, AC-109-01 (plans, plafonds, alertes) | `plan_test.dart`, `plan_ui_test.dart` |
 | Migration v8 → v9 | `schema_migration_test.dart`, `backup_archive_test.dart` |
+| US-050 / AC-050-01, US-056 / AC-056-01, US-057 / AC-057-01 | `adjustment_test.dart`, `profile_and_adjustment_ui_test.dart` |
+| US-017 / AC-017-01, US-018 / AC-018-01, US-022 / AC-022-01 | `profile_and_adjustment_ui_test.dart`, `plan_test.dart` (versions) |
+| Migration v9 → v10 | `schema_migration_test.dart`, `backup_archive_test.dart` |

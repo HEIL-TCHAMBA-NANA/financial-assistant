@@ -289,3 +289,11 @@ Tables :
 - `alert_thresholds (warning_percent, limit_percent)` : seuils versionnés, en ajout seul ; sans ligne, 80 et 100.
 
 Migration v8 → v9 : création, puis marquage des catégories de dépense d'origine portant encore un des cinq noms prévus. Testée sur instantané, après interruption (base v8 intacte), et par mise à jour et restauration de bases et sauvegardes v7 et v8 chiffrées.
+
+## Version 10 — répartition alternative et profil (V0.3 lot 1, ADR-090)
+- Fichier : `mobile/lib/core/database/schema/profile_v10.drift`. Instantané : `mobile/test/core/schema/schema_v10.sql`.
+- `allocation_alternatives (movement_id, income_movement_id UNIQUE)` : relie une réaffectation au revenu réparti autrement ; en ajout seul ; refusée si le revenu est annulé ou n'a pas suivi la politique (`ALTERNATIVE_INVALID`).
+- `owner_profiles (display_name, currency = 'XAF')` : modifiable.
+- Contre-passation d'un revenu : lignes opposées à sa répartition **et** à sa répartition alternative.
+
+Migration v9 → v10 : création seule. Testée sur instantané, après interruption, et depuis des bases et sauvegardes chiffrées v7 et v8.

@@ -8,8 +8,8 @@ Mis à jour le 15 décembre 2026. À lire en premier pour reprendre le travail.
 | Élément | État |
 |---|---|
 | Version en cours | V0.3 (gestion budgétaire avancée) |
-| Lot en cours | V0.3-1, partie A (plans, plafonds, alertes) sur `feat/v0.3-1-plans-plafonds` |
-| Schéma | v9 (`planning_v9.drift`) ; migrations depuis v7 et v8 testées (données fictives, interruption, sauvegardes) |
+| Lot en cours | V0.3-1, partie B (rééquilibrage, répartition alternative, profil) sur `feat/v0.3-1b-reequilibrage-profil` |
+| Schéma | v10 (`profile_v10.drift`) ; migrations depuis v7, v8 et v9 testées (données fictives, interruption, sauvegardes) |
 | Version | 0.2.3+4 |
 | Décisions prises | DM-01 à DM-05, DM-13, DM-15 |
 | Décisions restantes | DM-06 à DM-12, DM-14, DM-16 à DM-20 (`DECISIONS_PENDING.md`). DM-09 : recommandation sans dépendance, à confirmer avant V0.3-3 |
@@ -21,7 +21,7 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 | Élément | État |
 |---|---|
 | Version en production | 0.2.2+3, tag `v0.2.2` (`0646a3e`), APK sha256 `7301553c…8a2a`, certificat `2B:96:E9:87:…:E8:0B` |
-| `main` | `35cc3ef` (PR #20) |
+| `main` | `c21783b` (PR #21) |
 | Tests | 552 réussis, 3 ignorés |
 | Téléphone de production | Pixel 4a (Android 14) : APK signé installé ; données réelles saisies par le propriétaire |
 | Second téléphone | S20-3R (Android 8.1) : nettoyé le 15 décembre 2026, aucune variante installée |
@@ -45,4 +45,4 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 - priorités après observation.
 
 ## Prochaine action précise
-Fusionner la partie A si la CI est verte, puis partie B de V0.3-1 : rééquilibrage (US-056, 057 ; DM-05), répartition alternative (US-050), profil, devise et préférences (US-017, 018, 022). Ensuite V0.3-2 (revenus et prévisions).
+Fusionner la partie B si la CI est verte, puis V0.3-2 : sources et saisonnalité des revenus, revenus attendus, prévisions de fin de cycle (US-075, 076, 077, EF-046, EF-048). Ensuite V0.3-3 (statistiques et rapports).

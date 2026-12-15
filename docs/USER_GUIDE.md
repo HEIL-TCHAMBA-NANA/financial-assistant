@@ -129,6 +129,10 @@ Si les soldes concordent, aucun ajustement n'est fait.
 - Alertes à 80 % et 100 % du plafond, réglables avec la cloche en haut de l'écran.
 - L'onglet **Suivant** prépare le prochain cycle ; **Reprendre le dernier budget** recopie le précédent.
 
+**Enveloppe en déficit** (V0.3) : dans **Enveloppes**, touche l'alerte rouge. L'application propose d'où prendre l'argent et montre les conséquences. Rien n'est déplacé sans ton accord ; Savings et la dîme ne sont jamais utilisées.
+
+**Revenu exceptionnel** (V0.3) : ouvre le revenu dans l'historique, puis **Répartir autrement**. C'est possible une seule fois par revenu. Baisser Savings demande une justification. Si tu corriges ensuite le montant du revenu, il repart avec ta répartition habituelle.
+
 ## 12. Clôture et reports
 
 À la fin d'un cycle : **Cycle → Clôturer le cycle**.

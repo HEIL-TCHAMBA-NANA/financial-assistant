@@ -1,4 +1,5 @@
 import 'package:financial_assistant/core/commands/receipt_store.dart';
+import 'package:financial_assistant/features/budget/domain/adjustment.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
 
 /// Somme exacte des lignes d'une position (portefeuille × enveloppe, ou
@@ -30,6 +31,26 @@ abstract interface class BudgetRepository implements ReceiptStore {
     String? note,
     String? derogationReason,
     required DateTime at,
+  });
+
+  /// Plusieurs déplacements en un seul mouvement budgétaire (AC-057-01).
+  Future<String> insertMoves({
+    required String ownerId,
+    required List<EnvelopeMove> moves,
+    required String note,
+    String? derogationReason,
+  });
+
+  /// Répartition par politique du revenu [transactionId] (US-050).
+  Future<IncomeAllocation?> incomeAllocation(
+    String ownerId,
+    String transactionId,
+  );
+
+  Future<void> linkAlternative({
+    required String ownerId,
+    required String movementId,
+    required String incomeMovementId,
   });
 
   /// Remplace la politique active par une nouvelle version (RM-020).

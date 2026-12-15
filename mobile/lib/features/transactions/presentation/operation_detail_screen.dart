@@ -196,6 +196,14 @@ class OperationDetailScreen extends ConsumerWidget {
                       onPressed: () => _editMetadata(context, ref, it),
                       child: const Text('Modifier catégorie / note'),
                     ),
+                  if (active && it.kind == TransactionKind.income)
+                    FilledButton.tonal(
+                      key: const Key('open-alternative'),
+                      onPressed: () => context.push(
+                        '/operations/${it.transactionId}/allocation',
+                      ),
+                      child: const Text('Répartir autrement'),
+                    ),
                   if (active &&
                       it.kind == TransactionKind.expense &&
                       (remaining?.isPositive ?? false))

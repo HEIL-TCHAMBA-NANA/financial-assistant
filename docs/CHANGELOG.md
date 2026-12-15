@@ -81,3 +81,7 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 ## 1.9.0 — 15 décembre 2026 (V0.3 lot 1, partie A)
 - DM-02 à DM-05 décidées. ADR-089 : budget prévu, plafonds, suivi, alertes, catégories essentielles ; schéma v9.
 - Non installé en production.
+
+## 1.9.1 — 15 décembre 2026 (V0.3 lot 1, partie B)
+- ADR-090 : rééquilibrage, répartition alternative d'un revenu, profil et préférences ; schéma v10. Lot V0.3-1 complet.
+- Non installé en production.

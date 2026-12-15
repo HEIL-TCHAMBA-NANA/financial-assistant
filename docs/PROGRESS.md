@@ -242,3 +242,8 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - Écran « Budget du cycle », alertes sur l'accueil, seuils réglables, catégories essentielles (US-053, US-054 complété, US-055 ; ADR-089).
 - Reste dans le lot : rééquilibrage (US-056, 057), répartition alternative (US-050), profil, devise et préférences (US-017, 018, 022).
 - Non testé sur un vrai téléphone.
+
+### V0.3 lot 1, partie B (15 décembre 2026)
+- Partie A fusionnée (PR #21).
+- Rééquilibrage (US-056, 057), répartition alternative (US-050), profil, devise et préférences (US-017, 018, 022) ; ADR-090.
+- Non testé sur un vrai téléphone.

@@ -1,0 +1,43 @@
+-- Répartition alternative et profil, version 10 de la base (V0.3 lot 1,
+-- ADR-090). Ajouts seulement : aucune table existante n'est modifiée.
+
+import 'accounting_v2.drift';
+import 'budget_v6.drift';
+
+-- Réaffectation décidée pour un revenu déjà réparti par la politique
+-- (US-050) : au plus une par revenu. Le lien permet à l'annulation du
+-- revenu de défaire aussi cette réaffectation.
+CREATE TABLE allocation_alternatives (
+  movement_id TEXT NOT NULL PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  income_movement_id TEXT NOT NULL UNIQUE,
+  FOREIGN KEY (movement_id, owner_id) REFERENCES budget_movements (id, owner_id),
+  FOREIGN KEY (income_movement_id, owner_id)
+    REFERENCES budget_movements (id, owner_id)
+) STRICT AS AllocationAlternativeRow;
+
+-- Profil minimal (US-017) ; XAF seule devise prise en charge (US-018).
+CREATE TABLE owner_profiles (
+  owner_id TEXT NOT NULL PRIMARY KEY REFERENCES users (id),
+  display_name TEXT NOT NULL
+    CHECK (length(trim(display_name)) >= 1 AND length(display_name) <= 60),
+  currency TEXT NOT NULL CHECK (currency = 'XAF'),
+  updated_at INTEGER NOT NULL
+) STRICT AS OwnerProfileRow;
+
+-- Seulement une réaffectation, liée à une répartition par politique dont
+-- le revenu n'est pas annulé.
+CREATE TRIGGER trg_alternatives_insert BEFORE INSERT ON allocation_alternatives
+WHEN (SELECT kind FROM budget_movements WHERE id = NEW.movement_id)
+       IS NOT 'REALLOCATION'
+  OR (SELECT kind FROM budget_movements WHERE id = NEW.income_movement_id)
+       IS NOT 'POLICY_ALLOCATION'
+  OR EXISTS (SELECT 1 FROM budget_movements
+             WHERE reversal_of = NEW.income_movement_id)
+BEGIN SELECT RAISE(ABORT, 'ALTERNATIVE_INVALID'); END;
+
+CREATE TRIGGER trg_alternatives_no_update BEFORE UPDATE ON allocation_alternatives
+BEGIN SELECT RAISE(ABORT, 'BUDGET_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_alternatives_no_delete BEFORE DELETE ON allocation_alternatives
+BEGIN SELECT RAISE(ABORT, 'BUDGET_IMMUTABLE'); END;
