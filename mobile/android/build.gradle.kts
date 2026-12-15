@@ -24,6 +24,16 @@ fun ResolutionStrategy.usePatchedBuildTools() {
 allprojects {
     buildscript.configurations.configureEach { resolutionStrategy.usePatchedBuildTools() }
     configurations.configureEach { resolutionStrategy.usePatchedBuildTools() }
+    // Les configurations détachées créées par AGP échappent aux règles
+    // ci-dessus ; une règle de métadonnées s'y applique aussi.
+    dependencies.components.withModule("com.android.tools:sdk-common") {
+        allVariants {
+            withDependencies {
+                filter { it.group == "org.bouncycastle" && it.name.endsWith("-jdk18on") }
+                    .forEach { it.version { require(patchedBouncyCastle) } }
+            }
+        }
+    }
 }
 
 allprojects {
