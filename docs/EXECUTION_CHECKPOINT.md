@@ -3,11 +3,13 @@
 Mis à jour le 15 décembre 2026. À lire en premier pour reprendre le travail.
 
 ## Mission en cours
-**Aucune mission de développement.** La Mission 011 (POR, ADR-082) est **close** :
+**Mission 014 — préparation du plan jusqu'à V1.0** (15 décembre 2026) : plan proposé dans `plans/V1.0-GLOBAL-PLAN.md`, **en attente de validation** ; aucun code applicatif modifié. Décisions DM-01 à DM-20 à prendre selon les lots.
+
+Mission précédente : la Mission 011 (POR, ADR-082) est **close** :
 - V0.2.1 validée par le propriétaire ;
 - données réelles autorisées et mises en service.
 
-Phase actuelle : **maintenance et observation en usage réel**, validée par le propriétaire jusqu'au **8 février 2027** (`MAINTENANCE.md` §5). Missions précédentes, dont la 011 (POR), toutes closes. On attend les retours du propriétaire.
+Production : **maintenance et observation en usage réel** jusqu'au **8 février 2027**, en parallèle du développement (Mission 014 : l'observation ne bloque plus).
 
 ## État
 | Élément | État |
@@ -25,7 +27,7 @@ Phase actuelle : **maintenance et observation en usage réel**, validée par le 
   - ne jamais demander la clé de récupération ni les secrets de signature ;
   - aucune désinstallation sans autorisation explicite.
 - **Correctifs V0.2.x** : uniquement après signalement classé (P0 à P4) et validation du propriétaire. Livraison selon `RELEASE_PROCEDURE.md`.
-- **Pas d'initiative** : ne pas commencer V0.3, V0.4, V0.5, le backend, la synchronisation, l'IA, le RAG ni le web. Backlog de maintenance MNT-001 à MNT-007 enregistré (`BACKLOG.md`) : aucune implémentation sans autorisation.
+- **Pas d'initiative** : aucune implémentation (V0.2.x, V0.3 à V1.0) avant la validation du plan global. Hors périmètre jusqu'à V1.0 : backend, Contabo, synchronisation, IA externe, RAG, web, investissements, version publique.
 - **Aucun push** sans autorisation du propriétaire.
 
 ## Échéances
@@ -37,4 +39,4 @@ Phase actuelle : **maintenance et observation en usage réel**, validée par le 
 - priorités après observation.
 
 ## Prochaine action précise
-Attendre les retours d'usage du propriétaire. Pour chaque retour : classer, inscrire dans `KNOWN_ISSUES.md`, proposer un correctif V0.2.x, puis attendre la validation.
+Attendre la validation du plan `plans/V1.0-GLOBAL-PLAN.md` et les premières décisions (DM-01, DM-15, puis V0.2.2). En parallèle, traiter les retours d'usage : classer, inscrire dans `KNOWN_ISSUES.md`, proposer un correctif V0.2.x. Échéance de sécurité : 2 janvier 2027 (MNT-007).

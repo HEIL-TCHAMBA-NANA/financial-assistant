@@ -51,3 +51,4 @@ ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0),
 - KNOWN_ISSUES.md : limitations connues et signalements de l'usage réel.
 - MAINTENANCE.md : protection des données de production, classification P0 à P4, phase d'observation.
 - RELEASE_PROCEDURE.md : livraison des mises à jour et procédure de retour arrière.
+- plans/V1.0-GLOBAL-PLAN.md : plan global proposé jusqu'à V1.0 (Mission 014, à valider).

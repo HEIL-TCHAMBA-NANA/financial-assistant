@@ -208,3 +208,8 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - Phase d'observation validée jusqu'au 8 février 2027. Aucun nouveau développement ; V0.3 non commencée.
 - Backlog de maintenance MNT-001 à MNT-007 enregistré (`BACKLOG.md`), sans implémentation autorisée.
 - Exceptions de sécurité : réévaluation le 2 janvier 2027, correction des dépendances privilégiée, aucun renouvellement automatique.
+
+### Mission 014 — plan jusqu'à V1.0 (15 décembre 2026)
+- Audit de la documentation, du backlog et du code : implémenté, partiel (US-046, 060, 083 à 089, 097, 099, 108, 113, 115), restant ; contradictions C-1 à C-11.
+- Plan proposé : `plans/V1.0-GLOBAL-PLAN.md` (V0.2.2 et V0.2.3 de maintenance, V0.3, V0.4, V0.5, V1.0 ; migrations v8 à v16 indicatives ; décisions DM-01 à DM-20 ; autonomie par ADR-086 à rédiger).
+- Aucun code applicatif modifié. En attente de validation.
