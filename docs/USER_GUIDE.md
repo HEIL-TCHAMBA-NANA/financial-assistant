@@ -1,0 +1,164 @@
+# Guide d'utilisation — Financial Assistant 0.2.1
+
+Ce guide décrit uniquement ce que la version 0.2.1 sait faire. **Tous les montants et noms cités sont fictifs.**
+
+L'application fonctionne sans Internet. Tes données restent sur le téléphone, dans une base chiffrée.
+
+## 1. Les deux notions à bien distinguer
+
+| Notion | Ce que c'est | Exemple fictif |
+|---|---|---|
+| **Portefeuille** | Un endroit **réel** où se trouve ton argent | Caisse (espèces) 20 000 FCFA ; Mobile Money 35 000 FCFA |
+| **Enveloppe** | **À quoi** cet argent est destiné | Savings 22 000 ; Personal Usage 16 500 ; Help 5 500… |
+
+- La somme des portefeuilles est ta **trésorerie** : 55 000 FCFA dans l'exemple.
+- La même somme est répartie entre les enveloppes, plus éventuellement « **Non affecté** ». Les deux totaux sont toujours égaux.
+- Un transfert entre portefeuilles ne change pas les enveloppes. Une réaffectation entre enveloppes ne déplace pas d'argent entre portefeuilles.
+
+Les cinq enveloppes et leur part par défaut :
+- **Savings** 40 % : épargne protégée ;
+- **Personal Usage** 30 % : dépenses courantes ;
+- **Personal Help** 10 % : aide aux proches ;
+- **Help** 10 % : aide aux personnes en difficulté ;
+- **Tithe** 10 % : dîme, réservée jusqu'au versement.
+
+Le **disponible courant** affiché sur l'accueil = Personal Usage + Personal Help + Help. Savings, Tithe et le non-affecté n'en font pas partie.
+
+## 2. Premier lancement : la clé de récupération
+
+1. Ouvre l'application et authentifie-toi (empreinte ou code du téléphone).
+2. Va dans **Réglages → Clé de récupération**, puis crée-la.
+3. Elle s'affiche en 11 groupes de 5 caractères, par exemple `ABCDE-FGH12-…` (exemple fictif).
+4. **Recopie-la sur papier, en deux exemplaires**, rangés dans deux endroits différents : par exemple un à la maison, un chez une personne de confiance.
+5. Confirme-la en ressaisissant les deux groupes demandés. Le statut devient « Notée et confirmée ».
+
+Règles :
+- ne la photographie pas ;
+- ne l'enregistre dans aucun service en ligne ;
+- ne la communique à personne, y compris à un assistant IA.
+
+Cette clé est **la seule** façon de relire une sauvegarde sur un autre téléphone ou après une réinstallation.
+
+Toujours dans Réglages, choisis le **délai de verrouillage en arrière-plan** : 0, 30 s, 1, 2 ou 5 min.
+
+## 3. Créer les portefeuilles
+
+1. Sur l'accueil, appuie sur **Nouveau portefeuille**.
+2. Donne un nom (par exemple « Caisse ») et choisis le type : Espèces, Mobile Money, Carte prépayée, Compte bancaire ou Autre.
+3. Valide avec **Créer le portefeuille**.
+
+**Attention : le nom et le type ne peuvent plus être modifiés ensuite** (voir `KNOWN_ISSUES.md`). Choisis-les avec soin.
+
+## 4. Enregistrer le solde d'ouverture
+
+1. Ouvre le portefeuille, puis le menu **⋮ → Saisir le solde d'ouverture**.
+2. Saisis ce que contient réellement le portefeuille aujourd'hui (exemple fictif : 20 000).
+
+**Un solde d'ouverture n'est pas un nouveau revenu.**
+- Il va entièrement dans « **Non affecté** ».
+- Il ne déclenche **ni** répartition automatique, **ni** dîme.
+- Il ne compte pas dans les revenus du cycle.
+
+En cas d'erreur : menu **⋮ → Corriger le solde d'ouverture**. L'ancienne valeur est neutralisée et reste visible dans l'historique.
+
+## 5. Initialiser les enveloppes
+
+Après les ouvertures, tout ton argent est dans « Non affecté ». Décide toi-même comment le ranger :
+1. ouvre l'onglet **Enveloppes**, puis **Réaffecter** ;
+2. choisis le portefeuille, la source (« Non affecté »), la destination (par exemple Savings) et le montant ;
+3. recommence jusqu'à ce que « Non affecté » soit à 0, ou laisse une part non affectée si tu préfères.
+
+Exemple fictif : sur 20 000 de Caisse, 8 000 vers Savings, 8 000 vers Personal Usage, 4 000 vers Help.
+
+Pour modifier les pourcentages de la répartition : onglet **Enveloppes → Politique de répartition → Créer une nouvelle version**. Le total doit faire 100 %. Les répartitions passées ne changent pas.
+
+## 6. Revenus et dépenses
+
+**Revenu** : onglet **Opérations → Nouvelle opération → Revenu**. Choisis le portefeuille et le montant, puis le mode :
+- **Répartition standard** : le revenu est réparti automatiquement selon la politique. Exemple fictif : un revenu de 10 000 donne Savings 4 000, Personal Usage 3 000, Personal Help 1 000, Help 1 000, Tithe 1 000. Les arrondis se font au franc près, sans perte.
+- **Fonds affectés** : tout le montant va dans l'enveloppe choisie, par exemple un don reçu pour une aide précise.
+
+**Dépense** : onglet **Opérations → Nouvelle opération → Dépense**.
+- Choisis le portefeuille, le montant, l'enveloppe (Personal Usage par défaut) et, si tu veux, une catégorie et une note.
+- Les frais éventuels vont sur la même enveloppe.
+- Une dépense prise sur Savings demande une **justification** (une dérogation). La dépense est toujours enregistrée : la justification sert seulement de trace.
+
+Tu peux renseigner la **date réelle** de l'opération si elle est antérieure à la saisie.
+
+## 7. Transferts et frais
+
+Depuis un portefeuille : **Transfert / frais**.
+- **Transfert** : déplace de l'argent d'un portefeuille à un autre, par exemple un retrait Mobile Money vers la Caisse. Les enveloppes suivent l'argent.
+- Frais : soit « payés en plus par la source », soit « retenus sur le montant reçu ». Ils sont imputés à l'enveloppe choisie.
+- **Frais isolés** : des frais sans transfert, par exemple des frais de tenue de compte.
+
+Un aperçu indique les « Frais à enregistrer » avant la validation.
+
+## 8. Remboursements
+
+Ouvre la dépense d'origine dans l'historique, puis **Rembourser**.
+- Un remboursement n'est **pas** un revenu : il ne déclenche ni répartition ni dîme. Il revient dans l'enveloppe de la dépense.
+- Il peut être partiel ou en plusieurs fois, sans jamais dépasser le reste remboursable.
+
+## 9. Corrections et annulations
+
+Rien n'est jamais effacé. Ouvre l'opération dans l'historique :
+- **Modifier catégorie / note** : sans effet sur les montants, le changement est tracé ;
+- **Corriger** : pour un montant, une date ou un portefeuille. L'ancienne opération est neutralisée et la nouvelle la remplace, les deux restent liées ;
+- **Annuler** : une contre-passation neutralise l'effet de l'opération. Elle est datée du jour de l'annulation.
+
+Une dépense déjà remboursée doit d'abord voir ses remboursements annulés.
+
+## 10. Rapprochement
+
+Régulièrement, compare l'application à la réalité : portefeuille → **Rapprocher**.
+1. Compte ce que contient réellement le portefeuille (espèces, solde Mobile Money…).
+2. Saisis le **solde réel**.
+3. Si l'écart n'est pas nul, choisis un motif et **Ajuster**. L'ajustement va dans « Non affecté », à réaffecter toi-même.
+
+Si les soldes concordent, aucun ajustement n'est fait.
+
+## 11. Le cycle financier (du 9 au 8)
+
+- Un cycle va du 9 d'un mois au 8 du mois suivant. Le jour de début se règle de 1 à 28 dans l'écran **Cycle** ; un changement ne s'applique qu'au cycle suivant, jamais au passé.
+- L'écran Cycle, accessible depuis l'accueil ou l'onglet Enveloppes, montre pour chaque enveloppe le début, les entrées, les sorties et le reste, ainsi que les déficits et le rappel « **Dîme à verser** ».
+
+## 12. Clôture et reports
+
+À la fin d'un cycle : **Cycle → Clôturer le cycle**.
+- Les restes positifs de Personal Usage et Personal Help sont **proposés** vers Savings. Tu peux en garder une part pour tes besoins immédiats.
+- Help et Tithe ne changent pas. Les déficits sont reportés tels quels, visibles, jamais compensés automatiquement.
+- **Une clôture ne se défait pas**, mais la trésorerie ne change pas.
+- Une opération saisie plus tard avec une date d'un cycle clôturé compte dans le cycle ouvert. Un « bilan révisé » s'affiche à côté du bilan figé.
+
+## 13. Sauvegarde et restauration
+
+**Sauvegarde** : Réglages → **Créer une sauvegarde**, puis choisis où enregistrer le fichier `.fabackup`.
+- Le fichier est chiffré par ta clé de récupération.
+- **Copie-le hors du téléphone** (ordinateur, clé USB), dans un lieu **différent** de la clé papier.
+- Rythme : au moins une fois par semaine, et **toujours avant une mise à jour**.
+
+**Restauration** : Réglages → **Restaurer une sauvegarde**, ou depuis l'écran verrouillé après une réinstallation.
+1. Choisis le fichier.
+2. Saisis la clé de récupération.
+3. L'application vérifie tout avant de remplacer quoi que ce soit. L'ancienne base est conservée.
+
+## 14. Perte ou vol du téléphone
+
+- Les données sont chiffrées et protégées par le verrouillage : un voleur ne peut pas les lire sans déverrouiller le téléphone.
+- Sur un nouveau téléphone, installe l'application signée, puis **Restaurer une sauvegarde** avec ta dernière sauvegarde et ta clé papier. Les opérations faites après cette sauvegarde sont à ressaisir.
+- **Perdre à la fois la clé de récupération et toutes les sauvegardes = perte définitive des données.** Aucune porte dérobée n'existe.
+- Si tu penses que ta clé de récupération a été vue, signale-le (voir `MAINTENANCE.md`, priorité P0).
+
+## 15. Mettre à jour l'application
+
+La procédure complète est dans `RELEASE_PROCEDURE.md`. L'essentiel :
+1. fais une sauvegarde et copie-la hors du téléphone ;
+2. installe la nouvelle version **par-dessus** l'ancienne, **sans désinstaller** ;
+3. ouvre l'application et vérifie les soldes de tes portefeuilles.
+
+N'installe jamais une version « debug » ou « dev » avec tes vraies données. Ne désinstalle jamais l'application sans sauvegarde récente vérifiée.
+
+## 16. En cas de problème
+
+Arrête la saisie, fais une sauvegarde, puis note ce que tu as vu : l'écran, l'action et le message. Ne mets pas de montants réels dans le signalement si ce n'est pas nécessaire. La classification est décrite dans `MAINTENANCE.md`.

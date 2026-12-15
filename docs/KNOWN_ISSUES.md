@@ -1,0 +1,31 @@
+# Problèmes et limitations connus
+
+Référence de suivi pendant l'utilisation réelle (à partir de la version 0.2.1+2). La classification P0 à P4 et le traitement sont décrits dans `MAINTENANCE.md`.
+
+Une **limitation** n'est pas un bug : certaines résultent de décisions métier ou d'architecture et sont voulues. Aucune de ces entrées n'est en cours de correction ; toute évolution sera décidée par le propriétaire après la phase d'observation.
+
+| Id | Constat | Nature | Priorité | Origine | Contournement |
+|---|---|---|---|---|---|
+| KI-001 | Un portefeuille ne peut pas être renommé | Limitation fonctionnelle | P4 | Non prévu en V0.1 (US-023 à 031) | Archiver, puis recréer (KI-003) |
+| KI-002 | Le type d'un portefeuille ne peut pas être modifié | Limitation, en partie voulue | P4 | Le type détermine les règles du portefeuille (ADR-072) | Archiver, puis recréer |
+| KI-003 | Archivage possible seulement avec un solde nul | Décision | — | Un portefeuille archivé ne doit pas contenir d'argent (comptabilité en partie double) | Transférer le solde, ou corriger l'ouverture, puis archiver |
+| KI-004 | Aucune suppression physique de portefeuille | Décision | — | Historique immuable (CLAUDE.md, ADR-067) : supprimer un portefeuille détruirait son historique financier | Archiver ; « Portefeuilles archivés » permet de le réactiver |
+| KI-005 | Le bandeau « Version de test — données fictives uniquement » reste affiché en production | Écart d'interface | P3 | Bandeau ajouté pour la période de test, non retiré à la mise en service | Aucun impact sur les données ; à ignorer |
+| KI-006 | Les anciennes bases conservées après une restauration s'accumulent sur le téléphone | Limitation | P4 | Choix de sécurité : jamais de suppression automatique (V0.2.1_DELIVERY §20) | Aucun pour l'instant ; leur suppression demande une décision |
+| KI-007 | Pas de rappel automatique de sauvegarde | Limitation | P4 | Hors périmètre de la POR | Sauvegarde hebdomadaire manuelle (USER_GUIDE §13) |
+| KI-008 | Montants en FCFA uniquement, une seule personne | Limitation de périmètre | — | Périmètre de la POR | — |
+| KI-009 | L'annulation d'une opération d'un cycle passé compte dans le cycle en cours | Décision | — | La contre-passation est datée du jour de l'annulation (ADR-067) | — |
+| KI-010 | Compensation cumulative des arrondis désactivée | Décision D-7 | — | Les arrondis se font au plus fort reste, sans perte d'un franc | — |
+
+## Règle permanente
+Toute évolution future de KI-001 à KI-004 doit préserver l'historique financier : renommer ou « supprimer » un portefeuille ne doit jamais effacer ses écritures. Une suppression, si elle est un jour décidée, ne pourra être qu'un masquage.
+
+## Signalements de la phase d'observation
+Format d'une entrée :
+
+| Id | Date | Priorité | Écran et action | Attendu | Constaté | Statut |
+|---|---|---|---|---|---|---|
+
+Ne pas inscrire de montants ou de noms réels : décrire le problème avec des valeurs fictives.
+
+*(Aucun signalement à ce jour.)*

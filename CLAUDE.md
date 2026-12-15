@@ -16,3 +16,12 @@ Lire README.md, docs/INDEX.md, BUSINESS_RULES, DOMAIN_MODEL, DATABASE_DESIGN, FI
 ## Repères du dépôt (5 décembre 2026)
 - Flutter dans `mobile/`, scénarios JSON dans `contracts/scenarios/`; décisions de revue ADR-050–060. Avant de conclure une story : `mobile/tool/check.sh` exécuté et résultat rapporté.
 - Logs uniquement via `TechLog` (liste blanche, ADR-058). Montants : entiers bornés à 10^15, aucun float (ADR-052).
+
+## Production avec données réelles (depuis le 15 décembre 2026)
+- Le téléphone du propriétaire contient des données financières réelles. Appliquer `docs/MAINTENANCE.md` §1 :
+  - ne jamais accéder à la base ni à l'écran de production ;
+  - ne jamais demander la clé de récupération ni les secrets de signature ;
+  - ne jamais utiliser de données réelles dans les tests, captures ou documents ;
+  - aucune désinstallation, réinitialisation ou modification de la production sans autorisation explicite.
+- Développement : variante dev, émulateur ou second téléphone, données fictives. Livraison : `docs/RELEASE_PROCEDURE.md`, installation par-dessus, jamais de désinstallation.
+- Phase d'observation : seuls des correctifs V0.2.x validés. V0.3 et suivantes, le backend, l'IA, le RAG et le web ne sont pas commencés.

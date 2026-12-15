@@ -73,7 +73,7 @@ Légende : **I** implémenté, **A** testé automatiquement, **CI** validé par 
 | F5 | Défauts R-1 à R-3 (mineurs) corrigés ; aucune anomalie ouverte | **Oui** |
 | H1 | Recettes du 7 et du 15 décembre 2026 sur le téléphone du propriétaire : sécurité, restauration, budget et cycle OK ; une partie des points A de V0.1 couverte par les seuls tests automatiques (décision du propriétaire) | **Oui, version courte acceptée par le propriétaire** |
 | H2 | Réinstallation (G9, G10) et autre appareil (S7, 15 décembre 2026), avec le propriétaire | **Oui** |
-| H3 | À faire avec la vraie clé et la vraie sauvegarde, à la mise en service | **Non** |
-| H4 | En attente : CI verte et fusion de la PR V0.2.1, puis validation du propriétaire | **Non** |
+| H3 | En cours par le propriétaire depuis la mise en service du 15 décembre 2026 : clé papier en deux lieux, première sauvegarde copiée hors du téléphone (déclaratif, non vérifiable par Claude) | **À confirmer par le propriétaire** |
+| H4 | PR #9 fusionnée, CI verte (run 49300713310) ; V0.2.1 validée par le propriétaire le 15 décembre 2026 | **Oui** |
 
 **Conclusion (15 décembre 2026) : données réelles autorisées par le propriétaire (PROGRESS.md, « Autorisation des données réelles »), à partir de la version 0.2.1+2, commit 82fafa2.** Tous les critères techniques sont satisfaits. H3 se fait à la mise en service (clé de récupération réelle et première sauvegarde réelle en deux lieux).
