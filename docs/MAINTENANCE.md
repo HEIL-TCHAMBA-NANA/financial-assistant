@@ -58,7 +58,5 @@ Une **correction de données réelles**, par exemple une opération mal saisie, 
 ## 5. Phase d'observation
 - Période **validée par le propriétaire** : de la mise en service (15 décembre 2026) au **8 février 2027**, fin du premier cycle complet.
 - Objectif : mesurer les vrais besoins avant toute nouvelle fonctionnalité.
-- Pendant cette période :
-  - seuls des correctifs V0.2.x validés par le propriétaire peuvent être livrés ;
-  - V0.3, V0.4, V0.5, le backend, la synchronisation, l'IA, le RAG et le web ne sont pas commencés.
+- Mission 014 (15 décembre 2026) : l'observation **ne bloque plus le développement**. Elle se poursuit en parallèle, et ses retours orientent les priorités. Le développement reste isolé de la production (§1) ; le plan jusqu'à V1.0 attend validation (`plans/V1.0-GLOBAL-PLAN.md`).
 - En fin de période : bilan des signalements, puis priorisation par le propriétaire.

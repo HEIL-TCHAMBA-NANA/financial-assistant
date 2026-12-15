@@ -257,3 +257,21 @@ Les versions et dépendances suivent ROADMAP. Les critères sont dans ACCEPTANCE
 | MNT-007 | Réévaluation des trois exceptions de sécurité de compilation : **2 janvier 2027** (échéance 6 janvier) ; correction des dépendances privilégiée ; aucun renouvellement automatique | Sécurité | `security/BUILD_VULNERABILITIES.md` |
 
 Règles maintenues : **aucune suppression physique** de portefeuille ; archivage **uniquement à solde nul** (KI-003, KI-004).
+
+## Mission 015 — jusqu'à V1.0 (15 décembre 2026, ADR-086)
+Ordre : V0.2.2, V0.2.3, V0.3 (3 lots), V0.4 (4 lots), V0.5 (3 lots), V1.0. Détail : `plans/V1.0-GLOBAL-PLAN.md`.
+
+**User Stories partiellement réalisées** (à compléter sans refaire l'existant) :
+
+| US | Déjà opérationnel | Complément prévu | Lot |
+|---|---|---|---|
+| US-046 Sous-enveloppes | Sous-enveloppes de Savings (RM-018) | Autres enveloppes, selon décision | V0.3-1 (si DM-02 le prévoit) |
+| US-060 Anciens budgets | Cycles clôturés, bilan figé et révisé | Comparaison des cycles | V0.3-3 (avec US-088) |
+| US-083 à 089 Analyses | Tableau de bord minimal | Statistiques, taux, rapports | V0.3-3 |
+| US-097 Alertes de dépassement | Déficits, solde négatif | Plafonds, seuils, centre d'alertes | V0.3-1, puis V0.5-1 |
+| US-099 Dérogations | Dérogations Savings du cycle | Vue d'ensemble, lien avec le coach | V0.5-3 |
+| US-108 Rappel de dîme | Indicateur in-app « Dîme à verser » | Rappel du dimanche (in-app, ou notification selon DM-08) | V0.5-1 |
+| US-113 Masquer les soldes | FLAG_SECURE, écran neutre | Masquage des montants à la demande | V1.0-2 |
+| US-115 Historique des modifications | Métadonnées, corrections et reçus tracés | Vue d'audit consolidée ; libellés de portefeuille (MNT-002) | V0.2.2, puis V1.0-2 |
+
+**Précision (C-10)** : US-086 se limite à un **patrimoine net simple** (trésorerie + créances recouvrables − dettes), en V0.4. La gestion patrimoniale (EPIC-024) reste post-MVP.

@@ -3,3 +3,10 @@ Navigation : Accueil, Activité, Ajouter (+), Planification, Coach. Accueil : tr
 Écrans : onboarding, configuration, dashboard, ajout rapide, historique, détail transaction, wallets, détail wallet, enveloppes, détail enveloppe, budget, affectation, objectifs, détail objectif, dettes/créances, récurrences, wishlist, évaluation achat, rapprochement, clôture, discipline, rapports, conversation, bibliothèque, éducation, notifications, paramètres, sécurité/sauvegarde, patrimoine.
 
 Perspective web : tableau de bord, rapports, objectifs, documents et assistant; version en ligne initialement, lecture avant écritures multi-clients. Paramètres IA : opt-in, fournisseur, état quota, désactivation, explication pseudonymisation et données nécessaires; afficher indisponibilité sans bloquer fonctions locales. Aucun montant ni identité dans notification verrouillée par défaut proposé.
+
+## Précisions du 15 décembre 2026 (plan V1.0)
+- **Navigation (C-4)** : l'application garde ses onglets actuels (Portefeuilles, Enveloppes, Opérations, Réglages) jusqu'au lot V1.0-1. Le modèle cible à 5 onglets (Accueil, Activité, Ajouter, Planification, Coach) reste à confirmer (**DM-12**).
+- **Notifications (C-8)** :
+  - par défaut, rappels et alertes **dans l'application**, sans permission ni bibliothèque supplémentaire ;
+  - les notifications système Android (POST_NOTIFICATIONS) attendent la décision **DM-08** ;
+  - aucun montant dans une notification sur l'écran verrouillé.
