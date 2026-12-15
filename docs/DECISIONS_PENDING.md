@@ -87,6 +87,7 @@ Pour limiter les interruptions, je te présenterai chaque groupe en une seule fo
 ## Groupe 2 — V0.3
 
 ### DM-02 — Granularité du budget prévu
+- **DÉCIDÉE le 15 décembre 2026** : option (c), par enveloppe avec détail facultatif par catégorie.
 - **Question** : sur quoi porte un plan de cycle ?
 - **Options** :
   - (a) par enveloppe ;
@@ -98,6 +99,7 @@ Pour limiter les interruptions, je te présenterai chaque groupe en une seule fo
 - **Conséquences techniques** : tables `cycle_plans` et `cycle_plan_lines` (migration de V0.3-1).
 
 ### DM-03 — Seuils d'alerte
+- **DÉCIDÉE le 15 décembre 2026** : option (b), 80 % et 100 %, réglables globalement.
 - **Question** : quand alerter sur un plafond ?
 - **Options** :
   - (a) seuil unique à 100 % ;
@@ -107,6 +109,7 @@ Pour limiter les interruptions, je te présenterai chaque groupe en une seule fo
 - **Conséquences** : aucune sur la comptabilité ; une alerte ne bloque jamais une opération (INV-042, AC-109-01).
 
 ### DM-04 — Catégories essentielles
+- **DÉCIDÉE le 15 décembre 2026** : option (a), liste proposée (ADR-089).
 - **Question** : comment distinguer l'essentiel, nécessaire pour l'autonomie, les délais de réflexion et l'urgence ?
 - **Options** :
   - (a) drapeau sur chaque catégorie ;
@@ -115,6 +118,7 @@ Pour limiter les interruptions, je te présenterai chaque groupe en une seule fo
 - **Conséquences** : le dénominateur « dépenses essentielles » d'US-080 et US-087 en dépend ; s'il est inconnu, le résultat est « indéterminé ». Une colonne est ajoutée à `categories`.
 
 ### DM-05 — Rééquilibrage
+- **DÉCIDÉE le 15 décembre 2026** : option (b), toutes sauf Savings et Tithe.
 - **Question** : d'où peut venir l'argent d'un rééquilibrage proposé ?
 - **Options** :
   - (a) toutes les enveloppes ;

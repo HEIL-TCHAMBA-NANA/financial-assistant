@@ -68,7 +68,14 @@ enum BudgetErrorCode {
   cycleNotClosable('CYCLE_NOT_CLOSABLE'),
   invalidClosure('INVALID_CLOSURE'),
   invalidStartDay('INVALID_START_DAY'),
-  cycleChangePending('CYCLE_CHANGE_PENDING');
+  cycleChangePending('CYCLE_CHANGE_PENDING'),
+
+  /// Planification (V0.3 lot 1).
+  invalidPlan('INVALID_PLAN'),
+  planBreakdownExceeds('PLAN_BREAKDOWN_EXCEEDS'),
+  planCycleNotOpen('PLAN_CYCLE_NOT_OPEN'),
+  planChanged('PLAN_CHANGED'),
+  invalidThresholds('INVALID_THRESHOLDS');
 
   const BudgetErrorCode(this.code);
 

@@ -7,12 +7,12 @@ Mis à jour le 15 décembre 2026. À lire en premier pour reprendre le travail.
 
 | Élément | État |
 |---|---|
-| Version en cours | V0.2.3 (maintenance) |
-| Lot en cours | V0.2.3 : MNT-004 et études MNT-003, MNT-006 sur `feat/v0.2.3-recovery-copies` |
-| Schéma | v8 (`maintenance_v8.drift`) ; migration v7 → v8 testée (données fictives, interruption) |
+| Version en cours | V0.3 (gestion budgétaire avancée) |
+| Lot en cours | V0.3-1, partie A (plans, plafonds, alertes) sur `feat/v0.3-1-plans-plafonds` |
+| Schéma | v9 (`planning_v9.drift`) ; migrations depuis v7 et v8 testées (données fictives, interruption, sauvegardes) |
 | Version | 0.2.3+4 |
-| Décisions prises | DM-01, DM-13, DM-15 |
-| Décisions restantes | DM-02 à DM-12, DM-14, DM-16 à DM-20 (`DECISIONS_PENDING.md`). Prochain groupe bloquant : groupe 2 (DM-02, 03, 04, 05, 09), au début de V0.3-1 |
+| Décisions prises | DM-01 à DM-05, DM-13, DM-15 |
+| Décisions restantes | DM-06 à DM-12, DM-14, DM-16 à DM-20 (`DECISIONS_PENDING.md`). DM-09 : recommandation sans dépendance, à confirmer avant V0.3-3 |
 | Production | V0.2.2+3 en usage réel, installée le 15 décembre 2026 et vérifiée par le propriétaire ; aucune installation sans autorisation explicite (la fusion d'une PR n'autorise pas l'installation) |
 
 Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
@@ -21,7 +21,7 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 | Élément | État |
 |---|---|
 | Version en production | 0.2.2+3, tag `v0.2.2` (`0646a3e`), APK sha256 `7301553c…8a2a`, certificat `2B:96:E9:87:…:E8:0B` |
-| `main` | `d0e8725` (PR #19) avant la PR de V0.2.3 |
+| `main` | `35cc3ef` (PR #20) |
 | Tests | 552 réussis, 3 ignorés |
 | Téléphone de production | Pixel 4a (Android 14) : APK signé installé ; données réelles saisies par le propriétaire |
 | Second téléphone | S20-3R (Android 8.1) : nettoyé le 15 décembre 2026, aucune variante installée |
@@ -41,8 +41,8 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 - **8 février 2027** : fin du premier cycle complet, puis bilan de la phase d'observation.
 
 ## Décisions à demander au propriétaire
-- groupe 2 de `DECISIONS_PENDING.md` (début de V0.3-1) ;
+- groupe 3 de `DECISIONS_PENDING.md`, au début de V0.4 ;
 - priorités après observation.
 
 ## Prochaine action précise
-Fusionner la PR de V0.2.3 si la CI est verte, puis obtenir les décisions du groupe 2 et commencer V0.3-1 (plans et plafonds par cycle). Installation de la 0.2.3 : seulement si le propriétaire la demande, selon `RELEASE_PROCEDURE.md`.
+Fusionner la partie A si la CI est verte, puis partie B de V0.3-1 : rééquilibrage (US-056, 057 ; DM-05), répartition alternative (US-050), profil, devise et préférences (US-017, 018, 022). Ensuite V0.3-2 (revenus et prévisions).

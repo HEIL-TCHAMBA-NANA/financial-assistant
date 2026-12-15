@@ -40,6 +40,14 @@ final class _Failing implements OperationsRepository {
   bool failDetails = false;
 
   @override
+  Future<void> setCategoryEssential(
+    String ownerId,
+    String id,
+    bool essential,
+    DateTime at,
+  ) => inner.setCategoryEssential(ownerId, id, essential, at);
+
+  @override
   Future<void> insertDetails({
     required String transactionId,
     required String ownerId,

@@ -19,6 +19,7 @@ final class Category {
     required this.label,
     required this.isDefault,
     required this.archived,
+    this.essential = false,
   });
 
   final String id;
@@ -28,6 +29,9 @@ final class Category {
   final String label;
   final bool isDefault;
   final bool archived;
+
+  /// Dépense essentielle (DM-04) ; toujours faux pour un revenu.
+  final bool essential;
 }
 
 /// Catégories proposées à la première ouverture (décision du 6 décembre
@@ -62,4 +66,14 @@ const defaultExpenseCategories = [
   'Loisirs',
   'Frais financiers',
   'Autres dépenses',
+];
+
+/// Dépenses essentielles proposées au départ (DM-04, validé par le
+/// propriétaire) ; « Études » couvre la scolarité. Modifiable ensuite.
+const defaultEssentialCategories = [
+  'Alimentation',
+  'Transport',
+  'Logement',
+  'Santé',
+  'Études',
 ];

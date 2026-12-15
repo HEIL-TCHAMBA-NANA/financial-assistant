@@ -58,10 +58,11 @@ final class OperationsService {
       (CategoryKind.expense, defaultExpenseCategories),
     ]) {
       for (final label in labels) {
+        final id = _ids.newId();
         await _repo.insertCategory(
           ownerId,
           Category(
-            id: _ids.newId(),
+            id: id,
             kind: kind,
             label: label,
             isDefault: true,
@@ -69,6 +70,10 @@ final class OperationsService {
           ),
           searchKey(label),
         );
+        if (kind == CategoryKind.expense &&
+            defaultEssentialCategories.contains(label)) {
+          await _repo.setCategoryEssential(ownerId, id, true, _clock());
+        }
       }
     }
   });
@@ -155,6 +160,38 @@ final class OperationsService {
       },
     );
   }
+
+  /// Marque une catégorie de dépense essentielle ou non (DM-04). Simple
+  /// métadonnée : aucune opération passée n'est modifiée.
+  Future<void> setCategoryEssential({
+    required String ownerId,
+    required String idempotencyKey,
+    required String categoryId,
+    required bool essential,
+  }) => _idempotent(
+    ownerId,
+    idempotencyKey,
+    {
+      'command': 'set_category_essential',
+      'version': '1',
+      'owner_id': ownerId,
+      'category_id': categoryId,
+      'essential': essential ? '1' : '0',
+    },
+    () async {
+      final c = await _category(ownerId, categoryId);
+      if (c.kind != CategoryKind.expense) {
+        throw const OperationException(OperationErrorCode.categoryKindMismatch);
+      }
+      await _repo.setCategoryEssential(
+        ownerId,
+        categoryId,
+        essential,
+        _clock(),
+      );
+      return categoryId;
+    },
+  );
 
   /// Archivage : la catégorie n'est plus proposée ; l'historique associé
   /// est conservé.

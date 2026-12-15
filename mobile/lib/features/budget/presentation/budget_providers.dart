@@ -5,6 +5,7 @@ import 'package:financial_assistant/core/ui/data_revision.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
 import 'package:financial_assistant/features/budget/application/cycle_repository.dart';
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
+import 'package:financial_assistant/features/budget/application/plan_service.dart';
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/cycle_ledger.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
@@ -62,6 +63,28 @@ final derogationsProvider = FutureProvider<List<DerogationRecord>>((ref) async {
   ref.watch(dataRevisionProvider);
   final owner = await ref.watch(ownerProvider.future);
   return ref.watch(cycleServiceProvider).derogations(owner);
+});
+
+/// Service de planification, fourni par la couche `app` (ou un test).
+final planServiceProvider = Provider<PlanService>(
+  (ref) => throw UnimplementedError('planServiceProvider non fourni'),
+);
+
+/// Préparation des données d'autres modules dont la planification a besoin
+/// (catégories par défaut d'une base neuve) ; fournie par la couche `app`.
+final planSetupProvider = Provider<Future<void> Function(String ownerId)>(
+  (ref) => (_) async {},
+);
+
+/// Suivi du plan ; argument : cycle suivant plutôt que cycle en cours.
+final planReportProvider = FutureProvider.family<PlanReport, bool>((
+  ref,
+  next,
+) async {
+  ref.watch(dataRevisionProvider);
+  final owner = await ref.watch(ownerProvider.future);
+  await ref.watch(planSetupProvider)(owner);
+  return ref.watch(planServiceProvider).report(owner, next: next);
 });
 
 /// Après une commande : toutes les vues se rechargent.

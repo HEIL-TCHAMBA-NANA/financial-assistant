@@ -1,0 +1,99 @@
+-- Planification budgétaire, version 9 de la base (V0.3 lot 1, ADR-089).
+-- Ajouts seulement : aucune table existante n'est modifiée. Un plan ne
+-- déplace jamais d'argent : aucune de ces tables n'entre dans un solde.
+
+import 'accounting_v2.drift';
+import 'transactions_v4.drift';
+import 'budget_v6.drift';
+
+-- Catégories essentielles (DM-04) : métadonnée modifiable, à part pour ne
+-- pas toucher à la table categories. Sans ligne : non essentielle.
+CREATE TABLE category_essentials (
+  category_id TEXT NOT NULL PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  category_kind TEXT NOT NULL CHECK (category_kind = 'EXPENSE'),
+  essential INTEGER NOT NULL CHECK (essential IN (0, 1)),
+  updated_at INTEGER NOT NULL,
+  FOREIGN KEY (category_id, owner_id, category_kind)
+    REFERENCES categories (id, owner_id, kind)
+) STRICT AS CategoryEssentialRow;
+
+-- Plans de cycle versionnés : modifier un plan crée une version ; les
+-- versions précédentes restent (AC-022-01). La plus récente fait foi.
+CREATE TABLE cycle_plans (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  cycle_start TEXT NOT NULL
+    CHECK (cycle_start GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+  version INTEGER NOT NULL CHECK (version >= 1),
+  created_at INTEGER NOT NULL,
+  UNIQUE (owner_id, cycle_start, version),
+  UNIQUE (id, owner_id)
+) STRICT AS CyclePlanRow;
+
+-- Une ligne par enveloppe (category_id nul), et des lignes facultatives par
+-- catégorie dans cette enveloppe (DM-02). Plafond facultatif, jamais
+-- bloquant (INV-042).
+CREATE TABLE cycle_plan_lines (
+  plan_id TEXT NOT NULL,
+  line_no INTEGER NOT NULL CHECK (line_no BETWEEN 1 AND 1000),
+  owner_id TEXT NOT NULL,
+  envelope_id TEXT NOT NULL,
+  category_id TEXT,
+  category_kind TEXT,
+  planned_minor INTEGER NOT NULL
+    CHECK (planned_minor BETWEEN 0 AND 1000000000000000),
+  cap_minor INTEGER
+    CHECK (cap_minor IS NULL OR cap_minor BETWEEN 1 AND 1000000000000000),
+  PRIMARY KEY (plan_id, line_no),
+  CHECK ((category_id IS NULL) = (category_kind IS NULL)),
+  CHECK (category_kind IS NULL OR category_kind = 'EXPENSE'),
+  FOREIGN KEY (plan_id, owner_id) REFERENCES cycle_plans (id, owner_id),
+  FOREIGN KEY (envelope_id, owner_id) REFERENCES envelopes (id, owner_id),
+  FOREIGN KEY (category_id, owner_id, category_kind)
+    REFERENCES categories (id, owner_id, kind)
+) STRICT AS CyclePlanLineRow;
+
+CREATE UNIQUE INDEX uq_plan_lines_envelope
+  ON cycle_plan_lines (plan_id, envelope_id) WHERE category_id IS NULL;
+CREATE UNIQUE INDEX uq_plan_lines_category
+  ON cycle_plan_lines (plan_id, envelope_id, category_id)
+  WHERE category_id IS NOT NULL;
+
+-- Seuils d'alerte des plafonds, en pour cent (DM-03), versionnés : la ligne
+-- la plus récente fait foi. Sans ligne : 80 et 100.
+CREATE TABLE alert_thresholds (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  warning_percent INTEGER NOT NULL CHECK (warning_percent BETWEEN 1 AND 99),
+  limit_percent INTEGER NOT NULL CHECK (limit_percent BETWEEN 2 AND 100),
+  created_at INTEGER NOT NULL,
+  CHECK (warning_percent < limit_percent)
+) STRICT AS AlertThresholdRow;
+
+CREATE TRIGGER trg_category_essentials_identity
+BEFORE UPDATE ON category_essentials
+WHEN NEW.category_id IS NOT OLD.category_id OR NEW.owner_id IS NOT OLD.owner_id
+BEGIN SELECT RAISE(ABORT, 'CATEGORY_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_category_essentials_no_delete
+BEFORE DELETE ON category_essentials
+BEGIN SELECT RAISE(ABORT, 'CATEGORY_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_cycle_plans_no_update BEFORE UPDATE ON cycle_plans
+BEGIN SELECT RAISE(ABORT, 'PLAN_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_cycle_plans_no_delete BEFORE DELETE ON cycle_plans
+BEGIN SELECT RAISE(ABORT, 'PLAN_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_plan_lines_no_update BEFORE UPDATE ON cycle_plan_lines
+BEGIN SELECT RAISE(ABORT, 'PLAN_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_plan_lines_no_delete BEFORE DELETE ON cycle_plan_lines
+BEGIN SELECT RAISE(ABORT, 'PLAN_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_alert_thresholds_no_update BEFORE UPDATE ON alert_thresholds
+BEGIN SELECT RAISE(ABORT, 'EVENT_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_alert_thresholds_no_delete BEFORE DELETE ON alert_thresholds
+BEGIN SELECT RAISE(ABORT, 'EVENT_IMMUTABLE'); END;

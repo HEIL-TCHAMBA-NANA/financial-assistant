@@ -22,7 +22,9 @@ part 'app_database.g.dart';
 /// - 7 (V0.2 lot 2) : cycle financier, clôtures, reports, dérogations
 ///   (`schema/cycle_v7.drift`, ADR-084) ;
 /// - 8 (V0.2.2) : historique des libellés de portefeuille et journal des
-///   sauvegardes (`schema/maintenance_v8.drift`, MNT-002, MNT-005).
+///   sauvegardes (`schema/maintenance_v8.drift`, MNT-002, MNT-005) ;
+/// - 9 (V0.3 lot 1) : plans de cycle, plafonds, seuils d'alerte, catégories
+///   essentielles (`schema/planning_v9.drift`, ADR-089).
 ///
 /// Chaque étape de migration s'exécute dans sa propre transaction SQLite,
 /// `user_version` compris : une migration interrompue laisse la base dans
@@ -36,6 +38,7 @@ part 'app_database.g.dart';
     'schema/budget_v6.drift',
     'schema/cycle_v7.drift',
     'schema/maintenance_v8.drift',
+    'schema/planning_v9.drift',
   },
 )
 class AppDatabase extends _$AppDatabase {
@@ -49,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   /// pour simuler une interruption.
   final void Function(int version)? _onMigrationStep;
 
-  static const latestVersion = 8;
+  static const latestVersion = 9;
 
   /// Nouvelles tentatives d'ouverture d'une transaction refusée par un
   /// verrou (SQLITE_BUSY) ; au-delà, l'erreur est remontée.
@@ -131,6 +134,7 @@ class AppDatabase extends _$AppDatabase {
     6: _toV6,
     7: _toV7,
     8: _toV8,
+    9: _toV9,
   };
 
   /// Entités créées par la version 2, dans l'ordre du fichier `.drift`.
@@ -313,6 +317,53 @@ class AppDatabase extends _$AppDatabase {
     'trg_backup_events_no_update',
     'trg_backup_events_no_delete',
   ];
+
+  /// Entités créées par la version 9, dans l'ordre du fichier `.drift`.
+  static const v9Entities = [
+    'category_essentials',
+    'cycle_plans',
+    'cycle_plan_lines',
+    'uq_plan_lines_envelope',
+    'uq_plan_lines_category',
+    'alert_thresholds',
+    'trg_category_essentials_identity',
+    'trg_category_essentials_no_delete',
+    'trg_cycle_plans_no_update',
+    'trg_cycle_plans_no_delete',
+    'trg_plan_lines_no_update',
+    'trg_plan_lines_no_delete',
+    'trg_alert_thresholds_no_update',
+    'trg_alert_thresholds_no_delete',
+  ];
+
+  /// Catégories par défaut marquées essentielles (DM-04, liste validée par
+  /// le propriétaire). Seules les catégories d'origine qui portent encore ce
+  /// nom sont marquées ; tout reste modifiable.
+  static const defaultEssentialLabels = [
+    'Alimentation',
+    'Transport',
+    'Logement',
+    'Santé',
+    'Études',
+  ];
+
+  /// Planification V0.3 : tables en ajout ; catégories essentielles
+  /// initiales. Ni solde, ni écriture, ni libellé n'est modifié.
+  Future<void> _toV9(Migrator m) async {
+    await _createEntities(m, v9Entities);
+    _onMigrationStep?.call(9);
+    await customStatement(
+      'INSERT INTO category_essentials '
+      '(category_id, owner_id, category_kind, essential, updated_at) '
+      "SELECT id, owner_id, kind, 1, ? FROM categories WHERE kind = 'EXPENSE' "
+      'AND is_default = 1 AND label IN '
+      "(${List.filled(defaultEssentialLabels.length, '?').join(', ')})",
+      [
+        DateTime.now().toUtc().millisecondsSinceEpoch,
+        ...defaultEssentialLabels,
+      ],
+    );
+  }
 
   /// Maintenance V0.2.2 : deux tables en ajout seul ; aucune donnée
   /// existante n'est modifiée. Les libellés actuels restent tels quels.

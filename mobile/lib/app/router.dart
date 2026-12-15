@@ -4,6 +4,7 @@ import 'package:financial_assistant/features/budget/presentation/close_cycle_scr
 import 'package:financial_assistant/features/budget/presentation/cycle_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/envelope_detail_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/envelopes_screen.dart';
+import 'package:financial_assistant/features/budget/presentation/plan_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/policy_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/reallocate_screen.dart';
 
@@ -44,6 +45,10 @@ GoRouter buildRouter() => GoRouter(
     GoRoute(
       path: '/cycle/close',
       builder: (context, state) => const CloseCycleScreen(),
+    ),
+    GoRoute(
+      path: '/cycle/plan',
+      builder: (context, state) => const PlanScreen(),
     ),
     GoRoute(
       path: '/cycle/:start',
