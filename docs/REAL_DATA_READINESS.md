@@ -76,4 +76,4 @@ Légende : **I** implémenté, **A** testé automatiquement, **CI** validé par 
 | H3 | À faire avec la vraie clé et la vraie sauvegarde, à la mise en service | **Non** |
 | H4 | En attente : CI verte et fusion de la PR V0.2.1, puis validation du propriétaire | **Non** |
 
-**Conclusion (15 décembre 2026) : les données réelles ne sont pas encore autorisées.** Tous les critères techniques sont satisfaits. Restent H3 (clé de récupération réelle et première sauvegarde réelle en deux lieux, à la mise en service) et la signature écrite du propriétaire (§4). Cette autorisation reste la décision du propriétaire (§4).
+**Conclusion (15 décembre 2026) : données réelles autorisées par le propriétaire (PROGRESS.md, « Autorisation des données réelles »), à partir de la version 0.2.1+2, commit 82fafa2.** Tous les critères techniques sont satisfaits. H3 se fait à la mise en service (clé de récupération réelle et première sauvegarde réelle en deux lieux).
