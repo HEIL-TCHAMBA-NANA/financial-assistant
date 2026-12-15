@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import 'package:financial_assistant/features/budget/presentation/alternative_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/close_cycle_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/cycle_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/envelope_detail_screen.dart';
@@ -7,6 +8,8 @@ import 'package:financial_assistant/features/budget/presentation/envelopes_scree
 import 'package:financial_assistant/features/budget/presentation/plan_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/policy_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/reallocate_screen.dart';
+import 'package:financial_assistant/features/budget/presentation/rebalance_screen.dart';
+import 'package:financial_assistant/features/profile/presentation/profile_screen.dart';
 
 import 'package:financial_assistant/features/security/presentation/recovery_copies_screen.dart';
 import 'package:financial_assistant/features/security/presentation/recovery_key_screen.dart';
@@ -36,6 +39,19 @@ GoRouter buildRouter() => GoRouter(
     GoRoute(
       path: '/envelopes/reallocate',
       builder: (context, state) => const ReallocateScreen(),
+    ),
+    GoRoute(
+      path: '/envelopes/rebalance',
+      builder: (context, state) => const RebalanceScreen(),
+    ),
+    GoRoute(
+      path: '/operations/:id/allocation',
+      builder: (context, state) =>
+          AlternativeScreen(transactionId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/settings/profile',
+      builder: (context, state) => const ProfileScreen(),
     ),
     GoRoute(
       path: '/envelopes/policy',

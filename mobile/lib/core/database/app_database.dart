@@ -24,7 +24,9 @@ part 'app_database.g.dart';
 /// - 8 (V0.2.2) : historique des libellés de portefeuille et journal des
 ///   sauvegardes (`schema/maintenance_v8.drift`, MNT-002, MNT-005) ;
 /// - 9 (V0.3 lot 1) : plans de cycle, plafonds, seuils d'alerte, catégories
-///   essentielles (`schema/planning_v9.drift`, ADR-089).
+///   essentielles (`schema/planning_v9.drift`, ADR-089) ;
+/// - 10 (V0.3 lot 1) : répartition alternative d'un revenu, profil
+///   (`schema/profile_v10.drift`, ADR-090).
 ///
 /// Chaque étape de migration s'exécute dans sa propre transaction SQLite,
 /// `user_version` compris : une migration interrompue laisse la base dans
@@ -39,6 +41,7 @@ part 'app_database.g.dart';
     'schema/cycle_v7.drift',
     'schema/maintenance_v8.drift',
     'schema/planning_v9.drift',
+    'schema/profile_v10.drift',
   },
 )
 class AppDatabase extends _$AppDatabase {
@@ -52,7 +55,7 @@ class AppDatabase extends _$AppDatabase {
   /// pour simuler une interruption.
   final void Function(int version)? _onMigrationStep;
 
-  static const latestVersion = 9;
+  static const latestVersion = 10;
 
   /// Nouvelles tentatives d'ouverture d'une transaction refusée par un
   /// verrou (SQLITE_BUSY) ; au-delà, l'erreur est remontée.
@@ -135,6 +138,7 @@ class AppDatabase extends _$AppDatabase {
     7: _toV7,
     8: _toV8,
     9: _toV9,
+    10: _toV10,
   };
 
   /// Entités créées par la version 2, dans l'ordre du fichier `.drift`.
@@ -317,6 +321,21 @@ class AppDatabase extends _$AppDatabase {
     'trg_backup_events_no_update',
     'trg_backup_events_no_delete',
   ];
+
+  /// Entités créées par la version 10, dans l'ordre du fichier `.drift`.
+  static const v10Entities = [
+    'allocation_alternatives',
+    'owner_profiles',
+    'trg_alternatives_insert',
+    'trg_alternatives_no_update',
+    'trg_alternatives_no_delete',
+  ];
+
+  /// Répartition alternative et profil : deux tables vides en ajout.
+  Future<void> _toV10(Migrator m) async {
+    await _createEntities(m, v10Entities);
+    _onMigrationStep?.call(10);
+  }
 
   /// Entités créées par la version 9, dans l'ordre du fichier `.drift`.
   static const v9Entities = [

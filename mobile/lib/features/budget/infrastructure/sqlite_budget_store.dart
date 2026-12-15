@@ -8,6 +8,7 @@ import 'package:financial_assistant/core/ids/id_generator.dart';
 import 'package:financial_assistant/core/money/allocation.dart';
 import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/features/budget/application/budget_repository.dart';
+import 'package:financial_assistant/features/budget/domain/adjustment.dart';
 import 'package:financial_assistant/features/budget/domain/budget_register.dart';
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
@@ -317,7 +318,13 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
                 (walletId: d.walletId, envelopeId: null, minor: d.minor),
             ]
           : [
-              for (final l in await _lines(original.id))
+              for (final l in [
+                ...await _lines(original.id),
+                // Revenu réparti autrement (US-050) : cette réaffectation
+                // est défaite avec lui. Ses lignes s'annulent par
+                // portefeuille, l'équilibre est conservé.
+                ...await _alternativeLines(original.id),
+              ])
                 (
                   walletId: l.walletId,
                   envelopeId: l.envelopeId,
@@ -634,6 +641,17 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
       ),
   ];
 
+  Future<List<_Line>> _alternativeLines(String incomeMovementId) async {
+    final r = await _db
+        .customSelect(
+          'SELECT movement_id FROM allocation_alternatives '
+          'WHERE income_movement_id = ?',
+          variables: [Variable(incomeMovementId)],
+        )
+        .getSingleOrNull();
+    return r == null ? const [] : _lines(r.read<String>('movement_id'));
+  }
+
   /// Restes reportés après la dernière répartition de la politique.
   Future<Map<String, int>> _lastResiduals(String policyId) async {
     final rows = await _db
@@ -796,6 +814,95 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
     );
     return id;
   });
+
+  @override
+  Future<String> insertMoves({
+    required String ownerId,
+    required List<EnvelopeMove> moves,
+    required String note,
+    String? derogationReason,
+  }) => _guard(() async {
+    final id = _ids.newId();
+    await _insertMovement(
+      id: id,
+      ownerId: ownerId,
+      kind: 'REALLOCATION',
+      note: note,
+      derogationReason: derogationReason,
+      lines: [
+        for (final m in moves) ...[
+          (
+            walletId: m.walletId,
+            envelopeId: m.fromEnvelopeId,
+            minor: -m.amountMinor,
+          ),
+          (
+            walletId: m.walletId,
+            envelopeId: m.toEnvelopeId,
+            minor: m.amountMinor,
+          ),
+        ],
+      ],
+    );
+    return id;
+  });
+
+  @override
+  Future<IncomeAllocation?> incomeAllocation(
+    String ownerId,
+    String transactionId,
+  ) async {
+    final r = await _db
+        .customSelect(
+          'SELECT m.id, m.policy_id, '
+          'EXISTS (SELECT 1 FROM allocation_alternatives a '
+          '  WHERE a.income_movement_id = m.id) AS has_alternative, '
+          'EXISTS (SELECT 1 FROM budget_movements r '
+          '  WHERE r.reversal_of = m.id) AS cancelled '
+          'FROM budget_movements m WHERE m.transaction_id = ? '
+          "AND m.owner_id = ? AND m.kind = 'POLICY_ALLOCATION'",
+          variables: [Variable(transactionId), Variable(ownerId)],
+        )
+        .getSingleOrNull();
+    if (r == null) return null;
+    final lines = await _lines(r.read<String>('id'));
+    final rules = await _db
+        .customSelect(
+          'SELECT envelope_id, basis_points FROM allocation_rules '
+          'WHERE policy_id = ? ORDER BY sort_rank',
+          variables: [Variable(r.read<String>('policy_id'))],
+        )
+        .get();
+    return IncomeAllocation(
+      movementId: r.read<String>('id'),
+      walletId: lines.first.walletId,
+      shares: {
+        for (final rule in rules)
+          rule.read<String>('envelope_id'): lines
+              .where((l) => l.envelopeId == rule.read<String>('envelope_id'))
+              .fold(0, (t, l) => t + l.minor),
+      },
+      basisPoints: {
+        for (final rule in rules)
+          rule.read<String>('envelope_id'): rule.read<int>('basis_points'),
+      },
+      hasAlternative: r.read<int>('has_alternative') == 1,
+      cancelled: r.read<int>('cancelled') == 1,
+    );
+  }
+
+  @override
+  Future<void> linkAlternative({
+    required String ownerId,
+    required String movementId,
+    required String incomeMovementId,
+  }) => _guard(
+    () => _db.customStatement(
+      'INSERT INTO allocation_alternatives (movement_id, owner_id, '
+      'income_movement_id) VALUES (?, ?, ?)',
+      [movementId, ownerId, incomeMovementId],
+    ),
+  );
 
   @override
   Future<String> insertPolicyVersion({

@@ -111,10 +111,11 @@ class _OverviewList extends StatelessWidget {
               leading: const Icon(Icons.warning_amber_rounded),
               title: Text('« ${b.envelope.label} » est en déficit'),
               subtitle: const Text(
-                'Les dépenses dépassent l\'argent affecté. Réaffectez depuis '
-                'une autre enveloppe si vous le décidez ; rien n\'est '
-                'compensé automatiquement.',
+                'Les dépenses dépassent l\'argent affecté. Touchez pour voir '
+                'une proposition ; rien n\'est compensé automatiquement.',
               ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/envelopes/rebalance'),
             ),
           ),
         ListTile(

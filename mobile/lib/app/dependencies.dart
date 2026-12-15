@@ -3,6 +3,7 @@ import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/core/ui/home_header.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
+import 'package:financial_assistant/features/budget/application/adjustment_service.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
 import 'package:financial_assistant/features/budget/application/plan_service.dart';
@@ -11,6 +12,9 @@ import 'package:financial_assistant/features/budget/infrastructure/sqlite_cycle_
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_plan_store.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/budget/presentation/dashboard_card.dart';
+import 'package:financial_assistant/features/profile/application/profile_service.dart';
+import 'package:financial_assistant/features/profile/infrastructure/sqlite_profile_repository.dart';
+import 'package:financial_assistant/features/profile/presentation/profile_screen.dart';
 import 'package:financial_assistant/features/transactions/application/operations_service.dart';
 import 'package:financial_assistant/features/transactions/infrastructure/sqlite_operations_repository.dart';
 import 'package:financial_assistant/features/transactions/presentation/operations_providers.dart';
@@ -50,6 +54,19 @@ final appOverrides = [
       unitOfWork: DriftUnitOfWork(db),
     );
   }),
+  adjustmentServiceProvider.overrideWith((ref) {
+    final db = ref.watch(appDatabaseProvider);
+    return AdjustmentService(
+      repo: SqliteBudgetStore(db),
+      ledger: SqliteAccountingLedger(db),
+      wallets: ref.watch(walletServiceProvider),
+      unitOfWork: DriftUnitOfWork(db),
+    );
+  }),
+  profileServiceProvider.overrideWith(
+    (ref) =>
+        ProfileService(SqliteProfileRepository(ref.watch(appDatabaseProvider))),
+  ),
   planSetupProvider.overrideWith(
     (ref) => ref.watch(operationsServiceProvider).ensureDefaultCategories,
   ),

@@ -75,7 +75,12 @@ enum BudgetErrorCode {
   planBreakdownExceeds('PLAN_BREAKDOWN_EXCEEDS'),
   planCycleNotOpen('PLAN_CYCLE_NOT_OPEN'),
   planChanged('PLAN_CHANGED'),
-  invalidThresholds('INVALID_THRESHOLDS');
+  invalidThresholds('INVALID_THRESHOLDS'),
+
+  /// Rééquilibrage et répartition alternative (V0.3 lot 1).
+  proposalChanged('PROPOSAL_CHANGED'),
+  alternativeUnavailable('ALTERNATIVE_UNAVAILABLE'),
+  alternativeUnchanged('ALTERNATIVE_UNCHANGED');
 
   const BudgetErrorCode(this.code);
 

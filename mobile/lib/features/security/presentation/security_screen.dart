@@ -98,6 +98,14 @@ class SecurityScreen extends ConsumerWidget {
       body: ListView(
         children: [
           const FictitiousDataBanner(),
+          ListTile(
+            key: const Key('open-profile'),
+            leading: const Icon(Icons.person_outline),
+            title: const Text('Profil et préférences'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/settings/profile'),
+          ),
+          const Divider(),
           const ListTile(
             title: Text('Sécurité'),
             subtitle: Text(

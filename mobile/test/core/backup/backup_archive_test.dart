@@ -351,6 +351,8 @@ void main() {
         'cycle_plans',
         'cycle_plan_lines',
         'alert_thresholds',
+        'allocation_alternatives',
+        'owner_profiles',
       };
       for (final t in [...added, 'category_essentials']) {
         expect(before.keys, isNot(contains(t)));

@@ -15,7 +15,8 @@ import 'package:financial_assistant/features/accounting/infrastructure/sqlite_ac
 ///
 /// La version 1 (V0.0) n'avait aucune table : une base v1 est une base
 /// vide dont `user_version` vaut 1, exactement ce que V0.0 produisait.
-const _snapshotPath = 'test/core/schema/schema_v9.sql';
+const _snapshotPath = 'test/core/schema/schema_v10.sql';
+const _v9SnapshotPath = 'test/core/schema/schema_v9.sql';
 
 /// Instantané figé de la version 8 (V0.2.2, production).
 const _v8SnapshotPath = 'test/core/schema/schema_v8.sql';
@@ -155,7 +156,7 @@ void main() {
     },
   );
 
-  test('les versions 2 à 9 créent toutes les entités des fichiers .drift', () {
+  test('les versions 2 à 10 créent toutes les entités des fichiers .drift', () {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     expect(db.allSchemaEntities.map((e) => e.entityName).toSet(), {
@@ -167,6 +168,7 @@ void main() {
       ...AppDatabase.v7Entities,
       ...AppDatabase.v8Entities,
       ...AppDatabase.v9Entities,
+      ...AppDatabase.v10Entities,
     });
   });
 
@@ -977,5 +979,43 @@ void main() {
       );
       await executor.close();
     });
+  });
+
+  test('v9 → v10 : schéma identique à une base neuve ; interruption sans '
+      'perte', () async {
+    final dir = Directory.systemTemp.createTempSync('fa_v10_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/v9.sqlite');
+    await raw(
+      file,
+      'SELECT 1',
+      setup: [
+        ...snapshotStatements(_v9SnapshotPath),
+        'PRAGMA user_version = 9',
+      ],
+    );
+    final interrupted = AppDatabase(
+      NativeDatabase(file),
+      onMigrationStep: (_) => throw StateError('interruption simulée'),
+    );
+    await expectLater(
+      interrupted.customSelect('SELECT 1').get(),
+      throwsA(anything),
+    );
+    await interrupted.close();
+    expect(await userVersion(file), 9);
+    final executor = NativeDatabase(file, enableMigrations: false);
+    await executor.ensureOpen(_Raw());
+    expect(
+      await schemaOf(executor),
+      File(_v9SnapshotPath).readAsStringSync().trimRight(),
+    );
+    await executor.close();
+
+    final db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final fresh = AppDatabase.inMemory();
+    addTearDown(fresh.close);
+    expect(await schemaOfDb(db), await schemaOfDb(fresh));
   });
 }

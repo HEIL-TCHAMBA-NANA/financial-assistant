@@ -47,7 +47,7 @@ void main() {
       expect(row.read<int>('foreign_keys'), 1);
     });
 
-    test('contient exactement les tables du schéma courant (v9)', () async {
+    test('contient exactement les tables du schéma courant (v10)', () async {
       final rows = await db
           .customSelect(
             "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -59,6 +59,7 @@ void main() {
         'account_functions',
         'accounts',
         'alert_thresholds',
+        'allocation_alternatives',
         'allocation_policies',
         'allocation_residuals',
         'allocation_rules',
@@ -79,6 +80,7 @@ void main() {
         'envelope_carry_rules',
         'envelopes',
         'journal_entries',
+        'owner_profiles',
         'postings',
         'reconciliations',
         'recovery_keys',

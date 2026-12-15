@@ -50,6 +50,13 @@ String budgetErrorText(BudgetErrorCode code) => switch (code) {
   BudgetErrorCode.invalidThresholds =>
     'Les seuils doivent être compris entre 1 et 100 %, le premier plus petit '
         'que le second.',
+  BudgetErrorCode.proposalChanged =>
+    'Les enveloppes ont changé entre-temps. Relisez la nouvelle proposition.',
+  BudgetErrorCode.alternativeUnavailable =>
+    'Ce revenu ne peut pas être réparti autrement : il est annulé, déjà '
+        'réparti autrement, ou n\'a pas suivi la politique.',
+  BudgetErrorCode.alternativeUnchanged =>
+    'Cette répartition est identique à celle déjà appliquée.',
   BudgetErrorCode.inconsistent =>
     'Le registre budgétaire a refusé l\'opération. Aucune donnée n\'a été '
         'modifiée.',
