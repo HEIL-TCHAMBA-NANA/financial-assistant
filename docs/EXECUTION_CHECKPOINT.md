@@ -8,7 +8,8 @@ Mis à jour le 15 décembre 2026. À lire en premier pour reprendre le travail.
 | Élément | État |
 |---|---|
 | Version en cours | V0.2.2 (maintenance) |
-| Lot en cours | V0.2.2 : PR #17 fusionnée (MNT-007, 001, 002, 005) ; complément MNT-007 sur `feature/v0.2.2-scan-perimeter` (ADR-087) ; puis candidate signée (non installée) |
+| Lot en cours | V0.2.2 : PR #17 et #18 fusionnées ; candidate signée prête, **non installée** ; V0.2.3 en attente de la décision DM-13 |
+| Candidate | 0.2.2+3, commit `0646a3e`, sha256 `7301553cc8b9b4f9edbd9277a19d0b913c8bfce257567866c43b34b479e28a2a`, même identifiant et même certificat que la production, pas de permission INTERNET ; `~/financial-assistant-signing/releases/financial-assistant-0.2.2+3-prod.apk` |
 | Schéma | v8 (`maintenance_v8.drift`) ; migration v7 → v8 testée (données fictives, interruption) |
 | Version | 0.2.2+3 |
 | Décisions prises | DM-01, DM-15 |
@@ -45,4 +46,4 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 - priorités après observation.
 
 ## Prochaine action précise
-Fusionner le complément MNT-007 si la CI est verte ; compiler la candidate 0.2.2+3 signée **sans l'installer**. Ensuite V0.2.3 : présenter la politique détaillée MNT-004 avant toute implémentation pouvant supprimer des données ; études MNT-003 et MNT-006.
+Deux décisions du propriétaire : installation de la candidate 0.2.2+3 (`RELEASE_PROCEDURE.md`, sauvegarde préalable obligatoire) et politique DM-13 pour V0.2.3. Sans attendre : écran de consultation seule des copies de récupération, études MNT-003 et MNT-006.
