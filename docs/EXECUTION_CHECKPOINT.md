@@ -16,7 +16,7 @@ Phase actuelle : **observation en usage réel** (`MAINTENANCE.md` §5). On atten
 | `main` | `1901c22` (PR #12) ; PR #1 à #12 fusionnées |
 | Tests | 552 réussis, 3 ignorés |
 | Téléphone de production | Pixel 4a (Android 14) : APK signé installé ; données réelles saisies par le propriétaire |
-| Second téléphone | S20-3R (Android 8.1) : contient encore la prod de test (données fictives), à nettoyer avec l'accord du propriétaire |
+| Second téléphone | S20-3R (Android 8.1) : nettoyé le 15 décembre 2026, aucune variante installée |
 | Référence | `V0.2.1_FINAL_REPORT.md` |
 
 ## Règles en vigueur
@@ -33,8 +33,6 @@ Phase actuelle : **observation en usage réel** (`MAINTENANCE.md` §5). On atten
 - **8 février 2027** : fin du premier cycle complet, puis bilan de la phase d'observation.
 
 ## Décisions à demander au propriétaire
-- confirmation de H3 (clé papier en deux lieux, première sauvegarde hors du téléphone) ;
-- nettoyage du S20-3R ;
 - suppression éventuelle des bases conservées après restauration (KI-006) ;
 - priorités après observation.
 
