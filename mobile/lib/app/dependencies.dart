@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:financial_assistant/app/coach_facts.dart';
+import 'package:financial_assistant/app/purchase_context.dart';
 import 'package:financial_assistant/app/schedule_sources.dart';
 import 'package:financial_assistant/core/database/database_provider.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
@@ -41,6 +42,9 @@ import 'package:financial_assistant/features/planning/presentation/schedule_card
 import 'package:financial_assistant/features/profile/application/profile_service.dart';
 import 'package:financial_assistant/features/profile/infrastructure/sqlite_profile_repository.dart';
 import 'package:financial_assistant/features/profile/presentation/profile_screen.dart';
+import 'package:financial_assistant/features/purchases/application/purchase_service.dart';
+import 'package:financial_assistant/features/purchases/infrastructure/sqlite_purchase_store.dart';
+import 'package:financial_assistant/features/purchases/presentation/purchase_providers.dart';
 import 'package:financial_assistant/features/transactions/application/operations_service.dart';
 import 'package:financial_assistant/features/transactions/infrastructure/sqlite_operations_repository.dart';
 import 'package:financial_assistant/features/transactions/presentation/operations_providers.dart';
@@ -54,6 +58,22 @@ final appOverrides = [
   spiritualDimensionProvider.overrideWith(
     (ref) => ref.watch(alertSettingsProvider).value?.spiritual ?? true,
   ),
+  purchaseSetupProvider.overrideWith(
+    (ref) => ref.watch(operationsServiceProvider).ensureDefaultCategories,
+  ),
+  purchaseServiceProvider.overrideWith((ref) {
+    final db = ref.watch(appDatabaseProvider);
+    return PurchaseService(
+      repo: SqlitePurchaseStore(db),
+      context: AppPurchaseContext(
+        budget: ref.watch(budgetServiceProvider),
+        plans: ref.watch(planServiceProvider),
+      ),
+      receipts: SqliteBudgetStore(db),
+      ledger: SqliteAccountingLedger(db),
+      unitOfWork: DriftUnitOfWork(db),
+    );
+  }),
   alertServiceProvider.overrideWith((ref) {
     final db = ref.watch(appDatabaseProvider);
     return AlertService(
@@ -65,6 +85,7 @@ final appOverrides = [
         goals: ref.watch(goalServiceProvider),
         schedule: ref.watch(scheduleServiceProvider),
         operations: ref.watch(operationsServiceProvider),
+        purchases: ref.watch(purchaseServiceProvider),
       ),
       repo: SqliteCoachStore(db),
     );

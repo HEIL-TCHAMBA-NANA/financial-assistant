@@ -180,6 +180,13 @@ Si les soldes concordent, aucun ajustement n'est fait.
 - **Réglages** (icône en haut de l'écran Alertes) : désactive les rappels qui ne te servent pas. Les alertes qui protègent ton argent ou tes données restent actives.
 - **Dimension spirituelle** : désactivée, elle masque les rappels de dîme. La répartition de tes revenus ne change pas.
 
+**Achats envisagés** (V0.5) : **Opérations**, icône de sac en haut.
+- Note un achat avant de le faire. Rien n'est dépensé ni réservé.
+- Tu vois la part de l'enveloppe qu'il utiliserait, ce qu'il resterait, et un conseil.
+- **Délai de réflexion** : 12 h à partir de 1 000 FCFA, 24 h à partir de 5 001, 72 h à partir de 15 001. Aucun pour une urgence ou une catégorie essentielle. Réglable avec l'icône de minuteur.
+- Tu peux **acheter** (même avant la fin du délai), **reporter** ou **abandonner**.
+- **Acheter** garde ta décision et ouvre le formulaire de dépense déjà rempli. La dépense n'est enregistrée que si tu valides ce formulaire.
+
 ## 12. Clôture et reports
 
 À la fin d'un cycle : **Cycle → Clôturer le cycle**.

@@ -14,8 +14,6 @@ import 'package:financial_assistant/features/budget/presentation/cycle_screen.da
 import 'package:financial_assistant/features/budget/presentation/goals_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/messages.dart';
 
-/// Sous-enveloppe proposée d'office pour le fonds d'urgence (DM-11).
-
 /// Création d'un objectif ou du fonds d'urgence, ou modification ([goalId]).
 class GoalFormScreen extends ConsumerStatefulWidget {
   const GoalFormScreen({this.goalId, this.kind = GoalKind.goal, super.key});

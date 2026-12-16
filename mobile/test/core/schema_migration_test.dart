@@ -15,7 +15,8 @@ import 'package:financial_assistant/features/accounting/infrastructure/sqlite_ac
 ///
 /// La version 1 (V0.0) n'avait aucune table : une base v1 est une base
 /// vide dont `user_version` vaut 1, exactement ce que V0.0 produisait.
-const _snapshotPath = 'test/core/schema/schema_v15.sql';
+const _snapshotPath = 'test/core/schema/schema_v16.sql';
+const _v15SnapshotPath = 'test/core/schema/schema_v15.sql';
 const _v14SnapshotPath = 'test/core/schema/schema_v14.sql';
 const _v13SnapshotPath = 'test/core/schema/schema_v13.sql';
 const _v12SnapshotPath = 'test/core/schema/schema_v12.sql';
@@ -161,7 +162,7 @@ void main() {
     },
   );
 
-  test('les versions 2 à 15 créent toutes les entités des fichiers .drift', () {
+  test('les versions 2 à 16 créent toutes les entités des fichiers .drift', () {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     expect(db.allSchemaEntities.map((e) => e.entityName).toSet(), {
@@ -179,6 +180,7 @@ void main() {
       ...AppDatabase.v13Entities,
       ...AppDatabase.v14Entities,
       ...AppDatabase.v15Entities,
+      ...AppDatabase.v16Entities,
     });
   });
 
@@ -998,6 +1000,7 @@ void main() {
     (12, _v12SnapshotPath),
     (13, _v13SnapshotPath),
     (14, _v14SnapshotPath),
+    (15, _v15SnapshotPath),
   ]) {
     test(
       'v$from → v${from + 1} et suivantes : schéma identique à une base neuve ; interruption sans '

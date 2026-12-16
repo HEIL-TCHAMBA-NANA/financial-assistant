@@ -17,10 +17,19 @@ import 'package:financial_assistant/features/wallets/domain/wallet.dart';
 /// dépense, ou correction (US-032 à US-036, US-039). La date réelle se
 /// choisit ; la date de saisie est toujours l'horloge de l'appareil.
 class OperationFormScreen extends ConsumerStatefulWidget {
-  const OperationFormScreen({super.key, this.refundOf, this.correctId});
+  const OperationFormScreen({
+    super.key,
+    this.refundOf,
+    this.correctId,
+    this.draft = const {},
+  });
 
   /// Dépense à rembourser.
   final String? refundOf;
+
+  /// Nouvelle dépense préremplie : amount, envelope, category, note. Rien
+  /// n'est enregistré sans validation.
+  final Map<String, String> draft;
 
   /// Opération à corriger.
   final String? correctId;
@@ -106,6 +115,14 @@ class _FormState extends ConsumerState<OperationFormScreen> {
       });
     } else if (_isRefund) {
       setState(() => _kind = OperationKind.expenseRefund);
+    } else if (widget.draft.isNotEmpty) {
+      final d = widget.draft;
+      setState(() {
+        _amount.text = d['amount'] ?? '';
+        _note.text = d['note'] ?? '';
+        _envelopeId = d['envelope'];
+        _categoryId = d['category'];
+      });
     }
   }
 

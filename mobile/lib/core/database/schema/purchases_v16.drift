@@ -1,0 +1,71 @@
+-- Achats envisagés, version 16 de la base (V0.5 lot 2, ADR-098). Ajouts
+-- seulement : aucune table existante n'est modifiée. Aucun effet comptable
+-- ni budgétaire.
+
+import 'accounting_v2.drift';
+import 'transactions_v4.drift';
+import 'budget_v6.drift';
+
+CREATE TABLE purchase_intents (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  created_at INTEGER NOT NULL,
+  UNIQUE (id, owner_id)
+) STRICT AS PurchaseIntentRow;
+
+-- La version la plus haute fait foi. wait_until : fin du délai conseillé à
+-- cet instant. remind_on : date choisie pour un report.
+CREATE TABLE purchase_versions (
+  intent_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  version INTEGER NOT NULL CHECK (version >= 1),
+  status TEXT NOT NULL
+    CHECK (status IN ('OPEN', 'POSTPONED', 'CONFIRMED', 'ABANDONED')),
+  label TEXT NOT NULL CHECK (length(trim(label)) >= 1 AND length(label) <= 60),
+  amount_minor INTEGER NOT NULL
+    CHECK (amount_minor BETWEEN 1 AND 1000000000000000),
+  envelope_id TEXT NOT NULL,
+  category_id TEXT REFERENCES categories (id),
+  priority INTEGER NOT NULL CHECK (priority BETWEEN 1 AND 3),
+  urgent INTEGER NOT NULL CHECK (urgent IN (0, 1)),
+  wait_until INTEGER,
+  remind_on TEXT CHECK (remind_on IS NULL
+    OR remind_on GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (intent_id, version),
+  CHECK ((status = 'POSTPONED') = (remind_on IS NOT NULL)),
+  FOREIGN KEY (intent_id, owner_id) REFERENCES purchase_intents (id, owner_id),
+  FOREIGN KEY (envelope_id, owner_id) REFERENCES envelopes (id, owner_id)
+) STRICT AS PurchaseVersionRow;
+
+-- Délais choisis : montant de départ et heures de chaque palier.
+CREATE TABLE reflection_delays (
+  owner_id TEXT NOT NULL PRIMARY KEY REFERENCES users (id),
+  from_1 INTEGER NOT NULL CHECK (from_1 >= 1),
+  hours_1 INTEGER NOT NULL CHECK (hours_1 BETWEEN 0 AND 720),
+  from_2 INTEGER NOT NULL CHECK (from_2 > from_1),
+  hours_2 INTEGER NOT NULL CHECK (hours_2 BETWEEN hours_1 AND 720),
+  from_3 INTEGER NOT NULL CHECK (from_3 > from_2),
+  hours_3 INTEGER NOT NULL CHECK (hours_3 BETWEEN hours_2 AND 720),
+  updated_at INTEGER NOT NULL
+) STRICT AS ReflectionDelayRow;
+
+CREATE TRIGGER trg_purchase_intents_no_update BEFORE UPDATE ON purchase_intents
+BEGIN SELECT RAISE(ABORT, 'PURCHASE_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_purchase_intents_no_delete BEFORE DELETE ON purchase_intents
+BEGIN SELECT RAISE(ABORT, 'PURCHASE_IMMUTABLE'); END;
+
+-- Versions continues ; plus rien après une décision définitive.
+CREATE TRIGGER trg_purchase_versions_insert BEFORE INSERT ON purchase_versions
+WHEN NEW.version IS NOT (SELECT coalesce(max(version), 0) + 1
+    FROM purchase_versions WHERE intent_id = NEW.intent_id)
+  OR EXISTS (SELECT 1 FROM purchase_versions
+    WHERE intent_id = NEW.intent_id AND status IN ('CONFIRMED', 'ABANDONED'))
+BEGIN SELECT RAISE(ABORT, 'PURCHASE_INVALID'); END;
+
+CREATE TRIGGER trg_purchase_versions_no_update BEFORE UPDATE ON purchase_versions
+BEGIN SELECT RAISE(ABORT, 'PURCHASE_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_purchase_versions_no_delete BEFORE DELETE ON purchase_versions
+BEGIN SELECT RAISE(ABORT, 'PURCHASE_IMMUTABLE'); END;

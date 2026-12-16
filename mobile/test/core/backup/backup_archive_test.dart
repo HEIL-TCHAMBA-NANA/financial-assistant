@@ -366,6 +366,9 @@ void main() {
         'coach_preferences',
         'alert_rule_settings',
         'alert_reads',
+        'purchase_intents',
+        'purchase_versions',
+        'reflection_delays',
       };
       for (final t in [...added, 'category_essentials']) {
         expect(before.keys, isNot(contains(t)));
