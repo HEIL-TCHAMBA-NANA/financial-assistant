@@ -8,9 +8,9 @@ Mis à jour le 15 décembre 2026. À lire en premier pour reprendre le travail.
 | Élément | État |
 |---|---|
 | Version en cours | V0.3 (gestion budgétaire avancée) |
-| Lot en cours | V0.3-2 (sources, revenus attendus, estimation) sur `feat/v0.3-2-revenus-previsions` |
+| Lot en cours | V0.3-3 (statistiques et rapports) sur `feat/v0.3-3-statistiques` ; dernier lot de V0.3 |
 | Schéma | v11 (`income_v11.drift`) ; migrations depuis v7, v8, v9 et v10 testées (données fictives, interruption, sauvegardes) |
-| Version | 0.2.3+4 |
+| Version | 0.3.0+5 |
 | Décisions prises | DM-01 à DM-05, DM-13, DM-15 |
 | Décisions restantes | DM-06 à DM-12, DM-14, DM-16 à DM-20 (`DECISIONS_PENDING.md`). DM-09 : recommandation sans dépendance, à confirmer avant V0.3-3 |
 | Production | V0.2.2+3 en usage réel, installée le 15 décembre 2026 et vérifiée par le propriétaire ; aucune installation sans autorisation explicite (la fusion d'une PR n'autorise pas l'installation) |
@@ -21,8 +21,8 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 | Élément | État |
 |---|---|
 | Version en production | 0.2.2+3, tag `v0.2.2` (`0646a3e`), APK sha256 `7301553c…8a2a`, certificat `2B:96:E9:87:…:E8:0B` |
-| `main` | `217bdd2` (PR #22) |
-| Tests | 620 réussis, 3 ignorés (local, V0.3-2) |
+| `main` | `1d359d1` (PR #23) |
+| Tests | 628 réussis, 3 ignorés (local, V0.3-3) |
 | Téléphone de production | Pixel 4a (Android 14) : APK signé installé ; données réelles saisies par le propriétaire |
 | Second téléphone | S20-3R (Android 8.1) : nettoyé le 15 décembre 2026, aucune variante installée |
 | Référence | `V0.2.1_FINAL_REPORT.md` |
@@ -45,4 +45,4 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 - priorités après observation.
 
 ## Prochaine action précise
-Fusionner V0.3-2 si la CI est verte, puis V0.3-3 : statistiques et rapports (US-083, 084, 085, 088, 089). Ensuite version V0.3 et décisions du groupe 3 (V0.4).
+Fusionner V0.3-3 si la CI est verte. Ensuite V0.4-1 (dettes et créances), après les réponses du propriétaire aux décisions DM-06 et DM-07 (DM-10 et DM-11 avant V0.4-3).

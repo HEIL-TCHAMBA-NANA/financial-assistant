@@ -11,6 +11,7 @@ import 'package:financial_assistant/features/budget/presentation/plan_screen.dar
 import 'package:financial_assistant/features/budget/presentation/policy_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/reallocate_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/rebalance_screen.dart';
+import 'package:financial_assistant/features/budget/presentation/statistics_screen.dart';
 import 'package:financial_assistant/features/profile/presentation/profile_screen.dart';
 
 import 'package:financial_assistant/features/security/presentation/recovery_copies_screen.dart';
@@ -76,6 +77,10 @@ GoRouter buildRouter() => GoRouter(
       path: '/operations/:id/source',
       builder: (context, state) =>
           IncomeSourceScreen(transactionId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/cycle/statistics',
+      builder: (context, state) => const StatisticsScreen(),
     ),
     GoRoute(
       path: '/cycle/:start',

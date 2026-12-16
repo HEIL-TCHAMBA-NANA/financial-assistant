@@ -8,6 +8,7 @@ import 'package:financial_assistant/features/budget/application/cycle_repository
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
 import 'package:financial_assistant/features/budget/application/income_service.dart';
 import 'package:financial_assistant/features/budget/application/plan_service.dart';
+import 'package:financial_assistant/features/budget/application/statistics_service.dart';
 import 'package:financial_assistant/features/budget/domain/adjustment.dart';
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/cycle_ledger.dart';
@@ -136,6 +137,17 @@ final incomeSourceProvider = FutureProvider.family<IncomeSourceChoice, String>((
     income: await service.incomeSource(owner, id),
     sources: await service.sources(owner),
   );
+});
+
+/// Statistiques, fournies par la couche `app` (ou un test).
+final statisticsServiceProvider = Provider<StatisticsService>(
+  (ref) => throw UnimplementedError('statisticsServiceProvider non fourni'),
+);
+
+final statisticsProvider = FutureProvider<StatisticsReport>((ref) async {
+  ref.watch(dataRevisionProvider);
+  final owner = await ref.watch(ownerProvider.future);
+  return ref.watch(statisticsServiceProvider).report(owner);
 });
 
 /// Après une commande : toutes les vues se rechargent.

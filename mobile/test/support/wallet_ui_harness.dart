@@ -15,10 +15,12 @@ import 'package:financial_assistant/features/budget/application/budget_service.d
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
 import 'package:financial_assistant/features/budget/application/income_service.dart';
 import 'package:financial_assistant/features/budget/application/plan_service.dart';
+import 'package:financial_assistant/features/budget/application/statistics_service.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_budget_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_cycle_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_income_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_plan_store.dart';
+import 'package:financial_assistant/features/budget/infrastructure/sqlite_statistics_store.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 import 'package:financial_assistant/features/profile/application/profile_service.dart';
@@ -79,6 +81,12 @@ final class WalletUiHarness {
       unitOfWork: DriftUnitOfWork(db),
       clock: clock,
     );
+    statistics = StatisticsService(
+      stats: SqliteStatisticsStore(db),
+      cycles: SqliteCycleStore(db),
+      plans: SqlitePlanStore(db),
+      clock: clock,
+    );
     cycles = CycleService(
       cycles: SqliteCycleStore(db),
       budget: SqliteBudgetStore(db, clock: clock),
@@ -95,6 +103,7 @@ final class WalletUiHarness {
   late final CycleService cycles;
   late final PlanService plans;
   late final IncomeService incomes;
+  late final StatisticsService statistics;
   late final AdjustmentService adjustments;
 
   /// Application complète, ou un seul écran ([home]) avec les mêmes
@@ -113,6 +122,7 @@ final class WalletUiHarness {
       ),
       planServiceProvider.overrideWithValue(plans),
       incomeServiceProvider.overrideWithValue(incomes),
+      statisticsServiceProvider.overrideWithValue(statistics),
       planSetupProvider.overrideWithValue(operations.ensureDefaultCategories),
       homeHeaderProvider.overrideWithValue(const DashboardCard()),
     ],

@@ -134,6 +134,7 @@ Pour limiter les interruptions, je te présenterai chaque groupe en une seule fo
   - (b) dessin simple maison (barres, courbes) avec `CustomPainter`.
 - **Recommandation** : (b). Pas de nouvelle dépendance ; des tests de rendu sont possibles.
 - **Conséquences** : aucune comptable. Avec (b), le rendu est moins riche.
+- **Retenu** : (b), recommandation appliquée en V0.3-3 (ADR-092) ; réversible, à confirmer par le propriétaire.
 
 ## Groupe 3 — V0.4
 

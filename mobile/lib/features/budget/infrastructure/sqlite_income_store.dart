@@ -180,8 +180,12 @@ final class SqliteIncomeStore implements IncomeRepository {
     for (final r
         in await _db
             .customSelect(
-              'SELECT t.id, t.status, t.recorded_at, cd.occurred_on, '
-              'd.corrects, r.recorded_at AS reversal_at, '
+              // Enregistrement daté comme dans le bilan de cycle (D-3).
+              'SELECT t.id, t.status, '
+              'coalesce(m.created_at, t.recorded_at) AS recorded_at, '
+              'cd.occurred_on, '
+              'd.corrects, coalesce(rm.created_at, r.recorded_at) '
+              'AS reversal_at, '
               'rd.occurred_on AS reversal_on, '
               's.transaction_id IS NOT NULL AS source_set, s.source_id, '
               '(SELECT sum(p.amount_minor) FROM journal_entries e '
@@ -194,6 +198,8 @@ final class SqliteIncomeStore implements IncomeRepository {
               'ON cd.transaction_id = t.id '
               'LEFT JOIN transaction_details d ON d.transaction_id = t.id '
               'LEFT JOIN transactions r ON r.reversal_of = t.id '
+              'LEFT JOIN budget_movements m ON m.transaction_id = t.id '
+              'LEFT JOIN budget_movements rm ON rm.transaction_id = r.id '
               'LEFT JOIN transaction_civil_dates rd '
               'ON rd.transaction_id = r.id '
               'LEFT JOIN income_transaction_sources s '

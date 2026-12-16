@@ -255,3 +255,4 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | Migration v9 → v10 | `schema_migration_test.dart`, `backup_archive_test.dart` |
 | US-075 / AC-075-01, US-076 / AC-076-01, US-077 / AC-077-01 (TEST-008), EF-046, EF-048 | `income_test.dart`, `income_ui_test.dart` |
 | Migration v10 → v11 | `schema_migration_test.dart`, `backup_archive_test.dart` |
+| US-083 / AC-083-01, US-084 / AC-084-01, US-085 / AC-085-01, US-088 / AC-088-01, US-089 / AC-089-01 (sauf export, DM-20) | `statistics_test.dart` |

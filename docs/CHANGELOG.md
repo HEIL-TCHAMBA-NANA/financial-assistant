@@ -89,3 +89,8 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 ## 1.9.2 — 15 décembre 2026 (V0.3 lot 2)
 - ADR-091 : sources de revenus et saisonnalité, revenus attendus, estimation de fin de cycle ; schéma v11.
 - Non installé en production.
+
+## 1.9.3 — 15 décembre 2026 (V0.3 lot 3)
+- ADR-092 : statistiques, rapport et comparaison de cycles. Pas de migration. Version 0.3.0+5.
+- Export du rapport reporté à DM-20 (V1.0-2).
+- Non installé en production.
