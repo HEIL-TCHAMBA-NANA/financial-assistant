@@ -169,8 +169,9 @@ String alertFinding(Alert a) {
       '« ${a.subject} » : ${money(a.amount)}. Acheter, reporter ou '
           'abandonner ?',
     AlertRule.cycleEnd =>
-      'Le cycle se termine le ${alertDay(a.day!)}. '
-          'Vérifiez vos soldes, puis clôturez-le.',
+      // Vrai le dernier jour du cycle comme bien après.
+      'Cycle jusqu\'au ${alertDay(a.day!)} : vérifiez vos soldes, puis '
+          'clôturez-le.',
     AlertRule.titheSunday => '${money(a.amount)} de dîme réservée.',
     AlertRule.dailyEntry =>
       'Rien n\'est enregistré pour aujourd\'hui. Si rien ne s\'est '
