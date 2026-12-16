@@ -270,3 +270,4 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | US-149 / AC-149-01 | `fee_refund_test.dart` |
 | US-113 / AC-113-01, US-115 / AC-115-01, US-120 / AC-120-01, US-089 / AC-089-01 (export) | `data_control_test.dart` |
 | Migration v17 → v18 | `schema_migration_test.dart`, `backup_archive_test.dart` |
+| Critère V1.0 n° 4 (performance, ADR-102) | `large_dataset_test.dart` (à la demande), `cached_read_test.dart`, `balance_query_test.dart`, `running_balance_test.dart` ; mesure sur Pixel 4a à faire |

@@ -5,7 +5,7 @@ final class CivilDay implements Comparable<CivilDay> {
     : assert(month >= 1 && month <= 12 && day >= 1 && day <= 31);
 
   factory CivilDay.parse(String s) {
-    final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(s);
+    final m = _format.firstMatch(s);
     if (m == null) throw FormatException('date civile invalide', s);
     final d = CivilDay(
       int.parse(m.group(1)!),
@@ -15,6 +15,8 @@ final class CivilDay implements Comparable<CivilDay> {
     if (d.toString() != s) throw FormatException('date civile invalide', s);
     return d;
   }
+
+  static final _format = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
 
   final int year;
   final int month;
@@ -120,7 +122,13 @@ final class CycleCalendar {
 
   List<CycleSetting> get settings => List.unmodifiable(_settings);
 
-  Cycle cycleOf(CivilDay d) {
+  /// Cycle de chaque jour déjà demandé : les milliers d'opérations d'un
+  /// historique tombent sur quelques centaines de jours.
+  final _known = <CivilDay, Cycle>{};
+
+  Cycle cycleOf(CivilDay d) => _known[d] ??= _cycleOf(d);
+
+  Cycle _cycleOf(CivilDay d) {
     var index = 0;
     for (var i = 0; i < _settings.length; i++) {
       if (_settings[i].effectiveFrom <= d) index = i;

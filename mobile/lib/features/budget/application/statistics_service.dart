@@ -102,6 +102,7 @@ final class StatisticsService {
       if (c.start < first.start) first = c;
       if (c.start > last.start) last = c;
     }
+    final planVersions = await _plans.planVersions(ownerId);
     final out = <CycleStats>[];
     for (var c = first; c.start <= last.start; c = calendar.next(c)) {
       BigInt total(Iterable<int> l) =>
@@ -154,7 +155,7 @@ final class StatisticsService {
                 value,
           ].fold(BigInt.zero, (t, v) => t + v),
           policyVersions: [...?versions[c]]..sort(),
-          planVersion: (await _plans.plan(ownerId, c.start))?.version,
+          planVersion: planVersions[c.start],
         ),
       );
     }

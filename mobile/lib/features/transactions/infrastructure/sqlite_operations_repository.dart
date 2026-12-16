@@ -431,6 +431,9 @@ final class SqliteOperationsRepository implements OperationsRepository {
             ),
           );
     }
+    final balances = walletAccount == null
+        ? const <String, MoneyAggregate>{}
+        : await _balancesAfter(walletAccount, rows);
     final out = <HistoryItem>[];
     for (final r in rows) {
       final id = r.read<String>('id');
@@ -452,16 +455,55 @@ final class SqliteOperationsRepository implements OperationsRepository {
           reversalOf: r.read<String?>('reversal_of'),
           reversedBy: r.read<String?>('reversed_by'),
           correctedBy: r.read<String?>('corrected_by'),
-          walletBalanceAfter: walletAccount == null
-              ? null
-              : await _balanceUpTo(
-                  walletAccount,
-                  r.read<int>('occurred_at'),
-                  r.read<int>('recorded_at'),
-                  id,
-                ),
+          walletBalanceAfter: balances[id],
         ),
       );
+    }
+    return out;
+  }
+
+  /// Solde après chaque ligne de [rows] (ordre décroissant de
+  /// l'historique) : solde exact à la plus ancienne, puis cumul des
+  /// opérations du compte jusqu'à la plus récente. Les opérations écartées
+  /// par un filtre comptent aussi.
+  Future<Map<String, MoneyAggregate>> _balancesAfter(
+    String account,
+    List<QueryRow> rows,
+  ) async {
+    List<Object> position(QueryRow r) => [
+      r.read<int>('occurred_at'),
+      r.read<int>('recorded_at'),
+      r.read<String>('id'),
+    ];
+    final oldest = position(rows.last);
+    var balance = await _balanceUpTo(
+      account,
+      oldest[0] as int,
+      oldest[1] as int,
+      oldest[2] as String,
+    );
+    final out = {rows.last.read<String>('id'): balance};
+    final between = await _db
+        .customSelect(
+          "SELECT t.id, sum(CASE p.side WHEN 'DEBIT' THEN p.amount_minor "
+          'ELSE -p.amount_minor END) AS net FROM transactions t '
+          'JOIN journal_entries e ON e.transaction_id = t.id '
+          'JOIN postings p ON p.entry_id = e.id AND p.account_id = ? '
+          "WHERE t.status IN ('POSTED', 'REVERSED') "
+          'AND t.owner_id = (SELECT owner_id FROM accounts WHERE id = ?) '
+          'AND (t.occurred_at, t.recorded_at, t.id) > (?, ?, ?) '
+          'AND (t.occurred_at, t.recorded_at, t.id) <= (?, ?, ?) '
+          'GROUP BY t.id ORDER BY t.occurred_at, t.recorded_at, t.id',
+          variables: [
+            Variable(account),
+            Variable(account),
+            for (final v in [...oldest, ...position(rows.first)]) Variable(v),
+          ],
+        )
+        .get();
+    for (final r in between) {
+      balance += MoneyAggregate(BigInt.from(r.read<int>('net')), Currency.xaf);
+      out[r.read<String>('id')] = balance;
     }
     return out;
   }

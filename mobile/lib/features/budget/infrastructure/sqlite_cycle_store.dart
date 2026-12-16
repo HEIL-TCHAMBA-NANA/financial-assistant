@@ -112,7 +112,10 @@ final class SqliteCycleStore implements CycleRepository {
   }
 
   @override
-  Future<List<LineFact>> lineFacts(String ownerId) async {
+  Future<List<LineFact>> lineFacts(String ownerId) =>
+      _db.cachedRead('lineFacts:$ownerId', () => _loadLineFacts(ownerId));
+
+  Future<List<LineFact>> _loadLineFacts(String ownerId) async {
     final rows = await _db
         .customSelect(
           'SELECT m.id, m.kind, m.created_at, cd.occurred_on, '

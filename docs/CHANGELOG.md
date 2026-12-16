@@ -133,3 +133,6 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 ## 1.18.0 — 16 décembre 2026 (V1.0 lot 2)
 - ADR-101 : remboursement de frais (US-149), masquage des montants (US-113), historique des modifications (US-115), export (US-120, DM-20) ; schéma v18.
 - ADR-079 : la restriction sur le remboursement des frais est levée. ADR-092 : le rapport s'exporte (AC-089-01).
+
+## 1.19.0 — 16 décembre 2026 (V1.0 lot 3)
+- ADR-102 : performance avec 20 000 opérations fictives, revue de sécurité. Aucune migration.

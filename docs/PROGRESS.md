@@ -304,3 +304,9 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - V1.0 lot 1 fusionné (PR #32).
 - Remboursement de frais, masquage des montants, historique des modifications, export chiffré ou CSV (US-149, 113, 115, 120, et export d'US-089) ; ADR-101, schéma v18.
 - Non testé sur un vrai téléphone : le sélecteur Android avec un fichier `.csv` est à vérifier pendant la recette V1.0.
+
+### V1.0 lot 3 (16 décembre 2026)
+- V1.0 lot 2 fusionné (PR #33).
+- Mesure avec trois ans de données fictives, lectures lentes corrigées, revue de sécurité ; ADR-102. Aucune migration.
+- DM-16 à décider par le propriétaire ; ADR-081 reste appliqué.
+- Mesuré sur l'ordinateur seulement : les seuils du Pixel 4a sont à vérifier pendant la recette V1.0.

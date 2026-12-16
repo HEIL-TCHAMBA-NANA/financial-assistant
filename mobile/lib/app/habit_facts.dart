@@ -66,9 +66,9 @@ final class AppHabitFacts implements HabitFactsSource {
       if (!d.cancelled) d,
   ];
 
-  Future<int> _funded(String ownerId, Cycle cycle) async {
+  Future<int> _funded(String ownerId, Cycle cycle, GoalReport goals) async {
     final funded = await _store.fundedEnvelopes(ownerId, cycle);
-    return (await _goals.report(ownerId)).goals
+    return goals.goals
         .where(
           (g) =>
               g.goal.status == GoalStatus.active &&
@@ -84,6 +84,7 @@ final class AppHabitFacts implements HabitFactsSource {
     final cycle = calendar.cycleOf(today);
     final previous = calendar.previous(cycle);
     final stats = await _statistics.report(ownerId);
+    final goals = await _goals.report(ownerId);
     return HabitFacts(
       today: today,
       cycle: cycle,
@@ -102,10 +103,10 @@ final class AppHabitFacts implements HabitFactsSource {
           ),
       ],
       activeGoals: [
-        for (final g in (await _goals.report(ownerId)).goals)
+        for (final g in goals.goals)
           if (g.goal.status == GoalStatus.active) g.label,
       ],
-      fundedGoals: await _funded(ownerId, cycle),
+      fundedGoals: await _funded(ownerId, cycle, goals),
       cycleIncome: stats.cycles.any(
         (c) => c.cycle == cycle && c.income > BigInt.zero,
       ),
@@ -164,7 +165,7 @@ final class AppHabitFacts implements HabitFactsSource {
       withdrawals: out.length,
       withdrawn: withdrawn,
       caps: (kept: caps.where((c) => !exceeded(c)).length, total: caps.length),
-      fundedGoals: await _funded(ownerId, period),
+      fundedGoals: await _funded(ownerId, period, await _goals.report(ownerId)),
       closed: stats?.closed ?? false,
     );
   }

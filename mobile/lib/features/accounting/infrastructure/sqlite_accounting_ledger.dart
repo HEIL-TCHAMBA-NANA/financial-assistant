@@ -714,6 +714,11 @@ final class SqliteAccountingLedger implements AccountingLedger {
   /// 9·10^18 < 2^63 − 1 : une somme partielle ne peut jamais déborder.
   static const sumBucketRows = 9000;
 
+  /// Complément exact de POSTED et REVERSED dans la contrainte CHECK de
+  /// `transactions.status` (vérifié par test).
+  static const _uncountedStatuses =
+      "'DRAFT', 'PENDING_CONFIRMATION', 'REJECTED', 'CANCELLED'";
+
   static const _sqliteBusy = 5;
   static const _sqliteLocked = 6;
   static const _sqliteConstraint = 19;
@@ -724,6 +729,11 @@ final class SqliteAccountingLedger implements AccountingLedger {
   /// [sumBucketRows] (rowid consécutifs) en entiers SQLite, puis les
   /// sommes partielles sont additionnées en BigInt : aucun flottant, aucun
   /// dépassement, quel que soit le volume historique (ADR-069).
+  ///
+  /// Les écritures non comptées sont écartées par leur petit nombre, au lieu
+  /// de relire la transaction de chaque ligne : le résultat est le même
+  /// (chaque ligne a une écriture et une transaction du même propriétaire,
+  /// clés étrangères), le coût ne dépend plus de deux tables (ADR-102).
   Future<MoneyAggregate> _signedBalance(
     Account account, {
     String? includeTransactionId,
@@ -733,10 +743,12 @@ final class SqliteAccountingLedger implements AccountingLedger {
           'SELECT sum(CASE p.side WHEN ? THEN p.amount_minor '
           'ELSE -p.amount_minor END) AS partial '
           'FROM postings p '
-          'JOIN journal_entries e ON e.id = p.entry_id '
-          'JOIN transactions t ON t.id = e.transaction_id '
           'WHERE p.account_id = ? '
-          "AND (t.status IN ('POSTED', 'REVERSED') OR t.id = ?) "
+          'AND p.entry_id NOT IN ('
+          'SELECT e.id FROM transactions t '
+          'JOIN journal_entries e ON e.transaction_id = t.id '
+          'WHERE t.owner_id = ? AND t.status IN ($_uncountedStatuses) '
+          'AND t.id IS NOT ?) '
           'GROUP BY p.rowid / $_bucketRows',
           variables: [
             Variable(
@@ -745,6 +757,7 @@ final class SqliteAccountingLedger implements AccountingLedger {
                   : PostingSide.credit.code,
             ),
             Variable(account.id),
+            Variable(account.ownerId),
             Variable(includeTransactionId),
           ],
         )

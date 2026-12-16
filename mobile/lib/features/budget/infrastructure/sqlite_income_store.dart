@@ -176,7 +176,10 @@ final class SqliteIncomeStore implements IncomeRepository {
       );
 
   @override
-  Future<List<RealIncome>> realIncomes(String ownerId) async => [
+  Future<List<RealIncome>> realIncomes(String ownerId) =>
+      _db.cachedRead('realIncomes:$ownerId', () => _loadRealIncomes(ownerId));
+
+  Future<List<RealIncome>> _loadRealIncomes(String ownerId) async => [
     for (final r
         in await _db
             .customSelect(

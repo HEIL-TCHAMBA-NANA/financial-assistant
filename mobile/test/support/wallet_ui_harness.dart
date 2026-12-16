@@ -68,7 +68,14 @@ import 'package:financial_assistant/features/wallets/presentation/wallet_provide
 /// Application complète sur une base en mémoire (données fictives).
 final class WalletUiHarness {
   /// [clock] : horloge du budget et du cycle (défaut : horloge réelle).
-  WalletUiHarness({DateTime Function()? clock}) : db = AppDatabase.inMemory() {
+  /// [db] : base fournie (défaut : en mémoire). [operationsClock] : date de
+  /// saisie des opérations (défaut : horloge réelle).
+  WalletUiHarness({
+    DateTime Function()? clock,
+    DateTime Function()? operationsClock,
+    AppDatabase? db,
+  }) : db = db ?? AppDatabase.inMemory() {
+    final db = this.db;
     service = WalletService(
       ledger: SqliteAccountingLedger(db),
       budget: SqliteBudgetStore(db, clock: clock),
@@ -82,6 +89,7 @@ final class WalletUiHarness {
       wallets: service,
       repository: SqliteOperationsRepository(db),
       unitOfWork: DriftUnitOfWork(db),
+      clock: operationsClock,
     );
     budget = BudgetService(
       repository: SqliteBudgetStore(db, clock: clock),

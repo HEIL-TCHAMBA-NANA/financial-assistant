@@ -10,6 +10,9 @@ abstract interface class PlanRepository {
   /// Version la plus récente du plan du cycle commençant à [cycleStart].
   Future<CyclePlan?> plan(String ownerId, CivilDay cycleStart);
 
+  /// Dernière version du plan de chaque cycle planifié, par premier jour.
+  Future<Map<CivilDay, int>> planVersions(String ownerId);
+
   /// Plan du dernier cycle planifié avant [cycleStart].
   Future<CyclePlan?> planBefore(String ownerId, CivilDay cycleStart);
 
