@@ -20,6 +20,7 @@ Future<void> downgradeSchema(AppDatabase db, int version) async {
     15: AppDatabase.v15Entities,
     16: AppDatabase.v16Entities,
     17: AppDatabase.v17Entities,
+    18: AppDatabase.v18Entities,
   };
   for (var v = AppDatabase.latestVersion; v > version; v--) {
     for (final name in byVersion[v]!.reversed) {
@@ -31,21 +32,30 @@ Future<void> downgradeSchema(AppDatabase db, int version) async {
       await db.customStatement('DROP $type $name');
     }
   }
+  if (version < 18) {
+    await _removeReferences(db, [('transaction_kinds', "'FEE_REFUND'")]);
+  }
   if (version < 12) await _removeV12References(db);
   await db.customStatement('PRAGMA user_version = $version');
 }
 
-/// Données de référence ajoutées par la version 12. Leur trigger de
-/// protection est retiré le temps de la suppression, puis recréé.
-Future<void> _removeV12References(AppDatabase db) async {
-  for (final (table, codes) in [
-    ('account_functions', "'DEBT', 'RECEIVABLE'"),
-    (
-      'transaction_kinds',
-      "'BORROWING', 'DEBT_REPAYMENT', 'LENDING', 'LOAN_COLLECTION', "
-          "'RECEIVABLE_WRITE_OFF', 'OBLIGATION_OPENING'",
-    ),
-  ]) {
+/// Données de référence ajoutées par la version 12.
+Future<void> _removeV12References(AppDatabase db) => _removeReferences(db, [
+  ('account_functions', "'DEBT', 'RECEIVABLE'"),
+  (
+    'transaction_kinds',
+    "'BORROWING', 'DEBT_REPAYMENT', 'LENDING', 'LOAN_COLLECTION', "
+        "'RECEIVABLE_WRITE_OFF', 'OBLIGATION_OPENING'",
+  ),
+]);
+
+/// Le trigger de protection est retiré le temps de la suppression, puis
+/// recréé.
+Future<void> _removeReferences(
+  AppDatabase db,
+  List<(String, String)> references,
+) async {
+  for (final (table, codes) in references) {
     final trigger = 'trg_${table}_no_delete';
     final sql = await db
         .customSelect("SELECT sql FROM sqlite_master WHERE name = '$trigger'")

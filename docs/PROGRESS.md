@@ -299,3 +299,8 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - V0.5 lot 3 fusionné (PR #31) ; V0.5 complète.
 - Navigation à cinq onglets, accueil, premiers pas, saisie rapide (DM-12) ; ADR-100. Aucune migration.
 - Non testé sur un vrai téléphone.
+
+### V1.0 lot 2 (16 décembre 2026)
+- V1.0 lot 1 fusionné (PR #32).
+- Remboursement de frais, masquage des montants, historique des modifications, export chiffré ou CSV (US-149, 113, 115, 120, et export d'US-089) ; ADR-101, schéma v18.
+- Non testé sur un vrai téléphone : le sélecteur Android avec un fichier `.csv` est à vérifier pendant la recette V1.0.

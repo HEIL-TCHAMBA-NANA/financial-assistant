@@ -7,6 +7,7 @@ String kindLabel(TransactionKind k) => switch (k) {
   TransactionKind.expenseRefund => 'Remboursement de dépense',
   TransactionKind.transfer => 'Transfert',
   TransactionKind.fee => 'Frais',
+  TransactionKind.feeRefund => 'Remboursement de frais',
   TransactionKind.openingBalance => 'Solde d\'ouverture',
   TransactionKind.reconciliationAdjustment => 'Ajustement de rapprochement',
   TransactionKind.reversal => 'Annulation (contre-passation)',

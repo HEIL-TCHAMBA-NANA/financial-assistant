@@ -22,12 +22,16 @@ class OperationFormScreen extends ConsumerStatefulWidget {
   const OperationFormScreen({
     super.key,
     this.refundOf,
+    this.feeRefundOf,
     this.correctId,
     this.draft = const {},
   });
 
   /// Dépense à rembourser.
   final String? refundOf;
+
+  /// Opération dont les frais sont à rembourser (ADR-101).
+  final String? feeRefundOf;
 
   /// Nouvelle dépense préremplie : amount, envelope, category, note. Rien
   /// n'est enregistré sans validation.
@@ -62,7 +66,8 @@ class _FormState extends ConsumerState<OperationFormScreen> {
   bool _prefilled = false;
   String? _error;
 
-  bool get _isRefund => widget.refundOf != null;
+  bool get _isFeeRefund => widget.feeRefundOf != null;
+  bool get _isRefund => widget.refundOf != null || _isFeeRefund;
   bool get _isCorrection => widget.correctId != null;
 
   @override
@@ -206,6 +211,16 @@ class _FormState extends ConsumerState<OperationFormScreen> {
           confirmNegativeBalance: confirmNegative,
           envelopeId: _kind == OperationKind.expenseRefund ? null : envelopeId,
           derogationReason: derogationReason,
+        );
+      } else if (_isFeeRefund) {
+        await s.recordFeeRefund(
+          ownerId: owner,
+          idempotencyKey: _key,
+          originalTransactionId: widget.feeRefundOf!,
+          walletId: _walletId!,
+          amount: amount,
+          occurredAt: at,
+          note: note,
         );
       } else if (_isRefund) {
         await s.recordRefund(
@@ -371,6 +386,8 @@ class _FormState extends ConsumerState<OperationFormScreen> {
     ];
     final title = _isCorrection
         ? 'Corriger l\'opération'
+        : _isFeeRefund
+        ? 'Remboursement de frais'
         : _isRefund
         ? 'Remboursement de dépense'
         : 'Nouvelle opération';
@@ -400,9 +417,9 @@ class _FormState extends ConsumerState<OperationFormScreen> {
               }),
             ),
           if (_isRefund)
-            const Text(
-              'Le remboursement diminue la dépense d\'origine. Ce n\'est pas un '
-              'revenu : il n\'entre ni dans la répartition ni dans la dîme.',
+            Text(
+              'Le remboursement diminue ${_isFeeRefund ? 'les frais' : 'la dépense'} '
+              'd\'origine. Ce n\'est pas un revenu : il n\'entre ni dans la répartition ni dans la dîme.',
             ),
           if (_isCorrection)
             const Text(
@@ -448,7 +465,7 @@ class _FormState extends ConsumerState<OperationFormScreen> {
               controller: _fee,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                labelText: 'Frais (facultatif, non remboursables)',
+                labelText: 'Frais (facultatif)',
                 suffixText: 'FCFA',
               ),
             ),

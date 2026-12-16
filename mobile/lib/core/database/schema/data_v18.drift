@@ -1,0 +1,66 @@
+-- Remboursement de frais et affichage, version 18 de la base (V1.0 lot 2,
+-- ADR-101). Ajouts seulement : aucune table existante n'est modifiée.
+
+import 'accounting_v2.drift';
+
+-- Lien d'un remboursement de frais vers l'opération qui a porté les frais.
+CREATE TABLE fee_refunds (
+  transaction_id TEXT NOT NULL PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  refund_of TEXT NOT NULL,
+  CHECK (refund_of <> transaction_id),
+  FOREIGN KEY (transaction_id, owner_id) REFERENCES transactions (id, owner_id),
+  FOREIGN KEY (refund_of, owner_id) REFERENCES transactions (id, owner_id)
+) STRICT AS FeeRefundRow;
+
+CREATE INDEX idx_fee_refunds_refund_of ON fee_refunds (refund_of);
+
+-- Préférences d'affichage de l'appareil.
+CREATE TABLE display_settings (
+  name TEXT NOT NULL PRIMARY KEY CHECK (name IN ('amounts_hidden')),
+  value INTEGER NOT NULL CHECK (value IN (0, 1)),
+  updated_at INTEGER NOT NULL
+) STRICT AS DisplaySettingRow;
+
+CREATE TRIGGER trg_fee_refunds_insert BEFORE INSERT ON fee_refunds
+BEGIN
+  SELECT RAISE(ABORT, 'FEE_REFUND_INVALID')
+  WHERE NOT EXISTS (
+    SELECT 1 FROM transactions t WHERE t.id = NEW.transaction_id
+      AND t.kind = 'FEE_REFUND' AND t.status = 'POSTED');
+  SELECT RAISE(ABORT, 'REFUND_TARGET_INVALID')
+  WHERE NOT EXISTS (
+    SELECT 1 FROM transactions t WHERE t.id = NEW.refund_of
+      AND t.kind IN ('EXPENSE', 'FEE', 'TRANSFER') AND t.status = 'POSTED');
+  -- Plafond : ligne FEES d'origine ; seuls les remboursements POSTED comptent.
+  SELECT RAISE(ABORT, 'REFUND_EXCEEDS_REMAINING')
+  WHERE (SELECT coalesce(sum(p.amount_minor), 0) FROM postings p
+           JOIN journal_entries e ON e.id = p.entry_id
+           JOIN transactions t ON t.id = e.transaction_id
+           JOIN accounts a ON a.id = p.account_id
+         WHERE a.function = 'FEES' AND p.side = 'CREDIT'
+           AND t.status = 'POSTED'
+           AND (t.id = NEW.transaction_id OR t.id IN (
+             SELECT f.transaction_id FROM fee_refunds f
+             WHERE f.refund_of = NEW.refund_of)))
+      > (SELECT coalesce(sum(p.amount_minor), 0) FROM postings p
+           JOIN journal_entries e ON e.id = p.entry_id
+           JOIN accounts a ON a.id = p.account_id
+         WHERE e.transaction_id = NEW.refund_of
+           AND a.function = 'FEES' AND p.side = 'DEBIT');
+END;
+
+CREATE TRIGGER trg_fee_refunds_no_update BEFORE UPDATE ON fee_refunds
+BEGIN SELECT RAISE(ABORT, 'EVENT_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_fee_refunds_no_delete BEFORE DELETE ON fee_refunds
+BEGIN SELECT RAISE(ABORT, 'EVENT_IMMUTABLE'); END;
+
+-- L'origine ne s'annule pas tant que ses frais ont un remboursement actif.
+CREATE TRIGGER trg_transactions_fee_refunded_not_reversible
+BEFORE UPDATE OF status ON transactions
+WHEN NEW.status = 'REVERSED' AND EXISTS (
+  SELECT 1 FROM fee_refunds f
+  JOIN transactions r ON r.id = f.transaction_id
+  WHERE f.refund_of = OLD.id AND r.status = 'POSTED')
+BEGIN SELECT RAISE(ABORT, 'HAS_ACTIVE_REFUNDS'); END;

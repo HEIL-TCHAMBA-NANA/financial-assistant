@@ -326,6 +326,92 @@ final class OperationsService implements OperationRecorder {
     });
   }
 
+  // --- Remboursement de frais (US-149, ADR-101) --------------------------------
+
+  /// Opérations dont les frais sont remboursables.
+  static const _feeOrigins = {
+    TransactionKind.expense,
+    TransactionKind.fee,
+    TransactionKind.transfer,
+  };
+
+  /// Remboursement de tout ou partie des frais d'une opération : diminue
+  /// FEES, revient à l'enveloppe qui les avait payés, n'est pas un revenu.
+  Future<String> recordFeeRefund({
+    required String ownerId,
+    required String idempotencyKey,
+    required String originalTransactionId,
+    required String walletId,
+    required Money amount,
+    required DateTime occurredAt,
+    String? note,
+  }) async {
+    _checkAmount(amount);
+    _checkNote(note);
+    final payload = <String, Object>{
+      'command': 'record_fee_refund',
+      'version': '1',
+      'owner_id': ownerId,
+      'original_id': originalTransactionId,
+      'wallet_id': walletId,
+      'amount': amount.toDecimalString(),
+      'occurred_at_ms': '${occurredAt.toUtc().millisecondsSinceEpoch}',
+      'note': CanonicalText(note ?? ''),
+    };
+    return _idempotent(ownerId, idempotencyKey, payload, () async {
+      final original = await _repo.item(ownerId, originalTransactionId);
+      final totals = await _repo.feeRefundTotals(originalTransactionId);
+      if (original == null ||
+          !_feeOrigins.contains(original.kind) ||
+          original.isCancelled ||
+          totals.refundable == 0) {
+        throw const OperationException(OperationErrorCode.refundTargetInvalid);
+      }
+      if (totals.refunded + amount.minor > totals.refundable) {
+        throw const OperationException(
+          OperationErrorCode.refundExceedsRemaining,
+        );
+      }
+      final wallet = await _activeWallet(ownerId, walletId);
+      final generic = await _ledger.ensureGenericAccounts(ownerId, currency);
+      final posted = await _ledger.post(
+        PostEntryCommand(
+          ownerId: ownerId,
+          idempotencyKey: 'op:$idempotencyKey',
+          occurredAt: occurredAt,
+          currency: currency,
+          kind: TransactionKind.feeRefund,
+          lines: [
+            _line(wallet.accountId, PostingSide.debit, amount.minor),
+            _line(
+              generic[AccountFunction.fees]!.id,
+              PostingSide.credit,
+              amount.minor,
+            ),
+          ],
+        ),
+      );
+      final id = posted.transactionId;
+      await _repo.insertDetails(
+        transactionId: id,
+        ownerId: ownerId,
+        note: note,
+        noteSearch: note == null ? null : searchKey(note),
+      );
+      await _repo.insertFeeRefund(
+        transactionId: id,
+        ownerId: ownerId,
+        refundOf: originalTransactionId,
+      );
+      await _budget.recordTransaction(
+        ownerId: ownerId,
+        transactionId: id,
+        rule: LikeFees(originalTransactionId),
+      );
+      return id;
+    });
+  }
+
   // --- Corrections et annulations (US-039, US-040) ---------------------------
 
   /// Correction : contre-passation de l'original **et** opération de
@@ -455,6 +541,7 @@ final class OperationsService implements OperationRecorder {
             TransactionKind.expenseRefund,
             TransactionKind.transfer,
             TransactionKind.fee,
+            TransactionKind.feeRefund,
           }.contains(original.kind)) {
         throw const OperationException(OperationErrorCode.notCancellable);
       }
@@ -578,8 +665,25 @@ final class OperationsService implements OperationRecorder {
     if (item == null) {
       throw const OperationException(OperationErrorCode.operationNotFound);
     }
+    final fees = _feeOrigins.contains(item.kind)
+        ? await _repo.feeRefundTotals(transactionId)
+        : (refundable: 0, refunded: 0);
+    final hasFees = fees.refundable > 0;
+    final feeRefunds = hasFees
+        ? await _repo.feeRefundsOf(ownerId, transactionId)
+        : const <HistoryItem>[];
+    final feesMoney = hasFees ? Money(fees.refundable, currency) : null;
+    final feesRefunded = hasFees ? Money(fees.refunded, currency) : null;
     if (item.kind != TransactionKind.expense) {
-      return OperationDetail(item, const [], null, null);
+      return OperationDetail(
+        item,
+        const [],
+        null,
+        null,
+        fees: feesMoney,
+        feesRefunded: feesRefunded,
+        feeRefunds: feeRefunds,
+      );
     }
     final totals = await _repo.refundTotals(transactionId);
     return OperationDetail(
@@ -587,6 +691,9 @@ final class OperationsService implements OperationRecorder {
       await _repo.refundsOf(ownerId, transactionId),
       Money(totals.refundable, currency),
       Money(totals.refunded, currency),
+      fees: feesMoney,
+      feesRefunded: feesRefunded,
+      feeRefunds: feeRefunds,
     );
   }
 
@@ -776,8 +883,11 @@ final class OperationsService implements OperationRecorder {
     String ownerId,
     HistoryItem original,
   ) async {
-    if (original.kind != TransactionKind.expense) return;
-    final refunds = await _repo.refundsOf(ownerId, original.transactionId);
+    final id = original.transactionId;
+    final refunds = [
+      ...await _repo.refundsOf(ownerId, id),
+      ...await _repo.feeRefundsOf(ownerId, id),
+    ];
     if (refunds.any((r) => !r.isCancelled)) {
       throw const OperationException(OperationErrorCode.hasActiveRefunds);
     }

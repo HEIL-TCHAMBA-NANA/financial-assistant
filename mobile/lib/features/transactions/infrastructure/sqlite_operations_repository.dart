@@ -202,7 +202,8 @@ final class SqliteOperationsRepository implements OperationsRepository {
   static const _select =
       'SELECT t.id, t.kind, t.status, t.occurred_at, t.recorded_at, '
       't.posted_at, t.reversal_of, cd.occurred_on, d.category_id, '
-      'c.label AS category_label, d.note, d.refund_of, d.corrects, '
+      'c.label AS category_label, d.note, '
+      'coalesce(d.refund_of, fr.refund_of) AS refund_of, d.corrects, '
       "(SELECT r.id FROM transactions r WHERE r.reversal_of = t.id "
       "AND r.status = 'POSTED') AS reversed_by, "
       '(SELECT x.transaction_id FROM transaction_details x '
@@ -210,6 +211,7 @@ final class SqliteOperationsRepository implements OperationsRepository {
       'FROM transactions t '
       'LEFT JOIN transaction_civil_dates cd ON cd.transaction_id = t.id '
       'LEFT JOIN transaction_details d ON d.transaction_id = t.id '
+      'LEFT JOIN fee_refunds fr ON fr.transaction_id = t.id '
       'LEFT JOIN categories c ON c.id = d.category_id ';
 
   @override
@@ -319,21 +321,47 @@ final class SqliteOperationsRepository implements OperationsRepository {
   }
 
   @override
-  Future<List<HistoryItem>> refundsOf(String ownerId, String expenseId) async {
+  Future<List<HistoryItem>> refundsOf(String ownerId, String expenseId) =>
+      _refunds('d', ownerId, expenseId);
+
+  @override
+  Future<List<HistoryItem>> feeRefundsOf(
+    String ownerId,
+    String transactionId,
+  ) => _refunds('fr', ownerId, transactionId);
+
+  /// [link] : alias de [_select] qui porte le lien (`d` ou `fr`).
+  Future<List<HistoryItem>> _refunds(
+    String link,
+    String ownerId,
+    String original,
+  ) async {
     final rows = await _db
         .customSelect(
-          "$_select WHERE t.owner_id = ? AND d.refund_of = ? "
+          "$_select WHERE t.owner_id = ? AND $link.refund_of = ? "
           "AND t.status IN ('POSTED', 'REVERSED') "
           'ORDER BY t.occurred_at, t.recorded_at, t.id',
-          variables: [Variable(ownerId), Variable(expenseId)],
+          variables: [Variable(ownerId), Variable(original)],
         )
         .get();
     return _items(rows, null);
   }
 
   @override
-  Future<({int refundable, int refunded})> refundTotals(
-    String expenseId,
+  Future<({int refundable, int refunded})> refundTotals(String expenseId) =>
+      _totals('transaction_details', 'GENERAL_EXPENSE', expenseId);
+
+  @override
+  Future<({int refundable, int refunded})> feeRefundTotals(
+    String transactionId,
+  ) => _totals('fee_refunds', 'FEES', transactionId);
+
+  /// Charge d'origine sur le compte [function] et remboursements POSTED
+  /// liés par la table [links].
+  Future<({int refundable, int refunded})> _totals(
+    String links,
+    String function,
+    String original,
   ) async {
     final row = await _db
         .customSelect(
@@ -341,17 +369,17 @@ final class SqliteOperationsRepository implements OperationsRepository {
           '(SELECT coalesce(sum(p.amount_minor), 0) FROM postings p '
           ' JOIN journal_entries e ON e.id = p.entry_id '
           ' JOIN accounts a ON a.id = p.account_id '
-          " WHERE e.transaction_id = ? AND a.function = 'GENERAL_EXPENSE' "
+          " WHERE e.transaction_id = ? AND a.function = '$function' "
           " AND p.side = 'DEBIT') AS refundable, "
           '(SELECT coalesce(sum(p.amount_minor), 0) FROM postings p '
           ' JOIN journal_entries e ON e.id = p.entry_id '
           ' JOIN transactions t ON t.id = e.transaction_id '
-          ' JOIN transaction_details d ON d.transaction_id = t.id '
+          ' JOIN $links d ON d.transaction_id = t.id '
           ' JOIN accounts a ON a.id = p.account_id '
           " WHERE d.refund_of = ? AND t.status = 'POSTED' "
-          " AND a.function = 'GENERAL_EXPENSE' AND p.side = 'CREDIT') "
+          " AND a.function = '$function' AND p.side = 'CREDIT') "
           'AS refunded',
-          variables: [Variable(expenseId), Variable(expenseId)],
+          variables: [Variable(original), Variable(original)],
         )
         .getSingle();
     return (
@@ -359,6 +387,17 @@ final class SqliteOperationsRepository implements OperationsRepository {
       refunded: row.read<int>('refunded'),
     );
   }
+
+  @override
+  Future<void> insertFeeRefund({
+    required String transactionId,
+    required String ownerId,
+    required String refundOf,
+  }) => _db.customInsert(
+    'INSERT INTO fee_refunds (transaction_id, owner_id, refund_of) '
+    'VALUES (?, ?, ?)',
+    variables: [Variable(transactionId), Variable(ownerId), Variable(refundOf)],
+  );
 
   /// Mouvements des portefeuilles et, si [walletAccount] est fourni, solde
   /// exact de ce portefeuille après chaque opération (ordre de l'historique).

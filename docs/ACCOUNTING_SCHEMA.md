@@ -360,3 +360,9 @@ Ajouts seulement, sans effet sur la comptabilité ni le budget :
 - `coach_levels` : niveau du coach choisi ;
 - `commitments` : engagements, arrêtés mais jamais supprimés ;
 - `financial_reviews` : bilans faits, immuables. Un bilan du jour n'est pas une opération.
+
+## Version 18 (V1.0 lot 2, ADR-101)
+Ajouts seulement ; aucune écriture existante n'est modifiée :
+- type de transaction `FEE_REFUND` : débit WALLET, crédit FEES ;
+- `fee_refunds` : lien immuable vers l'opération d'origine (`EXPENSE`, `FEE` ou `TRANSFER`, active). Un trigger plafonne au montant des frais d'origine ; un autre interdit d'annuler l'origine tant qu'un remboursement est actif ;
+- `display_settings` : masquage des montants, sans effet comptable.

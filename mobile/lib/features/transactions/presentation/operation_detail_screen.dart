@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:financial_assistant/core/ids/id_generator.dart';
+import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/core/ui/widgets.dart';
 import 'package:financial_assistant/features/accounting/domain/transaction_kind.dart';
@@ -86,6 +87,15 @@ class OperationDetailScreen extends ConsumerWidget {
     trailing: Text(value),
   );
 
+  Widget _refundTile(BuildContext context, HistoryItem r) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    title: Text(
+      '${civilDate(r.occurredOn)}${r.isCancelled ? ' — annulé' : ''}',
+    ),
+    trailing: AmountText(netMovement(r), isMovement: true),
+    onTap: () => context.push('/operations/${r.transactionId}'),
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(operationDetailProvider(transactionId));
@@ -106,11 +116,15 @@ class OperationDetailScreen extends ConsumerWidget {
               active &&
               (ordinary ||
                   it.kind == TransactionKind.transfer ||
-                  it.kind == TransactionKind.fee);
+                  it.kind == TransactionKind.fee ||
+                  it.kind == TransactionKind.feeRefund);
           final remaining = d.remaining;
           // Une dépense remboursée ne se corrige ni ne s'annule tant que
           // ses remboursements sont actifs (ADR-079).
-          final blockedByRefunds = d.refunds.any((r) => !r.isCancelled);
+          final blockedByRefunds = [
+            ...d.refunds,
+            ...d.feeRefunds,
+          ].any((r) => !r.isCancelled);
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -154,7 +168,11 @@ class OperationDetailScreen extends ConsumerWidget {
               if (it.refundOf != null)
                 TextButton(
                   onPressed: () => context.push('/operations/${it.refundOf}'),
-                  child: const Text('Voir la dépense remboursée'),
+                  child: Text(
+                    it.kind == TransactionKind.feeRefund
+                        ? 'Voir l\'opération d\'origine'
+                        : 'Voir la dépense remboursée',
+                  ),
                 ),
               if (it.kind == TransactionKind.expense) ...[
                 const Divider(),
@@ -166,21 +184,20 @@ class OperationDetailScreen extends ConsumerWidget {
                   _row('Remboursable', formatMoney(d.refundable!)),
                 if (remaining != null)
                   _row('Reste remboursable', formatMoney(remaining)),
-                for (final r in d.refunds)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      '${civilDate(r.occurredOn)}${r.isCancelled ? ' — annulé' : ''}',
-                    ),
-                    trailing: AmountText(netMovement(r), isMovement: true),
-                    onTap: () => context.push('/operations/${r.transactionId}'),
-                  ),
+                for (final r in d.refunds) _refundTile(context, r),
+              ],
+              if (d.fees case final Money fees) ...[
+                const Divider(),
+                Text('Frais', style: Theme.of(context).textTheme.titleMedium),
+                _row('Frais payés', formatMoney(fees)),
+                _row('Reste remboursable', formatMoney(d.feesRemaining!)),
+                for (final r in d.feeRefunds) _refundTile(context, r),
               ],
               if (active && blockedByRefunds)
                 const Padding(
                   padding: EdgeInsets.only(top: 12),
                   child: Text(
-                    'Pour corriger ou annuler cette dépense, annulez d\'abord '
+                    'Pour corriger ou annuler cette opération, annulez d\'abord '
                     'ses remboursements.',
                   ),
                 ),
@@ -226,6 +243,14 @@ class OperationDetailScreen extends ConsumerWidget {
                         '/operations/${it.transactionId}/refund',
                       ),
                       child: const Text('Rembourser'),
+                    ),
+                  if (active && (d.feesRemaining?.isPositive ?? false))
+                    FilledButton.tonal(
+                      key: const Key('refund-fees'),
+                      onPressed: () => context.push(
+                        '/operations/${it.transactionId}/refund-fees',
+                      ),
+                      child: const Text('Rembourser les frais'),
                     ),
                   if (active && ordinary && !blockedByRefunds)
                     FilledButton.tonal(

@@ -1,3 +1,9 @@
+import 'package:financial_assistant/app/export_screen.dart';
+import 'package:financial_assistant/app/export_service.dart';
+import 'package:financial_assistant/core/backup/backup_providers.dart';
+import 'package:financial_assistant/features/audit/infrastructure/sqlite_audit_store.dart';
+import 'package:financial_assistant/features/audit/presentation/audit_screen.dart';
+import 'package:financial_assistant/features/transactions/presentation/labels.dart';
 import 'package:financial_assistant/app/coach_facts.dart';
 import 'package:financial_assistant/app/habit_facts.dart';
 import 'package:financial_assistant/app/home_content.dart';
@@ -107,6 +113,19 @@ final appOverrides = [
     );
   }),
   homeHeaderProvider.overrideWithValue(const HomeContent()),
+  auditRepositoryProvider.overrideWith(
+    (ref) => SqliteAuditStore(ref.watch(appDatabaseProvider)),
+  ),
+  auditOperationLabelProvider.overrideWithValue(kindLabel),
+  exportServiceProvider.overrideWith(
+    (ref) => ExportService(
+      operations: ref.watch(operationsServiceProvider),
+      wallets: ref.watch(walletServiceProvider),
+      statistics: ref.watch(statisticsServiceProvider),
+      documents: ref.watch(documentStoreProvider),
+      workDir: ref.watch(backupWorkDirProvider),
+    ),
+  ),
   walletServiceProvider.overrideWith((ref) {
     final db = ref.watch(appDatabaseProvider);
     return WalletService(

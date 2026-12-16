@@ -255,7 +255,7 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | Migration v9 → v10 | `schema_migration_test.dart`, `backup_archive_test.dart` |
 | US-075 / AC-075-01, US-076 / AC-076-01, US-077 / AC-077-01 (TEST-008), EF-046, EF-048 | `income_test.dart`, `income_ui_test.dart` |
 | Migration v10 → v11 | `schema_migration_test.dart`, `backup_archive_test.dart` |
-| US-083 / AC-083-01, US-084 / AC-084-01, US-085 / AC-085-01, US-088 / AC-088-01, US-089 / AC-089-01 (sauf export, DM-20) | `statistics_test.dart` |
+| US-083 / AC-083-01, US-084 / AC-084-01, US-085 / AC-085-01, US-088 / AC-088-01, US-089 / AC-089-01 (export : V1.0-2) | `statistics_test.dart` |
 | US-066 / AC-066-01 (objectifs et cycles sans revenu) | `autonomy_test.dart`, `goal_test.dart` |
 | US-080 / AC-080-01 (3 mois, inconnues signalées) | `goal_test.dart`, `goal_ui_test.dart`, `autonomy_test.dart` |
 | US-081 / AC-081-01 (scénarios sans écriture) | `autonomy_test.dart` |
@@ -267,3 +267,6 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | US-020, US-096, US-098 à US-104 / AC-020-01, AC-096-01, AC-098-01 à AC-104-01, INV-041, INV-044 | `habit_test.dart`, `contracts/coach/alerts.json` |
 | Migration v16 → v17 | `schema_migration_test.dart`, `backup_archive_test.dart` |
 | DM-12, critère V1.0 n° 2 (navigation, aucune impasse), AC-001-01 | `navigation_test.dart`, `smoke_test.dart` |
+| US-149 / AC-149-01 | `fee_refund_test.dart` |
+| US-113 / AC-113-01, US-115 / AC-115-01, US-120 / AC-120-01, US-089 / AC-089-01 (export) | `data_control_test.dart` |
+| Migration v17 → v18 | `schema_migration_test.dart`, `backup_archive_test.dart` |

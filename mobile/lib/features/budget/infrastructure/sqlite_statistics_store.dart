@@ -31,7 +31,8 @@ final class SqliteStatisticsStore implements StatisticsRepository {
   Future<List<CashFact>> cashFacts(String ownerId) async {
     final rows = await _db
         .customSelect(
-          'SELECT o.kind, coalesce(m.created_at, t.recorded_at) '
+          'SELECT coalesce(fo.kind, o.kind) AS kind, '
+          'coalesce(m.created_at, t.recorded_at) '
           'AS recorded_at, cd.occurred_on, d.category_id, '
           "sum(CASE p.side WHEN 'DEBIT' THEN p.amount_minor "
           'ELSE -p.amount_minor END) AS net, '
@@ -45,7 +46,11 @@ final class SqliteStatisticsStore implements StatisticsRepository {
           'JOIN postings p ON p.entry_id = e.id '
           'JOIN accounts a ON a.id = p.account_id '
           'LEFT JOIN budget_movements m ON m.transaction_id = t.id '
-          'LEFT JOIN transaction_details d ON d.transaction_id = o.id '
+          // Un remboursement de frais suit l'opération d'origine (ADR-101).
+          'LEFT JOIN fee_refunds fr ON fr.transaction_id = o.id '
+          'LEFT JOIN transactions fo ON fo.id = fr.refund_of '
+          'LEFT JOIN transaction_details d '
+          'ON d.transaction_id = coalesce(fr.refund_of, o.id) '
           'LEFT JOIN transaction_civil_dates cd '
           'ON cd.transaction_id = t.id '
           "WHERE t.owner_id = ? AND a.function = 'WALLET' "

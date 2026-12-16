@@ -271,7 +271,7 @@ Ordre : V0.2.2, V0.2.3, V0.3 (3 lots), V0.4 (4 lots), V0.5 (3 lots), V1.0. Déta
 | US-097 Alertes de dépassement | Déficits, solde négatif | Plafonds, seuils, centre d'alertes | V0.3-1, puis V0.5-1 |
 | US-099 Dérogations | Dérogations Savings du cycle | Vue d'ensemble, lien avec le coach | V0.5-3 |
 | US-108 Rappel de dîme | Indicateur in-app « Dîme à verser » | Rappel du dimanche (in-app, ou notification selon DM-08) | V0.5-1 |
-| US-113 Masquer les soldes | FLAG_SECURE, écran neutre | Masquage des montants à la demande | V1.0-2 |
-| US-115 Historique des modifications | Métadonnées, corrections et reçus tracés | Vue d'audit consolidée ; libellés de portefeuille (MNT-002) | V0.2.2, puis V1.0-2 |
+| US-113 Masquer les soldes | FLAG_SECURE, écran neutre | Masquage des montants : fait (ADR-101) | V1.0-2 |
+| US-115 Historique des modifications | Métadonnées, corrections et reçus tracés | Libellés de portefeuille (MNT-002) et vue d'audit : faits (ADR-101) | V0.2.2, puis V1.0-2 |
 
 **Précision (C-10)** : US-086 se limite à un **patrimoine net simple** (trésorerie + créances recouvrables − dettes), en V0.4. La gestion patrimoniale (EPIC-024) reste post-MVP.

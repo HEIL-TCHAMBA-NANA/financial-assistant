@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:financial_assistant/core/ui/amount_mask.dart';
 import 'package:financial_assistant/core/backup/backup_reminder_banner.dart';
 import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/core/ui/home_header.dart';
@@ -23,6 +24,7 @@ class WalletsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Accueil'),
         actions: [
+          const AmountMaskButton(),
           IconButton(
             tooltip: 'Portefeuilles archivés',
             icon: const Icon(Icons.inventory_2_outlined),

@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:financial_assistant/core/backup/backup_archive.dart';
-import 'package:financial_assistant/core/backup/backup_messages.dart';
+import 'package:financial_assistant/core/backup/backup_action.dart';
 import 'package:financial_assistant/core/backup/backup_providers.dart';
 import 'package:financial_assistant/core/security/lock_policy.dart';
 import 'package:financial_assistant/core/security/security_providers.dart';
+import 'package:financial_assistant/core/ui/amount_mask.dart';
+import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/core/ui/widgets.dart';
 import 'package:financial_assistant/features/security/presentation/security_providers.dart';
 
@@ -39,30 +40,6 @@ class SecurityScreen extends ConsumerWidget {
     }
     await ref.read(lockTimeoutProvider.notifier).change(picked);
     if (context.mounted) showMessage(context, 'Délai enregistré.');
-  }
-
-  Future<void> _backup(BuildContext context, WidgetRef ref) async {
-    if (!await confirmIdentity(ref, 'Créer une sauvegarde')) {
-      if (context.mounted) showMessage(context, 'Authentification requise.');
-      return;
-    }
-    try {
-      final info = await ref.read(backupServiceProvider).create();
-      ref.invalidate(backupReminderProvider);
-      if (!context.mounted) return;
-      showMessage(
-        context,
-        info == null
-            ? 'Sauvegarde annulée : aucun fichier enregistré.'
-            : 'Sauvegarde chiffrée et vérifiée (${info.wallets} '
-                  'portefeuille(s), ${info.transactions} opération(s)). '
-                  'Gardez-la avec votre clé de récupération, en lieux séparés.',
-      );
-    } on BackupException catch (e) {
-      if (context.mounted) showMessage(context, backupMessage(e.code));
-    } on Exception {
-      if (context.mounted) showMessage(context, backupMessage('BACKUP_FAILED'));
-    }
   }
 
   Future<void> _restore(BuildContext context, WidgetRef ref) async {
@@ -102,6 +79,17 @@ class SecurityScreen extends ConsumerWidget {
             title: const Text('Profil et préférences'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/settings/profile'),
+          ),
+          SwitchListTile(
+            key: const Key('hide-amounts'),
+            secondary: const Icon(Icons.visibility_off_outlined),
+            title: const Text('Masquer les montants'),
+            subtitle: const Text(
+              'Remplacés par •••• sur tous les écrans, jusqu\'à ce que vous '
+              'les affichiez.',
+            ),
+            value: amountsHidden.value,
+            onChanged: (v) => setAmountsHidden(ref, hidden: v),
           ),
           const Divider(),
           const ListTile(
@@ -155,7 +143,7 @@ class SecurityScreen extends ConsumerWidget {
             subtitle: const Text(
               'Chiffrée, vérifiée, puis enregistrée où vous voulez',
             ),
-            onTap: () => _backup(context, ref),
+            onTap: () => createBackup(context, ref),
           ),
           ListTile(
             key: const Key('restore-backup'),
@@ -172,6 +160,23 @@ class SecurityScreen extends ConsumerWidget {
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/settings/recovery-copies'),
+          ),
+          const Divider(),
+          ListTile(
+            key: const Key('open-export'),
+            leading: const Icon(Icons.ios_share),
+            title: const Text('Exporter les données'),
+            subtitle: const Text('Copie chiffrée, ou fichier pour tableur'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/settings/export'),
+          ),
+          ListTile(
+            key: const Key('open-audit'),
+            leading: const Icon(Icons.fact_check_outlined),
+            title: const Text('Historique des modifications'),
+            subtitle: const Text('Corrections, annulations, dérogations…'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/settings/audit'),
           ),
         ],
       ),

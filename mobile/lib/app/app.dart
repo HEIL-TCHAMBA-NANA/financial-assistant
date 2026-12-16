@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:financial_assistant/app/router.dart';
+import 'package:financial_assistant/core/ui/amount_mask.dart';
 import 'package:financial_assistant/core/ui/app_locale.dart';
 
 /// Couleur principale définie dans UI_UX (vert #166534).
@@ -36,5 +37,6 @@ class _FinancialAssistantAppState extends State<FinancialAssistantApp> {
     supportedLocales: appSupportedLocales,
     localizationsDelegates: appLocalizationsDelegates,
     routerConfig: _router,
+    builder: (context, child) => AmountMaskScope(child: child!),
   );
 }

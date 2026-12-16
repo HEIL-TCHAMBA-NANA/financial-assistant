@@ -50,6 +50,24 @@ final class SecurityStore {
     [timeout.seconds.toString(), _clock().millisecondsSinceEpoch],
   );
 
+  /// Masquage des montants à l'écran (US-113, ADR-101).
+  Future<bool> amountsHidden() async {
+    final row = await _db
+        .customSelect(
+          "SELECT value FROM display_settings WHERE name = 'amounts_hidden'",
+        )
+        .getSingleOrNull();
+    return row?.read<int>('value') == 1;
+  }
+
+  Future<void> setAmountsHidden(bool hidden) => _db.customStatement(
+    'INSERT INTO display_settings (name, value, updated_at) '
+    "VALUES ('amounts_hidden', ?, ?) "
+    'ON CONFLICT (name) DO UPDATE SET value = excluded.value, '
+    'updated_at = excluded.updated_at',
+    [if (hidden) 1 else 0, _clock().millisecondsSinceEpoch],
+  );
+
   Future<ActiveRecoveryKey?> activeRecoveryKey() async {
     final row = await _db
         .customSelect(
