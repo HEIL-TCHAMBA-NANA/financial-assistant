@@ -449,6 +449,95 @@ void main() {
     });
   }
 
+  // Lignes de [before] toutes présentes et inchangées ; seules les données
+  // de référence peuvent en compter davantage.
+  Future<void> expectKept(
+    AppDatabase migrated,
+    Map<String, Object?> before,
+  ) async {
+    final after = await contents(migrated);
+    for (final MapEntry(:key, :value) in before.entries) {
+      expect(
+        after[key],
+        const {'account_functions', 'transaction_kinds'}.contains(key)
+            ? containsAll(value! as Iterable<Object?>)
+            : value,
+        reason: key,
+      );
+    }
+  }
+
+  for (var old = 9; old < AppDatabase.latestVersion; old++) {
+    test('sauvegarde v$old : restaurée en version courante, chaque ligne '
+        'conservée', () async {
+      final db = await populated();
+      await downgradeSchema(db, old);
+      final before = await contents(db);
+      final out = await backupOf(db);
+      await db.close();
+      final staging = File('${dir.path}/restore.staging');
+      final info = await BackupArchive.stage(
+        backup: out,
+        key: recovery,
+        deviceKey: deviceKey,
+        staging: staging,
+        environment: env,
+      );
+      expect(info.schemaVersion, old);
+      final restored = await EncryptedDatabase.openVerified(
+        staging,
+        deviceKey,
+        background: false,
+      );
+      addTearDown(restored.close);
+      await expectKept(restored, before);
+    });
+  }
+
+  test('v7 → version courante interrompue à chaque étape : base à l\'étape '
+      'précédente, complète, puis reprise sans perte', () async {
+    final db = await populated();
+    final balance = await balances(db);
+    await downgradeSchema(db, 7);
+    final before = await contents(db);
+    await db.close();
+    for (var step = 8; step <= AppDatabase.latestVersion; step++) {
+      final interrupted = AppDatabase(
+        NativeDatabase(
+          main,
+          setup: EncryptedDatabase.keyedSetup(deviceKey.hex),
+        ),
+        onMigrationStep: (v) {
+          if (v == step) throw StateError('interruption simulée');
+        },
+      );
+      await expectLater(
+        interrupted.customSelect('SELECT 1').get(),
+        throwsA(predicate((e) => '$e'.contains('interruption simulée'))),
+      );
+      await interrupted.close();
+      final raw = AppDatabase(
+        NativeDatabase(
+          main,
+          setup: EncryptedDatabase.keyedSetup(deviceKey.hex),
+          enableMigrations: false,
+        ),
+      );
+      final v = await raw.customSelect('PRAGMA user_version').getSingle();
+      expect(v.data.values.first, step - 1);
+      await expectKept(raw, before);
+      await raw.close();
+    }
+    final resumed = await EncryptedDatabase.openVerified(
+      main,
+      deviceKey,
+      background: false,
+    );
+    addTearDown(resumed.close);
+    await expectKept(resumed, before);
+    expect(await balances(resumed), balance);
+  });
+
   test(
     'installation : l\'ancienne base est conservée, jamais supprimée',
     () async {
