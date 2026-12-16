@@ -57,6 +57,18 @@ import 'package:financial_assistant/features/wallets/application/wallet_service.
 import 'package:financial_assistant/features/wallets/infrastructure/sqlite_wallet_repository.dart';
 import 'package:financial_assistant/features/wallets/presentation/wallet_providers.dart';
 
+/// Les alertes passent après les chiffres de l'accueil.
+final alertsAfterHome = alertTurnProvider.overrideWith(
+  (ref) => () async {
+    try {
+      await ref.read(budgetOverviewProvider.future);
+      await ref.read(cycleReportProvider(null).future);
+    } on Object {
+      // L'accueil affiche sa propre erreur ; les alertes continuent.
+    }
+  },
+);
+
 /// Câblage des modules (seule la couche `app` connaît les implémentations).
 final appOverrides = [
   coachBadgeProvider.overrideWith(
@@ -95,6 +107,7 @@ final appOverrides = [
       repo: store,
     );
   }),
+  alertsAfterHome,
   alertServiceProvider.overrideWith((ref) {
     final db = ref.watch(appDatabaseProvider);
     return AlertService(

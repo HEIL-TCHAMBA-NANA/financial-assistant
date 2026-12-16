@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:financial_assistant/app/planning_screen.dart';
+import 'package:financial_assistant/app/dependencies.dart';
+import 'package:financial_assistant/features/coach/presentation/coach_providers.dart';
 import 'package:financial_assistant/core/backup/backup_reminder.dart';
 import 'package:financial_assistant/core/money/money.dart';
 import 'package:financial_assistant/core/security/security_store.dart';
@@ -111,6 +115,41 @@ void main() {
       await h.settle(tester);
       expect(find.byType(PlanningScreen), findsOneWidget, reason: k);
     }
+  });
+
+  testWidgets('accueil : le disponible n\'attend pas les alertes, puis '
+      'l\'action prioritaire arrive', (tester) async {
+    WalletUiHarness.phoneSize(tester);
+    await tester.runAsync(() async {
+      await wallet('Caisse');
+      await h.operations.recordExpense(
+        ownerId: await h.service.bootstrap(),
+        idempotencyKey: 'depense-deficit',
+        walletId: (await h.service.activeWallets(await h.service.bootstrap()))
+            .single
+            .id,
+        amount: Money(100, Currency.xaf),
+        occurredAt: DateTime.now().toUtc(),
+        confirmNegativeBalance: true,
+      );
+    });
+    // Alertes bloquées : le tableau de bord s'affiche quand même.
+    await tester.pumpWidget(
+      h.app(
+        overrides: [
+          alertTurnProvider.overrideWithValue(() => Completer<void>().future),
+        ],
+      ),
+    );
+    await h.settle(tester);
+    expect(find.byKey(const Key('dashboard-available')), findsOneWidget);
+    expect(find.byKey(const Key('priority')), findsNothing);
+    // Ordre réel de l'application : les deux finissent par s'afficher.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(h.app(overrides: [alertsAfterHome]));
+    await h.settle(tester);
+    expect(find.byKey(const Key('dashboard-available')), findsOneWidget);
+    expect(find.byKey(const Key('priority')), findsOneWidget);
   });
 
   testWidgets('premiers pas : étape suivante, puis carte absente', (

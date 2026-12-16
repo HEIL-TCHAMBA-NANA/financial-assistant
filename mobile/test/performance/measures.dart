@@ -45,6 +45,10 @@ Future<void> measureReads({
     operationsClock: () => end,
   );
   final owner = await measure('propriétaire', h.service.bootstrap);
+  await measure('accueil : soldes et disponible', () async {
+    await h.service.walletSummaries(owner);
+    await h.budget.overview(owner);
+  });
   final wallets = await measure(
     'soldes des portefeuilles',
     () => h.service.walletSummaries(owner),

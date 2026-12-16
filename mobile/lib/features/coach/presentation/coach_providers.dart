@@ -12,12 +12,21 @@ final alertServiceProvider = Provider<AlertService>(
   (ref) => throw UnimplementedError('alertServiceProvider non fourni'),
 );
 
+/// Attend que l'accueil ait lu ses propres chiffres : les alertes relisent
+/// tout l'historique et retarderaient le tableau de bord (ADR-102). Fourni
+/// par la couche `app` ; par défaut, aucune attente.
+final alertTurnProvider = Provider<Future<void> Function()>(
+  (ref) => () async {},
+);
+
 final alertReportProvider = FutureProvider<AlertReport>((ref) async {
   ref.watch(dataRevisionProvider);
   // Une sauvegarde faite retire son rappel.
   ref.watch(backupReminderProvider);
   final owner = await ref.watch(ownerProvider.future);
-  return ref.watch(alertServiceProvider).report(owner);
+  final service = ref.watch(alertServiceProvider);
+  await ref.read(alertTurnProvider)();
+  return service.report(owner);
 });
 
 final alertSettingsProvider = FutureProvider<AlertSettings>((ref) async {
