@@ -129,3 +129,7 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 - ADR-100 : cinq onglets (DM-12), action prioritaire, premiers pas, portefeuille proposé à la saisie.
 - DM-12 et DM-20 validées par le propriétaire.
 - Corrigé : avec de grands caractères, le bandeau de sauvegarde pouvait déborder de l'accueil.
+
+## 1.18.0 — 16 décembre 2026 (V1.0 lot 2)
+- ADR-101 : remboursement de frais (US-149), masquage des montants (US-113), historique des modifications (US-115), export (US-120, DM-20) ; schéma v18.
+- ADR-079 : la restriction sur le remboursement des frais est levée. ADR-092 : le rapport s'exporte (AC-089-01).

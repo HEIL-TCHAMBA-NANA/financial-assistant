@@ -40,6 +40,25 @@ final class _Failing implements OperationsRepository {
   bool failDetails = false;
 
   @override
+  Future<List<HistoryItem>> feeRefundsOf(String ownerId, String id) =>
+      inner.feeRefundsOf(ownerId, id);
+
+  @override
+  Future<({int refundable, int refunded})> feeRefundTotals(String id) =>
+      inner.feeRefundTotals(id);
+
+  @override
+  Future<void> insertFeeRefund({
+    required String transactionId,
+    required String ownerId,
+    required String refundOf,
+  }) => inner.insertFeeRefund(
+    transactionId: transactionId,
+    ownerId: ownerId,
+    refundOf: refundOf,
+  );
+
+  @override
   Future<void> setCategoryEssential(
     String ownerId,
     String id,

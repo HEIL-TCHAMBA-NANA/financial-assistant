@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 
+import 'package:financial_assistant/app/export_screen.dart';
 import 'package:financial_assistant/app/planning_screen.dart';
+import 'package:financial_assistant/features/audit/presentation/audit_screen.dart';
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/goal.dart';
 import 'package:financial_assistant/features/budget/presentation/autonomy_screen.dart';
@@ -145,6 +147,11 @@ GoRouter buildRouter() => GoRouter(
           OperationFormScreen(refundOf: state.pathParameters['id']),
     ),
     GoRoute(
+      path: '/operations/:id/refund-fees',
+      builder: (context, state) =>
+          OperationFormScreen(feeRefundOf: state.pathParameters['id']),
+    ),
+    GoRoute(
       path: '/operations/:id/correct',
       builder: (context, state) =>
           OperationFormScreen(correctId: state.pathParameters['id']),
@@ -263,6 +270,14 @@ GoRouter buildRouter() => GoRouter(
     GoRoute(
       path: '/settings',
       builder: (context, state) => const SecurityScreen(),
+    ),
+    GoRoute(
+      path: '/settings/export',
+      builder: (context, state) => const ExportScreen(),
+    ),
+    GoRoute(
+      path: '/settings/audit',
+      builder: (context, state) => const AuditScreen(),
     ),
     GoRoute(
       path: '/settings/recovery-key',

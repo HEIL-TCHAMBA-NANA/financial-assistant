@@ -368,6 +368,8 @@ void main() {
         'alert_reads',
         'coach_levels',
         'commitments',
+        'display_settings',
+        'fee_refunds',
         'financial_reviews',
         'purchase_intents',
         'purchase_versions',
@@ -389,11 +391,11 @@ void main() {
           expect(after.remove(t), isEmpty, reason: t);
         }
         expect(after.remove('category_essentials'), isNotNull);
-        // Données de référence : lignes anciennes conservées, ajouts v12.
+        // Données de référence : lignes anciennes conservées, ajouts v12 et v18.
         final old = {...before};
         for (final (t, count) in [
           ('account_functions', 2),
-          ('transaction_kinds', 6),
+          ('transaction_kinds', 7),
         ]) {
           final rows = after.remove(t)!;
           final previous = old.remove(t)!;

@@ -11,6 +11,7 @@ import 'package:financial_assistant/core/security/authenticator.dart';
 import 'package:financial_assistant/core/security/lock_policy.dart';
 import 'package:financial_assistant/core/security/recovery_key.dart';
 import 'package:financial_assistant/core/security/security_store.dart';
+import 'package:financial_assistant/core/ui/format.dart';
 
 /// États de la session (ADR-081).
 enum SessionPhase {
@@ -120,7 +121,10 @@ final class SessionController extends ChangeNotifier {
   Future<void> _open() async {
     try {
       final db = await openDatabase();
-      _timeout = await SecurityStore(db).lockTimeout();
+      final settings = SecurityStore(db);
+      _timeout = await settings.lockTimeout();
+      // Lu avant le premier affichage : aucun montant n'apparaît.
+      amountsHidden.value = await settings.amountsHidden();
       _db = db;
       _away = null;
       _set(SessionPhase.unlocked);

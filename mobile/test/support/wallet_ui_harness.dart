@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 
+import 'package:financial_assistant/app/export_screen.dart';
+import 'package:financial_assistant/app/export_service.dart';
+import 'package:financial_assistant/core/backup/backup_providers.dart';
+import 'package:financial_assistant/features/audit/infrastructure/sqlite_audit_store.dart';
+import 'package:financial_assistant/features/audit/presentation/audit_screen.dart';
+import 'package:financial_assistant/features/transactions/presentation/labels.dart';
 import 'package:financial_assistant/core/ui/home_header.dart';
 import 'package:financial_assistant/core/ui/navigation.dart';
 import 'package:financial_assistant/core/ui/preferences.dart';
@@ -221,45 +228,60 @@ final class WalletUiHarness {
 
   /// Application complète, ou un seul écran ([home]) avec les mêmes
   /// dépendances.
-  Widget app({Widget? home}) => ProviderScope(
-    overrides: [
-      appDatabaseProvider.overrideWithValue(db),
-      walletServiceProvider.overrideWithValue(service),
-      ownerSessionProvider.overrideWithValue(service),
-      operationsServiceProvider.overrideWithValue(operations),
-      budgetServiceProvider.overrideWithValue(budget),
-      cycleServiceProvider.overrideWithValue(cycles),
-      obligationServiceProvider.overrideWithValue(obligations),
-      recurrenceServiceProvider.overrideWithValue(recurrences),
-      scheduleServiceProvider.overrideWithValue(schedule),
-      adjustmentServiceProvider.overrideWithValue(adjustments),
-      profileServiceProvider.overrideWithValue(
-        ProfileService(SqliteProfileRepository(db)),
-      ),
-      planServiceProvider.overrideWithValue(plans),
-      incomeServiceProvider.overrideWithValue(incomes),
-      statisticsServiceProvider.overrideWithValue(statistics),
-      goalServiceProvider.overrideWithValue(goals),
-      alertServiceProvider.overrideWithValue(alerts),
-      habitServiceProvider.overrideWithValue(habits),
-      purchaseServiceProvider.overrideWithValue(purchases),
-      purchaseSetupProvider.overrideWithValue(
-        operations.ensureDefaultCategories,
-      ),
-      coachBadgeProvider.overrideWith(
-        (ref) => ref.watch(alertReportProvider).value?.unread.length ?? 0,
-      ),
-      spiritualDimensionProvider.overrideWith(
-        (ref) => ref.watch(alertSettingsProvider).value?.spiritual ?? true,
-      ),
-      autonomyServiceProvider.overrideWithValue(autonomy),
-      planSetupProvider.overrideWithValue(operations.ensureDefaultCategories),
-      homeHeaderProvider.overrideWithValue(const HomeContent()),
-    ],
-    child: home == null
-        ? const FinancialAssistantApp()
-        : MaterialApp(home: home),
-  );
+  Widget app({Widget? home, List<Override> overrides = const []}) =>
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          walletServiceProvider.overrideWithValue(service),
+          ownerSessionProvider.overrideWithValue(service),
+          operationsServiceProvider.overrideWithValue(operations),
+          budgetServiceProvider.overrideWithValue(budget),
+          cycleServiceProvider.overrideWithValue(cycles),
+          obligationServiceProvider.overrideWithValue(obligations),
+          recurrenceServiceProvider.overrideWithValue(recurrences),
+          scheduleServiceProvider.overrideWithValue(schedule),
+          adjustmentServiceProvider.overrideWithValue(adjustments),
+          profileServiceProvider.overrideWithValue(
+            ProfileService(SqliteProfileRepository(db)),
+          ),
+          planServiceProvider.overrideWithValue(plans),
+          incomeServiceProvider.overrideWithValue(incomes),
+          statisticsServiceProvider.overrideWithValue(statistics),
+          goalServiceProvider.overrideWithValue(goals),
+          alertServiceProvider.overrideWithValue(alerts),
+          habitServiceProvider.overrideWithValue(habits),
+          purchaseServiceProvider.overrideWithValue(purchases),
+          purchaseSetupProvider.overrideWithValue(
+            operations.ensureDefaultCategories,
+          ),
+          coachBadgeProvider.overrideWith(
+            (ref) => ref.watch(alertReportProvider).value?.unread.length ?? 0,
+          ),
+          spiritualDimensionProvider.overrideWith(
+            (ref) => ref.watch(alertSettingsProvider).value?.spiritual ?? true,
+          ),
+          autonomyServiceProvider.overrideWithValue(autonomy),
+          planSetupProvider.overrideWithValue(
+            operations.ensureDefaultCategories,
+          ),
+          homeHeaderProvider.overrideWithValue(const HomeContent()),
+          auditRepositoryProvider.overrideWithValue(SqliteAuditStore(db)),
+          auditOperationLabelProvider.overrideWithValue(kindLabel),
+          exportServiceProvider.overrideWith(
+            (ref) => ExportService(
+              operations: operations,
+              wallets: service,
+              statistics: statistics,
+              documents: ref.watch(documentStoreProvider),
+              workDir: ref.watch(backupWorkDirProvider),
+            ),
+          ),
+          ...overrides,
+        ],
+        child: home == null
+            ? const FinancialAssistantApp()
+            : MaterialApp(home: home),
+      );
 
   /// Les accès SQLite sont de vraies E/S : on les laisse s'exécuter hors
   /// de l'horloge simulée, puis on redessine.

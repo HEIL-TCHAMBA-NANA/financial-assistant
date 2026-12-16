@@ -8,8 +8,8 @@ Mis à jour le 16 décembre 2026. À lire en premier pour reprendre le travail.
 | Élément | État |
 |---|---|
 | Version en cours | V1.0 ; V0.3, V0.4 et V0.5 complètes et fusionnées |
-| Lot en cours | V1.0-1 (navigation, accueil, premiers pas) sur `feat/v1.0-1-navigation` ; implémenté, PR à fusionner après CI |
-| Schéma | v17 (`habits_v17.drift`) ; migrations depuis v7 à v16 testées (données fictives, interruption, sauvegardes) |
+| Lot en cours | V1.0-2 (remboursement de frais, masquage, audit, export) sur `feat/v1.0-2-donnees` ; implémenté, PR à fusionner après CI |
+| Schéma | v18 (`data_v18.drift`) ; migrations depuis v7 à v17 testées (données fictives, interruption, sauvegardes) |
 | Version | 0.3.0+5 |
 | Décisions prises | DM-01 à DM-08, DM-10 à DM-13, DM-15, DM-17 à DM-21 |
 | Décisions restantes | DM-09 (appliquée, à confirmer), DM-14, DM-16 (`DECISIONS_PENDING.md`) |
@@ -21,8 +21,8 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 | Élément | État |
 |---|---|
 | Version en production | 0.2.2+3, tag `v0.2.2` (`0646a3e`), APK sha256 `7301553c…8a2a`, certificat `2B:96:E9:87:…:E8:0B` |
-| `main` | `78ad07a` (PR #31) |
-| Tests | 781 réussis, 3 ignorés (local, V1.0-1) |
+| `main` | `7e44887` (PR #32) |
+| Tests | 806 réussis, 3 ignorés (local, V1.0-2) |
 | Téléphone de production | Pixel 4a (Android 14) : APK signé installé ; données réelles saisies par le propriétaire |
 | Second téléphone | S20-3R (Android 8.1) : nettoyé le 15 décembre 2026, aucune variante installée |
 | Référence | `V0.2.1_FINAL_REPORT.md` |
@@ -41,8 +41,9 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 - **8 février 2027** : fin du premier cycle complet, puis bilan de la phase d'observation.
 
 ## Décisions à demander au propriétaire
-- installation de V0.3 et V0.4 sur le Pixel, après sauvegarde ;
+- DM-16 (lien entre la clé et l'authentification), pour V1.0-3 ;
+- installation sur le Pixel, après sauvegarde ;
 - priorités après observation.
 
 ## Prochaine action précise
-Fusionner V1.0-1 si la CI est verte. Puis V1.0-2 : masquage des montants (US-113), vue d'audit (US-115), export chiffré et CSV sur demande (US-120, DM-20), remboursement de frais (US-149). Ensuite V1.0-3 (DM-16 à décider) et V1.0-4.
+Fusionner V1.0-2 si la CI est verte. Puis V1.0-3 : performance avec trois ans de données fictives, robustesse et sécurité (DM-16 à décider). Ensuite V1.0-4.

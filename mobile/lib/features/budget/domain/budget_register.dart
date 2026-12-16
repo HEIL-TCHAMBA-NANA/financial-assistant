@@ -46,6 +46,13 @@ final class LikeTransaction extends BudgetRule {
   final String transactionId;
 }
 
+/// Remboursement de frais : enveloppe qui avait payé les frais d'origine.
+final class LikeFees extends BudgetRule {
+  const LikeFees(this.transactionId);
+
+  final String transactionId;
+}
+
 /// Erreurs du registre budgétaire.
 enum BudgetErrorCode {
   envelopeNotFound('ENVELOPE_NOT_FOUND'),

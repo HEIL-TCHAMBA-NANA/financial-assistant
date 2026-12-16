@@ -225,6 +225,13 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
             for (final d in deltas)
               (walletId: d.walletId, envelopeId: e, minor: d.minor),
           ];
+        case LikeFees(transactionId: final original):
+          kind = 'REFUND';
+          final e = await _feeEnvelopeOfOriginal(ownerId, original);
+          lines = [
+            for (final d in deltas)
+              (walletId: d.walletId, envelopeId: e, minor: d.minor),
+          ];
         case TransferRule(:final envelopeId, :final feeEnvelopeId):
           kind = 'TRANSFER';
           lines = await _transferLines(
@@ -390,7 +397,7 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
     final same = switch (rule) {
       Unassigned() => existing.kind == 'UNASSIGNED',
       ByPolicy() => existing.kind == 'POLICY_ALLOCATION',
-      LikeTransaction() => existing.kind == 'REFUND',
+      LikeTransaction() || LikeFees() => existing.kind == 'REFUND',
       ToEnvelope(:final envelopeId) =>
         existing.kind == 'ENVELOPE' &&
             (await _lines(existing.id))
@@ -448,7 +455,22 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
     if (m == null) return null;
     final envelopes = {for (final l in await _lines(m.id)) l.envelopeId};
     if (envelopes.length != 1 || envelopes.single == null) return null;
-    final e = await envelope(ownerId, envelopes.single!);
+    return _activeOrNull(ownerId, envelopes.single);
+  }
+
+  /// Enveloppe qui a payé les frais de [original] : celle des frais d'un
+  /// transfert peut différer de celle du montant.
+  Future<String?> _feeEnvelopeOfOriginal(
+    String ownerId,
+    String original,
+  ) async => switch (await ruleOf(ownerId, original)) {
+    TransferRule(:final feeEnvelopeId) => _activeOrNull(ownerId, feeEnvelopeId),
+    ToEnvelope(:final envelopeId) => _activeOrNull(ownerId, envelopeId),
+    _ => null,
+  };
+
+  Future<String?> _activeOrNull(String ownerId, String? id) async {
+    final e = id == null ? null : await envelope(ownerId, id);
     return e == null || e.archived ? null : e.id;
   }
 

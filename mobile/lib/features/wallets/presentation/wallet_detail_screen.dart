@@ -189,6 +189,7 @@ class WalletDetailScreen extends ConsumerWidget {
             ? 'Transfert reçu de $other'
             : 'Transfert vers $other${e.includesFees ? ' (frais inclus)' : ''}',
       TransactionKind.fee => 'Frais',
+      TransactionKind.feeRefund => 'Remboursement de frais',
       TransactionKind.reconciliationAdjustment =>
         incoming
             ? 'Ajustement de rapprochement (gain)'

@@ -23,11 +23,11 @@ String operationErrorMessage(Object error) => switch (error) {
       'Cette opération rendrait le solde négatif : confirmation requise.',
     OperationErrorCode.operationNotFound => 'Opération introuvable.',
     OperationErrorCode.refundTargetInvalid =>
-      'Seule une dépense active peut être remboursée.',
+      'Seule une dépense active, ou des frais payés, se remboursent.',
     OperationErrorCode.refundExceedsRemaining =>
       'Le remboursement dépasse le montant encore remboursable.',
     OperationErrorCode.hasActiveRefunds =>
-      'Cette dépense a des remboursements actifs. Annulez-les d\'abord.',
+      'Cette opération a des remboursements actifs. Annulez-les d\'abord.',
     OperationErrorCode.notCorrectable =>
       'Seuls un revenu, une dépense ou un remboursement actifs se corrigent.',
     OperationErrorCode.notCancellable =>

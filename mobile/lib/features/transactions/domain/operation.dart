@@ -147,8 +147,11 @@ final class OperationDetail {
     this.item,
     this.refunds,
     this.refundable,
-    this.refunded,
-  );
+    this.refunded, {
+    this.fees,
+    this.feesRefunded,
+    this.feeRefunds = const [],
+  });
 
   final HistoryItem item;
   final List<HistoryItem> refunds;
@@ -158,6 +161,15 @@ final class OperationDetail {
 
   /// Somme des remboursements actifs.
   final Money? refunded;
+
+  /// Frais de l'opération et somme de leurs remboursements actifs ; `null`
+  /// si elle n'a pas de frais remboursables (ADR-101).
+  final Money? fees;
+  final Money? feesRefunded;
+  final List<HistoryItem> feeRefunds;
+
+  Money? get feesRemaining =>
+      fees == null || feesRefunded == null ? null : fees! - feesRefunded!;
 
   Money? get remaining =>
       refundable == null || refunded == null ? null : refundable! - refunded!;

@@ -68,4 +68,18 @@ abstract interface class OperationsRepository implements ReceiptStore {
   /// Montant remboursable (ligne GENERAL_EXPENSE, hors frais) et somme des
   /// remboursements actifs, en unités minimales.
   Future<({int refundable, int refunded})> refundTotals(String expenseId);
+
+  /// Remboursements de frais (actifs ou annulés) liés à une opération.
+  Future<List<HistoryItem>> feeRefundsOf(String ownerId, String transactionId);
+
+  /// Frais de l'opération et somme de leurs remboursements actifs.
+  Future<({int refundable, int refunded})> feeRefundTotals(
+    String transactionId,
+  );
+
+  Future<void> insertFeeRefund({
+    required String transactionId,
+    required String ownerId,
+    required String refundOf,
+  });
 }

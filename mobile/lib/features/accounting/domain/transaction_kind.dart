@@ -19,7 +19,9 @@ enum TransactionKind {
   lending('LENDING'),
   loanCollection('LOAN_COLLECTION'),
   receivableWriteOff('RECEIVABLE_WRITE_OFF'),
-  obligationOpening('OBLIGATION_OPENING');
+  obligationOpening('OBLIGATION_OPENING'),
+  // Schéma v18 : remboursement de frais (ADR-101).
+  feeRefund('FEE_REFUND');
 
   const TransactionKind(this.code);
 

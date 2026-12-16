@@ -210,6 +210,7 @@ class _HistoryState extends ConsumerState<HistoryScreen> {
                         TransactionKind.expenseRefund,
                         TransactionKind.transfer,
                         TransactionKind.fee,
+                        TransactionKind.feeRefund,
                         TransactionKind.openingBalance,
                         TransactionKind.reconciliationAdjustment,
                         TransactionKind.borrowing,

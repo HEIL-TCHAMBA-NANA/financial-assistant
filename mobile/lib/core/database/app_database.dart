@@ -40,7 +40,9 @@ part 'app_database.g.dart';
 /// - 16 (V0.5 lot 2) : achats envisagés, délais de réflexion
 ///   (`schema/purchases_v16.drift`, ADR-098) ;
 /// - 17 (V0.5 lot 3) : niveau du coach, engagements, bilans
-///   (`schema/habits_v17.drift`, ADR-099).
+///   (`schema/habits_v17.drift`, ADR-099) ;
+/// - 18 (V1.0 lot 2) : remboursements de frais, préférences d'affichage
+///   (`schema/data_v18.drift`, ADR-101).
 ///
 /// Chaque étape de migration s'exécute dans sa propre transaction SQLite,
 /// `user_version` compris : une migration interrompue laisse la base dans
@@ -63,6 +65,7 @@ part 'app_database.g.dart';
     'schema/coach_v15.drift',
     'schema/purchases_v16.drift',
     'schema/habits_v17.drift',
+    'schema/data_v18.drift',
   },
 )
 class AppDatabase extends _$AppDatabase {
@@ -76,7 +79,7 @@ class AppDatabase extends _$AppDatabase {
   /// pour simuler une interruption.
   final void Function(int version)? _onMigrationStep;
 
-  static const latestVersion = 17;
+  static const latestVersion = 18;
 
   /// Nouvelles tentatives d'ouverture d'une transaction refusée par un
   /// verrou (SQLITE_BUSY) ; au-delà, l'erreur est remontée.
@@ -167,6 +170,7 @@ class AppDatabase extends _$AppDatabase {
     15: _toV15,
     16: _toV16,
     17: _toV17,
+    18: _toV18,
   };
 
   /// Entités créées par la version 2, dans l'ordre du fichier `.drift`.
@@ -349,6 +353,28 @@ class AppDatabase extends _$AppDatabase {
     'trg_backup_events_no_update',
     'trg_backup_events_no_delete',
   ];
+
+  /// Entités créées par la version 18, dans l'ordre du fichier `.drift`.
+  static const v18Entities = [
+    'fee_refunds',
+    'idx_fee_refunds_refund_of',
+    'display_settings',
+    'trg_fee_refunds_insert',
+    'trg_fee_refunds_no_update',
+    'trg_fee_refunds_no_delete',
+    'trg_transactions_fee_refunded_not_reversible',
+  ];
+
+  /// Remboursements de frais et affichage : tables vides en ajout, un type
+  /// de transaction.
+  Future<void> _toV18(Migrator m) async {
+    await _createEntities(m, v18Entities);
+    _onMigrationStep?.call(18);
+    await customStatement(
+      "INSERT INTO transaction_kinds (code, requires_entry) "
+      "VALUES ('FEE_REFUND', 1)",
+    );
+  }
 
   /// Entités créées par la version 17, dans l'ordre du fichier `.drift`.
   static const v17Entities = [

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:path_provider/path_provider.dart';
 
 import 'package:financial_assistant/app/app.dart';
+import 'package:financial_assistant/app/export_service.dart';
 import 'package:financial_assistant/app/lock_screen.dart';
 import 'package:financial_assistant/core/ui/app_locale.dart';
 import 'package:financial_assistant/app/session_controller.dart';
@@ -95,6 +96,9 @@ class _SecureAppRootState extends State<SecureAppRoot> {
   void _onSession() {
     final db = _session.database;
     if (_session.phase == SessionPhase.unlocked && db != null) {
+      if (_container == null) {
+        unawaited(ExportService.purge(widget.workDir));
+      }
       _container ??= _createContainer(db);
     } else {
       _container?.dispose();

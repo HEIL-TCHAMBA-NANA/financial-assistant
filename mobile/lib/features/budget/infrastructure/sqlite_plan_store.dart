@@ -168,10 +168,14 @@ final class SqlitePlanStore implements PlanRepository {
           'JOIN budget_movements m ON m.id = l.movement_id '
           'JOIN transactions t ON t.id = m.transaction_id '
           'JOIN transactions o ON o.id = coalesce(t.reversal_of, t.id) '
-          'LEFT JOIN transaction_details d ON d.transaction_id = o.id '
+          // Un remboursement de frais suit l'opération d'origine (ADR-101).
+          'LEFT JOIN fee_refunds fr ON fr.transaction_id = o.id '
+          'LEFT JOIN transaction_details d '
+          'ON d.transaction_id = coalesce(fr.refund_of, o.id) '
           'LEFT JOIN transaction_civil_dates cd ON cd.transaction_id = t.id '
           'WHERE l.owner_id = ? AND l.envelope_id IS NOT NULL '
           "AND o.kind IN ('EXPENSE', 'EXPENSE_REFUND', 'FEE', 'TRANSFER', "
+          "'FEE_REFUND', "
           "'DEBT_REPAYMENT', 'LENDING') AND amount <> 0 "
           'ORDER BY m.created_at, m.id, l.line_no',
           variables: [Variable(ownerId)],

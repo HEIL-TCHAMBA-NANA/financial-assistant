@@ -100,6 +100,10 @@ Ouvre la dépense d'origine dans l'historique, puis **Rembourser**.
 - Un remboursement n'est **pas** un revenu : il ne déclenche ni répartition ni dîme. Il revient dans l'enveloppe de la dépense.
 - Il peut être partiel ou en plusieurs fois, sans jamais dépasser le reste remboursable.
 
+**Frais remboursés** (V1.0) : ouvre le transfert, la dépense ou les frais d'origine, puis **Rembourser les frais**.
+- L'argent revient dans l'enveloppe qui avait payé les frais. Ce n'est pas un revenu.
+- Les intérêts et frais d'une dette ou d'un prêt ne sont pas concernés.
+
 ## 9. Corrections et annulations
 
 Rien n'est jamais effacé. Ouvre l'opération dans l'historique :
@@ -107,7 +111,9 @@ Rien n'est jamais effacé. Ouvre l'opération dans l'historique :
 - **Corriger** : pour un montant, une date ou un portefeuille. L'ancienne opération est neutralisée et la nouvelle la remplace, les deux restent liées ;
 - **Annuler** : une contre-passation neutralise l'effet de l'opération. Elle est datée du jour de l'annulation.
 
-Une dépense déjà remboursée doit d'abord voir ses remboursements annulés.
+Une opération déjà remboursée (montant ou frais) doit d'abord voir ses remboursements annulés.
+
+**Historique des modifications** (V1.0) : Réglages → **Historique des modifications** réunit les corrections, annulations, ajustements, dérogations, changements de catégorie ou de note et changements de portefeuille. Touche une ligne pour ouvrir le détail.
 
 ## 10. Rapprochement
 
@@ -229,6 +235,15 @@ Si les soldes concordent, aucun ajustement n'est fait.
 - Elles restent sur ce téléphone et ne remplacent pas une sauvegarde.
 - Tu peux en supprimer une à la fois, après deux confirmations et une authentification. La plus récente est toujours gardée.
 - Rien n'est supprimé automatiquement.
+
+**Exporter** (V1.0) : Réglages → **Exporter les données**.
+- **Copie chiffrée** : à préférer. C'est le même fichier que la sauvegarde ; il se relit seulement dans l'application.
+- **CSV** : pour lire tes opérations ou le rapport par cycle dans un tableur. **Ce fichier n'est pas chiffré** : toute personne qui l'ouvre voit tes montants et tes notes. Supprime-le quand tu n'en as plus besoin.
+- Dans le CSV, une opération annulée et son annulation sont deux lignes opposées. La somme des lignes d'un portefeuille est toujours son solde.
+
+**Masquer les montants** (V1.0) : touche l'œil en haut de l'accueil, ou utilise Réglages.
+- Les montants deviennent « •••• FCFA » partout, même après un verrouillage.
+- Touche **Afficher** dans le bandeau pour les revoir. Les montants que tu saisis et ceux écrits dans tes notes restent visibles.
 
 ## 14. Perte ou vol du téléphone
 
