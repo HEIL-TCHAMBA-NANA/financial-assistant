@@ -89,7 +89,17 @@ enum BudgetErrorCode {
   invalidSeason('INVALID_SEASON'),
   invalidExpectedDate('INVALID_EXPECTED_DATE'),
   expectedIncomeClosed('EXPECTED_INCOME_CLOSED'),
-  incomeNotEligible('INCOME_NOT_ELIGIBLE');
+  incomeNotEligible('INCOME_NOT_ELIGIBLE'),
+
+  /// Objectifs (V0.4 lot 3).
+  goalNotFound('GOAL_NOT_FOUND'),
+  goalClosed('GOAL_CLOSED'),
+  goalOpen('GOAL_OPEN'),
+  goalEnvelopeTaken('GOAL_ENVELOPE_TAKEN'),
+  emergencyGoalExists('EMERGENCY_GOAL_EXISTS'),
+  invalidGoal('INVALID_GOAL'),
+  invalidGoalDate('INVALID_GOAL_DATE'),
+  sourceInsufficient('SOURCE_INSUFFICIENT');
 
   const BudgetErrorCode(this.code);
 

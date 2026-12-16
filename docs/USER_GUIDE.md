@@ -158,6 +158,14 @@ Si les soldes concordent, aucun ajustement n'est fait.
 - Un revenu saisi comme récurrence ne doit pas être ajouté aussi aux revenus attendus : il serait attendu deux fois.
 - Une dette remboursée en plusieurs fois garde une seule échéance : repousse-la après chaque paiement.
 
+**Objectifs** (V0.4) : dans **Enveloppes**, icône de drapeau en haut.
+- Un objectif est une sous-enveloppe de Savings. Son argent fait donc déjà partie de Savings.
+- La cible et l'échéance sont facultatives. Sans cible, l'application affiche « cible inconnue ».
+- **Mettre de côté** déplace de l'argent que tu as déjà vers l'objectif, dans le même portefeuille. Ce n'est pas une dépense.
+- Avec une cible et une échéance, tu vois combien réserver à chaque cycle.
+- **Suspendre** garde l'argent réservé. **Clôturer** n'enregistre aucune dépense : l'argent reste dans la sous-enveloppe.
+- **Fonds d'urgence** : 3 mois de dépenses essentielles, réglable. Tant qu'il n'y a pas assez de cycles terminés, la cible est inconnue. Tu peux aussi saisir toi-même ton montant par mois.
+
 ## 12. Clôture et reports
 
 À la fin d'un cycle : **Cycle → Clôturer le cycle**.

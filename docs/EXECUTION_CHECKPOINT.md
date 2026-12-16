@@ -8,8 +8,8 @@ Mis à jour le 16 décembre 2026. À lire en premier pour reprendre le travail.
 | Élément | État |
 |---|---|
 | Version en cours | V0.4 (planification financière) ; V0.3 complète et fusionnée |
-| Lot en cours | V0.4-2 (récurrences et échéancier) sur `feat/v0.4-2-recurrences-echeancier` ; implémenté, PR à fusionner après CI. V0.4-1 fusionné |
-| Schéma | v13 (`recurrences_v13.drift`) ; migrations depuis v7 à v12 testées (données fictives, interruption, sauvegardes) |
+| Lot en cours | V0.4-3 (objectifs et fonds d'urgence) sur `feat/v0.4-3-objectifs` ; implémenté, PR à fusionner après CI. V0.4-1 et V0.4-2 fusionnés |
+| Schéma | v14 (`goals_v14.drift`) ; migrations depuis v7 à v13 testées (données fictives, interruption, sauvegardes) |
 | Version | 0.3.0+5 |
 | Décisions prises | DM-01 à DM-07, DM-10, DM-11, DM-13, DM-15 |
 | Décisions restantes | DM-08, DM-09 (appliquée, à confirmer), DM-12, DM-14, DM-16 à DM-20 (`DECISIONS_PENDING.md`) |
@@ -21,8 +21,8 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 | Élément | État |
 |---|---|
 | Version en production | 0.2.2+3, tag `v0.2.2` (`0646a3e`), APK sha256 `7301553c…8a2a`, certificat `2B:96:E9:87:…:E8:0B` |
-| `main` | `198e11c` (PR #25) |
-| Tests | 663 réussis, 3 ignorés (local, V0.4-2) |
+| `main` | `69e779d` (PR #26) |
+| Tests | 675 réussis, 3 ignorés (local, V0.4-3) |
 | Téléphone de production | Pixel 4a (Android 14) : APK signé installé ; données réelles saisies par le propriétaire |
 | Second téléphone | S20-3R (Android 8.1) : nettoyé le 15 décembre 2026, aucune variante installée |
 | Référence | `V0.2.1_FINAL_REPORT.md` |
@@ -45,4 +45,4 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 - priorités après observation.
 
 ## Prochaine action précise
-Fusionner V0.4-2 si la CI est verte. Puis V0.4-3 : objectifs et fonds d'urgence (US-061 à 068, DM-10, DM-11 = 3 mois), schéma v14. Un ADR précède le code.
+Fusionner V0.4-3 si la CI est verte. Puis V0.4-4 : périodes sans revenu, autonomie et patrimoine net (US-066, 080, 081, 086, 087), sans migration prévue. Un ADR précède le code.

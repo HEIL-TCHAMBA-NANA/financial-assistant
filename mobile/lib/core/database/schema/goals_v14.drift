@@ -1,0 +1,86 @@
+-- Objectifs et fonds d'urgence, version 14 de la base (V0.4 lot 3,
+-- ADR-095). Aucune table existante n'est modifiée ; un trigger s'ajoute sur
+-- envelopes. L'argent réservé est la position de la sous-enveloppe.
+
+import 'accounting_v2.drift';
+import 'budget_v6.drift';
+
+CREATE TABLE goals (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  envelope_id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('GOAL', 'EMERGENCY')),
+  created_at INTEGER NOT NULL,
+  UNIQUE (id, owner_id),
+  FOREIGN KEY (envelope_id, owner_id) REFERENCES envelopes (id, owner_id)
+) STRICT AS GoalRow;
+
+CREATE INDEX idx_goals_envelope ON goals (envelope_id);
+
+-- La version la plus haute fait foi. months et monthly_minor : fonds
+-- d'urgence seulement. reserved_minor : position constatée à cet instant,
+-- pour l'historique, jamais relue comme un solde.
+CREATE TABLE goal_versions (
+  goal_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  version INTEGER NOT NULL CHECK (version >= 1),
+  status TEXT NOT NULL CHECK (status IN ('ACTIVE', 'SUSPENDED', 'CLOSED')),
+  label TEXT NOT NULL CHECK (length(trim(label)) >= 1 AND length(label) <= 60),
+  target_minor INTEGER
+    CHECK (target_minor IS NULL OR target_minor BETWEEN 1 AND 1000000000000000),
+  months INTEGER CHECK (months IS NULL OR months BETWEEN 1 AND 24),
+  monthly_minor INTEGER CHECK (monthly_minor IS NULL
+    OR monthly_minor BETWEEN 1 AND 1000000000000000),
+  due_on TEXT CHECK (due_on IS NULL
+    OR due_on GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+  priority INTEGER NOT NULL CHECK (priority BETWEEN 1 AND 3),
+  reserved_minor TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (goal_id, version),
+  CHECK (months IS NULL OR target_minor IS NULL),
+  CHECK (monthly_minor IS NULL OR months IS NOT NULL),
+  FOREIGN KEY (goal_id, owner_id) REFERENCES goals (id, owner_id)
+) STRICT AS GoalVersionRow;
+
+-- Sous-enveloppe de Savings active, sans autre objectif en cours ; un seul
+-- fonds d'urgence en cours.
+CREATE TRIGGER trg_goals_insert BEFORE INSERT ON goals
+WHEN NOT EXISTS (SELECT 1 FROM envelopes e WHERE e.id = NEW.envelope_id
+    AND e.code = 'SAVINGS_SUB' AND e.archived_at IS NULL)
+  OR EXISTS (SELECT 1 FROM goals g WHERE g.owner_id = NEW.owner_id
+    AND (g.envelope_id = NEW.envelope_id
+      OR (g.kind = 'EMERGENCY' AND NEW.kind = 'EMERGENCY'))
+    AND NOT EXISTS (SELECT 1 FROM goal_versions v
+      WHERE v.goal_id = g.id AND v.status = 'CLOSED'))
+BEGIN SELECT RAISE(ABORT, 'GOAL_INVALID'); END;
+
+CREATE TRIGGER trg_goals_no_update BEFORE UPDATE ON goals
+BEGIN SELECT RAISE(ABORT, 'GOAL_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_goals_no_delete BEFORE DELETE ON goals
+BEGIN SELECT RAISE(ABORT, 'GOAL_IMMUTABLE'); END;
+
+-- Versions continues ; plus rien après la clôture ; mois pour le fonds
+-- d'urgence et lui seul.
+CREATE TRIGGER trg_goal_versions_insert BEFORE INSERT ON goal_versions
+WHEN NEW.version IS NOT (SELECT coalesce(max(version), 0) + 1
+    FROM goal_versions WHERE goal_id = NEW.goal_id)
+  OR EXISTS (SELECT 1 FROM goal_versions
+    WHERE goal_id = NEW.goal_id AND status = 'CLOSED')
+  OR (NEW.months IS NOT NULL) IS NOT
+    (SELECT kind = 'EMERGENCY' FROM goals WHERE id = NEW.goal_id)
+BEGIN SELECT RAISE(ABORT, 'GOAL_INVALID'); END;
+
+CREATE TRIGGER trg_goal_versions_no_update BEFORE UPDATE ON goal_versions
+BEGIN SELECT RAISE(ABORT, 'GOAL_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_goal_versions_no_delete BEFORE DELETE ON goal_versions
+BEGIN SELECT RAISE(ABORT, 'GOAL_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_envelopes_open_goal
+BEFORE UPDATE OF archived_at ON envelopes
+WHEN NEW.archived_at IS NOT NULL AND OLD.archived_at IS NULL
+  AND EXISTS (SELECT 1 FROM goals g WHERE g.envelope_id = NEW.id
+    AND NOT EXISTS (SELECT 1 FROM goal_versions v
+      WHERE v.goal_id = g.id AND v.status = 'CLOSED'))
+BEGIN SELECT RAISE(ABORT, 'GOAL_OPEN'); END;
