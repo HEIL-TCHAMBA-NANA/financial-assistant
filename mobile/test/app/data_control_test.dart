@@ -399,6 +399,12 @@ void main() {
       amountsHidden.value = true;
       await start(tester);
       expect(find.semantics.byLabel(RegExp('Afficher\$')), findsOne);
+      // Sa zone est celle du bandeau, pas tout l'écran.
+      final node = find.semantics.byLabel(RegExp('Afficher\$')).evaluate();
+      expect(
+        node.single.rect.height,
+        tester.getSize(find.byKey(const Key('amounts-hidden-banner'))).height,
+      );
       unawaited(
         showDialog<void>(
           context: tester.element(find.byType(Scaffold).first),

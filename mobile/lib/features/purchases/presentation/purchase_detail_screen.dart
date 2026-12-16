@@ -258,8 +258,11 @@ class _DetailState extends ConsumerState<PurchaseDetailScreen> {
       dense: true,
       title: const Text('Part de l\'enveloppe utilisée'),
       subtitle: Text(
-        '${capacityText(e)} de « ${e.envelope.label} », qui contient '
-        '${formatXaf(e.envelope.balance)}',
+        e.capacityPercent == null
+            ? 'Indéterminée : « ${e.envelope.label} » contient '
+                  '${formatXaf(e.envelope.balance)}'
+            : '${capacityText(e)} de « ${e.envelope.label} », qui contient '
+                  '${formatXaf(e.envelope.balance)}',
         key: const Key('purchase-capacity'),
       ),
     ),
