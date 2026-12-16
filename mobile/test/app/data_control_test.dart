@@ -253,7 +253,11 @@ void main() {
       await start(tester);
       await tapCsv(tester);
       await tester.tap(find.text('J\'ai compris, exporter'));
-      await h.settle(tester);
+      // Fichier réel : la durée dépend de la machine, pas du code testé.
+      final saved = find.textContaining('conforme à vos soldes');
+      for (var i = 0; i < 50 && saved.evaluate().isEmpty; i++) {
+        await h.settle(tester);
+      }
       expect(documents.saved, hasLength(1));
       expect(find.textContaining('conforme à vos soldes'), findsOneWidget);
     });
