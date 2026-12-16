@@ -23,6 +23,7 @@ class WalletsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Portefeuilles'),
         actions: [
+          ...ref.watch(homeActionsProvider),
           IconButton(
             key: const Key('open-schedule'),
             tooltip: 'Échéancier',

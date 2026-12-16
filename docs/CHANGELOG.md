@@ -111,3 +111,7 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 - ADR-096 : autonomie, périodes sans revenu, scénarios et patrimoine net. Aucune migration.
 - ADR-095 précisé : la contribution à un objectif ignore les cycles connus sans revenu (AC-066-01).
 - DM-21 ajoutée : réserves mobilisables, à valider.
+
+## 1.14.0 — 16 décembre 2026 (V0.5 lot 1)
+- ADR-097 : moteur de règles et centre d'alertes ; schéma v15 ; cas de référence `contracts/coach/alerts.json`.
+- DM-08, DM-17, DM-18, DM-19 et DM-21 validées par le propriétaire.

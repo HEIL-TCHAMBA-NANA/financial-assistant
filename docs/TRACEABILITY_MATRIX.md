@@ -260,3 +260,5 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | US-080 / AC-080-01 (3 mois, inconnues signalées) | `goal_test.dart`, `goal_ui_test.dart`, `autonomy_test.dart` |
 | US-081 / AC-081-01 (scénarios sans écriture) | `autonomy_test.dart` |
 | US-086 / AC-086-01, US-087 / AC-087-01 | `autonomy_test.dart` |
+| US-021 / AC-021-01, US-097 / AC-097-01, US-105 à US-110 | `alert_test.dart`, `contracts/coach/alerts.json` |
+| Migration v14 → v15 | `schema_migration_test.dart`, `backup_archive_test.dart` |

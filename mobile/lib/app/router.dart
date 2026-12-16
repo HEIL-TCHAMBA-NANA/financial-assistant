@@ -19,6 +19,7 @@ import 'package:financial_assistant/features/budget/presentation/policy_screen.d
 import 'package:financial_assistant/features/budget/presentation/reallocate_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/rebalance_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/statistics_screen.dart';
+import 'package:financial_assistant/features/coach/presentation/alerts_screen.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligation_detail_screen.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligation_form_screen.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligations_screen.dart';
@@ -204,6 +205,11 @@ GoRouter buildRouter() => GoRouter(
         recurrenceId: state.pathParameters['id']!,
         dueOn: CivilDay.parse(state.pathParameters['day']!),
       ),
+    ),
+    GoRoute(path: '/alerts', builder: (context, state) => const AlertsScreen()),
+    GoRoute(
+      path: '/alerts/settings',
+      builder: (context, state) => const AlertSettingsScreen(),
     ),
     GoRoute(
       path: '/settings',

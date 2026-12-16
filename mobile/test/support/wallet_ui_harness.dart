@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:financial_assistant/core/ui/home_header.dart';
+import 'package:financial_assistant/core/ui/preferences.dart';
 import 'package:financial_assistant/features/budget/presentation/dashboard_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:financial_assistant/app/app.dart';
+import 'package:financial_assistant/app/coach_facts.dart';
 import 'package:financial_assistant/app/schedule_sources.dart';
 import 'package:financial_assistant/core/database/app_database.dart';
 import 'package:financial_assistant/core/database/database_provider.dart';
@@ -27,6 +29,10 @@ import 'package:financial_assistant/features/budget/infrastructure/sqlite_plan_s
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_statistics_store.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
+import 'package:financial_assistant/features/coach/application/alert_service.dart';
+import 'package:financial_assistant/features/coach/infrastructure/sqlite_coach_store.dart';
+import 'package:financial_assistant/features/coach/presentation/alerts_screen.dart';
+import 'package:financial_assistant/features/coach/presentation/coach_providers.dart';
 import 'package:financial_assistant/features/obligations/application/obligation_service.dart';
 import 'package:financial_assistant/features/obligations/infrastructure/sqlite_obligation_store.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligation_providers.dart';
@@ -150,9 +156,24 @@ final class WalletUiHarness {
       unitOfWork: DriftUnitOfWork(db),
       clock: clock,
     );
+    alerts = AlertService(
+      facts: AppCoachFacts(
+        db: db,
+        budget: budget,
+        cycles: cycles,
+        plans: plans,
+        goals: goals,
+        schedule: schedule,
+        operations: operations,
+        clock: clock,
+      ),
+      repo: SqliteCoachStore(db),
+      clock: clock,
+    );
   }
 
   final AppDatabase db;
+  late final AlertService alerts;
   late final WalletService service;
   late final OperationsService operations;
   late final BudgetService budget;
@@ -188,6 +209,11 @@ final class WalletUiHarness {
       incomeServiceProvider.overrideWithValue(incomes),
       statisticsServiceProvider.overrideWithValue(statistics),
       goalServiceProvider.overrideWithValue(goals),
+      alertServiceProvider.overrideWithValue(alerts),
+      homeActionsProvider.overrideWithValue(const [AlertsButton()]),
+      spiritualDimensionProvider.overrideWith(
+        (ref) => ref.watch(alertSettingsProvider).value?.spiritual ?? true,
+      ),
       autonomyServiceProvider.overrideWithValue(autonomy),
       planSetupProvider.overrideWithValue(operations.ensureDefaultCategories),
       homeHeaderProvider.overrideWithValue(

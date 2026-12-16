@@ -363,6 +363,9 @@ void main() {
         'recurrence_occurrences',
         'goals',
         'goal_versions',
+        'coach_preferences',
+        'alert_rule_settings',
+        'alert_reads',
       };
       for (final t in [...added, 'category_essentials']) {
         expect(before.keys, isNot(contains(t)));

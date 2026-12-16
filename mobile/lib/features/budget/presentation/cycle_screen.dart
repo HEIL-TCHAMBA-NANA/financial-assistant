@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:financial_assistant/core/ids/id_generator.dart';
 import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/core/ui/format.dart';
+import 'package:financial_assistant/core/ui/preferences.dart';
 import 'package:financial_assistant/core/ui/widgets.dart';
 import 'package:financial_assistant/features/budget/application/cycle_repository.dart';
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
@@ -195,7 +196,7 @@ class _ReportView extends ConsumerWidget {
               ),
             ),
           ),
-        if (r.titheReminder)
+        if (r.titheReminder && ref.watch(spiritualDimensionProvider))
           Card(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: const ListTile(

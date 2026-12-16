@@ -65,3 +65,4 @@ ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0),
 - adr/ADR-094.md : récurrences et échéancier.
 - adr/ADR-095.md : objectifs et fonds d'urgence.
 - adr/ADR-096.md : autonomie, périodes sans revenu et patrimoine net.
+- adr/ADR-097.md : moteur de règles et centre d'alertes.
