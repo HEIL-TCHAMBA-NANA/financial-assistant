@@ -321,5 +321,14 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - V1.0 lot 4 fusionné (PR #35). V1.0 validée par le propriétaire.
 - APK 1.0.0+6 installé par-dessus la 0.2.2 sur le Pixel du propriétaire à 12 h 51, sans désinstallation ni ouverture par Claude. sha256 `0b8b9721…c58e`, certificat identique, tag `v1.0.0` → `efa9b8f`, CI 49787117185 verte.
 - Sauvegarde de production du même jour (10 h 50) constatée sur le téléphone avant l'installation.
-- Contrôle après mise à jour : le propriétaire a confirmé que tout est bon.
+- Après la mise à jour, le propriétaire a confirmé que tout est bon.
 - Mission 015 terminée.
+
+### Validation de V1.0 et clôture de la Mission 015 (16 décembre 2026, Mission 016)
+- Le propriétaire confirme que la V1.0 installée sur son téléphone fonctionne correctement et valide le résultat général de la Mission 015.
+- **À confirmer séparément**, non déclarés réussis :
+  - sauvegarde faite après la migration ;
+  - contrôle détaillé des soldes.
+- DM-09 validée (graphiques sans bibliothèque). DM-14 reste ouverte, non bloquante. DM-16 conservée ; limites détaillées dans `KNOWN_ISSUES.md`.
+- L'observation, jusqu'au 8 février 2027, et le développement des versions suivantes avancent en parallèle.
+- Mission 016 : étude et planification de V1.1 à V1.4 seulement.

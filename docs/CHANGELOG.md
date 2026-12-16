@@ -145,3 +145,8 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 
 ## 1.20.1 — 16 décembre 2026
 - Mise en service de la 1.0.0+6 (tag `v1.0.0`) consignée. Aucune modification du code.
+
+## 1.20.2 — 16 décembre 2026 (clôture de la Mission 015)
+- V1.0 validée par le propriétaire ; deux vérifications restent à confirmer (sauvegarde après migration, contrôle détaillé des soldes).
+- DM-09 validée. Limites de la protection de la clé (DM-16) et parcours testés seulement automatiquement détaillés dans `KNOWN_ISSUES.md`.
+- Aucune modification du code.

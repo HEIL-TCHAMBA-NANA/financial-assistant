@@ -77,3 +77,17 @@ Légende : **I** implémenté, **A** testé automatiquement, **CI** validé par 
 | H4 | PR #9 fusionnée, CI verte (run 49300713310) ; V0.2.1 validée par le propriétaire le 15 décembre 2026 | **Oui** |
 
 **Conclusion (15 décembre 2026) : données réelles autorisées par le propriétaire (PROGRESS.md, « Autorisation des données réelles »), à partir de la version 0.2.1+2, commit 82fafa2.** Tous les critères techniques sont satisfaits. H3 se fait à la mise en service (clé de récupération réelle et première sauvegarde réelle en deux lieux).
+
+## V1.0.0 en production (16 décembre 2026)
+L'autorisation ci-dessus couvre la poursuite de l'usage réel ; la mise à jour 1.0.0+6 a eu son autorisation propre.
+
+| Point | État |
+|---|---|
+| Installation par-dessus la 0.2.2, même certificat | Faite, constatée |
+| Sauvegarde avant la mise à jour | Constatée sur le téléphone (16 décembre, 10 h 50) |
+| Bon fonctionnement de la V1.0 | Confirmé par le propriétaire |
+| Sauvegarde **après** la migration | **À confirmer par le propriétaire** |
+| Contrôle détaillé des soldes | **À confirmer par le propriétaire** |
+| S13, exceptions de compilation | Sans objet : les trois exceptions sont retirées (ADR-087) |
+
+Ces critères portent sur une application **locale**. Un serveur, la synchronisation ou l'IA exigeront leurs propres critères avant toute donnée réelle.

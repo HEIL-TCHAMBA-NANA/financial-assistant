@@ -46,7 +46,8 @@ L'observation se poursuit en parallèle du développement : elle ne bloque plus.
 | V0.4 — Planification financière | Dettes, créances, récurrences, échéancier, objectifs et objectifs d'épargne, fonds d'urgence, périodes sans revenu, dépenses importantes, patrimoine net simple | **en production** (1.0.0) |
 | V0.5 — Coach et discipline | Moteur de règles déterministe local (sans IA ni réseau), alertes, achats et délais de réflexion, habitudes, bilans, protection de l'épargne | **en production** (1.0.0) |
 | V1.0 — MVP personnel complet | Navigation harmonisée, tableaux de bord, masquage, audit, export, performance, recette consolidée | **en production** (16 décembre 2026) |
-| Après V1.0 | V1.1 backend et sync, V1.2 IA, V1.3 RAG, V1.4 web, V2.0 patrimoine, V3.0 public | inchangé |
+| V1.1 à V1.4 | V1.1 backend et sync, V1.2 IA et Privacy Gateway, V1.3 RAG et éducation, V1.4 web | **à l'étude** (Mission 016, 16 décembre 2026) ; rien n'est commencé |
+| Ensuite | V2.0 patrimoine, V3.0 public | inchangé, non commencé |
 
 **Ce plan remplace** les définitions antérieures de cette page (contradictions C-1 à C-3) :
 - V0.3 n'est plus « cycle, clôture et rapprochement » : livrés en V0.2 ;
@@ -54,3 +55,8 @@ L'observation se poursuit en parallèle du développement : elle ne bloque plus.
 - les achats (wishlist) restent en V0.5, comme outil de discipline.
 
 Le nombre de migrations (v8 à v16) est indicatif : il peut être adapté si c'est techniquement justifié, sans perte de données ni affaiblissement des invariants (DM-01).
+
+## Après V1.0 (Mission 016, 16 décembre 2026)
+- V1.0 est validée par le propriétaire. L'observation continue jusqu'au 8 février 2027, **en parallèle** de la préparation des versions suivantes.
+- Prochain objectif majeur : V1.4, en passant par V1.1, V1.2 et V1.3.
+- Aucun développement, déploiement ni achat avant la validation du plan et de ses décisions.
