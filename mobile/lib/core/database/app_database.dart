@@ -30,7 +30,9 @@ part 'app_database.g.dart';
 /// - 11 (V0.3 lot 2) : sources de revenus, revenus attendus
 ///   (`schema/income_v11.drift`, ADR-091) ;
 /// - 12 (V0.4 lot 1) : dettes, créances, contreparties
-///   (`schema/obligations_v12.drift`, ADR-093).
+///   (`schema/obligations_v12.drift`, ADR-093) ;
+/// - 13 (V0.4 lot 2) : récurrences et échéances traitées
+///   (`schema/recurrences_v13.drift`, ADR-094).
 ///
 /// Chaque étape de migration s'exécute dans sa propre transaction SQLite,
 /// `user_version` compris : une migration interrompue laisse la base dans
@@ -48,6 +50,7 @@ part 'app_database.g.dart';
     'schema/profile_v10.drift',
     'schema/income_v11.drift',
     'schema/obligations_v12.drift',
+    'schema/recurrences_v13.drift',
   },
 )
 class AppDatabase extends _$AppDatabase {
@@ -61,7 +64,7 @@ class AppDatabase extends _$AppDatabase {
   /// pour simuler une interruption.
   final void Function(int version)? _onMigrationStep;
 
-  static const latestVersion = 12;
+  static const latestVersion = 13;
 
   /// Nouvelles tentatives d'ouverture d'une transaction refusée par un
   /// verrou (SQLITE_BUSY) ; au-delà, l'erreur est remontée.
@@ -147,6 +150,7 @@ class AppDatabase extends _$AppDatabase {
     10: _toV10,
     11: _toV11,
     12: _toV12,
+    13: _toV13,
   };
 
   /// Entités créées par la version 2, dans l'ordre du fichier `.drift`.
@@ -329,6 +333,25 @@ class AppDatabase extends _$AppDatabase {
     'trg_backup_events_no_update',
     'trg_backup_events_no_delete',
   ];
+
+  /// Entités créées par la version 13, dans l'ordre du fichier `.drift`.
+  static const v13Entities = [
+    'recurrences',
+    'idx_recurrences_owner',
+    'recurrence_occurrences',
+    'trg_recurrences_identity',
+    'trg_recurrences_no_delete',
+    'trg_recurrence_occurrences_identity',
+    'trg_recurrence_occurrences_no_delete',
+    'trg_recurrence_occurrences_insert',
+    'trg_recurrence_occurrences_link',
+  ];
+
+  /// Récurrences : tables vides en ajout.
+  Future<void> _toV13(Migrator m) async {
+    await _createEntities(m, v13Entities);
+    _onMigrationStep?.call(13);
+  }
 
   /// Entités créées par la version 12, dans l'ordre du fichier `.drift`.
   static const v12Entities = [

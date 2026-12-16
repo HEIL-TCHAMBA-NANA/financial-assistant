@@ -12,6 +12,7 @@ import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/transactions/application/operations_repository.dart';
 import 'package:financial_assistant/features/transactions/domain/category.dart';
 import 'package:financial_assistant/features/transactions/domain/operation.dart';
+import 'package:financial_assistant/features/transactions/domain/operation_recorder.dart';
 import 'package:financial_assistant/features/transactions/domain/search_text.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet_lookup.dart';
@@ -23,7 +24,7 @@ import 'package:financial_assistant/features/wallets/domain/wallet_lookup.dart';
 /// commande est atomique : reçu, écritures et métadonnées dans une même
 /// transaction SQLite ; un rejeu ne produit aucun effet supplémentaire.
 /// Le registre budgétaire est écrit dans la même transaction (INV-014).
-final class OperationsService {
+final class OperationsService implements OperationRecorder {
   OperationsService({
     required this._ledger,
     required this._budget,
@@ -51,6 +52,7 @@ final class OperationsService {
   // --- Catégories (US-035) -------------------------------------------------
 
   /// Catégories par défaut, créées une seule fois (si aucune n'existe).
+  @override
   Future<void> ensureDefaultCategories(String ownerId) => _uow.run(() async {
     if ((await _repo.categories(ownerId)).isNotEmpty) return;
     for (final (kind, labels) in [
@@ -86,6 +88,7 @@ final class OperationsService {
   Future<List<Wallet>> activeWallets(String ownerId) =>
       _wallets.activeWallets(ownerId);
 
+  @override
   Future<List<Category>> categories(String ownerId) =>
       _repo.categories(ownerId);
 
@@ -217,6 +220,7 @@ final class OperationsService {
 
   // --- Revenus et dépenses (US-032, US-033, US-036) --------------------------
 
+  @override
   Future<String> recordIncome({
     required String ownerId,
     required String idempotencyKey,
@@ -241,6 +245,7 @@ final class OperationsService {
   /// Dépense réelle : jamais bloquée ; solde négatif = confirmation
   /// explicite (ADR-051). Frais facultatifs : ligne FEES dans la même
   /// écriture, non remboursables.
+  @override
   Future<String> recordExpense({
     required String ownerId,
     required String idempotencyKey,

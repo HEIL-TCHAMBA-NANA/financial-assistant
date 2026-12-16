@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:financial_assistant/app/schedule_sources.dart';
 import 'package:financial_assistant/core/database/database_provider.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/session.dart';
@@ -22,6 +23,12 @@ import 'package:financial_assistant/features/obligations/application/obligation_
 import 'package:financial_assistant/features/obligations/infrastructure/sqlite_obligation_store.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligation_providers.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligations_card.dart';
+import 'package:financial_assistant/features/planning/application/recurrence_service.dart';
+import 'package:financial_assistant/features/planning/application/recurring_incomes.dart';
+import 'package:financial_assistant/features/planning/application/schedule_service.dart';
+import 'package:financial_assistant/features/planning/infrastructure/sqlite_recurrence_store.dart';
+import 'package:financial_assistant/features/planning/presentation/planning_providers.dart';
+import 'package:financial_assistant/features/planning/presentation/schedule_card.dart';
 import 'package:financial_assistant/features/profile/application/profile_service.dart';
 import 'package:financial_assistant/features/profile/infrastructure/sqlite_profile_repository.dart';
 import 'package:financial_assistant/features/profile/presentation/profile_screen.dart';
@@ -35,7 +42,9 @@ import 'package:financial_assistant/features/wallets/presentation/wallet_provide
 /// Câblage des modules (seule la couche `app` connaît les implémentations).
 final appOverrides = [
   homeHeaderProvider.overrideWithValue(
-    const Column(children: [DashboardCard(), ObligationsCard()]),
+    const Column(
+      children: [DashboardCard(), ObligationsCard(), ScheduleCard()],
+    ),
   ),
   walletServiceProvider.overrideWith((ref) {
     final db = ref.watch(appDatabaseProvider);
@@ -115,6 +124,7 @@ final appOverrides = [
     final db = ref.watch(appDatabaseProvider);
     return IncomeService(
       incomes: SqliteIncomeStore(db),
+      recurring: RecurringIncomes(SqliteRecurrenceStore(db)),
       plans: ref.watch(planServiceProvider),
       cycles: SqliteCycleStore(db),
       budget: SqliteBudgetStore(db),
@@ -122,6 +132,26 @@ final appOverrides = [
       unitOfWork: DriftUnitOfWork(db),
     );
   }),
+  recurrenceServiceProvider.overrideWith((ref) {
+    final db = ref.watch(appDatabaseProvider);
+    return RecurrenceService(
+      repository: SqliteRecurrenceStore(db),
+      receipts: SqliteBudgetStore(db),
+      ledger: SqliteAccountingLedger(db),
+      budget: SqliteBudgetStore(db),
+      wallets: ref.watch(walletServiceProvider),
+      operations: ref.watch(operationsServiceProvider),
+      incomeSources: ref.watch(incomeServiceProvider),
+      unitOfWork: DriftUnitOfWork(db),
+    );
+  }),
+  scheduleServiceProvider.overrideWith(
+    (ref) => ScheduleService([
+      RecurrenceSchedule(ref.watch(recurrenceServiceProvider)),
+      ExpectedIncomeSchedule(ref.watch(incomeServiceProvider)),
+      ObligationSchedule(ref.watch(obligationServiceProvider)),
+    ]),
+  ),
   cycleServiceProvider.overrideWith((ref) {
     final db = ref.watch(appDatabaseProvider);
     return CycleService(

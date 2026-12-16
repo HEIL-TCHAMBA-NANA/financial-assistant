@@ -6,6 +6,7 @@ import 'package:financial_assistant/features/budget/presentation/dashboard_card.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:financial_assistant/app/app.dart';
+import 'package:financial_assistant/app/schedule_sources.dart';
 import 'package:financial_assistant/core/database/app_database.dart';
 import 'package:financial_assistant/core/database/database_provider.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
@@ -27,6 +28,12 @@ import 'package:financial_assistant/features/obligations/application/obligation_
 import 'package:financial_assistant/features/obligations/infrastructure/sqlite_obligation_store.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligation_providers.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligations_card.dart';
+import 'package:financial_assistant/features/planning/application/recurrence_service.dart';
+import 'package:financial_assistant/features/planning/application/recurring_incomes.dart';
+import 'package:financial_assistant/features/planning/application/schedule_service.dart';
+import 'package:financial_assistant/features/planning/infrastructure/sqlite_recurrence_store.dart';
+import 'package:financial_assistant/features/planning/presentation/planning_providers.dart';
+import 'package:financial_assistant/features/planning/presentation/schedule_card.dart';
 import 'package:financial_assistant/features/profile/application/profile_service.dart';
 import 'package:financial_assistant/features/profile/infrastructure/sqlite_profile_repository.dart';
 import 'package:financial_assistant/features/profile/presentation/profile_screen.dart';
@@ -78,6 +85,7 @@ final class WalletUiHarness {
     );
     incomes = IncomeService(
       incomes: SqliteIncomeStore(db),
+      recurring: RecurringIncomes(SqliteRecurrenceStore(db)),
       plans: plans,
       cycles: SqliteCycleStore(db),
       budget: SqliteBudgetStore(db, clock: clock),
@@ -100,6 +108,22 @@ final class WalletUiHarness {
       unitOfWork: DriftUnitOfWork(db),
       clock: clock,
     );
+    recurrences = RecurrenceService(
+      repository: SqliteRecurrenceStore(db),
+      receipts: SqliteBudgetStore(db, clock: clock),
+      ledger: SqliteAccountingLedger(db),
+      budget: SqliteBudgetStore(db, clock: clock),
+      wallets: service,
+      operations: operations,
+      incomeSources: incomes,
+      unitOfWork: DriftUnitOfWork(db),
+      clock: clock,
+    );
+    schedule = ScheduleService([
+      RecurrenceSchedule(recurrences),
+      ExpectedIncomeSchedule(incomes),
+      ObligationSchedule(obligations),
+    ], clock: clock);
     cycles = CycleService(
       cycles: SqliteCycleStore(db),
       budget: SqliteBudgetStore(db, clock: clock),
@@ -115,6 +139,8 @@ final class WalletUiHarness {
   late final BudgetService budget;
   late final CycleService cycles;
   late final ObligationService obligations;
+  late final RecurrenceService recurrences;
+  late final ScheduleService schedule;
   late final PlanService plans;
   late final IncomeService incomes;
   late final StatisticsService statistics;
@@ -131,6 +157,8 @@ final class WalletUiHarness {
       budgetServiceProvider.overrideWithValue(budget),
       cycleServiceProvider.overrideWithValue(cycles),
       obligationServiceProvider.overrideWithValue(obligations),
+      recurrenceServiceProvider.overrideWithValue(recurrences),
+      scheduleServiceProvider.overrideWithValue(schedule),
       adjustmentServiceProvider.overrideWithValue(adjustments),
       profileServiceProvider.overrideWithValue(
         ProfileService(SqliteProfileRepository(db)),
@@ -140,7 +168,9 @@ final class WalletUiHarness {
       statisticsServiceProvider.overrideWithValue(statistics),
       planSetupProvider.overrideWithValue(operations.ensureDefaultCategories),
       homeHeaderProvider.overrideWithValue(
-        const Column(children: [DashboardCard(), ObligationsCard()]),
+        const Column(
+          children: [DashboardCard(), ObligationsCard(), ScheduleCard()],
+        ),
       ),
     ],
     child: home == null

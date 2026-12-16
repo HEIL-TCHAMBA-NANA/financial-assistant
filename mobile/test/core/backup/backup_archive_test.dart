@@ -359,6 +359,8 @@ void main() {
         'counterparties',
         'obligations',
         'obligation_operations',
+        'recurrences',
+        'recurrence_occurrences',
       };
       for (final t in [...added, 'category_essentials']) {
         expect(before.keys, isNot(contains(t)));

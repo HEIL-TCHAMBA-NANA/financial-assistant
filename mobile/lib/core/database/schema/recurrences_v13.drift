@@ -1,0 +1,95 @@
+-- Récurrences, version 13 de la base (V0.4 lot 2, ADR-094). Ajouts
+-- seulement : aucune table existante n'est modifiée. Une échéance n'est
+-- jamais de l'argent : rien ici n'entre dans un solde (AC-078-01).
+
+import 'accounting_v2.drift';
+import 'wallets_v3.drift';
+import 'transactions_v4.drift';
+import 'budget_v6.drift';
+import 'income_v11.drift';
+
+-- kind est aussi la nature de la catégorie (clé étrangère composite).
+-- ends_on antérieur à first_on : modèle arrêté avant sa première échéance.
+CREATE TABLE recurrences (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  kind TEXT NOT NULL CHECK (kind IN ('INCOME', 'EXPENSE')),
+  label TEXT NOT NULL CHECK (length(trim(label)) >= 1 AND length(label) <= 60),
+  amount_minor INTEGER NOT NULL
+    CHECK (amount_minor BETWEEN 1 AND 1000000000000000),
+  unit TEXT NOT NULL CHECK (unit IN ('WEEK', 'MONTH')),
+  every INTEGER NOT NULL CHECK (every BETWEEN 1 AND 12),
+  first_on TEXT NOT NULL
+    CHECK (first_on GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+  ends_on TEXT CHECK (ends_on IS NULL
+    OR ends_on GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+  category_id TEXT,
+  envelope_id TEXT,
+  wallet_id TEXT,
+  source_id TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (id, owner_id),
+  CHECK (source_id IS NULL OR kind = 'INCOME'),
+  FOREIGN KEY (category_id, owner_id, kind)
+    REFERENCES categories (id, owner_id, kind),
+  FOREIGN KEY (envelope_id, owner_id) REFERENCES envelopes (id, owner_id),
+  FOREIGN KEY (wallet_id, owner_id) REFERENCES wallets (id, owner_id),
+  FOREIGN KEY (source_id, owner_id) REFERENCES income_sources (id, owner_id)
+) STRICT AS RecurrenceRow;
+
+CREATE INDEX idx_recurrences_owner ON recurrences (owner_id, created_at);
+
+-- Échéances traitées seulement ; les autres se calculent. Ni opération ni
+-- date d'abandon : échéance remise à traiter.
+CREATE TABLE recurrence_occurrences (
+  recurrence_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  due_on TEXT NOT NULL
+    CHECK (due_on GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+  expected_minor INTEGER NOT NULL
+    CHECK (expected_minor BETWEEN 1 AND 1000000000000000),
+  transaction_id TEXT UNIQUE,
+  skipped_at INTEGER,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (recurrence_id, due_on),
+  CHECK (transaction_id IS NULL OR skipped_at IS NULL),
+  FOREIGN KEY (recurrence_id, owner_id) REFERENCES recurrences (id, owner_id),
+  FOREIGN KEY (transaction_id, owner_id) REFERENCES transactions (id, owner_id)
+) STRICT AS RecurrenceOccurrenceRow;
+
+CREATE TRIGGER trg_recurrences_identity BEFORE UPDATE ON recurrences
+WHEN NEW.id IS NOT OLD.id OR NEW.owner_id IS NOT OLD.owner_id
+  OR NEW.kind IS NOT OLD.kind OR NEW.unit IS NOT OLD.unit
+  OR NEW.every IS NOT OLD.every OR NEW.first_on IS NOT OLD.first_on
+  OR NEW.created_at IS NOT OLD.created_at
+BEGIN SELECT RAISE(ABORT, 'RECURRENCE_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_recurrences_no_delete BEFORE DELETE ON recurrences
+BEGIN SELECT RAISE(ABORT, 'RECURRENCE_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_recurrence_occurrences_identity
+BEFORE UPDATE ON recurrence_occurrences
+WHEN NEW.recurrence_id IS NOT OLD.recurrence_id
+  OR NEW.owner_id IS NOT OLD.owner_id OR NEW.due_on IS NOT OLD.due_on
+BEGIN SELECT RAISE(ABORT, 'RECURRENCE_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_recurrence_occurrences_no_delete
+BEFORE DELETE ON recurrence_occurrences
+BEGIN SELECT RAISE(ABORT, 'RECURRENCE_IMMUTABLE'); END;
+
+-- Réalisée seulement par une opération validée, non annulée, de même nature.
+CREATE TRIGGER trg_recurrence_occurrences_insert
+BEFORE INSERT ON recurrence_occurrences
+WHEN NEW.transaction_id IS NOT NULL AND NOT EXISTS (
+  SELECT 1 FROM transactions t JOIN recurrences r ON r.id = NEW.recurrence_id
+  WHERE t.id = NEW.transaction_id AND t.status = 'POSTED' AND t.kind = r.kind)
+BEGIN SELECT RAISE(ABORT, 'RECURRENCE_OPERATION_INVALID'); END;
+
+CREATE TRIGGER trg_recurrence_occurrences_link
+BEFORE UPDATE OF transaction_id ON recurrence_occurrences
+WHEN NEW.transaction_id IS NOT NULL
+  AND NEW.transaction_id IS NOT OLD.transaction_id AND NOT EXISTS (
+  SELECT 1 FROM transactions t JOIN recurrences r ON r.id = NEW.recurrence_id
+  WHERE t.id = NEW.transaction_id AND t.status = 'POSTED' AND t.kind = r.kind)
+BEGIN SELECT RAISE(ABORT, 'RECURRENCE_OPERATION_INVALID'); END;

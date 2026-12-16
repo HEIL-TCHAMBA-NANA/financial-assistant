@@ -19,7 +19,7 @@ import 'package:financial_assistant/features/transactions/domain/search_text.dar
 ///
 /// Rien ici n'écrit dans le registre comptable ou budgétaire : un revenu
 /// attendu ne change ni la trésorerie ni le disponible (AC-077-01).
-final class IncomeService {
+final class IncomeService implements IncomeSourceRegister {
   IncomeService({
     required this._incomes,
     required this._plans,
@@ -27,6 +27,7 @@ final class IncomeService {
     required this._budget,
     required this._ledger,
     required UnitOfWork unitOfWork,
+    this._recurring,
     DateTime Function()? clock,
   }) : _uow = unitOfWork,
        _clock = clock ?? (() => DateTime.now().toUtc());
@@ -36,6 +37,7 @@ final class IncomeService {
   final CycleRepository _cycles;
   final BudgetRepository _budget;
   final AccountingLedger _ledger;
+  final RecurringIncomeLookup? _recurring;
   final UnitOfWork _uow;
   final DateTime Function() _clock;
 
@@ -118,6 +120,17 @@ final class IncomeService {
       bySource[s] = (bySource[s] ?? BigInt.zero) + v;
     }
 
+    final recurring =
+        await _recurring?.recurringIncomes(
+          ownerId,
+          today: today,
+          to: cycle.end,
+        ) ??
+        const <RecurringIncome>[];
+    BigInt sumRecurring(bool Function(RecurringIncome) test) => recurring
+        .where(test)
+        .fold(BigInt.zero, (t, r) => t + BigInt.from(r.minor));
+
     BigInt sum(Iterable<ExpectedView> l) =>
         l.fold(BigInt.zero, (t, v) => t + BigInt.from(v.expected.amountMinor));
     var spent = BigInt.zero;
@@ -147,9 +160,12 @@ final class IncomeService {
           if (s.season != null) s.id: _season(s, book, today),
       },
       expected: views,
-      expectedInCycle: sum(
-        views.where((v) => cycle.contains(v.expected.expectedOn)),
-      ),
+      expectedInCycle:
+          sum(views.where((v) => cycle.contains(v.expected.expectedOn))) +
+          sumRecurring((r) => cycle.contains(r.dueOn)),
+      lateCount:
+          views.where((v) => v.status == ExpectedStatus.late).length +
+          recurring.where((r) => !r.received && r.dueOn < today).length,
       realInCycle: real,
       realBySource: bySource,
       forecast: CycleForecast(
@@ -162,13 +178,15 @@ final class IncomeService {
           elapsed: elapsed,
           total: total,
         ),
-        upcoming: sum(
-          views.where(
-            (v) =>
-                v.status == ExpectedStatus.upcoming &&
-                v.expected.expectedOn <= cycle.end,
-          ),
-        ),
+        upcoming:
+            sum(
+              views.where(
+                (v) =>
+                    v.status == ExpectedStatus.upcoming &&
+                    v.expected.expectedOn <= cycle.end,
+              ),
+            ) +
+            sumRecurring((r) => !r.received && r.dueOn >= today),
       ),
     );
   }
@@ -210,6 +228,22 @@ final class IncomeService {
         : SeasonState.resumptionUnconfirmed;
   }
 
+  /// Sources et attentes non annulées, sans l'estimation (échéancier).
+  Future<({List<IncomeSource> sources, List<ExpectedView> expected})>
+  expectations(String ownerId) async {
+    final today = _today();
+    final sources = await _incomes.sources(ownerId);
+    final byId = {for (final s in sources) s.id: s};
+    final book = IncomeBook(await _incomes.realIncomes(ownerId));
+    return (
+      sources: sources,
+      expected: [
+        for (final e in await _incomes.expected(ownerId))
+          if (!e.cancelled) _view(e, byId[e.sourceId], book, today),
+      ],
+    );
+  }
+
   /// Revenus réels pouvant réaliser une attente, les plus récents d'abord :
   /// actifs et pas déjà liés à une autre attente.
   Future<List<RealIncome>> receivable(String ownerId) async {
@@ -243,6 +277,7 @@ final class IncomeService {
     return i == null ? null : (income: i, sourceId: book.sourceOf(i));
   }
 
+  @override
   Future<List<IncomeSource>> sources(String ownerId) =>
       _incomes.sources(ownerId);
 
@@ -481,6 +516,7 @@ final class IncomeService {
   );
 
   /// Source d'un revenu réel ; `null` la retire. Sans effet comptable.
+  @override
   Future<void> setIncomeSource({
     required String ownerId,
     required String idempotencyKey,
@@ -518,6 +554,7 @@ final class IncomeReport {
     required this.seasons,
     required this.expected,
     required this.expectedInCycle,
+    required this.lateCount,
     required this.realInCycle,
     required this.realBySource,
     required this.forecast,
@@ -535,8 +572,12 @@ final class IncomeReport {
   /// Attentes non annulées, par date prévue.
   final List<ExpectedView> expected;
 
-  /// Attendu pour le cycle (reçu, à venir et en retard).
+  /// Attendu pour le cycle (reçu, à venir et en retard), revenus récurrents
+  /// compris.
   final BigInt expectedInCycle;
+
+  /// Attentes et échéances récurrentes en retard, hors estimation.
+  final int lateCount;
 
   /// Revenus réels du cycle, nets des annulations.
   final BigInt realInCycle;

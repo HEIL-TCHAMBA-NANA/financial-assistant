@@ -24,6 +24,12 @@ class WalletsScreen extends ConsumerWidget {
         title: const Text('Portefeuilles'),
         actions: [
           IconButton(
+            key: const Key('open-schedule'),
+            tooltip: 'Échéancier',
+            icon: const Icon(Icons.event_note_outlined),
+            onPressed: () => context.push('/schedule'),
+          ),
+          IconButton(
             tooltip: 'Portefeuilles archivés',
             icon: const Icon(Icons.inventory_2_outlined),
             onPressed: () => context.push('/wallets/archived'),

@@ -148,6 +148,31 @@ final class IncomeBook {
   }
 }
 
+/// Échéance d'un revenu récurrent non ignorée (ADR-094).
+typedef RecurringIncome = ({CivilDay dueOn, int minor, bool received});
+
+/// Revenus récurrents attendus, fournis par le module de planification.
+abstract interface class RecurringIncomeLookup {
+  /// Échéances jusqu'à [to], retards et déjà reçues compris.
+  Future<List<RecurringIncome>> recurringIncomes(
+    String ownerId, {
+    required CivilDay today,
+    required CivilDay to,
+  });
+}
+
+/// Sources de revenus, publiées pour les autres modules.
+abstract interface class IncomeSourceRegister {
+  Future<List<IncomeSource>> sources(String ownerId);
+
+  Future<void> setIncomeSource({
+    required String ownerId,
+    required String idempotencyKey,
+    required String transactionId,
+    required String? sourceId,
+  });
+}
+
 enum ExpectedStatus { upcoming, late, received }
 
 final class ExpectedView {

@@ -261,3 +261,8 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - V0.3 complète et fusionnée (PR #22, #23, #24).
 - Dettes et créances : emprunts, prêts, remboursements, échéances, passage en perte (US-069 à 074) ; ADR-093, schéma v12.
 - Non testé sur un vrai téléphone.
+
+### V0.4 lot 2 (16 décembre 2026)
+- Lot 1 fusionné (PR #25).
+- Récurrences de revenus et de dépenses, confirmées une par une ; échéancier unique (US-078, 079) ; ADR-094, schéma v13.
+- Non testé sur un vrai téléphone.
