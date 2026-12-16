@@ -1,4 +1,5 @@
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
+import 'package:financial_assistant/features/coach/domain/habits.dart';
 
 /// Catalogue des règles (ADR-097), de la plus à la moins importante. Le
 /// code est stable : il est enregistré avec les préférences.
@@ -11,17 +12,26 @@ enum AlertRule {
   dueLate('DUE_LATE'),
   goalLate('GOAL_LATE'),
   savingsWithdrawn('SAVINGS_WITHDRAWN'),
-  capNear('CAP_NEAR'),
+  commitment('COMMITMENT'),
+  habitSignal('HABIT_SIGNAL', from: CoachLevel.demanding),
+  capNear('CAP_NEAR', from: CoachLevel.balanced),
   dueSoon('DUE_SOON'),
   purchaseReady('PURCHASE_READY'),
   cycleEnd('CYCLE_END'),
+  monthlyReview('MONTHLY_REVIEW'),
+  weeklyReview('WEEKLY_REVIEW', from: CoachLevel.balanced),
   titheSunday('TITHE_SUNDAY', spiritual: true),
-  dailyEntry('DAILY_ENTRY');
+  dailyEntry('DAILY_ENTRY', from: CoachLevel.balanced);
 
-  const AlertRule(this.code, {this.essential = false, this.spiritual = false});
+  const AlertRule(
+    this.code, {
+    this.essential = false,
+    this.spiritual = false,
+    this.from = CoachLevel.discreet,
+  });
 
   /// À augmenter si une condition change.
-  static const catalogVersion = 2;
+  static const catalogVersion = 3;
 
   final String code;
 
@@ -30,6 +40,9 @@ enum AlertRule {
 
   /// Masquée sans la dimension spirituelle (DM-19).
   final bool spiritual;
+
+  /// Premier niveau du coach qui affiche la règle (ADR-099).
+  final CoachLevel from;
 }
 
 /// Alerte calculée, jamais stockée. Les champs facultatifs sont les
@@ -53,7 +66,8 @@ final class Alert {
   /// Écran où agir.
   final String route;
 
-  /// Portefeuille, enveloppe, échéance ou objectif concerné.
+  /// Portefeuille, enveloppe, échéance ou objectif concerné ; code de
+  /// l'engagement ou du signal.
   final String? subject;
   final BigInt? amount;
   final BigInt? limit;
@@ -97,6 +111,17 @@ typedef ReadyPurchaseFact = ({
   BigInt amount,
 });
 
+/// Constats des habitudes utiles aux alertes (ADR-099).
+typedef HabitAlertFacts = ({
+  CoachLevel level,
+
+  /// Engagements dont l'indicateur est à surveiller.
+  List<HabitKind> slipping,
+  List<HabitSignal> signals,
+  Cycle? weekDue,
+  Cycle? cycleDue,
+});
+
 /// Faits lus dans les registres à un instant.
 final class CoachFacts {
   const CoachFacts({
@@ -115,6 +140,7 @@ final class CoachFacts {
     required this.dues,
     required this.lateGoals,
     required this.readyPurchases,
+    required this.habits,
     required this.backup,
   });
 
@@ -146,6 +172,8 @@ final class CoachFacts {
   /// Achats envisagés dont le délai est terminé.
   final List<ReadyPurchaseFact> readyPurchases;
 
+  final HabitAlertFacts habits;
+
   /// [days] : âge de la dernière sauvegarde ; `null` : aucune.
   final ({bool due, int? days}) backup;
 }
@@ -157,6 +185,7 @@ const dailyEntryHour = 18;
 List<Alert> evaluateAlerts(CoachFacts f) {
   final cycle = '${f.cycle.start}';
   final noon = DateTime.utc(f.today.year, f.today.month, f.today.day);
+  final h = f.habits;
   final week = noon.difference(DateTime.utc(1970)).inDays ~/ 7;
   final closing = f.closable ?? (f.today == f.cycle.end ? f.cycle : null);
   final out = [
@@ -229,6 +258,35 @@ List<Alert> evaluateAlerts(CoachFacts f) {
         amount: f.withdrawals.amount,
         count: f.withdrawals.count,
       ),
+    for (final k in h.slipping)
+      Alert(
+        rule: AlertRule.commitment,
+        keyParts: [k.code, '${weekNumber(f.today)}'],
+        route: '/habits',
+        subject: k.code,
+      ),
+    for (final s in h.signals)
+      Alert(
+        rule: AlertRule.habitSignal,
+        keyParts: [s.kind.code, cycle],
+        route: '/habits',
+        subject: s.kind.code,
+        count: s.count,
+      ),
+    if (h.cycleDue case final Cycle c)
+      Alert(
+        rule: AlertRule.monthlyReview,
+        keyParts: ['${c.start}'],
+        route: '/habits/review/month',
+        day: c.end,
+      ),
+    if (h.weekDue case final Cycle w)
+      Alert(
+        rule: AlertRule.weeklyReview,
+        keyParts: ['${w.start}'],
+        route: '/habits/review/week',
+        day: w.end,
+      ),
     for (final p in f.readyPurchases)
       Alert(
         rule: AlertRule.purchaseReady,
@@ -260,6 +318,7 @@ List<Alert> evaluateAlerts(CoachFacts f) {
       ),
   ];
   return [
-    for (final rule in AlertRule.values) ...out.where((a) => a.rule == rule),
+    for (final rule in AlertRule.values)
+      if (h.level.index >= rule.from.index) ...out.where((a) => a.rule == rule),
   ];
 }

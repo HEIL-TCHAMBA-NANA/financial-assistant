@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:financial_assistant/app/coach_facts.dart';
+import 'package:financial_assistant/app/habit_facts.dart';
 import 'package:financial_assistant/app/purchase_context.dart';
 import 'package:financial_assistant/app/schedule_sources.dart';
 import 'package:financial_assistant/core/database/database_provider.dart';
@@ -26,7 +27,9 @@ import 'package:financial_assistant/features/budget/infrastructure/sqlite_statis
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/budget/presentation/dashboard_card.dart';
 import 'package:financial_assistant/features/coach/application/alert_service.dart';
+import 'package:financial_assistant/features/coach/application/habit_service.dart';
 import 'package:financial_assistant/features/coach/infrastructure/sqlite_coach_store.dart';
+import 'package:financial_assistant/features/coach/infrastructure/sqlite_habit_store.dart';
 import 'package:financial_assistant/features/coach/presentation/alerts_screen.dart';
 import 'package:financial_assistant/features/coach/presentation/coach_providers.dart';
 import 'package:financial_assistant/features/obligations/application/obligation_service.dart';
@@ -74,6 +77,20 @@ final appOverrides = [
       unitOfWork: DriftUnitOfWork(db),
     );
   }),
+  habitServiceProvider.overrideWith((ref) {
+    final store = SqliteHabitStore(ref.watch(appDatabaseProvider));
+    return HabitService(
+      facts: AppHabitFacts(
+        store: store,
+        cycles: ref.watch(cycleServiceProvider),
+        plans: ref.watch(planServiceProvider),
+        goals: ref.watch(goalServiceProvider),
+        statistics: ref.watch(statisticsServiceProvider),
+        purchases: ref.watch(purchaseServiceProvider),
+      ),
+      repo: store,
+    );
+  }),
   alertServiceProvider.overrideWith((ref) {
     final db = ref.watch(appDatabaseProvider);
     return AlertService(
@@ -86,6 +103,7 @@ final appOverrides = [
         schedule: ref.watch(scheduleServiceProvider),
         operations: ref.watch(operationsServiceProvider),
         purchases: ref.watch(purchaseServiceProvider),
+        habits: ref.watch(habitServiceProvider),
       ),
       repo: SqliteCoachStore(db),
     );

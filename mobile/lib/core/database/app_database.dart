@@ -38,7 +38,9 @@ part 'app_database.g.dart';
 /// - 15 (V0.5 lot 1) : préférences du coach, alertes lues
 ///   (`schema/coach_v15.drift`, ADR-097) ;
 /// - 16 (V0.5 lot 2) : achats envisagés, délais de réflexion
-///   (`schema/purchases_v16.drift`, ADR-098).
+///   (`schema/purchases_v16.drift`, ADR-098) ;
+/// - 17 (V0.5 lot 3) : niveau du coach, engagements, bilans
+///   (`schema/habits_v17.drift`, ADR-099).
 ///
 /// Chaque étape de migration s'exécute dans sa propre transaction SQLite,
 /// `user_version` compris : une migration interrompue laisse la base dans
@@ -60,6 +62,7 @@ part 'app_database.g.dart';
     'schema/goals_v14.drift',
     'schema/coach_v15.drift',
     'schema/purchases_v16.drift',
+    'schema/habits_v17.drift',
   },
 )
 class AppDatabase extends _$AppDatabase {
@@ -73,7 +76,7 @@ class AppDatabase extends _$AppDatabase {
   /// pour simuler une interruption.
   final void Function(int version)? _onMigrationStep;
 
-  static const latestVersion = 16;
+  static const latestVersion = 17;
 
   /// Nouvelles tentatives d'ouverture d'une transaction refusée par un
   /// verrou (SQLITE_BUSY) ; au-delà, l'erreur est remontée.
@@ -163,6 +166,7 @@ class AppDatabase extends _$AppDatabase {
     14: _toV14,
     15: _toV15,
     16: _toV16,
+    17: _toV17,
   };
 
   /// Entités créées par la version 2, dans l'ordre du fichier `.drift`.
@@ -345,6 +349,24 @@ class AppDatabase extends _$AppDatabase {
     'trg_backup_events_no_update',
     'trg_backup_events_no_delete',
   ];
+
+  /// Entités créées par la version 17, dans l'ordre du fichier `.drift`.
+  static const v17Entities = [
+    'coach_levels',
+    'commitments',
+    'uq_commitments_active',
+    'financial_reviews',
+    'trg_commitments_update',
+    'trg_commitments_no_delete',
+    'trg_reviews_no_update',
+    'trg_reviews_no_delete',
+  ];
+
+  /// Habitudes et bilans : tables vides en ajout.
+  Future<void> _toV17(Migrator m) async {
+    await _createEntities(m, v17Entities);
+    _onMigrationStep?.call(17);
+  }
 
   /// Entités créées par la version 16, dans l'ordre du fichier `.drift`.
   static const v16Entities = [

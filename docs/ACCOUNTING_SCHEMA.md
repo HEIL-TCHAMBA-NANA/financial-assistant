@@ -354,3 +354,9 @@ Les alertes sont calculées à la lecture, jamais stockées.
 Ajouts seulement, sans effet sur la comptabilité ni le budget :
 - `purchase_intents`, `purchase_versions` : achats envisagés, en ajout seul ; plus aucune version après « acheté » ou « abandonné » ;
 - `reflection_delays` : délais de réflexion choisis.
+
+## Version 17 (V0.5 lot 3, ADR-099)
+Ajouts seulement, sans effet sur la comptabilité ni le budget :
+- `coach_levels` : niveau du coach choisi ;
+- `commitments` : engagements, arrêtés mais jamais supprimés ;
+- `financial_reviews` : bilans faits, immuables. Un bilan du jour n'est pas une opération.

@@ -187,6 +187,17 @@ Si les soldes concordent, aucun ajustement n'est fait.
 - Tu peux **acheter** (même avant la fin du délai), **reporter** ou **abandonner**.
 - **Acheter** garde ta décision et ouvre le formulaire de dépense déjà rempli. La dépense n'est enregistrée que si tu valides ce formulaire.
 
+**Habitudes et bilans** (V0.5) : cloche de l'accueil, puis **Habitudes et bilans**.
+- **Indicateurs** séparés, sans note globale : saisie, soldes vérifiés, plafonds, Savings, objectifs, délais de réflexion. Ouvre un indicateur pour lire sa règle.
+- Les dépenses essentielles et les achats urgents ne comptent jamais contre toi.
+- **Engagement** : ouvre un indicateur et active « Je m'engage à le tenir ». Tu peux l'arrêter à tout moment.
+- **Rien à noter aujourd'hui** : confirme la journée, sans créer d'opération.
+- **Bilan de la semaine** : vérifie tes soldes, relis la semaine, ajoute une note si tu veux.
+- **Bilan du mois** : relit le dernier cycle terminé. Il ne clôture rien ; la clôture reste dans **Cycle**.
+- **Signal potentiel** : un même fait répété. Ce n'est pas un jugement.
+- **Niveau du coach** (réglages des alertes) : adaptatif, discret, équilibré ou exigeant. Il change seulement les alertes affichées.
+- **Verset de la semaine** : masqué si tu désactives la dimension spirituelle.
+
 ## 12. Clôture et reports
 
 À la fin d'un cycle : **Cycle → Clôturer le cycle**.

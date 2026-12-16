@@ -6,8 +6,10 @@ import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/core/ui/data_revision.dart';
 import 'package:financial_assistant/features/coach/application/alert_service.dart';
 import 'package:financial_assistant/features/coach/domain/alert.dart';
+import 'package:financial_assistant/features/coach/domain/habits.dart';
 import 'package:financial_assistant/features/coach/presentation/alert_texts.dart';
 import 'package:financial_assistant/features/coach/presentation/coach_providers.dart';
+import 'package:financial_assistant/features/coach/presentation/habit_texts.dart';
 
 const _error = 'Une erreur est survenue. Rien n\'a été modifié.';
 
@@ -74,6 +76,15 @@ class AlertsScreen extends ConsumerWidget {
           'opérations. Elles ne bloquent rien : c\'est vous qui décidez.',
         ),
       ),
+      ListTile(
+        key: const Key('open-habits'),
+        leading: const Icon(Icons.insights_outlined),
+        title: const Text('Habitudes et bilans'),
+        subtitle: const Text('Indicateurs, engagements, semaine et mois.'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/habits'),
+      ),
+      const Divider(),
       if (r.unread.isEmpty)
         const ListTile(
           key: Key('no-alert'),
@@ -173,12 +184,14 @@ class AlertSettingsScreen extends ConsumerWidget {
           error: (_, _) => const Center(child: Text(_error)),
           data: (s) => ListView(
             children: [
+              const _LevelChoice(),
+              const Divider(),
               SwitchListTile(
                 key: const Key('spiritual'),
                 title: const Text('Dimension spirituelle'),
                 subtitle: const Text(
-                  'Affiche les rappels de dîme. La répartition de vos revenus '
-                  'ne change pas.',
+                  'Affiche les rappels de dîme et un verset par semaine. La '
+                  'répartition de vos revenus ne change pas.',
                 ),
                 value: s.spiritual,
                 onChanged: (v) =>
@@ -207,4 +220,41 @@ class AlertSettingsScreen extends ConsumerWidget {
           ),
         ),
   );
+}
+
+/// Niveau du coach (US-020) : ne change que les alertes affichées.
+class _LevelChoice extends ConsumerWidget {
+  const _LevelChoice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final chosen = ref.watch(chosenLevelProvider);
+    if (!chosen.hasValue) return const SizedBox.shrink();
+    return RadioGroup<CoachLevel?>(
+      groupValue: chosen.value,
+      onChanged: (v) async {
+        final owner = await ref.read(ownerProvider.future);
+        await ref.read(habitServiceProvider).setLevel(owner, v);
+        ref.read(dataRevisionProvider.notifier).bump();
+      },
+      child: Column(
+        children: [
+          const ListTile(
+            title: Text('Niveau du coach'),
+            subtitle: Text(
+              'Change seulement les alertes affichées. Les règles qui '
+              'protègent votre argent restent actives.',
+            ),
+          ),
+          for (final l in <CoachLevel?>[null, ...CoachLevel.values])
+            RadioListTile<CoachLevel?>(
+              key: Key('level-${l?.code ?? 'ADAPTIVE'}'),
+              value: l,
+              title: Text(levelName(l)),
+              subtitle: Text(levelDetail(l)),
+            ),
+        ],
+      ),
+    );
+  }
 }

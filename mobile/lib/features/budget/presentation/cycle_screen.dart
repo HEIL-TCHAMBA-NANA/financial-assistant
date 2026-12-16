@@ -259,9 +259,19 @@ class _ReportView extends ConsumerWidget {
             ListTile(
               dense: true,
               title: Text(d.reason),
-              subtitle: Text(formatDay(d.date)),
+              subtitle: Text(
+                d.cancelled
+                    ? '${formatDay(d.date)}, opération annulée'
+                    : formatDay(d.date),
+              ),
               trailing: AmountText(BigInt.from(d.amountMinor)),
             ),
+          ListTile(
+            key: const Key('all-derogations'),
+            title: const Text('Voir toutes les dérogations'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/cycle/derogations'),
+          ),
         ],
         const Divider(),
         _ClosureHistory(current: r.cycle),

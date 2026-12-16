@@ -119,3 +119,8 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 ## 1.15.0 — 16 décembre 2026 (V0.5 lot 2)
 - ADR-098 : achats envisagés, capacité, conseil et délais de réflexion (DM-17) ; schéma v16.
 - Catalogue d'alertes en version 2 : `PURCHASE_READY`.
+
+## 1.16.0 — 16 décembre 2026 (V0.5 lot 3)
+- ADR-099 : indicateurs séparés (DM-18), engagements, signaux potentiels, niveau adaptatif, bilans et versets facultatifs (DM-19) ; schéma v17.
+- Catalogue d'alertes en version 3 : `COMMITMENT`, `HABIT_SIGNAL`, `WEEKLY_REVIEW`, `MONTHLY_REVIEW`.
+- Corrigé : un retrait de Savings annulé ne compte plus dans l'alerte `SAVINGS_WITHDRAWN`.
