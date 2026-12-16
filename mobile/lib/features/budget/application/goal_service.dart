@@ -5,7 +5,6 @@ import 'package:financial_assistant/features/accounting/domain/canonical_payload
 import 'package:financial_assistant/features/budget/application/budget_command.dart';
 import 'package:financial_assistant/features/budget/application/budget_repository.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
-import 'package:financial_assistant/features/budget/application/cycle_repository.dart';
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
 import 'package:financial_assistant/features/budget/application/goal_repository.dart';
 import 'package:financial_assistant/features/budget/application/statistics_service.dart';
@@ -13,6 +12,7 @@ import 'package:financial_assistant/features/budget/domain/budget_register.dart'
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/budget/domain/goal.dart';
+import 'package:financial_assistant/features/budget/domain/income_outlook.dart';
 
 /// Objectifs et fonds d'urgence (V0.4 lot 3, ADR-095). L'argent réservé est
 /// toujours lu dans le registre budgétaire ; seul [reserve] en déplace.
@@ -22,7 +22,7 @@ final class GoalService {
     required this._budget,
     required this._envelopes,
     required this._stats,
-    required this._cycles,
+    required this._incomes,
     required this._ledger,
     required UnitOfWork unitOfWork,
     DateTime Function()? clock,
@@ -33,7 +33,7 @@ final class GoalService {
   final BudgetRepository _budget;
   final BudgetService _envelopes;
   final StatisticsService _stats;
-  final CycleRepository _cycles;
+  final IncomeOutlookSource _incomes;
   final AccountingLedger _ledger;
   final UnitOfWork _uow;
   final DateTime Function() _clock;
@@ -53,9 +53,14 @@ final class GoalService {
     final observed = MonthlyNeeds.observed(
       (await _stats.report(ownerId)).cycles,
     );
-    final settings = await _cycles.settings(ownerId);
-    final calendar = CycleCalendar(
-      settings.isEmpty ? [CycleCalendar.defaultSetting] : settings,
+    CivilDay? dueOf(Goal g) {
+      final due = g.status == GoalStatus.active ? g.settings.dueOn : null;
+      return due == null || due < today ? null : due;
+    }
+
+    final outlook = await _incomes.outlook(
+      ownerId,
+      to: goals.map(dueOf).nonNulls.fold(today, (max, d) => d > max ? d : max),
     );
     GoalView view(Goal g) {
       final s = g.settings;
@@ -73,6 +78,10 @@ final class GoalService {
           ? reserved[g.envelopeId] ?? BigInt.zero
           : g.current.reserved;
       final due = g.status == GoalStatus.active ? s.dueOn : null;
+      final left = switch (dueOf(g)) {
+        final d? => outlook.until(d),
+        null => null,
+      };
       return GoalView(
         goal: g,
         label: g.isOpen ? labels[g.envelopeId]! : s.label,
@@ -80,9 +89,8 @@ final class GoalService {
         target: target,
         needs: needs,
         late: due != null && due < today && target != null && money < target,
-        cyclesLeft: due == null || due < today
-            ? null
-            : _cyclesUntil(calendar, today, due),
+        cyclesLeft: left?.length,
+        fundingCycles: left?.where((c) => c.signal != IncomeSignal.none).length,
       );
     }
 
@@ -119,14 +127,6 @@ final class GoalService {
           if (!e.isMain && !e.archived && !taken.contains(e.id)) e,
       ],
     );
-  }
-
-  static int _cyclesUntil(CycleCalendar cal, CivilDay from, CivilDay to) {
-    var n = 1;
-    for (var c = cal.cycleOf(from); c.end < to; c = cal.next(c)) {
-      n++;
-    }
-    return n;
   }
 
   Future<Map<String, BigInt>> _reserved(String ownerId) async {

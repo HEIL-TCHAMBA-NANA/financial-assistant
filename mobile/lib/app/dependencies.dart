@@ -7,6 +7,7 @@ import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/core/ui/home_header.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 import 'package:financial_assistant/features/budget/application/adjustment_service.dart';
+import 'package:financial_assistant/features/budget/application/autonomy_service.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
 import 'package:financial_assistant/features/budget/application/goal_service.dart';
@@ -129,11 +130,19 @@ final appOverrides = [
       budget: SqliteBudgetStore(db),
       envelopes: ref.watch(budgetServiceProvider),
       stats: ref.watch(statisticsServiceProvider),
-      cycles: SqliteCycleStore(db),
+      incomes: ref.watch(incomeServiceProvider),
       ledger: SqliteAccountingLedger(db),
       unitOfWork: DriftUnitOfWork(db),
     );
   }),
+  autonomyServiceProvider.overrideWith(
+    (ref) => AutonomyService(
+      budget: ref.watch(budgetServiceProvider),
+      goals: ref.watch(goalServiceProvider),
+      incomes: ref.watch(incomeServiceProvider),
+      obligations: ref.watch(obligationServiceProvider),
+    ),
+  ),
   incomeServiceProvider.overrideWith((ref) {
     final db = ref.watch(appDatabaseProvider);
     return IncomeService(

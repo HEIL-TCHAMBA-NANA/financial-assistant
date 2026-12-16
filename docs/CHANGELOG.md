@@ -106,3 +106,8 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 ## 1.12.0 — 16 décembre 2026 (V0.4 lot 3)
 - ADR-095 : objectifs et fonds d'urgence ; schéma v14.
 - Non installé en production.
+
+## 1.13.0 — 16 décembre 2026 (V0.4 lot 4)
+- ADR-096 : autonomie, périodes sans revenu, scénarios et patrimoine net. Aucune migration.
+- ADR-095 précisé : la contribution à un objectif ignore les cycles connus sans revenu (AC-066-01).
+- DM-21 ajoutée : réserves mobilisables, à valider.

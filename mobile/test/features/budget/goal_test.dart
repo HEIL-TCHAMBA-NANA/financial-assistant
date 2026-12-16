@@ -3,12 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 import 'package:financial_assistant/features/budget/application/goal_service.dart';
+import 'package:financial_assistant/features/budget/application/income_service.dart';
+import 'package:financial_assistant/features/budget/application/plan_service.dart';
 import 'package:financial_assistant/features/budget/application/statistics_service.dart';
 import 'package:financial_assistant/features/budget/domain/budget_register.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/budget/domain/goal.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_cycle_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_goal_store.dart';
+import 'package:financial_assistant/features/budget/infrastructure/sqlite_income_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_plan_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_statistics_store.dart';
 import 'package:financial_assistant/features/wallets/domain/wallet.dart';
@@ -21,6 +24,7 @@ import 'cycle_test.dart' show CycleFixture, d, m, noon;
 void main() {
   late CycleFixture f;
   late GoalService service;
+  late IncomeService incomes;
   late Wallet cash;
 
   setUp(() async {
@@ -28,6 +32,22 @@ void main() {
     await f.start();
     f.now = noon('2026-10-20');
     DateTime clock() => f.now;
+    incomes = IncomeService(
+      incomes: SqliteIncomeStore(f.db),
+      plans: PlanService(
+        plans: SqlitePlanStore(f.db),
+        cycles: SqliteCycleStore(f.db),
+        budget: f.store,
+        ledger: SqliteAccountingLedger(f.db),
+        unitOfWork: DriftUnitOfWork(f.db),
+        clock: clock,
+      ),
+      cycles: SqliteCycleStore(f.db),
+      budget: f.store,
+      ledger: SqliteAccountingLedger(f.db),
+      unitOfWork: DriftUnitOfWork(f.db),
+      clock: clock,
+    );
     service = GoalService(
       goals: SqliteGoalStore(f.db),
       budget: f.store,
@@ -38,7 +58,7 @@ void main() {
         plans: SqlitePlanStore(f.db),
         clock: clock,
       ),
-      cycles: SqliteCycleStore(f.db),
+      incomes: incomes,
       ledger: SqliteAccountingLedger(f.db),
       unitOfWork: DriftUnitOfWork(f.db),
       clock: clock,

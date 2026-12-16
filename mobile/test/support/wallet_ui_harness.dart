@@ -12,6 +12,7 @@ import 'package:financial_assistant/core/database/database_provider.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/features/budget/application/adjustment_service.dart';
+import 'package:financial_assistant/features/budget/application/autonomy_service.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
 import 'package:financial_assistant/features/budget/application/goal_service.dart';
@@ -106,7 +107,7 @@ final class WalletUiHarness {
       budget: SqliteBudgetStore(db, clock: clock),
       envelopes: budget,
       stats: statistics,
-      cycles: SqliteCycleStore(db),
+      incomes: incomes,
       ledger: SqliteAccountingLedger(db),
       unitOfWork: DriftUnitOfWork(db),
       clock: clock,
@@ -119,6 +120,12 @@ final class WalletUiHarness {
       wallets: service,
       unitOfWork: DriftUnitOfWork(db),
       clock: clock,
+    );
+    autonomy = AutonomyService(
+      budget: budget,
+      goals: goals,
+      incomes: incomes,
+      obligations: obligations,
     );
     recurrences = RecurrenceService(
       repository: SqliteRecurrenceStore(db),
@@ -157,6 +164,7 @@ final class WalletUiHarness {
   late final IncomeService incomes;
   late final StatisticsService statistics;
   late final GoalService goals;
+  late final AutonomyService autonomy;
   late final AdjustmentService adjustments;
 
   /// Application complète, ou un seul écran ([home]) avec les mêmes
@@ -180,6 +188,7 @@ final class WalletUiHarness {
       incomeServiceProvider.overrideWithValue(incomes),
       statisticsServiceProvider.overrideWithValue(statistics),
       goalServiceProvider.overrideWithValue(goals),
+      autonomyServiceProvider.overrideWithValue(autonomy),
       planSetupProvider.overrideWithValue(operations.ensureDefaultCategories),
       homeHeaderProvider.overrideWithValue(
         const Column(

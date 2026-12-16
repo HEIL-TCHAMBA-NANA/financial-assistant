@@ -5,6 +5,7 @@ Mis à jour le 16 décembre 2026 (Mission 015).
 - Validées par le propriétaire le 15 décembre 2026 : **DM-02 à DM-05** (V0.3).
 - Validées par le propriétaire le 16 décembre 2026, selon la recommandation : **DM-06, DM-07, DM-10**.
 - **DM-11** : 3 mois, confirmé par le propriétaire le 16 décembre 2026. Réglable.
+- **DM-21** : appliquée selon la recommandation dans la PR de V0.4-4, **à valider avant sa fusion**.
 - Une décision devient **bloquante** au début du lot indiqué. Les tâches qui n'en dépendent pas avancent.
 - Aucune règle financière n'est fixée sans ta validation. Une recommandation n'est pas une décision.
 
@@ -23,6 +24,7 @@ Mis à jour le 16 décembre 2026 (Mission 015).
 | | DM-07 | Prêt accordé : enveloppe débitée, créance irrécouvrable | Enveloppe choisie à la saisie (Help par défaut) ; irrécouvrable = passage en perte, sur décision explicite | V0.4-1 | Début de V0.4-1 |
 | | DM-10 | Objectif d'épargne | Un objectif = une sous-enveloppe de Savings | V0.4-3 | Début de V0.4-3 |
 | | DM-11 | Cible du fonds d'urgence | 3 mois de dépenses essentielles, réglable | V0.4-3 | Début de V0.4-3 |
+| | DM-21 | Réserves comptées dans l'autonomie | Disponible courant + Transition + fonds d'urgence | V0.4-4 | Fusion de V0.4-4 |
 | **4 — V0.5** | DM-08 | Notifications système Android | Rappels in-app seulement en V0.5 ; notifications réexaminées en V1.0 | V0.5-1 | Début de V0.5-1 |
 | | DM-17 | Délais de réflexion avant achat | Seuils de FINANCIAL_METHODOLOGY, réglables, urgence exemptée | V0.5-2 | Début de V0.5-2 |
 | | DM-18 | Indicateurs de discipline, score global | Indicateurs séparés, pas de score global | V0.5-3 | Début de V0.5-3 |
@@ -186,6 +188,12 @@ Pour limiter les interruptions, je te présenterai chaque groupe en une seule fo
 - **Options** : (a) 3 mois ; (b) 6 mois ; (c) montant libre.
 - **Recommandation** : (a) par défaut (AC-080-01), réglable. Si les dépenses essentielles sont inconnues, la cible est « indéterminée ».
 - **Conséquences** : objectif lié à la sous-enveloppe « Urgence » existante.
+
+### DM-21 — Réserves mobilisables (autonomie)
+- **Question** : quel argent compter pour savoir combien de temps tenir sans revenu ? FINANCIAL_ALGORITHMS §5 exclut les « réserves protégées non mobilisables » sans les nommer.
+- **Options** : (a) disponible courant + Transition + fonds d'urgence ; (b) disponible courant seul ; (c) toute la trésorerie sauf la dîme.
+- **Recommandation** : (a). Transition et Urgence existent pour cela ; les autres objectifs et le reste de Savings restent protégés (INV-038).
+- **Conséquences** : change le nombre de mois affiché et les scénarios ; aucune donnée enregistrée n'en dépend.
 
 ## Groupe 4 — V0.5
 

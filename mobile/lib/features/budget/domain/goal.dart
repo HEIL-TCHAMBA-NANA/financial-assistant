@@ -147,6 +147,7 @@ final class GoalView {
     required this.needs,
     required this.late,
     required this.cyclesLeft,
+    required this.fundingCycles,
   });
 
   final Goal goal;
@@ -169,6 +170,9 @@ final class GoalView {
   /// Cycles jusqu'à l'échéance, celui en cours compris ; `null` sans objet.
   final int? cyclesLeft;
 
+  /// Les mêmes, sans les cycles connus sans revenu (AC-066-01).
+  final int? fundingCycles;
+
   Rate? get progress => target == null
       ? null
       : Rate.of(reserved.isNegative ? BigInt.zero : reserved, target!);
@@ -181,11 +185,15 @@ final class GoalView {
       ? BigInt.zero
       : target! - reserved;
 
-  /// À réserver à chaque cycle pour tenir l'échéance. Simple calcul.
+  /// Il manque de l'argent et aucun revenu n'est prévu avant l'échéance.
+  bool get noIncomeBeforeDue =>
+      fundingCycles == 0 && (remaining ?? BigInt.zero) > BigInt.zero;
+
+  /// À réserver à chaque cycle avec revenu pour tenir l'échéance.
   BigInt? get perCycle {
-    final left = cyclesLeft;
+    final left = fundingCycles;
     final rest = remaining;
-    return left == null || rest == null || rest == BigInt.zero
+    return left == null || left == 0 || rest == null || rest == BigInt.zero
         ? null
         : ceilDiv(rest, BigInt.from(left));
   }

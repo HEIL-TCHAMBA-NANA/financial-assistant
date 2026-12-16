@@ -9,6 +9,7 @@ import 'package:financial_assistant/features/accounting/domain/accounting_ledger
 import 'package:financial_assistant/features/accounting/domain/canonical_payload.dart';
 import 'package:financial_assistant/features/accounting/domain/commands.dart';
 import 'package:financial_assistant/features/accounting/domain/transaction_kind.dart';
+import 'package:financial_assistant/features/budget/domain/autonomy.dart';
 import 'package:financial_assistant/features/budget/domain/budget_register.dart';
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
@@ -21,7 +22,7 @@ import 'package:financial_assistant/features/wallets/domain/wallet_lookup.dart';
 
 /// Dettes et créances (US-069 à US-074, ADR-093). Écriture comptable,
 /// registre budgétaire et lien avec la dette dans une même transaction.
-final class ObligationService {
+final class ObligationService implements ObligationTotalsLookup {
   ObligationService({
     required ObligationRepository repository,
     required this._receipts,
@@ -53,6 +54,19 @@ final class ObligationService {
     items: await _repo.obligations(ownerId),
     today: _dayOf(_clock()),
   );
+
+  @override
+  Future<ObligationTotals> totals(String ownerId) async {
+    final r = await report(ownerId);
+    return (
+      debts: r.total(ObligationKind.debt),
+      receivables: r.total(ObligationKind.receivable),
+      lateReceivables: r
+          .open(ObligationKind.receivable)
+          .where((o) => o.dueState(r.today) == DueState.late)
+          .fold(BigInt.zero, (t, o) => t + BigInt.from(o.remaining.minor)),
+    );
+  }
 
   Future<List<Counterparty>> counterparties(String ownerId) =>
       _repo.counterparties(ownerId);

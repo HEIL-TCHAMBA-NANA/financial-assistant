@@ -127,8 +127,16 @@ class _GoalDetailState extends ConsumerState<GoalDetailScreen> {
               if (per != null)
                 Text(
                   'Pour y arriver : ${formatXaf(per)} par cycle, '
-                  '${g.cyclesLeft} cycle(s) restant(s)',
+                  '${g.cyclesLeft} cycle(s) restant(s)'
+                  '${g.fundingCycles == g.cyclesLeft ? '' : ', dont '
+                            '${g.cyclesLeft! - g.fundingCycles!} sans revenu'}',
                   key: const Key('goal-per-cycle'),
+                ),
+              if (g.noIncomeBeforeDue)
+                const Text(
+                  'Aucun revenu prévu avant l\'échéance : elle ne peut être '
+                  'tenue qu\'avec de l\'argent déjà disponible.',
+                  key: Key('goal-no-income'),
                 ),
               if (goal.status != GoalStatus.active)
                 Text(_statusText(goal.status)),
