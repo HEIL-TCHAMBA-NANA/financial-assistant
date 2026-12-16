@@ -7,7 +7,7 @@ S'applique à toute version installée sur le téléphone de production du propr
 |---|---|---|---|
 | 1 | Développement sur une branche, avec la variante dev, un émulateur ou un second téléphone ; données fictives uniquement | Branche, PR | Claude |
 | 2 | Tests automatisés : `mobile/tool/check.sh` (format, analyse, tests, APK) | Résultat rapporté, 0 échec | Claude |
-| 3 | Test des migrations sur des données fictives représentatives : base de la version installée (v7 pour 0.2.1, **v8 pour 0.2.2, en production**), remplie par les scénarios, migrée puis comparée ; reprise après interruption ; restauration d'une sauvegarde de l'ancienne version | `schema_migration_test.dart`, `backup_archive_test.dart` étendus | Claude |
+| 3 | Test des migrations sur des données fictives représentatives : base de la version installée (v7 pour 0.2.1, v8 pour 0.2.2, **v18 pour 1.0.0, en production**), remplie par les scénarios, migrée puis comparée ; reprise après interruption ; restauration d'une sauvegarde de l'ancienne version | `schema_migration_test.dart`, `backup_archive_test.dart` étendus | Claude |
 | 4 | Invariants financiers : écritures équilibrées, enveloppes égales aux soldes, idempotence, scénarios JSON | Tests de propriétés et scénarios | Claude |
 | 5 | Sécurité : `tool/security_scan.sh` (Gitleaks, OSV, SBOM) ; exceptions valides ; aucune permission INTERNET (`aapt2 dump badging`) | Rapport, liste des permissions | Claude |
 | 6 | CI verte sur le dernier commit, PR fusionnée avec l'accord du propriétaire | Numéro de run | Claude, propriétaire |

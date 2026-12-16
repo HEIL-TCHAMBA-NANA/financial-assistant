@@ -142,3 +142,6 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 - DM-16 décidée : ADR-081 conservé.
 - Corrigé pendant la recette : ordre de chargement de l'accueil, portefeuille proposé pour un remboursement, bandeau de masquage pour les lecteurs d'écran, deux libellés.
 - Tests ajoutés : migration v7 → v18 interrompue à chaque étape, restauration de chaque version intermédiaire.
+
+## 1.20.1 — 16 décembre 2026
+- Mise en service de la 1.0.0+6 (tag `v1.0.0`) consignée. Aucune modification du code.

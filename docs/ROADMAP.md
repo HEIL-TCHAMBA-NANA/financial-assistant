@@ -40,12 +40,12 @@ L'observation se poursuit en parallèle du développement : elle ne bloque plus.
 
 | Étape | Contenu | Statut |
 |---|---|---|
-| V0.2.2 | MNT-007 (dépendances de compilation, avant le 6 janvier 2027), MNT-001 (bandeau), MNT-002 (renommage tracé), MNT-005 (rappel de sauvegarde in-app) | **en production** (15 décembre 2026) |
-| V0.2.3 | MNT-004 (copies de récupération, ADR-088) ; études MNT-003 et MNT-006 | fusionné (PR #20), non installé |
-| V0.3 — Gestion budgétaire avancée | Plans et plafonds par cycle, suivi des consommations, prévisions, alertes, sources et saisonnalité des revenus, statistiques et rapports, écarts prévu/réalisé, rééquilibrage | fusionné, non installé |
-| V0.4 — Planification financière | Dettes, créances, récurrences, échéancier, objectifs et objectifs d'épargne, fonds d'urgence, périodes sans revenu, dépenses importantes, patrimoine net simple | fusionné, non installé |
-| V0.5 — Coach et discipline | Moteur de règles déterministe local (sans IA ni réseau), alertes, achats et délais de réflexion, habitudes, bilans, protection de l'épargne | fusionné, non installé |
-| V1.0 — MVP personnel complet | Navigation harmonisée, tableaux de bord, masquage, audit, export, performance, recette consolidée | développé ; validation et installation : propriétaire |
+| V0.2.2 | MNT-007 (dépendances de compilation, avant le 6 janvier 2027), MNT-001 (bandeau), MNT-002 (renommage tracé), MNT-005 (rappel de sauvegarde in-app) | mis en production le 15 décembre 2026, remplacé par 1.0.0 |
+| V0.2.3 | MNT-004 (copies de récupération, ADR-088) ; études MNT-003 et MNT-006 | **en production** (1.0.0) |
+| V0.3 — Gestion budgétaire avancée | Plans et plafonds par cycle, suivi des consommations, prévisions, alertes, sources et saisonnalité des revenus, statistiques et rapports, écarts prévu/réalisé, rééquilibrage | **en production** (1.0.0) |
+| V0.4 — Planification financière | Dettes, créances, récurrences, échéancier, objectifs et objectifs d'épargne, fonds d'urgence, périodes sans revenu, dépenses importantes, patrimoine net simple | **en production** (1.0.0) |
+| V0.5 — Coach et discipline | Moteur de règles déterministe local (sans IA ni réseau), alertes, achats et délais de réflexion, habitudes, bilans, protection de l'épargne | **en production** (1.0.0) |
+| V1.0 — MVP personnel complet | Navigation harmonisée, tableaux de bord, masquage, audit, export, performance, recette consolidée | **en production** (16 décembre 2026) |
 | Après V1.0 | V1.1 backend et sync, V1.2 IA, V1.3 RAG, V1.4 web, V2.0 patrimoine, V3.0 public | inchangé |
 
 **Ce plan remplace** les définitions antérieures de cette page (contradictions C-1 à C-3) :
