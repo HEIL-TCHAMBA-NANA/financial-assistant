@@ -111,7 +111,13 @@ class _AmountMaskScopeState extends ConsumerState<AmountMaskScope> {
           child: MediaQuery.removePadding(
             context: context,
             removeTop: hidden,
-            child: widget.child,
+            // Une page ou une boîte de dialogue écarte de la lecture d'écran
+            // ce qui la précède : sans cette limite, « Afficher » aussi.
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              child: widget.child,
+            ),
           ),
         ),
       ],
