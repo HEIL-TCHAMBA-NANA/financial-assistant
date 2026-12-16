@@ -202,6 +202,12 @@ class _HistoryState extends ConsumerState<HistoryScreen> {
                         TransactionKind.fee,
                         TransactionKind.openingBalance,
                         TransactionKind.reconciliationAdjustment,
+                        TransactionKind.borrowing,
+                        TransactionKind.debtRepayment,
+                        TransactionKind.lending,
+                        TransactionKind.loanCollection,
+                        TransactionKind.receivableWriteOff,
+                        TransactionKind.obligationOpening,
                         TransactionKind.reversal,
                       ])
                         DropdownMenuItem(value: k, child: Text(kindLabel(k))),

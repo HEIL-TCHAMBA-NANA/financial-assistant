@@ -154,7 +154,16 @@ final class SqlitePlanStore implements PlanRepository {
     final rows = await _db
         .customSelect(
           'SELECT m.id, m.kind, m.created_at, cd.occurred_on, l.wallet_id, '
-          'l.envelope_id, l.amount_minor, d.category_id '
+          'l.envelope_id, d.category_id, '
+          // Dette ou prêt : seuls intérêts et frais sont une dépense
+          // (ADR-093) ; ces mouvements ont une seule ligne.
+          "CASE WHEN o.kind IN ('DEBT_REPAYMENT', 'LENDING') THEN "
+          '(SELECT coalesce(sum(CASE p.side '
+          "WHEN 'DEBIT' THEN -p.amount_minor ELSE p.amount_minor END), 0) "
+          'FROM journal_entries e JOIN postings p ON p.entry_id = e.id '
+          'JOIN accounts a ON a.id = p.account_id '
+          "WHERE e.transaction_id = t.id AND a.function = 'FEES') "
+          'ELSE l.amount_minor END AS amount '
           'FROM budget_lines l '
           'JOIN budget_movements m ON m.id = l.movement_id '
           'JOIN transactions t ON t.id = m.transaction_id '
@@ -162,7 +171,8 @@ final class SqlitePlanStore implements PlanRepository {
           'LEFT JOIN transaction_details d ON d.transaction_id = o.id '
           'LEFT JOIN transaction_civil_dates cd ON cd.transaction_id = t.id '
           'WHERE l.owner_id = ? AND l.envelope_id IS NOT NULL '
-          "AND o.kind IN ('EXPENSE', 'EXPENSE_REFUND', 'FEE', 'TRANSFER') "
+          "AND o.kind IN ('EXPENSE', 'EXPENSE_REFUND', 'FEE', 'TRANSFER', "
+          "'DEBT_REPAYMENT', 'LENDING') AND amount <> 0 "
           'ORDER BY m.created_at, m.id, l.line_no',
           variables: [Variable(ownerId)],
         )
@@ -176,7 +186,7 @@ final class SqlitePlanStore implements PlanRepository {
             kind: r.read<String>('kind'),
             walletId: r.read<String>('wallet_id'),
             envelopeId: r.read<String?>('envelope_id'),
-            minor: r.read<int>('amount_minor'),
+            minor: r.read<int>('amount'),
             date: CivilDay.parse(
               r.read<String?>('occurred_on') ??
                   _zone.dateOf(_at(r.read<int>('created_at'))),

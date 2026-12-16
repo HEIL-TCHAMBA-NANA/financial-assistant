@@ -29,7 +29,11 @@ enum AccountFunction {
   fees('FEES', AccountFamily.expense),
   openingEquity('OPENING_EQUITY', AccountFamily.equity),
   reconciliationGain('RECONCILIATION_GAIN', AccountFamily.income),
-  reconciliationLoss('RECONCILIATION_LOSS', AccountFamily.expense);
+  reconciliationLoss('RECONCILIATION_LOSS', AccountFamily.expense),
+
+  /// Un compte par dette et par créance (ADR-093) ; hors trésorerie.
+  debt('DEBT', AccountFamily.liability, singleton: false),
+  receivable('RECEIVABLE', AccountFamily.asset, singleton: false);
 
   const AccountFunction(
     this.code,

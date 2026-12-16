@@ -201,6 +201,8 @@ class _ReportCard extends StatelessWidget {
               row('Soldes d\'ouverture', AmountText(s.openings)),
             if (s.adjustments != BigInt.zero)
               row('Ajustements', AmountText(s.adjustments)),
+            if (s.obligations != BigInt.zero)
+              row('Dettes et prêts', AmountText(s.obligations)),
             row('Variation de l\'argent réel', AmountText(s.treasuryChange)),
             const Divider(),
             Text('Épargne', style: theme.textTheme.titleSmall),

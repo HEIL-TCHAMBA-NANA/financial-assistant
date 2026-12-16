@@ -33,6 +33,9 @@ enum CashKind {
 
   /// Ouverture d'un portefeuille : ni revenu, ni dépense (AC-084-01).
   opening,
+
+  /// Principal d'une dette ou d'un prêt : ni revenu, ni dépense (ADR-093).
+  obligation,
 }
 
 /// Argent entré dans Savings ou sorti de Savings.
@@ -103,6 +106,7 @@ final class CycleStats {
     required this.byCategory,
     required this.adjustments,
     required this.openings,
+    required this.obligations,
     required this.savingsFromIncome,
     required this.savingsSpending,
     required this.savingsCarry,
@@ -120,6 +124,9 @@ final class CycleStats {
   final Map<SpendingKey, BigInt> byCategory;
   final BigInt adjustments;
   final BigInt openings;
+
+  /// Principal emprunté, prêté et remboursé, net.
+  final BigInt obligations;
   final BigInt savingsFromIncome;
 
   /// Entrées moins sorties externes de Savings, hors revenus (négatif :
@@ -141,7 +148,7 @@ final class CycleStats {
   BigInt get result => income - expenses;
 
   /// Variation de trésorerie du cycle.
-  BigInt get treasuryChange => result + adjustments + openings;
+  BigInt get treasuryChange => result + adjustments + openings + obligations;
 
   /// Part des revenus affectée à Savings.
   Rate? get savingsAllocationRate => Rate.of(savingsFromIncome, income);

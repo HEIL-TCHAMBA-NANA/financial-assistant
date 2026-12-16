@@ -12,6 +12,9 @@ import 'package:financial_assistant/features/budget/presentation/policy_screen.d
 import 'package:financial_assistant/features/budget/presentation/reallocate_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/rebalance_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/statistics_screen.dart';
+import 'package:financial_assistant/features/obligations/presentation/obligation_detail_screen.dart';
+import 'package:financial_assistant/features/obligations/presentation/obligation_form_screen.dart';
+import 'package:financial_assistant/features/obligations/presentation/obligations_screen.dart';
 import 'package:financial_assistant/features/profile/presentation/profile_screen.dart';
 
 import 'package:financial_assistant/features/security/presentation/recovery_copies_screen.dart';
@@ -114,6 +117,24 @@ GoRouter buildRouter() => GoRouter(
       path: '/operations/:id/correct',
       builder: (context, state) =>
           OperationFormScreen(correctId: state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: '/obligations',
+      builder: (context, state) => const ObligationsScreen(),
+    ),
+    GoRoute(
+      path: '/obligations/new',
+      builder: (context, state) => const ObligationFormScreen(),
+    ),
+    GoRoute(
+      path: '/obligations/:id',
+      builder: (context, state) =>
+          ObligationDetailScreen(obligationId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/obligations/:id/pay',
+      builder: (context, state) =>
+          ObligationFormScreen(obligationId: state.pathParameters['id']),
     ),
     GoRoute(
       path: '/settings',

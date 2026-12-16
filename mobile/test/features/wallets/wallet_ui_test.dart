@@ -82,6 +82,12 @@ void main() {
     await seed('Caisse', 1000);
     await seed('MoMo', 0, type: WalletType.mobileMoney);
     await open(tester);
+    // La liste est sous les cartes d'accueil : on la fait défiler.
+    await tester.scrollUntilVisible(
+      find.text('MoMo'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tapText(tester, 'MoMo');
     await tapText(tester, 'Transfert / frais');
     await tester.tap(find.byKey(const Key('transfer-destination')));
@@ -100,6 +106,8 @@ void main() {
     await tester.back();
     await h.settle(tester);
     expect(find.text('« MoMo » est négatif'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1000));
+    await tester.pumpAndSettle();
     expect(find.text(fcfa(1000 - 25)), findsWidgets, reason: 'trésorerie');
   });
 

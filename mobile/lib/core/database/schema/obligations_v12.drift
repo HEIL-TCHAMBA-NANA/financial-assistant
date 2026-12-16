@@ -1,0 +1,126 @@
+-- Dettes et créances, version 12 de la base (V0.4 lot 1, ADR-093).
+-- Ajouts seulement : aucune table existante n'est modifiée. Le restant dû
+-- est le solde du compte DEBT ou RECEIVABLE, jamais une colonne.
+
+import 'accounting_v2.drift';
+import 'wallets_v3.drift';
+
+-- Personne ou organisme. Donnée personnelle, jamais journalisée.
+CREATE TABLE counterparties (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  label TEXT NOT NULL CHECK (length(trim(label)) >= 1 AND length(label) <= 60),
+  label_search TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (id, owner_id),
+  UNIQUE (owner_id, label_search)
+) STRICT AS CounterpartyRow;
+
+-- kind est aussi la fonction du compte (clé étrangère composite). due_on :
+-- échéance facultative, seule colonne modifiable.
+CREATE TABLE obligations (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('DEBT', 'RECEIVABLE')),
+  counterparty_id TEXT NOT NULL,
+  account_id TEXT NOT NULL UNIQUE,
+  currency TEXT NOT NULL,
+  note TEXT CHECK (note IS NULL OR length(note) <= 280),
+  due_on TEXT CHECK (due_on IS NULL
+    OR due_on GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+  created_at INTEGER NOT NULL,
+  UNIQUE (id, owner_id),
+  FOREIGN KEY (counterparty_id, owner_id)
+    REFERENCES counterparties (id, owner_id),
+  FOREIGN KEY (account_id, owner_id, currency, kind)
+    REFERENCES accounts (id, owner_id, currency, function)
+) STRICT AS ObligationRow;
+
+CREATE INDEX idx_obligations_owner ON obligations (owner_id, created_at);
+
+-- Opérations d'une dette ou créance ; les contre-passations se lisent dans
+-- le registre (reversal_of).
+CREATE TABLE obligation_operations (
+  transaction_id TEXT NOT NULL PRIMARY KEY,
+  owner_id TEXT NOT NULL,
+  obligation_id TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('ORIGIN', 'PAYMENT', 'WRITE_OFF')),
+  FOREIGN KEY (transaction_id, owner_id) REFERENCES transactions (id, owner_id),
+  FOREIGN KEY (obligation_id, owner_id) REFERENCES obligations (id, owner_id)
+) STRICT AS ObligationOperationRow;
+
+CREATE UNIQUE INDEX uq_obligation_origin
+  ON obligation_operations (obligation_id) WHERE role = 'ORIGIN';
+CREATE INDEX idx_obligation_operations
+  ON obligation_operations (obligation_id);
+
+CREATE TRIGGER trg_counterparties_identity BEFORE UPDATE ON counterparties
+WHEN NEW.id IS NOT OLD.id OR NEW.owner_id IS NOT OLD.owner_id
+  OR NEW.created_at IS NOT OLD.created_at
+BEGIN SELECT RAISE(ABORT, 'COUNTERPARTY_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_counterparties_no_delete BEFORE DELETE ON counterparties
+BEGIN SELECT RAISE(ABORT, 'COUNTERPARTY_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_obligations_identity BEFORE UPDATE ON obligations
+WHEN NEW.id IS NOT OLD.id OR NEW.owner_id IS NOT OLD.owner_id
+  OR NEW.kind IS NOT OLD.kind
+  OR NEW.counterparty_id IS NOT OLD.counterparty_id
+  OR NEW.account_id IS NOT OLD.account_id
+  OR NEW.currency IS NOT OLD.currency
+  OR NEW.note IS NOT OLD.note
+  OR NEW.created_at IS NOT OLD.created_at
+BEGIN SELECT RAISE(ABORT, 'OBLIGATION_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_obligations_no_delete BEFORE DELETE ON obligations
+BEGIN SELECT RAISE(ABORT, 'OBLIGATION_IMMUTABLE'); END;
+
+-- L'opération est validée, du type attendu, et touche le compte de
+-- l'obligation.
+CREATE TRIGGER trg_obligation_operations_insert
+BEFORE INSERT ON obligation_operations
+WHEN NOT EXISTS (
+  SELECT 1 FROM obligations o
+  JOIN transactions t ON t.id = NEW.transaction_id
+  JOIN journal_entries e ON e.transaction_id = t.id
+  JOIN postings p ON p.entry_id = e.id AND p.account_id = o.account_id
+  WHERE o.id = NEW.obligation_id AND t.status = 'POSTED'
+    AND (o.kind, NEW.role, t.kind) IN (VALUES
+      ('DEBT', 'ORIGIN', 'BORROWING'),
+      ('DEBT', 'ORIGIN', 'OBLIGATION_OPENING'),
+      ('DEBT', 'PAYMENT', 'DEBT_REPAYMENT'),
+      ('RECEIVABLE', 'ORIGIN', 'LENDING'),
+      ('RECEIVABLE', 'ORIGIN', 'OBLIGATION_OPENING'),
+      ('RECEIVABLE', 'PAYMENT', 'LOAN_COLLECTION'),
+      ('RECEIVABLE', 'WRITE_OFF', 'RECEIVABLE_WRITE_OFF')))
+BEGIN SELECT RAISE(ABORT, 'OBLIGATION_OPERATION_INVALID'); END;
+
+CREATE TRIGGER trg_obligation_operations_no_update
+BEFORE UPDATE ON obligation_operations
+BEGIN SELECT RAISE(ABORT, 'OBLIGATION_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_obligation_operations_no_delete
+BEFORE DELETE ON obligation_operations
+BEGIN SELECT RAISE(ABORT, 'OBLIGATION_IMMUTABLE'); END;
+
+-- Un restant dû n'est jamais négatif : ni trop-perçu, ni annulation d'un
+-- prêt ou emprunt encore remboursé (AC-073-01).
+CREATE TRIGGER trg_transactions_obligation_balance
+BEFORE UPDATE OF status ON transactions
+WHEN NEW.status = 'POSTED' AND OLD.status <> 'POSTED'
+BEGIN
+  SELECT RAISE(ABORT, 'OBLIGATION_OVERPAID')
+  WHERE EXISTS (
+    SELECT 1 FROM journal_entries e
+    JOIN postings p ON p.entry_id = e.id
+    JOIN accounts a ON a.id = p.account_id
+    WHERE e.transaction_id = NEW.id AND a.function IN ('DEBT', 'RECEIVABLE')
+      AND (SELECT sum(CASE WHEN (p2.side = 'DEBIT') = (a.family = 'ASSET')
+                        THEN p2.amount_minor ELSE -p2.amount_minor END)
+           FROM postings p2
+           JOIN journal_entries e2 ON e2.id = p2.entry_id
+           JOIN transactions t2 ON t2.id = e2.transaction_id
+           WHERE p2.account_id = a.id
+             AND (t2.id = NEW.id OR t2.status IN ('POSTED', 'REVERSED'))) < 0);
+END;

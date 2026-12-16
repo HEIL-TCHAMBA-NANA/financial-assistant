@@ -11,6 +11,12 @@ String kindLabel(TransactionKind k) => switch (k) {
   TransactionKind.reconciliationAdjustment => 'Ajustement de rapprochement',
   TransactionKind.reversal => 'Annulation (contre-passation)',
   TransactionKind.journalEntry => 'Écriture',
+  TransactionKind.borrowing => 'Emprunt reçu',
+  TransactionKind.debtRepayment => 'Remboursement de ma dette',
+  TransactionKind.lending => 'Prêt accordé',
+  TransactionKind.loanCollection => 'Remboursement reçu d\'un prêt',
+  TransactionKind.receivableWriteOff => 'Prêt passé en perte',
+  TransactionKind.obligationOpening => 'Dette ou prêt déjà existant',
 };
 
 /// Effet net sur les portefeuilles (somme des mouvements).

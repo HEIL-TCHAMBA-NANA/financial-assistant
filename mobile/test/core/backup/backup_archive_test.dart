@@ -356,6 +356,9 @@ void main() {
         'income_sources',
         'expected_incomes',
         'income_transaction_sources',
+        'counterparties',
+        'obligations',
+        'obligation_operations',
       };
       for (final t in [...added, 'category_essentials']) {
         expect(before.keys, isNot(contains(t)));
@@ -373,7 +376,18 @@ void main() {
           expect(after.remove(t), isEmpty, reason: t);
         }
         expect(after.remove('category_essentials'), isNotNull);
-        expect(after, before);
+        // Données de référence : lignes anciennes conservées, ajouts v12.
+        final old = {...before};
+        for (final (t, count) in [
+          ('account_functions', 2),
+          ('transaction_kinds', 6),
+        ]) {
+          final rows = after.remove(t)!;
+          final previous = old.remove(t)!;
+          expect(rows, containsAll(previous), reason: t);
+          expect(rows, hasLength(previous.length + count), reason: t);
+        }
+        expect(after, old);
       }
 
       // Mise à jour interrompue : la base chiffrée reste intacte.
