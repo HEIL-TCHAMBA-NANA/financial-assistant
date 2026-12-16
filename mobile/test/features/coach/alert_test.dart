@@ -86,6 +86,15 @@ CoachFacts factsOf(Map<String, Object?> c) {
           remaining: BigInt.one,
         ),
     ],
+    readyPurchases: [
+      for (final r in rows('ready_purchases'))
+        (
+          id: r[0]! as String,
+          label: r[0]! as String,
+          version: r[1]! as int,
+          amount: BigInt.one,
+        ),
+    ],
     backup: (
       due: f['backup_due'] as bool? ?? f.containsKey('backup_days'),
       days: f['backup_days'] as int?,

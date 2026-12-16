@@ -255,6 +255,12 @@ class _HistoryState extends ConsumerState<HistoryScreen> {
       title: const Text('Opérations'),
       actions: [
         IconButton(
+          key: const Key('open-purchases'),
+          tooltip: 'Achats envisagés',
+          icon: const Icon(Icons.shopping_bag_outlined),
+          onPressed: () => context.push('/purchases'),
+        ),
+        IconButton(
           tooltip: 'Catégories',
           icon: const Icon(Icons.label_outline),
           onPressed: () => context.push('/categories'),

@@ -262,3 +262,5 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | US-086 / AC-086-01, US-087 / AC-087-01 | `autonomy_test.dart` |
 | US-021 / AC-021-01, US-097 / AC-097-01, US-105 à US-110 | `alert_test.dart`, `contracts/coach/alerts.json` |
 | Migration v14 → v15 | `schema_migration_test.dart`, `backup_archive_test.dart` |
+| US-090 à US-095 / AC-090-01 à AC-095-01, INV-023, RM-029, RM-030 | `purchase_test.dart` |
+| Migration v15 → v16 | `schema_migration_test.dart`, `backup_archive_test.dart` |

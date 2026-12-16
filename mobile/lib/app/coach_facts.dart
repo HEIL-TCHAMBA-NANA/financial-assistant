@@ -9,6 +9,7 @@ import 'package:financial_assistant/features/budget/domain/plan.dart';
 import 'package:financial_assistant/features/coach/application/alert_service.dart';
 import 'package:financial_assistant/features/coach/domain/alert.dart';
 import 'package:financial_assistant/features/planning/application/schedule_service.dart';
+import 'package:financial_assistant/features/purchases/application/purchase_service.dart';
 import 'package:financial_assistant/features/transactions/application/operations_service.dart';
 import 'package:financial_assistant/features/transactions/domain/operation.dart';
 
@@ -23,6 +24,7 @@ final class AppCoachFacts implements CoachFactsSource {
     required this._goals,
     required this._schedule,
     required this._operations,
+    required this._purchases,
     DateTime Function()? clock,
   }) : _clock = clock ?? (() => DateTime.now().toUtc());
 
@@ -33,6 +35,7 @@ final class AppCoachFacts implements CoachFactsSource {
   final GoalService _goals;
   final ScheduleService _schedule;
   final OperationsService _operations;
+  final PurchaseService _purchases;
   final DateTime Function() _clock;
 
   @override
@@ -46,6 +49,7 @@ final class AppCoachFacts implements CoachFactsSource {
     final withdrawals = (await _cycles.derogations(ownerId))
         .where((d) => cycle.contains(d.date))
         .toList();
+    final purchases = await _purchases.report(ownerId);
     final lastBackup = await lastBackupAt(_db);
     Future<bool> any(HistoryFilter filter) async => (await _operations.history(
       ownerId,
@@ -114,6 +118,16 @@ final class AppCoachFacts implements CoachFactsSource {
               label: g.label,
               dueOn: g.goal.settings.dueOn!,
               remaining: g.remaining!,
+            ),
+      ],
+      readyPurchases: [
+        for (final p in purchases.open)
+          if (purchases.ready(p))
+            (
+              id: p.id,
+              label: p.details.label,
+              version: p.current.version,
+              amount: BigInt.from(p.details.amountMinor),
             ),
       ],
       backup: (

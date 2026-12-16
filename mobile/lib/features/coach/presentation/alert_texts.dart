@@ -74,6 +74,13 @@ RuleText ruleText(AlertRule r) => switch (r) {
         'motif.',
     hypothesis: 'C\'est un constat : le retrait peut être justifié.',
   ),
+  AlertRule.purchaseReady => (
+    name: 'Achat à décider',
+    rule:
+        'Le délai de réflexion est terminé, ou la date de report est '
+        'atteinte.',
+    hypothesis: 'Rien ne vous oblige à acheter.',
+  ),
   AlertRule.cycleEnd => (
     name: 'Fin de cycle',
     rule:
@@ -121,6 +128,9 @@ String alertFinding(Alert a) {
       a.count == 1
           ? '1 retrait pendant ce cycle : ${money(a.amount)}.'
           : '${a.count} retraits pendant ce cycle : ${money(a.amount)}.',
+    AlertRule.purchaseReady =>
+      '« ${a.subject} » : ${money(a.amount)}. Acheter, reporter ou '
+          'abandonner ?',
     AlertRule.cycleEnd =>
       'Le cycle se termine le ${alertDay(a.day!)}. '
           'Vérifiez vos soldes, puis clôturez-le.',

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:financial_assistant/app/app.dart';
 import 'package:financial_assistant/app/coach_facts.dart';
+import 'package:financial_assistant/app/purchase_context.dart';
 import 'package:financial_assistant/app/schedule_sources.dart';
 import 'package:financial_assistant/core/database/app_database.dart';
 import 'package:financial_assistant/core/database/database_provider.dart';
@@ -46,6 +47,9 @@ import 'package:financial_assistant/features/planning/presentation/schedule_card
 import 'package:financial_assistant/features/profile/application/profile_service.dart';
 import 'package:financial_assistant/features/profile/infrastructure/sqlite_profile_repository.dart';
 import 'package:financial_assistant/features/profile/presentation/profile_screen.dart';
+import 'package:financial_assistant/features/purchases/application/purchase_service.dart';
+import 'package:financial_assistant/features/purchases/infrastructure/sqlite_purchase_store.dart';
+import 'package:financial_assistant/features/purchases/presentation/purchase_providers.dart';
 import 'package:financial_assistant/features/transactions/application/operations_service.dart';
 import 'package:financial_assistant/features/transactions/infrastructure/sqlite_operations_repository.dart';
 import 'package:financial_assistant/features/transactions/presentation/operations_providers.dart';
@@ -156,6 +160,14 @@ final class WalletUiHarness {
       unitOfWork: DriftUnitOfWork(db),
       clock: clock,
     );
+    purchases = PurchaseService(
+      repo: SqlitePurchaseStore(db),
+      context: AppPurchaseContext(budget: budget, plans: plans),
+      receipts: SqliteBudgetStore(db, clock: clock),
+      ledger: SqliteAccountingLedger(db),
+      unitOfWork: DriftUnitOfWork(db),
+      clock: clock,
+    );
     alerts = AlertService(
       facts: AppCoachFacts(
         db: db,
@@ -165,6 +177,7 @@ final class WalletUiHarness {
         goals: goals,
         schedule: schedule,
         operations: operations,
+        purchases: purchases,
         clock: clock,
       ),
       repo: SqliteCoachStore(db),
@@ -174,6 +187,7 @@ final class WalletUiHarness {
 
   final AppDatabase db;
   late final AlertService alerts;
+  late final PurchaseService purchases;
   late final WalletService service;
   late final OperationsService operations;
   late final BudgetService budget;
@@ -210,6 +224,10 @@ final class WalletUiHarness {
       statisticsServiceProvider.overrideWithValue(statistics),
       goalServiceProvider.overrideWithValue(goals),
       alertServiceProvider.overrideWithValue(alerts),
+      purchaseServiceProvider.overrideWithValue(purchases),
+      purchaseSetupProvider.overrideWithValue(
+        operations.ensureDefaultCategories,
+      ),
       homeActionsProvider.overrideWithValue(const [AlertsButton()]),
       spiritualDimensionProvider.overrideWith(
         (ref) => ref.watch(alertSettingsProvider).value?.spiritual ?? true,

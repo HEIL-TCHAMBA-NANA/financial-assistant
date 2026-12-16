@@ -115,3 +115,7 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 ## 1.14.0 — 16 décembre 2026 (V0.5 lot 1)
 - ADR-097 : moteur de règles et centre d'alertes ; schéma v15 ; cas de référence `contracts/coach/alerts.json`.
 - DM-08, DM-17, DM-18, DM-19 et DM-21 validées par le propriétaire.
+
+## 1.15.0 — 16 décembre 2026 (V0.5 lot 2)
+- ADR-098 : achats envisagés, capacité, conseil et délais de réflexion (DM-17) ; schéma v16.
+- Catalogue d'alertes en version 2 : `PURCHASE_READY`.

@@ -284,3 +284,8 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - Centre d'alertes : 13 règles expliquées, lecture, réglages, dimension spirituelle (US-021, 097, 105 à 110) ; ADR-097, schéma v15.
 - US-020 (niveau de coaching) : avec le lot 3.
 - Non testé sur un vrai téléphone.
+
+### V0.5 lot 2 (16 décembre 2026)
+- Lot 1 fusionné (PR #29).
+- Achats envisagés : évaluation, priorité, délai, décision (US-090 à 095) ; ADR-098, schéma v16. Formulaire de dépense prérempli après la décision.
+- Non testé sur un vrai téléphone.

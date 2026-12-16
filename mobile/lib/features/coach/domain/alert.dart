@@ -13,6 +13,7 @@ enum AlertRule {
   savingsWithdrawn('SAVINGS_WITHDRAWN'),
   capNear('CAP_NEAR'),
   dueSoon('DUE_SOON'),
+  purchaseReady('PURCHASE_READY'),
   cycleEnd('CYCLE_END'),
   titheSunday('TITHE_SUNDAY', spiritual: true),
   dailyEntry('DAILY_ENTRY');
@@ -20,7 +21,7 @@ enum AlertRule {
   const AlertRule(this.code, {this.essential = false, this.spiritual = false});
 
   /// À augmenter si une condition change.
-  static const catalogVersion = 1;
+  static const catalogVersion = 2;
 
   final String code;
 
@@ -89,6 +90,13 @@ typedef LateGoalFact = ({
   BigInt remaining,
 });
 
+typedef ReadyPurchaseFact = ({
+  String id,
+  String label,
+  int version,
+  BigInt amount,
+});
+
 /// Faits lus dans les registres à un instant.
 final class CoachFacts {
   const CoachFacts({
@@ -106,6 +114,7 @@ final class CoachFacts {
     required this.closable,
     required this.dues,
     required this.lateGoals,
+    required this.readyPurchases,
     required this.backup,
   });
 
@@ -133,6 +142,9 @@ final class CoachFacts {
   final Cycle? closable;
   final List<DueFact> dues;
   final List<LateGoalFact> lateGoals;
+
+  /// Achats envisagés dont le délai est terminé.
+  final List<ReadyPurchaseFact> readyPurchases;
 
   /// [days] : âge de la dernière sauvegarde ; `null` : aucune.
   final ({bool due, int? days}) backup;
@@ -216,6 +228,14 @@ List<Alert> evaluateAlerts(CoachFacts f) {
         route: '/cycle',
         amount: f.withdrawals.amount,
         count: f.withdrawals.count,
+      ),
+    for (final p in f.readyPurchases)
+      Alert(
+        rule: AlertRule.purchaseReady,
+        keyParts: [p.id, '${p.version}'],
+        route: '/purchases/${p.id}',
+        subject: p.label,
+        amount: p.amount,
       ),
     if (closing != null)
       Alert(

@@ -30,6 +30,10 @@ import 'package:financial_assistant/features/planning/presentation/recurrences_s
 import 'package:financial_assistant/features/planning/presentation/schedule_screen.dart';
 import 'package:financial_assistant/features/profile/presentation/profile_screen.dart';
 
+import 'package:financial_assistant/features/purchases/presentation/purchase_detail_screen.dart';
+import 'package:financial_assistant/features/purchases/presentation/purchase_form_screen.dart';
+import 'package:financial_assistant/features/purchases/presentation/purchases_screen.dart';
+import 'package:financial_assistant/features/purchases/presentation/reflection_delays_screen.dart';
 import 'package:financial_assistant/features/security/presentation/recovery_copies_screen.dart';
 import 'package:financial_assistant/features/security/presentation/recovery_key_screen.dart';
 import 'package:financial_assistant/features/security/presentation/security_screen.dart';
@@ -118,7 +122,8 @@ GoRouter buildRouter() => GoRouter(
     ),
     GoRoute(
       path: '/operations/new',
-      builder: (context, state) => const OperationFormScreen(),
+      builder: (context, state) =>
+          OperationFormScreen(draft: state.uri.queryParameters),
     ),
     GoRoute(
       path: '/operations/:id',
@@ -205,6 +210,28 @@ GoRouter buildRouter() => GoRouter(
         recurrenceId: state.pathParameters['id']!,
         dueOn: CivilDay.parse(state.pathParameters['day']!),
       ),
+    ),
+    GoRoute(
+      path: '/purchases',
+      builder: (context, state) => const PurchasesScreen(),
+    ),
+    GoRoute(
+      path: '/purchases/new',
+      builder: (context, state) => const PurchaseFormScreen(),
+    ),
+    GoRoute(
+      path: '/purchases/delays',
+      builder: (context, state) => const ReflectionDelaysScreen(),
+    ),
+    GoRoute(
+      path: '/purchases/:id',
+      builder: (context, state) =>
+          PurchaseDetailScreen(purchaseId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/purchases/:id/edit',
+      builder: (context, state) =>
+          PurchaseFormScreen(purchaseId: state.pathParameters['id']),
     ),
     GoRoute(path: '/alerts', builder: (context, state) => const AlertsScreen()),
     GoRoute(

@@ -349,3 +349,8 @@ Ajouts seulement, sans effet sur la comptabilité ni le budget :
 - `alert_reads` : clés des alertes lues.
 
 Les alertes sont calculées à la lecture, jamais stockées.
+
+## Version 16 (V0.5 lot 2, ADR-098)
+Ajouts seulement, sans effet sur la comptabilité ni le budget :
+- `purchase_intents`, `purchase_versions` : achats envisagés, en ajout seul ; plus aucune version après « acheté » ou « abandonné » ;
+- `reflection_delays` : délais de réflexion choisis.

@@ -8,8 +8,8 @@ Mis à jour le 16 décembre 2026. À lire en premier pour reprendre le travail.
 | Élément | État |
 |---|---|
 | Version en cours | V0.5 (coach et discipline) ; V0.3 et V0.4 complètes et fusionnées |
-| Lot en cours | V0.5-1 (moteur de règles, centre d'alertes) sur `feat/v0.5-1-alertes` ; implémenté, PR à fusionner après CI |
-| Schéma | v15 (`coach_v15.drift`) ; migrations depuis v7 à v14 testées (données fictives, interruption, sauvegardes) |
+| Lot en cours | V0.5-2 (achats envisagés, délais) sur `feat/v0.5-2-achats` ; implémenté, PR à fusionner après CI. V0.5-1 fusionné |
+| Schéma | v16 (`purchases_v16.drift`) ; migrations depuis v7 à v15 testées (données fictives, interruption, sauvegardes) |
 | Version | 0.3.0+5 |
 | Décisions prises | DM-01 à DM-08, DM-10, DM-11, DM-13, DM-15, DM-17 à DM-19, DM-21 |
 | Décisions restantes | DM-09 (appliquée, à confirmer), DM-12, DM-14, DM-16, DM-20 (`DECISIONS_PENDING.md`) |
@@ -21,8 +21,8 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 | Élément | État |
 |---|---|
 | Version en production | 0.2.2+3, tag `v0.2.2` (`0646a3e`), APK sha256 `7301553c…8a2a`, certificat `2B:96:E9:87:…:E8:0B` |
-| `main` | `e4ae5f5` (PR #28) |
-| Tests | 723 réussis, 3 ignorés (local, V0.5-1) |
+| `main` | `40e536a` (PR #29) |
+| Tests | 741 réussis, 3 ignorés (local, V0.5-2) |
 | Téléphone de production | Pixel 4a (Android 14) : APK signé installé ; données réelles saisies par le propriétaire |
 | Second téléphone | S20-3R (Android 8.1) : nettoyé le 15 décembre 2026, aucune variante installée |
 | Référence | `V0.2.1_FINAL_REPORT.md` |
@@ -45,4 +45,4 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 - priorités après observation.
 
 ## Prochaine action précise
-Fusionner V0.5-1 si la CI est verte. Puis V0.5-2 : intentions d'achat, capacité, priorité et délais de réflexion (US-090 à 095, DM-17), schéma v16. Un ADR précède le code. Ensuite V0.5-3 : discipline, habitudes et bilans (US-020, 096, 098 à 104, DM-18), versets (DM-19).
+Fusionner V0.5-2 si la CI est verte. Puis V0.5-3 : discipline, habitudes et bilans (US-020, 096, 098 à 104, DM-18), versets (DM-19), schéma v17. Un ADR précède le code. Ensuite V1.0 ; DM-12, DM-16 et DM-20 sont à décider.
