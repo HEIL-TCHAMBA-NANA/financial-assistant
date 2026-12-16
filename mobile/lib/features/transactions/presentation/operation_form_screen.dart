@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:financial_assistant/core/ids/id_generator.dart';
 import 'package:financial_assistant/core/time/civil_time_zone.dart';
 import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/core/ui/widgets.dart';
+import 'package:financial_assistant/features/accounting/domain/transaction_kind.dart';
 import 'package:financial_assistant/features/budget/domain/budget_register.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/transactions/domain/category.dart';
@@ -87,6 +89,29 @@ class _FormState extends ConsumerState<OperationFormScreen> {
     ).subtract(CivilTimeZone.africaDouala.offset);
   }();
 
+  /// Propose le portefeuille de la dernière opération, ou le seul actif
+  /// (ADR-100). Un choix déjà fait n'est jamais remplacé.
+  Future<void> _suggestWallet() async {
+    final wallets = await ref.read(walletChoicesProvider.future);
+    final owner = await ref.read(operationsOwnerProvider.future);
+    final last = await ref
+        .read(operationsServiceProvider)
+        .history(
+          owner,
+          filter: const HistoryFilter(
+            kinds: {TransactionKind.expense, TransactionKind.income},
+          ),
+          limit: 1,
+        );
+    final id = last.items.firstOrNull?.movements.firstOrNull?.walletId;
+    final wallet =
+        wallets.where((w) => w.id == id).firstOrNull ??
+        (wallets.length == 1 ? wallets.single : null);
+    if (mounted && _walletId == null && wallet != null) {
+      setState(() => _walletId = wallet.id);
+    }
+  }
+
   Future<void> _prefill() async {
     if (_prefilled) return;
     _prefilled = true;
@@ -124,6 +149,7 @@ class _FormState extends ConsumerState<OperationFormScreen> {
         _categoryId = d['category'];
       });
     }
+    if (!_isCorrection && !_isRefund) await _suggestWallet();
   }
 
   Future<void> _submit({
@@ -329,7 +355,8 @@ class _FormState extends ConsumerState<OperationFormScreen> {
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) => _prefill());
-    final wallets = ref.watch(walletChoicesProvider).value ?? const <Wallet>[];
+    final choices = ref.watch(walletChoicesProvider).value;
+    final wallets = choices ?? const <Wallet>[];
     final categories =
         ref.watch(categoriesProvider).value ?? const <Category>[];
     final envelopes =
@@ -383,6 +410,16 @@ class _FormState extends ConsumerState<OperationFormScreen> {
               'remplacée par celle-ci ; les deux restent visibles.',
             ),
           const SizedBox(height: 12),
+          if (choices != null && choices.isEmpty)
+            ListTile(
+              key: const Key('op-no-wallet'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.info_outline),
+              title: const Text('Créez d\'abord un portefeuille'),
+              subtitle: const Text('Caisse, Mobile Money ou carte prépayée.'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/wallets/new'),
+            ),
           DropdownButtonFormField<String>(
             key: const Key('op-wallet'),
             isExpanded: true,

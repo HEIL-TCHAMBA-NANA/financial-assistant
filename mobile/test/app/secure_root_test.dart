@@ -45,7 +45,7 @@ void main() {
       SecureAppRoot(controller: c, overrides: appOverrides),
     );
     await settle(tester);
-    expect(find.text('Portefeuilles'), findsNothing);
+    expect(find.text('Accueil'), findsNothing);
     expect(find.textContaining('annulée ou refusée'), findsOneWidget);
     expect(find.byKey(const Key('unlock')), findsOneWidget);
     expect(c.database, isNull);
@@ -63,7 +63,7 @@ void main() {
       SecureAppRoot(controller: c, overrides: appOverrides),
     );
     await settle(tester);
-    expect(find.text('Portefeuilles'), findsWidgets);
+    expect(find.text('Accueil'), findsWidgets);
     expect(find.byKey(const Key('privacy-cover')), findsNothing);
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
@@ -73,7 +73,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
     expect(find.byKey(const Key('privacy-cover')), findsNothing);
-    expect(find.text('Portefeuilles'), findsWidgets);
+    expect(find.text('Accueil'), findsWidgets);
   });
 
   testWidgets('déverrouillage → application ; verrouillage → écran '
@@ -143,7 +143,7 @@ void main() {
       SecureAppRoot(controller: c, overrides: appOverrides),
     );
     await settle(tester);
-    await tester.tap(find.text('Réglages'));
+    await tester.tap(find.byTooltip('Réglages'));
     await settle(tester);
     expect(find.text('1 minute'), findsOneWidget);
     await tester.tap(find.byKey(const Key('lock-timeout')));

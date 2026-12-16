@@ -1,13 +1,13 @@
-import 'package:flutter/widgets.dart';
-
 import 'package:financial_assistant/app/coach_facts.dart';
 import 'package:financial_assistant/app/habit_facts.dart';
+import 'package:financial_assistant/app/home_content.dart';
 import 'package:financial_assistant/app/purchase_context.dart';
 import 'package:financial_assistant/app/schedule_sources.dart';
 import 'package:financial_assistant/core/database/database_provider.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/core/ui/home_header.dart';
+import 'package:financial_assistant/core/ui/navigation.dart';
 import 'package:financial_assistant/core/ui/preferences.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
 import 'package:financial_assistant/features/budget/application/adjustment_service.dart';
@@ -25,23 +25,19 @@ import 'package:financial_assistant/features/budget/infrastructure/sqlite_income
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_plan_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_statistics_store.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
-import 'package:financial_assistant/features/budget/presentation/dashboard_card.dart';
 import 'package:financial_assistant/features/coach/application/alert_service.dart';
 import 'package:financial_assistant/features/coach/application/habit_service.dart';
 import 'package:financial_assistant/features/coach/infrastructure/sqlite_coach_store.dart';
 import 'package:financial_assistant/features/coach/infrastructure/sqlite_habit_store.dart';
-import 'package:financial_assistant/features/coach/presentation/alerts_screen.dart';
 import 'package:financial_assistant/features/coach/presentation/coach_providers.dart';
 import 'package:financial_assistant/features/obligations/application/obligation_service.dart';
 import 'package:financial_assistant/features/obligations/infrastructure/sqlite_obligation_store.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligation_providers.dart';
-import 'package:financial_assistant/features/obligations/presentation/obligations_card.dart';
 import 'package:financial_assistant/features/planning/application/recurrence_service.dart';
 import 'package:financial_assistant/features/planning/application/recurring_incomes.dart';
 import 'package:financial_assistant/features/planning/application/schedule_service.dart';
 import 'package:financial_assistant/features/planning/infrastructure/sqlite_recurrence_store.dart';
 import 'package:financial_assistant/features/planning/presentation/planning_providers.dart';
-import 'package:financial_assistant/features/planning/presentation/schedule_card.dart';
 import 'package:financial_assistant/features/profile/application/profile_service.dart';
 import 'package:financial_assistant/features/profile/infrastructure/sqlite_profile_repository.dart';
 import 'package:financial_assistant/features/profile/presentation/profile_screen.dart';
@@ -57,7 +53,9 @@ import 'package:financial_assistant/features/wallets/presentation/wallet_provide
 
 /// Câblage des modules (seule la couche `app` connaît les implémentations).
 final appOverrides = [
-  homeActionsProvider.overrideWithValue(const [AlertsButton()]),
+  coachBadgeProvider.overrideWith(
+    (ref) => ref.watch(alertReportProvider).value?.unread.length ?? 0,
+  ),
   spiritualDimensionProvider.overrideWith(
     (ref) => ref.watch(alertSettingsProvider).value?.spiritual ?? true,
   ),
@@ -108,11 +106,7 @@ final appOverrides = [
       repo: SqliteCoachStore(db),
     );
   }),
-  homeHeaderProvider.overrideWithValue(
-    const Column(
-      children: [DashboardCard(), ObligationsCard(), ScheduleCard()],
-    ),
-  ),
+  homeHeaderProvider.overrideWithValue(const HomeContent()),
   walletServiceProvider.overrideWith((ref) {
     final db = ref.watch(appDatabaseProvider);
     return WalletService(

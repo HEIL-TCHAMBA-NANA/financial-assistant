@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:financial_assistant/core/ui/navigation.dart';
 import 'package:financial_assistant/core/ui/preferences.dart';
 import 'package:financial_assistant/core/ui/widgets.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
@@ -37,7 +36,6 @@ class EnvelopesScreen extends ConsumerWidget {
           ),
         ],
       ),
-      bottomNavigationBar: const AppNavigationBar(current: 1),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('open-reallocate'),
         onPressed: () => context.push('/envelopes/reallocate'),

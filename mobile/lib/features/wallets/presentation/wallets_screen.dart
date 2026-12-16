@@ -21,32 +21,25 @@ class WalletsScreen extends ConsumerWidget {
     final orphans = ref.watch(orphanAccountsProvider).value ?? const [];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Portefeuilles'),
+        title: const Text('Accueil'),
         actions: [
-          ...ref.watch(homeActionsProvider),
-          IconButton(
-            key: const Key('open-schedule'),
-            tooltip: 'Échéancier',
-            icon: const Icon(Icons.event_note_outlined),
-            onPressed: () => context.push('/schedule'),
-          ),
           IconButton(
             tooltip: 'Portefeuilles archivés',
             icon: const Icon(Icons.inventory_2_outlined),
             onPressed: () => context.push('/wallets/archived'),
           ),
+          IconButton(
+            key: const Key('open-settings'),
+            tooltip: 'Réglages',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push('/settings'),
+          ),
         ],
       ),
-      bottomNavigationBar: const AppNavigationBar(current: 0),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/wallets/new'),
-        icon: const Icon(Icons.add),
-        label: const Text('Nouveau portefeuille'),
-      ),
+      bottomNavigationBar: const AppNavigationBar(current: AppTab.home),
       body: Column(
         children: [
           const FictitiousDataBanner(),
-          const BackupReminderBanner(),
           Expanded(
             child: wallets.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -60,8 +53,11 @@ class WalletsScreen extends ConsumerWidget {
                     if (s.balance.isNegative) s,
                 ];
                 return ListView(
-                  padding: const EdgeInsets.only(bottom: 96),
+                  padding: const EdgeInsets.only(bottom: 32),
                   children: [
+                    // Dans la liste : avec de grands caractères, un bandeau
+                    // fixe ne laisserait plus de place.
+                    const BackupReminderBanner(),
                     Card(
                       margin: const EdgeInsets.all(16),
                       child: Padding(
@@ -74,9 +70,14 @@ class WalletsScreen extends ConsumerWidget {
                               style: Theme.of(context).textTheme.labelLarge,
                             ),
                             const SizedBox(height: 4),
-                            AmountText(
-                              total.minor,
-                              style: Theme.of(context).textTheme.headlineMedium,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: AmountText(
+                                total.minor,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineMedium,
+                              ),
                             ),
                             Text(
                               'Somme des portefeuilles actifs. Les cartes liées '
@@ -125,6 +126,12 @@ class WalletsScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
+                    ListTile(
+                      title: Text(
+                        'Portefeuilles',
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                    ),
                     if (list.isEmpty)
                       const Padding(
                         padding: EdgeInsets.all(32),
@@ -145,6 +152,12 @@ class WalletsScreen extends ConsumerWidget {
                         ),
                         onTap: () => context.push('/wallets/${s.wallet.id}'),
                       ),
+                    ListTile(
+                      key: const Key('new-wallet'),
+                      leading: const Icon(Icons.add),
+                      title: const Text('Nouveau portefeuille'),
+                      onTap: () => context.push('/wallets/new'),
+                    ),
                   ],
                 );
               },

@@ -7,7 +7,6 @@ import 'package:financial_assistant/core/backup/backup_messages.dart';
 import 'package:financial_assistant/core/backup/backup_providers.dart';
 import 'package:financial_assistant/core/security/lock_policy.dart';
 import 'package:financial_assistant/core/security/security_providers.dart';
-import 'package:financial_assistant/core/ui/navigation.dart';
 import 'package:financial_assistant/core/ui/widgets.dart';
 import 'package:financial_assistant/features/security/presentation/security_providers.dart';
 
@@ -94,7 +93,6 @@ class SecurityScreen extends ConsumerWidget {
     );
     return Scaffold(
       appBar: AppBar(title: const Text('Réglages')),
-      bottomNavigationBar: const AppNavigationBar(current: 3),
       body: ListView(
         children: [
           const FictitiousDataBanner(),

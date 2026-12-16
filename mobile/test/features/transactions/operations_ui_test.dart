@@ -41,7 +41,7 @@ void main() {
     WalletUiHarness.phoneSize(tester);
     await tester.pumpWidget(h.app());
     await h.settle(tester);
-    await tester.tap(find.text('Opérations').last);
+    await tester.tap(find.byKey(const Key('tab-activity')));
     await h.settle(tester);
   }
 
@@ -58,7 +58,7 @@ void main() {
   testWidgets('dépense datée dans le passé, catégorisée, avec note ; détail '
       'des trois dates', (tester) async {
     await open(tester);
-    await tapText(tester, 'Nouvelle opération');
+    await tap(tester, find.byKey(const Key('tab-add')));
     await tap(tester, find.byKey(const Key('op-wallet')));
     await tapText(tester, 'Caisse');
     await tester.enterText(find.byKey(const Key('op-amount')), '2500');
@@ -85,7 +85,7 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    await tapText(tester, 'Nouvelle opération');
+    await tap(tester, find.byKey(const Key('tab-add')));
     await tap(tester, find.byKey(const Key('op-wallet')));
     await tapText(tester, 'Caisse');
     await tester.enterText(find.byKey(const Key('op-amount')), '30000');

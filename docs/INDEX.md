@@ -68,3 +68,4 @@ ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0),
 - adr/ADR-097.md : moteur de règles et centre d'alertes.
 - adr/ADR-098.md : achats envisagés et délais de réflexion.
 - adr/ADR-099.md : habitudes, engagements, niveau du coach et bilans.
+- adr/ADR-100.md : navigation à cinq onglets, accueil et premiers pas.

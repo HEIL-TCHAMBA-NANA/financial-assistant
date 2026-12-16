@@ -5,7 +5,7 @@ Navigation : Accueil, Activité, Ajouter (+), Planification, Coach. Accueil : tr
 Perspective web : tableau de bord, rapports, objectifs, documents et assistant; version en ligne initialement, lecture avant écritures multi-clients. Paramètres IA : opt-in, fournisseur, état quota, désactivation, explication pseudonymisation et données nécessaires; afficher indisponibilité sans bloquer fonctions locales. Aucun montant ni identité dans notification verrouillée par défaut proposé.
 
 ## Précisions du 15 décembre 2026 (plan V1.0)
-- **Navigation (C-4)** : l'application garde ses onglets actuels (Portefeuilles, Enveloppes, Opérations, Réglages) jusqu'au lot V1.0-1. Le modèle cible à 5 onglets (Accueil, Activité, Ajouter, Planification, Coach) reste à confirmer (**DM-12**).
+- **Navigation (C-4)** : le modèle à 5 onglets est retenu (**DM-12**, 16 décembre 2026) et implémenté en V1.0-1 (ADR-100).
 - **Notifications (C-8)** :
   - par défaut, rappels et alertes **dans l'application**, sans permission ni bibliothèque supplémentaire ;
   - les notifications système Android (POST_NOTIFICATIONS) attendent la décision **DM-08** ;
