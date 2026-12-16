@@ -102,3 +102,7 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 ## 1.11.0 — 16 décembre 2026 (V0.4 lot 2)
 - ADR-094 : récurrences et échéancier unique ; schéma v13. Les revenus récurrents entrent dans l'estimation de fin de cycle.
 - Non installé en production.
+
+## 1.12.0 — 16 décembre 2026 (V0.4 lot 3)
+- ADR-095 : objectifs et fonds d'urgence ; schéma v14.
+- Non installé en production.

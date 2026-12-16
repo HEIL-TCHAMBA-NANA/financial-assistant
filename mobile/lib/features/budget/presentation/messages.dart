@@ -72,6 +72,19 @@ String budgetErrorText(BudgetErrorCode code) => switch (code) {
     'Ce revenu attendu a déjà été reçu, annulé ou modifié.',
   BudgetErrorCode.incomeNotEligible =>
     'Ce revenu est annulé ou déjà relié à une autre attente.',
+  BudgetErrorCode.goalNotFound => 'Objectif introuvable.',
+  BudgetErrorCode.goalClosed => 'Cet objectif est déjà clôturé.',
+  BudgetErrorCode.goalOpen =>
+    'Un objectif utilise cette sous-enveloppe : clôturez-le d\'abord.',
+  BudgetErrorCode.goalEnvelopeTaken =>
+    'Cette sous-enveloppe sert déjà à un autre objectif.',
+  BudgetErrorCode.emergencyGoalExists =>
+    'Un fonds d\'urgence est déjà en cours.',
+  BudgetErrorCode.invalidGoal => 'Choisissez de 1 à 24 mois.',
+  BudgetErrorCode.invalidGoalDate =>
+    'L\'échéance doit être aujourd\'hui ou plus tard, dans les 30 ans.',
+  BudgetErrorCode.sourceInsufficient =>
+    'Il n\'y a pas assez d\'argent à cet endroit dans ce portefeuille.',
   BudgetErrorCode.inconsistent =>
     'Le registre budgétaire a refusé l\'opération. Aucune donnée n\'a été '
         'modifiée.',

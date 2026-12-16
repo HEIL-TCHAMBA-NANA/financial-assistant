@@ -331,3 +331,13 @@ Tables :
 - `recurrence_occurrences (recurrence_id, due_on, expected_minor, transaction_id? UNIQUE, skipped_at?)` : échéances traitées seulement, les autres se calculent. Une opération reliée est validée et de même nature (`RECURRENCE_OPERATION_INVALID`).
 
 Migration v12 → v13 : création de tables vides. Testée sur instantané, après interruption, et depuis des bases et sauvegardes chiffrées v7 et v8.
+
+## Version 14 — objectifs (V0.4 lot 3, ADR-095)
+- Fichier : `mobile/lib/core/database/schema/goals_v14.drift`. Instantané : `mobile/test/core/schema/schema_v14.sql`.
+- Aucune table existante n'est modifiée. Un trigger s'ajoute sur `envelopes` : la sous-enveloppe d'un objectif en cours ne s'archive pas (`GOAL_OPEN`).
+
+Tables, en ajout seul (`GOAL_IMMUTABLE`) :
+- `goals (envelope_id, kind)` : sous-enveloppe de Savings active, un objectif en cours par sous-enveloppe, un fonds d'urgence en cours (`GOAL_INVALID`).
+- `goal_versions (goal_id, version, status, label, target_minor?, months?, monthly_minor?, due_on?, priority, reserved_minor)` : la dernière version fait foi, plus aucune après la clôture. `reserved_minor` sert à l'historique ; l'argent réservé en cours est la position de la sous-enveloppe.
+
+Migration v13 → v14 : création d'objets vides. Testée sur instantané, après interruption, et depuis des bases et sauvegardes chiffrées v7 et v8.

@@ -6,6 +6,7 @@ import 'package:financial_assistant/features/budget/application/adjustment_servi
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
 import 'package:financial_assistant/features/budget/application/cycle_repository.dart';
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
+import 'package:financial_assistant/features/budget/application/goal_service.dart';
 import 'package:financial_assistant/features/budget/application/income_service.dart';
 import 'package:financial_assistant/features/budget/application/plan_service.dart';
 import 'package:financial_assistant/features/budget/application/statistics_service.dart';
@@ -148,6 +149,17 @@ final statisticsProvider = FutureProvider<StatisticsReport>((ref) async {
   ref.watch(dataRevisionProvider);
   final owner = await ref.watch(ownerProvider.future);
   return ref.watch(statisticsServiceProvider).report(owner);
+});
+
+/// Objectifs, fournis par la couche `app` (ou un test).
+final goalServiceProvider = Provider<GoalService>(
+  (ref) => throw UnimplementedError('goalServiceProvider non fourni'),
+);
+
+final goalReportProvider = FutureProvider<GoalReport>((ref) async {
+  ref.watch(dataRevisionProvider);
+  final owner = await ref.watch(ownerProvider.future);
+  return ref.watch(goalServiceProvider).report(owner);
 });
 
 /// Après une commande : toutes les vues se rechargent.

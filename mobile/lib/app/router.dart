@@ -1,11 +1,16 @@
 import 'package:go_router/go_router.dart';
 
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
+import 'package:financial_assistant/features/budget/domain/goal.dart';
 import 'package:financial_assistant/features/budget/presentation/alternative_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/close_cycle_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/cycle_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/envelope_detail_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/envelopes_screen.dart';
+import 'package:financial_assistant/features/budget/presentation/goal_detail_screen.dart';
+import 'package:financial_assistant/features/budget/presentation/goal_form_screen.dart';
+import 'package:financial_assistant/features/budget/presentation/goal_reserve_screen.dart';
+import 'package:financial_assistant/features/budget/presentation/goals_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/income_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/income_source_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/plan_screen.dart';
@@ -141,6 +146,30 @@ GoRouter buildRouter() => GoRouter(
       path: '/obligations/:id/pay',
       builder: (context, state) =>
           ObligationFormScreen(obligationId: state.pathParameters['id']),
+    ),
+    GoRoute(path: '/goals', builder: (context, state) => const GoalsScreen()),
+    GoRoute(
+      path: '/goals/new',
+      builder: (context, state) => GoalFormScreen(
+        kind: state.uri.queryParameters['kind'] == 'emergency'
+            ? GoalKind.emergency
+            : GoalKind.goal,
+      ),
+    ),
+    GoRoute(
+      path: '/goals/:id',
+      builder: (context, state) =>
+          GoalDetailScreen(goalId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/goals/:id/edit',
+      builder: (context, state) =>
+          GoalFormScreen(goalId: state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: '/goals/:id/reserve',
+      builder: (context, state) =>
+          GoalReserveScreen(goalId: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/schedule',

@@ -23,6 +23,12 @@ class EnvelopesScreen extends ConsumerWidget {
         title: const Text('Enveloppes'),
         actions: [
           IconButton(
+            key: const Key('open-goals'),
+            tooltip: 'Objectifs',
+            icon: const Icon(Icons.flag_outlined),
+            onPressed: () => context.push('/goals'),
+          ),
+          IconButton(
             key: const Key('open-policy'),
             tooltip: 'Politique de répartition',
             icon: const Icon(Icons.pie_chart_outline),

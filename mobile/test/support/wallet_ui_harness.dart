@@ -14,11 +14,13 @@ import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/features/budget/application/adjustment_service.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
+import 'package:financial_assistant/features/budget/application/goal_service.dart';
 import 'package:financial_assistant/features/budget/application/income_service.dart';
 import 'package:financial_assistant/features/budget/application/plan_service.dart';
 import 'package:financial_assistant/features/budget/application/statistics_service.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_budget_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_cycle_store.dart';
+import 'package:financial_assistant/features/budget/infrastructure/sqlite_goal_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_income_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_plan_store.dart';
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_statistics_store.dart';
@@ -99,6 +101,16 @@ final class WalletUiHarness {
       plans: SqlitePlanStore(db),
       clock: clock,
     );
+    goals = GoalService(
+      goals: SqliteGoalStore(db),
+      budget: SqliteBudgetStore(db, clock: clock),
+      envelopes: budget,
+      stats: statistics,
+      cycles: SqliteCycleStore(db),
+      ledger: SqliteAccountingLedger(db),
+      unitOfWork: DriftUnitOfWork(db),
+      clock: clock,
+    );
     obligations = ObligationService(
       repository: SqliteObligationStore(db),
       receipts: SqliteBudgetStore(db, clock: clock),
@@ -144,6 +156,7 @@ final class WalletUiHarness {
   late final PlanService plans;
   late final IncomeService incomes;
   late final StatisticsService statistics;
+  late final GoalService goals;
   late final AdjustmentService adjustments;
 
   /// Application complète, ou un seul écran ([home]) avec les mêmes
@@ -166,6 +179,7 @@ final class WalletUiHarness {
       planServiceProvider.overrideWithValue(plans),
       incomeServiceProvider.overrideWithValue(incomes),
       statisticsServiceProvider.overrideWithValue(statistics),
+      goalServiceProvider.overrideWithValue(goals),
       planSetupProvider.overrideWithValue(operations.ensureDefaultCategories),
       homeHeaderProvider.overrideWithValue(
         const Column(

@@ -978,12 +978,24 @@ final class SqliteBudgetStore implements BudgetRegister, BudgetRepository {
   );
 
   @override
-  Future<void> setArchived(String envelopeId, DateTime? at) => _guard(
-    () => _db.customStatement(
+  Future<void> setArchived(String envelopeId, DateTime? at) => _guard(() async {
+    // Même contrôle que le trigger, avec un message clair (ADR-095).
+    final goal = await _db
+        .customSelect(
+          'SELECT 1 FROM goals g WHERE g.envelope_id = ? AND NOT EXISTS '
+          '(SELECT 1 FROM goal_versions v WHERE v.goal_id = g.id '
+          "AND v.status = 'CLOSED')",
+          variables: [Variable(envelopeId)],
+        )
+        .getSingleOrNull();
+    if (at != null && goal != null) {
+      throw const BudgetException(BudgetErrorCode.goalOpen);
+    }
+    await _db.customStatement(
       'UPDATE envelopes SET archived_at = ? WHERE id = ?',
       [at == null ? null : _ms(at), envelopeId],
-    ),
-  );
+    );
+  });
 
   // --- Reçus de commandes -------------------------------------------------------
 
