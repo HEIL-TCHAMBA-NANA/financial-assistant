@@ -60,6 +60,7 @@ void main() {
     await tester.pumpWidget(h.app());
     await h.settle(tester);
     expect(find.byKey(const Key('dashboard-schedule')), findsNothing);
+    await tap(tester, find.byKey(const Key('tab-planning')));
     await tap(tester, find.byKey(const Key('open-schedule')));
     await tap(tester, find.byKey(const Key('open-recurrences')));
     await tap(tester, find.byKey(const Key('add-recurrence')));
@@ -79,6 +80,7 @@ void main() {
     await h.settle(tester);
     await tester.back();
     await h.settle(tester);
+    await tap(tester, find.byKey(const Key('tab-home')));
     expect(find.text('1 dans les 7 jours'), findsOneWidget);
     await tap(tester, find.byKey(const Key('dashboard-schedule')));
     await tap(tester, find.byKey(const Key('open-recurrences')));

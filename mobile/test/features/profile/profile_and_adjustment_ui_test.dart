@@ -57,7 +57,13 @@ void main() {
     WalletUiHarness.phoneSize(tester);
     await tester.pumpWidget(h.app());
     await h.settle(tester);
-    await tester.tap(find.text(tab).last);
+    if (tab == 'Enveloppes') {
+      await tester.tap(find.byKey(const Key('tab-planning')));
+      await h.settle(tester);
+    }
+    await tester.tap(
+      tab == 'Réglages' ? find.byTooltip(tab) : find.text(tab).last,
+    );
     await h.settle(tester);
   }
 

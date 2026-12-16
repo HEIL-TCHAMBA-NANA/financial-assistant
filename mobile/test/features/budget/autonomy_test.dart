@@ -431,7 +431,8 @@ void main() {
       WalletUiHarness.phoneSize(tester);
       await tester.pumpWidget(h.app());
       await h.settle(tester);
-      await tap(tester, find.text('Enveloppes'));
+      await tap(tester, find.byKey(const Key('tab-planning')));
+      await tap(tester, find.byKey(const Key('open-envelopes')));
       await tap(tester, find.byKey(const Key('open-cycle')));
       await tap(tester, find.byKey(const Key('open-autonomy')));
       expect(

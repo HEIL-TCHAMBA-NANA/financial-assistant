@@ -395,7 +395,7 @@ void main() {
       WalletUiHarness.phoneSize(tester);
       await tester.pumpWidget(h.app());
       await h.settle(tester);
-      await tap(tester, find.text('Opérations'));
+      await tap(tester, find.byKey(const Key('tab-planning')));
       await tap(tester, find.byKey(const Key('open-purchases')));
       await tap(tester, find.byKey(const Key('add-purchase')));
       await tester.enterText(
@@ -433,7 +433,7 @@ void main() {
       WalletUiHarness.phoneSize(tester);
       await tester.pumpWidget(h.app());
       await h.settle(tester);
-      await tap(tester, find.text('Opérations'));
+      await tap(tester, find.byKey(const Key('tab-planning')));
       await tap(tester, find.byKey(const Key('open-purchases')));
       await tap(tester, find.byKey(const Key('purchase-Casque fictif')));
       await tap(tester, find.byKey(const Key('purchase-abandon')));

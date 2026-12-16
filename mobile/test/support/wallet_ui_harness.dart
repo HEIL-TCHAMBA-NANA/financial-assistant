@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:financial_assistant/core/ui/home_header.dart';
+import 'package:financial_assistant/core/ui/navigation.dart';
 import 'package:financial_assistant/core/ui/preferences.dart';
-import 'package:financial_assistant/features/budget/presentation/dashboard_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:financial_assistant/app/app.dart';
 import 'package:financial_assistant/app/coach_facts.dart';
 import 'package:financial_assistant/app/habit_facts.dart';
+import 'package:financial_assistant/app/home_content.dart';
 import 'package:financial_assistant/app/purchase_context.dart';
 import 'package:financial_assistant/app/schedule_sources.dart';
 import 'package:financial_assistant/core/database/app_database.dart';
@@ -35,18 +36,15 @@ import 'package:financial_assistant/features/coach/application/alert_service.dar
 import 'package:financial_assistant/features/coach/application/habit_service.dart';
 import 'package:financial_assistant/features/coach/infrastructure/sqlite_coach_store.dart';
 import 'package:financial_assistant/features/coach/infrastructure/sqlite_habit_store.dart';
-import 'package:financial_assistant/features/coach/presentation/alerts_screen.dart';
 import 'package:financial_assistant/features/coach/presentation/coach_providers.dart';
 import 'package:financial_assistant/features/obligations/application/obligation_service.dart';
 import 'package:financial_assistant/features/obligations/infrastructure/sqlite_obligation_store.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligation_providers.dart';
-import 'package:financial_assistant/features/obligations/presentation/obligations_card.dart';
 import 'package:financial_assistant/features/planning/application/recurrence_service.dart';
 import 'package:financial_assistant/features/planning/application/recurring_incomes.dart';
 import 'package:financial_assistant/features/planning/application/schedule_service.dart';
 import 'package:financial_assistant/features/planning/infrastructure/sqlite_recurrence_store.dart';
 import 'package:financial_assistant/features/planning/presentation/planning_providers.dart';
-import 'package:financial_assistant/features/planning/presentation/schedule_card.dart';
 import 'package:financial_assistant/features/profile/application/profile_service.dart';
 import 'package:financial_assistant/features/profile/infrastructure/sqlite_profile_repository.dart';
 import 'package:financial_assistant/features/profile/presentation/profile_screen.dart';
@@ -248,17 +246,15 @@ final class WalletUiHarness {
       purchaseSetupProvider.overrideWithValue(
         operations.ensureDefaultCategories,
       ),
-      homeActionsProvider.overrideWithValue(const [AlertsButton()]),
+      coachBadgeProvider.overrideWith(
+        (ref) => ref.watch(alertReportProvider).value?.unread.length ?? 0,
+      ),
       spiritualDimensionProvider.overrideWith(
         (ref) => ref.watch(alertSettingsProvider).value?.spiritual ?? true,
       ),
       autonomyServiceProvider.overrideWithValue(autonomy),
       planSetupProvider.overrideWithValue(operations.ensureDefaultCategories),
-      homeHeaderProvider.overrideWithValue(
-        const Column(
-          children: [DashboardCard(), ObligationsCard(), ScheduleCard()],
-        ),
-      ),
+      homeHeaderProvider.overrideWithValue(const HomeContent()),
     ],
     child: home == null
         ? const FinancialAssistantApp()

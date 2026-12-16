@@ -44,6 +44,13 @@ void main() {
   }
 
   Future<void> tapText(WidgetTester tester, String text) async {
+    if (find.text(text).evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        find.text(text),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+    }
     await tester.ensureVisible(find.text(text).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text(text).last);
@@ -58,9 +65,14 @@ void main() {
     await tester.enterText(find.byKey(const Key('wallet-label')), 'Épargne 💰');
     await tester.enterText(find.byKey(const Key('wallet-opening')), '40 000');
     await tapText(tester, 'Créer le portefeuille');
+    expect(find.text('Trésorerie'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Épargne 💰'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Épargne 💰'), findsOneWidget);
     expect(find.text(fcfa(40000)), findsWidgets);
-    expect(find.text('Trésorerie'), findsOneWidget);
   });
 
   testWidgets('création : libellé vide refusé avec un message clair', (
@@ -307,6 +319,11 @@ void main() {
       );
     });
     await open(tester);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('orphan-accounts')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byKey(const Key('orphan-accounts')), findsOneWidget);
     expect(find.textContaining(fcfa(7500)), findsOneWidget);
   });

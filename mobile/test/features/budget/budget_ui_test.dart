@@ -57,6 +57,10 @@ void main() {
     WalletUiHarness.phoneSize(tester);
     await tester.pumpWidget(h.app());
     await h.settle(tester);
+    if (tab == 'Enveloppes') {
+      await tester.tap(find.byKey(const Key('tab-planning')));
+      await h.settle(tester);
+    }
     await tester.tap(find.text(tab).last);
     await h.settle(tester);
   }
@@ -89,8 +93,8 @@ void main() {
 
   testWidgets('revenu : répartition standard puis fonds affectés ; dépense '
       'sur une enveloppe choisie', (tester) async {
-    await openTab(tester, 'Opérations');
-    await tapText(tester, 'Nouvelle opération');
+    await openTab(tester, 'Activité');
+    await tap(tester, find.byKey(const Key('tab-add')));
     await tapText(tester, 'Revenu');
     await tap(tester, find.byKey(const Key('op-wallet')));
     await tapText(tester, 'Caisse');
@@ -102,7 +106,7 @@ void main() {
     expect(t[EnvelopeCode.personalUsage], 3000);
     expect(t[EnvelopeCode.tithe], 1000);
 
-    await tapText(tester, 'Nouvelle opération');
+    await tap(tester, find.byKey(const Key('tab-add')));
     await tapText(tester, 'Revenu');
     await tap(tester, find.byKey(const Key('op-wallet')));
     await tapText(tester, 'Caisse');
@@ -119,7 +123,7 @@ void main() {
     t = await tester.runAsync(totals);
     expect(t![EnvelopeCode.help], 1000 + 5000);
 
-    await tapText(tester, 'Nouvelle opération');
+    await tap(tester, find.byKey(const Key('tab-add')));
     await tap(tester, find.byKey(const Key('op-wallet')));
     await tapText(tester, 'Caisse');
     await tester.enterText(find.byKey(const Key('op-amount')), '700');

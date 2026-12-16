@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:financial_assistant/core/ui/data_revision.dart';
 import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/core/ui/navigation.dart';
 import 'package:financial_assistant/core/ui/widgets.dart';
@@ -29,6 +30,10 @@ class _HistoryState extends ConsumerState<HistoryScreen> {
   final _search = TextEditingController();
   final _items = <HistoryItem>[];
   HistoryCursor? _next;
+
+  /// Augmente à chaque rechargement : une réponse plus ancienne est
+  /// ignorée.
+  int _generation = 0;
   bool _loading = false;
   bool _done = false;
   String? _error;
@@ -93,33 +98,38 @@ class _HistoryState extends ConsumerState<HistoryScreen> {
   }
 
   Future<void> _reload() async {
+    if (!mounted) return;
     setState(() {
+      _generation++;
+      _loading = false;
       _items.clear();
       _next = null;
       _done = false;
       _error = null;
     });
-    await _loadMore(force: true);
+    await _loadMore();
   }
 
-  Future<void> _loadMore({bool force = false}) async {
-    if (_loading || (_done && !force)) return;
+  Future<void> _loadMore() async {
+    if (_loading || _done) return;
+    final generation = _generation;
+    bool current() => mounted && generation == _generation;
     setState(() => _loading = true);
     try {
       final owner = await ref.read(operationsOwnerProvider.future);
       final page = await ref
           .read(operationsServiceProvider)
           .history(owner, filter: _filter(), after: _next, limit: 30);
-      if (!mounted) return;
+      if (!current()) return;
       setState(() {
         _items.addAll(page.items);
         _next = page.next;
         _done = page.next == null;
       });
     } on Exception catch (e) {
-      if (mounted) setState(() => _error = operationErrorMessage(e));
+      if (current()) setState(() => _error = operationErrorMessage(e));
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (current()) setState(() => _loading = false);
     }
   }
 
@@ -250,16 +260,15 @@ class _HistoryState extends ConsumerState<HistoryScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    ref.listen(dataRevisionProvider, (_, _) => unawaited(_reload()));
+    return _screen();
+  }
+
+  Widget _screen() => Scaffold(
     appBar: AppBar(
-      title: const Text('Opérations'),
+      title: const Text('Activité'),
       actions: [
-        IconButton(
-          key: const Key('open-purchases'),
-          tooltip: 'Achats envisagés',
-          icon: const Icon(Icons.shopping_bag_outlined),
-          onPressed: () => context.push('/purchases'),
-        ),
         IconButton(
           tooltip: 'Catégories',
           icon: const Icon(Icons.label_outline),
@@ -272,15 +281,7 @@ class _HistoryState extends ConsumerState<HistoryScreen> {
         ),
       ],
     ),
-    bottomNavigationBar: const AppNavigationBar(current: 2),
-    floatingActionButton: FloatingActionButton.extended(
-      onPressed: () async {
-        await context.push('/operations/new');
-        await _reload();
-      },
-      icon: const Icon(Icons.add),
-      label: const Text('Nouvelle opération'),
-    ),
+    bottomNavigationBar: const AppNavigationBar(current: AppTab.activity),
     body: Column(
       children: [
         const FictitiousDataBanner(),
@@ -310,7 +311,7 @@ class _HistoryState extends ConsumerState<HistoryScreen> {
             child: ListView.builder(
               controller: _scroll,
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 96),
+              padding: const EdgeInsets.only(bottom: 32),
               itemCount: _items.length + 1,
               itemBuilder: (context, i) {
                 if (i == _items.length) {
@@ -360,10 +361,7 @@ class _HistoryState extends ConsumerState<HistoryScreen> {
                         : netMovement(it),
                     isMovement: it.kind != TransactionKind.transfer,
                   ),
-                  onTap: () async {
-                    await context.push('/operations/${it.transactionId}');
-                    await _reload();
-                  },
+                  onTap: () => context.push('/operations/${it.transactionId}'),
                 );
               },
             ),

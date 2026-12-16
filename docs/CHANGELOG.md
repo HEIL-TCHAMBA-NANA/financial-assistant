@@ -124,3 +124,8 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 - ADR-099 : indicateurs séparés (DM-18), engagements, signaux potentiels, niveau adaptatif, bilans et versets facultatifs (DM-19) ; schéma v17.
 - Catalogue d'alertes en version 3 : `COMMITMENT`, `HABIT_SIGNAL`, `WEEKLY_REVIEW`, `MONTHLY_REVIEW`.
 - Corrigé : un retrait de Savings annulé ne compte plus dans l'alerte `SAVINGS_WITHDRAWN`.
+
+## 1.17.0 — 16 décembre 2026 (V1.0 lot 1)
+- ADR-100 : cinq onglets (DM-12), action prioritaire, premiers pas, portefeuille proposé à la saisie.
+- DM-12 et DM-20 validées par le propriétaire.
+- Corrigé : avec de grands caractères, le bandeau de sauvegarde pouvait déborder de l'accueil.

@@ -43,7 +43,7 @@ Toujours dans Réglages, choisis le **délai de verrouillage en arrière-plan** 
 
 ## 3. Créer les portefeuilles
 
-1. Sur l'accueil, appuie sur **Nouveau portefeuille**.
+1. Sur l'accueil, sous la liste des portefeuilles, appuie sur **Nouveau portefeuille**.
 2. Donne un nom (par exemple « Caisse ») et choisis le type : Espèces, Mobile Money, Carte prépayée, Compte bancaire ou Autre.
 3. Valide avec **Créer le portefeuille**.
 
@@ -64,21 +64,21 @@ En cas d'erreur : menu **⋮ → Corriger le solde d'ouverture**. L'ancienne val
 ## 5. Initialiser les enveloppes
 
 Après les ouvertures, tout ton argent est dans « Non affecté ». Décide toi-même comment le ranger :
-1. ouvre l'onglet **Enveloppes**, puis **Réaffecter** ;
+1. ouvre **Planification → Enveloppes**, puis **Réaffecter** ;
 2. choisis le portefeuille, la source (« Non affecté »), la destination (par exemple Savings) et le montant ;
 3. recommence jusqu'à ce que « Non affecté » soit à 0, ou laisse une part non affectée si tu préfères.
 
 Exemple fictif : sur 20 000 de Caisse, 8 000 vers Savings, 8 000 vers Personal Usage, 4 000 vers Help.
 
-Pour modifier les pourcentages de la répartition : onglet **Enveloppes → Politique de répartition → Créer une nouvelle version**. Le total doit faire 100 %. Les répartitions passées ne changent pas.
+Pour modifier les pourcentages de la répartition : **Planification → Enveloppes → Politique de répartition → Créer une nouvelle version**. Le total doit faire 100 %. Les répartitions passées ne changent pas.
 
 ## 6. Revenus et dépenses
 
-**Revenu** : onglet **Opérations → Nouvelle opération → Revenu**. Choisis le portefeuille et le montant, puis le mode :
+**Revenu** : onglet **Ajouter → Revenu**. Choisis le portefeuille et le montant, puis le mode :
 - **Répartition standard** : le revenu est réparti automatiquement selon la politique. Exemple fictif : un revenu de 10 000 donne Savings 4 000, Personal Usage 3 000, Personal Help 1 000, Help 1 000, Tithe 1 000. Les arrondis se font au franc près, sans perte.
 - **Fonds affectés** : tout le montant va dans l'enveloppe choisie, par exemple un don reçu pour une aide précise.
 
-**Dépense** : onglet **Opérations → Nouvelle opération → Dépense**.
+**Dépense** : onglet **Ajouter → Dépense**. Le portefeuille de ta dernière opération est proposé ; change-le si besoin.
 - Choisis le portefeuille, le montant, l'enveloppe (Personal Usage par défaut) et, si tu veux, une catégorie et une note.
 - Les frais éventuels vont sur la même enveloppe.
 - Une dépense prise sur Savings demande une **justification** (une dérogation). La dépense est toujours enregistrée : la justification sert seulement de trace.
@@ -121,7 +121,7 @@ Si les soldes concordent, aucun ajustement n'est fait.
 ## 11. Le cycle financier (du 9 au 8)
 
 - Un cycle va du 9 d'un mois au 8 du mois suivant. Le jour de début se règle de 1 à 28 dans l'écran **Cycle** ; un changement ne s'applique qu'au cycle suivant, jamais au passé.
-- L'écran Cycle, accessible depuis l'accueil ou l'onglet Enveloppes, montre pour chaque enveloppe le début, les entrées, les sorties et le reste, ainsi que les déficits et le rappel « **Dîme à verser** ».
+- L'écran Cycle, accessible depuis l'accueil ou **Planification**, montre pour chaque enveloppe le début, les entrées, les sorties et le reste, ainsi que les déficits et le rappel « **Dîme à verser** ».
 
 **Budget du cycle** (à partir de la V0.3) : depuis l'accueil, touche la ligne **Budget du cycle**.
 - Touche une enveloppe pour prévoir un montant, et un plafond si tu veux une alerte. Tu peux ensuite détailler par catégorie.
@@ -129,7 +129,7 @@ Si les soldes concordent, aucun ajustement n'est fait.
 - Alertes à 80 % et 100 % du plafond, réglables avec la cloche en haut de l'écran.
 - L'onglet **Suivant** prépare le prochain cycle ; **Reprendre le dernier budget** recopie le précédent.
 
-**Enveloppe en déficit** (V0.3) : dans **Enveloppes**, touche l'alerte rouge. L'application propose d'où prendre l'argent et montre les conséquences. Rien n'est déplacé sans ton accord ; Savings et la dîme ne sont jamais utilisées.
+**Enveloppe en déficit** (V0.3) : dans **Planification → Enveloppes**, touche l'alerte rouge. L'application propose d'où prendre l'argent et montre les conséquences. Rien n'est déplacé sans ton accord ; Savings et la dîme ne sont jamais utilisées.
 
 **Revenu exceptionnel** (V0.3) : ouvre le revenu dans l'historique, puis **Répartir autrement**. C'est possible une seule fois par revenu. Baisser Savings demande une justification. Si tu corriges ensuite le montant du revenu, il repart avec ta répartition habituelle.
 
@@ -149,7 +149,7 @@ Si les soldes concordent, aucun ajustement n'est fait.
 - L'échéance est facultative. L'accueil te la rappelle à partir de 7 jours avant.
 - Si un prêt ne sera jamais remboursé, tu peux le **passer en perte**. L'application ne le fait jamais d'elle-même.
 
-**Échéancier et récurrences** (V0.4) : sur l'accueil, icône de calendrier en haut. Une carte **Échéancier** apparaît aussi s'il y a un retard ou une échéance dans les 7 jours.
+**Échéancier et récurrences** (V0.4) : **Planification → Échéancier**. Une carte **Échéancier** apparaît aussi sur l'accueil s'il y a un retard ou une échéance dans les 7 jours.
 - Il réunit ce que tu attends et ce que tu dois payer : récurrences, revenus attendus, dettes et prêts avec une échéance. Le **réalisé** est dans une partie séparée.
 - **Mes récurrences** : loyer, abonnement, salaire… Donne un montant, un rythme et une première date.
 - Rien n'est payé ni enregistré tout seul. À chaque échéance, touche-la puis **Dépense faite** ou **Argent reçu**. Tu peux corriger le montant et la date.
@@ -158,7 +158,7 @@ Si les soldes concordent, aucun ajustement n'est fait.
 - Un revenu saisi comme récurrence ne doit pas être ajouté aussi aux revenus attendus : il serait attendu deux fois.
 - Une dette remboursée en plusieurs fois garde une seule échéance : repousse-la après chaque paiement.
 
-**Objectifs** (V0.4) : dans **Enveloppes**, icône de drapeau en haut.
+**Objectifs** (V0.4) : **Planification → Objectifs et fonds d'urgence**.
 - Un objectif est une sous-enveloppe de Savings. Son argent fait donc déjà partie de Savings.
 - La cible et l'échéance sont facultatives. Sans cible, l'application affiche « cible inconnue ».
 - **Mettre de côté** déplace de l'argent que tu as déjà vers l'objectif, dans le même portefeuille. Ce n'est pas une dépense.
@@ -173,21 +173,28 @@ Si les soldes concordent, aucun ajustement n'est fait.
 - **Patrimoine net** : ton argent, plus ce qu'on te doit, moins ce que tu dois.
 - Ne renomme pas Transition : l'application reconnaît cette réserve à son nom.
 
-**Alertes** (V0.5) : la cloche en haut de l'accueil montre le nombre d'alertes non lues.
+**Navigation** (V1.0) : cinq onglets en bas.
+- **Accueil** : ton argent, ce qu'il y a à faire, tes portefeuilles. Les **Réglages** sont en haut, icône d'engrenage.
+- **Activité** : toutes tes opérations.
+- **Ajouter** : noter une dépense ou un revenu.
+- **Planification** : cycle, budget, enveloppes, objectifs, échéances, dettes, achats, statistiques.
+- **Coach** : alertes, habitudes et bilans.
+
+**Alertes** (V0.5) : onglet **Coach**. La pastille montre le nombre d'alertes non lues.
 - Touche une alerte pour voir la règle, les données utilisées et ce qu'il faut savoir.
 - **Marquer comme lue** la retire du compteur. Elle reste dans « Déjà lues » tant que la situation dure.
 - Ce sont des règles fixes, pas une intelligence artificielle. Elles ne bloquent aucune opération.
-- **Réglages** (icône en haut de l'écran Alertes) : désactive les rappels qui ne te servent pas. Les alertes qui protègent ton argent ou tes données restent actives.
+- **Réglages** (icône en haut de l'onglet Coach) : désactive les rappels qui ne te servent pas. Les alertes qui protègent ton argent ou tes données restent actives.
 - **Dimension spirituelle** : désactivée, elle masque les rappels de dîme. La répartition de tes revenus ne change pas.
 
-**Achats envisagés** (V0.5) : **Opérations**, icône de sac en haut.
+**Achats envisagés** (V0.5) : **Planification → Achats envisagés**.
 - Note un achat avant de le faire. Rien n'est dépensé ni réservé.
 - Tu vois la part de l'enveloppe qu'il utiliserait, ce qu'il resterait, et un conseil.
 - **Délai de réflexion** : 12 h à partir de 1 000 FCFA, 24 h à partir de 5 001, 72 h à partir de 15 001. Aucun pour une urgence ou une catégorie essentielle. Réglable avec l'icône de minuteur.
 - Tu peux **acheter** (même avant la fin du délai), **reporter** ou **abandonner**.
 - **Acheter** garde ta décision et ouvre le formulaire de dépense déjà rempli. La dépense n'est enregistrée que si tu valides ce formulaire.
 
-**Habitudes et bilans** (V0.5) : cloche de l'accueil, puis **Habitudes et bilans**.
+**Habitudes et bilans** (V0.5) : **Coach → Habitudes et bilans**.
 - **Indicateurs** séparés, sans note globale : saisie, soldes vérifiés, plafonds, Savings, objectifs, délais de réflexion. Ouvre un indicateur pour lire sa règle.
 - Les dépenses essentielles et les achats urgents ne comptent jamais contre toi.
 - **Engagement** : ouvre un indicateur et active « Je m'engage à le tenir ». Tu peux l'arrêter à tout moment.

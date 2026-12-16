@@ -12,7 +12,7 @@ import 'package:financial_assistant/features/budget/domain/income.dart';
 /// Tableau de bord minimal (US-082, RM-022, décision D-5) : trésorerie
 /// comptable et disponible courant distingués, argent protégé, réservé et
 /// non affecté, cycle. Soldes par portefeuille : liste ci-dessous ; par
-/// enveloppe : onglet Enveloppes. Tout est lu dans les registres
+/// enveloppe : écran Enveloppes. Tout est lu dans les registres
 /// (AC-082-01) ; aucune valeur n'est stockée.
 class DashboardCard extends ConsumerWidget {
   const DashboardCard({super.key});
@@ -56,7 +56,7 @@ class DashboardCard extends ConsumerWidget {
               o.available.minor,
               style: theme.textTheme.titleLarge,
             ),
-            onTap: () => context.go('/envelopes'),
+            onTap: () => context.push('/envelopes'),
           ),
           if (o.inconsistentWallets.isNotEmpty)
             ListTile(

@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import 'package:financial_assistant/app/planning_screen.dart';
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/goal.dart';
 import 'package:financial_assistant/features/budget/presentation/autonomy_screen.dart';
@@ -59,6 +60,10 @@ import 'package:financial_assistant/features/wallets/presentation/wallets_screen
 GoRouter buildRouter() => GoRouter(
   routes: [
     GoRoute(path: '/', builder: (context, state) => const WalletsScreen()),
+    GoRoute(
+      path: '/planning',
+      builder: (context, state) => const PlanningScreen(),
+    ),
     GoRoute(
       path: '/envelopes',
       builder: (context, state) => const EnvelopesScreen(),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/core/ui/data_revision.dart';
+import 'package:financial_assistant/core/ui/navigation.dart';
 import 'package:financial_assistant/features/coach/application/alert_service.dart';
 import 'package:financial_assistant/features/coach/domain/alert.dart';
 import 'package:financial_assistant/features/coach/domain/habits.dart';
@@ -12,26 +13,6 @@ import 'package:financial_assistant/features/coach/presentation/coach_providers.
 import 'package:financial_assistant/features/coach/presentation/habit_texts.dart';
 
 const _error = 'Une erreur est survenue. Rien n\'a été modifié.';
-
-/// Cloche de l'accueil, avec le nombre d'alertes non lues.
-class AlertsButton extends ConsumerWidget {
-  const AlertsButton({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final n = ref.watch(alertReportProvider).value?.unread.length ?? 0;
-    return IconButton(
-      key: const Key('open-alerts'),
-      tooltip: n == 0 ? 'Alertes' : 'Alertes : $n non lues',
-      icon: Badge.count(
-        count: n,
-        isLabelVisible: n > 0,
-        child: const Icon(Icons.notifications_outlined),
-      ),
-      onPressed: () => context.push('/alerts'),
-    );
-  }
-}
 
 /// Centre d'alertes (ADR-097) : constats de règles fixes, expliqués.
 class AlertsScreen extends ConsumerWidget {
@@ -48,7 +29,7 @@ class AlertsScreen extends ConsumerWidget {
     final report = ref.watch(alertReportProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Alertes'),
+        title: const Text('Coach'),
         actions: [
           IconButton(
             key: const Key('alert-settings'),
@@ -58,6 +39,7 @@ class AlertsScreen extends ConsumerWidget {
           ),
         ],
       ),
+      bottomNavigationBar: const AppNavigationBar(current: AppTab.coach),
       body: report.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => const Center(child: Text(_error)),
@@ -142,8 +124,7 @@ class AlertsScreen extends ConsumerWidget {
           spacing: 8,
           children: [
             TextButton(
-              onPressed: () =>
-                  a.route == '/envelopes' || a.route == '/operations'
+              onPressed: () => a.route == AppTab.activity.route
                   ? context.go(a.route)
                   : context.push(a.route),
               child: const Text('Ouvrir'),

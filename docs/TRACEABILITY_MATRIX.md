@@ -266,3 +266,4 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | Migration v15 → v16 | `schema_migration_test.dart`, `backup_archive_test.dart` |
 | US-020, US-096, US-098 à US-104 / AC-020-01, AC-096-01, AC-098-01 à AC-104-01, INV-041, INV-044 | `habit_test.dart`, `contracts/coach/alerts.json` |
 | Migration v16 → v17 | `schema_migration_test.dart`, `backup_archive_test.dart` |
+| DM-12, critère V1.0 n° 2 (navigation, aucune impasse), AC-001-01 | `navigation_test.dart`, `smoke_test.dart` |

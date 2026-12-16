@@ -123,7 +123,7 @@ void main() {
     expect(calls.single.hex, recovery.hex);
     expect(c.phase, SessionPhase.unlocked);
     expect(c.lastRestore, same(info));
-    expect(find.text('Portefeuilles'), findsWidgets);
+    expect(find.text('Accueil'), findsWidgets);
   });
 
   testWidgets('refus de la sauvegarde ou de l\'authentification : message, '
@@ -171,7 +171,7 @@ void main() {
       db: db,
     );
     expect(c.phase, SessionPhase.unlocked);
-    await tap(tester, find.text('Réglages').last);
+    await tap(tester, find.byTooltip('Réglages'));
 
     await tap(tester, find.byKey(const Key('create-backup')));
     expect(find.textContaining('confirmez d\'abord'), findsOneWidget);

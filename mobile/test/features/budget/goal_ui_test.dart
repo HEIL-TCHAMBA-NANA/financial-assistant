@@ -52,7 +52,8 @@ void main() {
     WalletUiHarness.phoneSize(tester);
     await tester.pumpWidget(h.app());
     await h.settle(tester);
-    await tap(tester, find.text('Enveloppes'));
+    await tap(tester, find.byKey(const Key('tab-planning')));
+    await tap(tester, find.byKey(const Key('open-envelopes')));
     await tap(tester, find.byKey(const Key('open-goals')));
     await tap(tester, find.byKey(const Key('add-goal')));
     await tester.enterText(find.byKey(const Key('goal-label')), 'Vélo fictif');
@@ -84,7 +85,8 @@ void main() {
     WalletUiHarness.phoneSize(tester);
     await tester.pumpWidget(h.app());
     await h.settle(tester);
-    await tap(tester, find.text('Enveloppes'));
+    await tap(tester, find.byKey(const Key('tab-planning')));
+    await tap(tester, find.byKey(const Key('open-envelopes')));
     await tap(tester, find.byKey(const Key('open-goals')));
     await tap(tester, find.byKey(const Key('add-emergency')));
     expect(find.text('Savings › Urgence'), findsOneWidget);

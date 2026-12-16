@@ -326,8 +326,8 @@ void main() {
       WalletUiHarness.phoneSize(tester);
       await tester.pumpWidget(h.app());
       await h.settle(tester);
-      expect(find.byTooltip('Alertes : 4 non lues'), findsOneWidget);
-      await tap(tester, find.byKey(const Key('open-alerts')));
+      expect(find.byTooltip('Coach : 4 alerte(s) non lue(s)'), findsOneWidget);
+      await tap(tester, find.byKey(const Key('tab-coach')));
       await tap(tester, find.text('Dîme à verser'));
       expect(find.textContaining('Règle : Rappel le dimanche'), findsOneWidget);
       expect(find.textContaining('À savoir : '), findsOneWidget);

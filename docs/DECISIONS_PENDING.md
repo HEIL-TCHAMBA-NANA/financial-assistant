@@ -235,12 +235,14 @@ Pour limiter les interruptions, je te présenterai chaque groupe en une seule fo
 ## Groupe 5 — V1.0
 
 ### DM-12 — Navigation
+- **Décision** : recommandation validée par le propriétaire le 16 décembre 2026.
 - **Options** :
   - (a) 5 onglets UI_UX ;
   - (b) onglets actuels complétés.
 - **Recommandation** : (a). Les écrans actuels sont regroupés : Portefeuilles et Enveloppes vont dans Accueil et Planification ; Opérations devient Activité.
 
 ### DM-20 — Export (US-120)
+- **Décision** : recommandation validée par le propriétaire le 16 décembre 2026.
 - **Options** :
   - (a) chiffré seulement ;
   - (b) CSV en clair avec avertissement ;

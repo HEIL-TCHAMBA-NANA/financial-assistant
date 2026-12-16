@@ -294,3 +294,8 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - Lot 2 fusionné (PR #30).
 - Habitudes, engagements, niveau du coach, dérogations, bilans du jour, de la semaine et du mois (US-020, 096, 098 à 104) ; ADR-099, schéma v17. V0.5 complète dans le code.
 - Non testé sur un vrai téléphone.
+
+### V1.0 lot 1 (16 décembre 2026)
+- V0.5 lot 3 fusionné (PR #31) ; V0.5 complète.
+- Navigation à cinq onglets, accueil, premiers pas, saisie rapide (DM-12) ; ADR-100. Aucune migration.
+- Non testé sur un vrai téléphone.

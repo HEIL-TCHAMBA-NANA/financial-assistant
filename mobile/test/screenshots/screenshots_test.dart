@@ -290,9 +290,9 @@ void main() {
       await h.settle(tester);
     }
 
-    await tap(find.text('Opérations').last);
+    await tap(find.byKey(const Key('tab-activity')));
     await shot('01-historique');
-    await tap(find.text('Nouvelle opération'));
+    await tap(find.byKey(const Key('tab-add')));
     await tap(find.byKey(const Key('op-wallet')));
     await tap(find.text('Caisse maison').last);
     await tester.enterText(find.byKey(const Key('op-amount')), '2500');
@@ -412,7 +412,8 @@ void main() {
     }
 
     await shot('01-accueil-tableau-de-bord');
-    await tap(find.text('Enveloppes').last);
+    await tap(find.byKey(const Key('tab-planning')));
+    await tap(find.byKey(const Key('open-envelopes')));
     await shot('02-enveloppes');
     await tap(find.byKey(const Key('open-policy')));
     await shot('03-politique');
@@ -443,7 +444,7 @@ void main() {
     await tap(find.text('Annuler').last);
     await tester.back();
     await h.settle(tester);
-    await tap(find.text('Réglages').last);
+    await tap(find.byTooltip('Réglages'));
     await shot('07-reglages-sauvegarde');
 
     final session = SessionController(
