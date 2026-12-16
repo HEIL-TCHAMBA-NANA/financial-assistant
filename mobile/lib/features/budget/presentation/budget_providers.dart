@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/core/ui/data_revision.dart';
 import 'package:financial_assistant/features/budget/application/adjustment_service.dart';
+import 'package:financial_assistant/features/budget/application/autonomy_service.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
 import 'package:financial_assistant/features/budget/application/cycle_repository.dart';
 import 'package:financial_assistant/features/budget/application/cycle_service.dart';
@@ -11,6 +12,7 @@ import 'package:financial_assistant/features/budget/application/income_service.d
 import 'package:financial_assistant/features/budget/application/plan_service.dart';
 import 'package:financial_assistant/features/budget/application/statistics_service.dart';
 import 'package:financial_assistant/features/budget/domain/adjustment.dart';
+import 'package:financial_assistant/features/budget/domain/autonomy.dart';
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/cycle_ledger.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
@@ -160,6 +162,17 @@ final goalReportProvider = FutureProvider<GoalReport>((ref) async {
   ref.watch(dataRevisionProvider);
   final owner = await ref.watch(ownerProvider.future);
   return ref.watch(goalServiceProvider).report(owner);
+});
+
+/// Autonomie et patrimoine net, fournis par la couche `app` (ou un test).
+final autonomyServiceProvider = Provider<AutonomyService>(
+  (ref) => throw UnimplementedError('autonomyServiceProvider non fourni'),
+);
+
+final autonomyReportProvider = FutureProvider<AutonomyReport>((ref) async {
+  ref.watch(dataRevisionProvider);
+  final owner = await ref.watch(ownerProvider.future);
+  return ref.watch(autonomyServiceProvider).report(owner);
 });
 
 /// Après une commande : toutes les vues se rechargent.

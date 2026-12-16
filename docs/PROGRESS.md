@@ -272,3 +272,9 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - Objectifs : cible, échéance, priorité, réservation, suspension, clôture (US-061 à 065, 067, 068) ; fonds d'urgence de 3 mois réglable (US-080 en partie) ; ADR-095, schéma v14.
 - US-066 en partie : contribution par cycle. Les périodes sans revenu sont pour le lot 4.
 - Non testé sur un vrai téléphone.
+
+### V0.4 lot 4 (16 décembre 2026)
+- Lot 3 fusionné (PR #27).
+- Autonomie, fonds de transition, scénarios, patrimoine net (US-080, 081, 086, 087) ; objectifs tenant compte des périodes sans revenu (US-066) ; ADR-096, sans migration.
+- DM-21 (réserves mobilisables) à valider avant la fusion.
+- Non testé sur un vrai téléphone.

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/goal.dart';
+import 'package:financial_assistant/features/budget/presentation/autonomy_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/alternative_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/close_cycle_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/cycle_screen.dart';
@@ -91,6 +92,10 @@ GoRouter buildRouter() => GoRouter(
       path: '/operations/:id/source',
       builder: (context, state) =>
           IncomeSourceScreen(transactionId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/cycle/autonomy',
+      builder: (context, state) => const AutonomyScreen(),
     ),
     GoRoute(
       path: '/cycle/statistics',

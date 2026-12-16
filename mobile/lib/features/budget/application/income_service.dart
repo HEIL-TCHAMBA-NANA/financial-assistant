@@ -12,6 +12,7 @@ import 'package:financial_assistant/features/budget/domain/budget_register.dart'
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/cycle_ledger.dart';
 import 'package:financial_assistant/features/budget/domain/income.dart';
+import 'package:financial_assistant/features/budget/domain/income_outlook.dart';
 import 'package:financial_assistant/features/transactions/domain/search_text.dart';
 
 /// Sources de revenus, revenus attendus et estimation de fin de cycle
@@ -19,7 +20,7 @@ import 'package:financial_assistant/features/transactions/domain/search_text.dar
 ///
 /// Rien ici n'écrit dans le registre comptable ou budgétaire : un revenu
 /// attendu ne change ni la trésorerie ni le disponible (AC-077-01).
-final class IncomeService implements IncomeSourceRegister {
+final class IncomeService implements IncomeSourceRegister, IncomeOutlookSource {
   IncomeService({
     required this._incomes,
     required this._plans,
@@ -188,6 +189,37 @@ final class IncomeService implements IncomeSourceRegister {
             ) +
             sumRecurring((r) => !r.received && r.dueOn >= today),
       ),
+    );
+  }
+
+  @override
+  Future<IncomeOutlook> outlook(String ownerId, {required CivilDay to}) async {
+    final today = _today();
+    final settings = await _cycles.settings(ownerId);
+    final calendar = CycleCalendar(
+      settings.isEmpty ? [CycleCalendar.defaultSetting] : settings,
+    );
+    final current = calendar.cycleOf(today);
+    final (:sources, :expected) = await expectations(ownerId);
+    final recurring = await _recurring?.recurringIncomes(
+      ownerId,
+      today: today,
+      to: to,
+    );
+    return IncomeOutlook(
+      today: today,
+      calendar: calendar,
+      sources: sources,
+      // Retards exclus : rien n'indique quand ils arriveront.
+      upcoming: [
+        for (final v in expected)
+          if (v.status == ExpectedStatus.upcoming)
+            (on: v.expected.expectedOn, minor: v.expected.amountMinor),
+        for (final r in recurring ?? const <RecurringIncome>[])
+          if (!r.received) (on: r.dueOn, minor: r.minor),
+      ],
+      receivedInCycle: (await _incomes.realIncomes(ownerId))
+          .any((i) => i.active && current.contains(i.date)),
     );
   }
 

@@ -7,6 +7,7 @@ import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/core/ui/widgets.dart';
 import 'package:financial_assistant/features/budget/application/goal_service.dart';
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
+import 'package:financial_assistant/features/budget/domain/envelope.dart';
 import 'package:financial_assistant/features/budget/domain/goal.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/budget/presentation/cycle_screen.dart';
@@ -14,7 +15,6 @@ import 'package:financial_assistant/features/budget/presentation/goals_screen.da
 import 'package:financial_assistant/features/budget/presentation/messages.dart';
 
 /// Sous-enveloppe proposée d'office pour le fonds d'urgence (DM-11).
-const _emergencyLabel = 'Urgence';
 
 /// Création d'un objectif ou du fonds d'urgence, ou modification ([goalId]).
 class GoalFormScreen extends ConsumerStatefulWidget {
@@ -59,10 +59,10 @@ class _GoalFormState extends ConsumerState<GoalFormScreen> {
     if (!_editing) {
       if (_emergency) {
         final e = r.freeEnvelopes
-            .where((e) => e.label == _emergencyLabel)
+            .where((e) => e.label == emergencyEnvelopeLabel)
             .firstOrNull;
         _envelopeId = e?.id;
-        _label.text = _emergencyLabel;
+        _label.text = emergencyEnvelopeLabel;
       }
       return;
     }

@@ -166,6 +166,13 @@ Si les soldes concordent, aucun ajustement n'est fait.
 - **Suspendre** garde l'argent réservé. **Clôturer** n'enregistre aucune dépense : l'argent reste dans la sous-enveloppe.
 - **Fonds d'urgence** : 3 mois de dépenses essentielles, réglable. Tant qu'il n'y a pas assez de cycles terminés, la cible est inconnue. Tu peux aussi saisir toi-même ton montant par mois.
 
+**Autonomie et patrimoine** (V0.4) : **Cycle → Autonomie et patrimoine**. Cet écran calcule, il ne modifie rien.
+- **Je peux tenir** : le nombre de mois de dépenses essentielles que couvrent ton disponible courant, Transition et ton fonds d'urgence. Le reste de Savings, la dîme et l'argent non affecté ne sont pas comptés.
+- **Prochaine période sans revenu** : calculée depuis les saisons de tes sources de revenus. Tu vois combien avoir dans la sous-enveloppe Transition, et combien ajouter par cycle. Tu peux essayer une autre durée.
+- **Et si…** : ce qui se passe si les revenus arrivent comme prévu, reprennent en retard ou s'arrêtent. Ce sont des estimations.
+- **Patrimoine net** : ton argent, plus ce qu'on te doit, moins ce que tu dois.
+- Ne renomme pas Transition : l'application reconnaît cette réserve à son nom.
+
 ## 12. Clôture et reports
 
 À la fin d'un cycle : **Cycle → Clôturer le cycle**.

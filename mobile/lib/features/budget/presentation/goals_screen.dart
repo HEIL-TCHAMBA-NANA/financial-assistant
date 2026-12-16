@@ -147,6 +147,8 @@ class GoalsScreen extends ConsumerWidget {
             const Text('Cible atteinte')
           else if (g.late)
             Text('En retard : prévu le ${formatDay(due!)}')
+          else if (g.noIncomeBeforeDue)
+            Text('Aucun revenu prévu avant le ${formatDay(due!)}')
           else if (per != null)
             Text('${formatXaf(per)} par cycle jusqu\'au ${formatDay(due!)}'),
         ],

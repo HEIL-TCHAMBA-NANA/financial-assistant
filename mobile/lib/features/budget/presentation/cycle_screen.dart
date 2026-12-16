@@ -166,6 +166,13 @@ class _ReportView extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/cycle/statistics'),
           ),
+          ListTile(
+            key: const Key('open-autonomy'),
+            leading: const Icon(Icons.hourglass_bottom),
+            title: const Text('Autonomie et patrimoine'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/cycle/autonomy'),
+          ),
         ],
         if (proposal != null)
           Card(

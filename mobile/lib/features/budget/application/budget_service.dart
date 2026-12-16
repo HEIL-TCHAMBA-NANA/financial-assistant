@@ -392,11 +392,7 @@ final class BudgetOverview {
   /// Disponible courant (RM-022, décision D-5 du 7 décembre 2026) :
   /// Personal Usage + Personal Help + Help, déficits compris. Savings
   /// (protégé, INV-038), Tithe (réservée) et le non affecté en sont exclus.
-  MoneyAggregate get available => _sumOf(const {
-    EnvelopeCode.personalUsage,
-    EnvelopeCode.personalHelp,
-    EnvelopeCode.help,
-  });
+  MoneyAggregate get available => _sumOf(availableEnvelopes);
 
   /// Dîme réservée jusqu'au versement (RM-024).
   MoneyAggregate get tithe => _sumOf(const {EnvelopeCode.tithe});

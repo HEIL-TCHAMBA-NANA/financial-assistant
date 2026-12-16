@@ -24,10 +24,21 @@ enum EnvelopeCode {
       values.firstWhere((c) => c.code == code);
 }
 
+/// Enveloppes du disponible courant (RM-022).
+const availableEnvelopes = {
+  EnvelopeCode.personalUsage,
+  EnvelopeCode.personalHelp,
+  EnvelopeCode.help,
+};
+
+/// Réserves prévues pour les périodes sans revenu (ADR-096).
+const transitionEnvelopeLabel = 'Transition';
+const emergencyEnvelopeLabel = 'Urgence';
+
 /// Sous-enveloppes de Savings proposées par défaut (FINANCIAL_METHODOLOGY).
 const defaultSavingsSubEnvelopes = [
-  'Transition',
-  'Urgence',
+  transitionEnvelopeLabel,
+  emergencyEnvelopeLabel,
   'Certifications',
   'Investissement',
   'Autres',
