@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/presentation/alternative_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/close_cycle_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/cycle_screen.dart';
@@ -15,6 +16,11 @@ import 'package:financial_assistant/features/budget/presentation/statistics_scre
 import 'package:financial_assistant/features/obligations/presentation/obligation_detail_screen.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligation_form_screen.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligations_screen.dart';
+import 'package:financial_assistant/features/planning/presentation/occurrence_screen.dart';
+import 'package:financial_assistant/features/planning/presentation/recurrence_detail_screen.dart';
+import 'package:financial_assistant/features/planning/presentation/recurrence_form_screen.dart';
+import 'package:financial_assistant/features/planning/presentation/recurrences_screen.dart';
+import 'package:financial_assistant/features/planning/presentation/schedule_screen.dart';
 import 'package:financial_assistant/features/profile/presentation/profile_screen.dart';
 
 import 'package:financial_assistant/features/security/presentation/recovery_copies_screen.dart';
@@ -135,6 +141,35 @@ GoRouter buildRouter() => GoRouter(
       path: '/obligations/:id/pay',
       builder: (context, state) =>
           ObligationFormScreen(obligationId: state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: '/schedule',
+      builder: (context, state) => const ScheduleScreen(),
+    ),
+    GoRoute(
+      path: '/recurrences',
+      builder: (context, state) => const RecurrencesScreen(),
+    ),
+    GoRoute(
+      path: '/recurrences/new',
+      builder: (context, state) => const RecurrenceFormScreen(),
+    ),
+    GoRoute(
+      path: '/recurrences/:id',
+      builder: (context, state) =>
+          RecurrenceDetailScreen(recurrenceId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/recurrences/:id/edit',
+      builder: (context, state) =>
+          RecurrenceFormScreen(recurrenceId: state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: '/recurrences/:id/due/:day',
+      builder: (context, state) => OccurrenceScreen(
+        recurrenceId: state.pathParameters['id']!,
+        dueOn: CivilDay.parse(state.pathParameters['day']!),
+      ),
     ),
     GoRoute(
       path: '/settings',

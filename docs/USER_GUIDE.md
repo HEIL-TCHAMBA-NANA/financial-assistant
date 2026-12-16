@@ -149,6 +149,15 @@ Si les soldes concordent, aucun ajustement n'est fait.
 - L'échéance est facultative. L'accueil te la rappelle à partir de 7 jours avant.
 - Si un prêt ne sera jamais remboursé, tu peux le **passer en perte**. L'application ne le fait jamais d'elle-même.
 
+**Échéancier et récurrences** (V0.4) : sur l'accueil, icône de calendrier en haut. Une carte **Échéancier** apparaît aussi s'il y a un retard ou une échéance dans les 7 jours.
+- Il réunit ce que tu attends et ce que tu dois payer : récurrences, revenus attendus, dettes et prêts avec une échéance. Le **réalisé** est dans une partie séparée.
+- **Mes récurrences** : loyer, abonnement, salaire… Donne un montant, un rythme et une première date.
+- Rien n'est payé ni enregistré tout seul. À chaque échéance, touche-la puis **Dépense faite** ou **Argent reçu**. Tu peux corriger le montant et la date.
+- Opération déjà saisie ? Choisis **Déjà saisie : relier l'opération**, pour ne pas la compter deux fois.
+- Une échéance qui n'aura pas lieu peut être **ignorée**.
+- Un revenu saisi comme récurrence ne doit pas être ajouté aussi aux revenus attendus : il serait attendu deux fois.
+- Une dette remboursée en plusieurs fois garde une seule échéance : repousse-la après chaque paiement.
+
 ## 12. Clôture et reports
 
 À la fin d'un cycle : **Cycle → Clôturer le cycle**.

@@ -321,3 +321,13 @@ Tables :
 Trigger `trg_transactions_obligation_balance` : le solde d'un compte DEBT ou RECEIVABLE n'est jamais négatif (`OBLIGATION_OVERPAID`).
 
 Migration v11 → v12 : création et insertions de référence. Testée sur instantané, après interruption, et depuis des bases et sauvegardes chiffrées v7 et v8.
+
+## Version 13 — récurrences (V0.4 lot 2, ADR-094)
+- Fichier : `mobile/lib/core/database/schema/recurrences_v13.drift`. Instantané : `mobile/test/core/schema/schema_v13.sql`.
+- Aucune table existante ni donnée de référence n'est modifiée. Aucune de ces tables n'entre dans un solde.
+
+Tables :
+- `recurrences (kind, label, amount_minor, unit, every, first_on, ends_on?, category_id?, envelope_id?, wallet_id?, source_id?)` : nature, rythme et première date immuables ; jamais supprimée (`RECURRENCE_IMMUTABLE`).
+- `recurrence_occurrences (recurrence_id, due_on, expected_minor, transaction_id? UNIQUE, skipped_at?)` : échéances traitées seulement, les autres se calculent. Une opération reliée est validée et de même nature (`RECURRENCE_OPERATION_INVALID`).
+
+Migration v12 → v13 : création de tables vides. Testée sur instantané, après interruption, et depuis des bases et sauvegardes chiffrées v7 et v8.

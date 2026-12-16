@@ -397,7 +397,7 @@ class _ForecastCard extends StatelessWidget {
             ],
           ),
         );
-    final late = r.withStatus(ExpectedStatus.late).length;
+    final late = r.lateCount;
     return Card(
       margin: const EdgeInsets.all(16),
       child: Padding(
