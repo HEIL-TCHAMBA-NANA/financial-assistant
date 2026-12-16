@@ -71,3 +71,5 @@ ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0),
 - adr/ADR-100.md : navigation à cinq onglets, accueil et premiers pas.
 - adr/ADR-101.md : remboursement de frais, masquage des montants, vue d'audit et export.
 - adr/ADR-102.md : performance avec trois ans de données et revue de sécurité.
+- MANUAL_TESTS_V1.0.md : recette consolidée V1.0 et mesures sur téléphone.
+- V1.0_DELIVERY.md : dossier de livraison V1.0.

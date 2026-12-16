@@ -117,6 +117,20 @@ class _FormState extends ConsumerState<OperationFormScreen> {
     }
   }
 
+  /// Remboursement : propose le portefeuille qui avait payé, s'il est
+  /// encore actif.
+  Future<void> _suggestOriginWallet(String originId) async {
+    final wallets = await ref.read(walletChoicesProvider.future);
+    final origin = await ref.read(operationDetailProvider(originId).future);
+    final paid = origin.item.movements
+        .where((m) => m.amount.minor < 0)
+        .firstOrNull
+        ?.walletId;
+    if (mounted && _walletId == null && wallets.any((w) => w.id == paid)) {
+      setState(() => _walletId = paid);
+    }
+  }
+
   Future<void> _prefill() async {
     if (_prefilled) return;
     _prefilled = true;
@@ -145,6 +159,7 @@ class _FormState extends ConsumerState<OperationFormScreen> {
       });
     } else if (_isRefund) {
       setState(() => _kind = OperationKind.expenseRefund);
+      await _suggestOriginWallet(widget.refundOf ?? widget.feeRefundOf!);
     } else if (widget.draft.isNotEmpty) {
       final d = widget.draft;
       setState(() {

@@ -75,31 +75,37 @@ class _AmountMaskScopeState extends ConsumerState<AmountMaskScope> {
           Material(
             key: const Key('amounts-hidden-banner'),
             color: colors.secondaryContainer,
-            child: SafeArea(
-              bottom: false,
-              child: InkWell(
-                onTap: () => unawaited(setAmountsHidden(ref, hidden: false)),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Montants masqués',
-                          style: TextStyle(color: colors.onSecondaryContainer),
+            child: Semantics(
+              container: true,
+              button: true,
+              child: SafeArea(
+                bottom: false,
+                child: InkWell(
+                  onTap: () => unawaited(setAmountsHidden(ref, hidden: false)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Montants masqués',
+                            style: TextStyle(
+                              color: colors.onSecondaryContainer,
+                            ),
+                          ),
                         ),
-                      ),
-                      Text(
-                        'Afficher',
-                        style: TextStyle(
-                          color: colors.onSecondaryContainer,
-                          fontWeight: FontWeight.bold,
+                        Text(
+                          'Afficher',
+                          style: TextStyle(
+                            color: colors.onSecondaryContainer,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -111,7 +117,13 @@ class _AmountMaskScopeState extends ConsumerState<AmountMaskScope> {
           child: MediaQuery.removePadding(
             context: context,
             removeTop: hidden,
-            child: widget.child,
+            // Une page ou une boîte de dialogue écarte de la lecture d'écran
+            // ce qui la précède : sans cette limite, « Afficher » aussi.
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              child: widget.child,
+            ),
           ),
         ),
       ],

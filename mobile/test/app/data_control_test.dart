@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -389,6 +390,30 @@ void main() {
       await h.settle(tester);
       expect(find.text(hiddenAmount), findsNothing);
       expect(find.textContaining(RegExp(r'\d\s*FCFA')), findsWidgets);
+    });
+
+    testWidgets('« Afficher » reste accessible au lecteur d\'écran', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      amountsHidden.value = true;
+      await start(tester);
+      expect(find.semantics.byLabel(RegExp('Afficher\$')), findsOne);
+      // Sa zone est celle du bandeau, pas tout l'écran.
+      final node = find.semantics.byLabel(RegExp('Afficher\$')).evaluate();
+      expect(
+        node.single.rect.height,
+        tester.getSize(find.byKey(const Key('amounts-hidden-banner'))).height,
+      );
+      unawaited(
+        showDialog<void>(
+          context: tester.element(find.byType(Scaffold).first),
+          builder: (_) => const AlertDialog(title: Text('Confirmer')),
+        ),
+      );
+      await h.settle(tester);
+      expect(find.semantics.byLabel(RegExp('Afficher\$')), findsOne);
+      semantics.dispose();
     });
 
     testWidgets('le réglage est conservé ; la saisie en cours aussi', (

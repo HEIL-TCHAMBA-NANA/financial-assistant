@@ -20,6 +20,8 @@ class DashboardCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final o = ref.watch(budgetOverviewProvider).value;
+    // Le disponible d'abord ; les lectures plus longues ensuite.
+    if (o == null) return const SizedBox.shrink();
     final cycle = ref.watch(cycleReportProvider(null)).value;
     final closable = ref.watch(closureProposalProvider).value;
     final plan = ref.watch(planReportProvider(false)).value;
@@ -30,7 +32,6 @@ class DashboardCard extends ConsumerWidget {
             ?.withStatus(ExpectedStatus.late)
             .length ??
         0;
-    if (o == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall;
     return Card(

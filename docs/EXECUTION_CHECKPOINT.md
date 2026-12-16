@@ -7,12 +7,12 @@ Mis à jour le 16 décembre 2026. À lire en premier pour reprendre le travail.
 
 | Élément | État |
 |---|---|
-| Version en cours | V1.0 ; V0.3, V0.4 et V0.5 complètes et fusionnées |
-| Lot en cours | V1.0-3 (performance, robustesse, sécurité ; ADR-102) sur `feat/v1.0-3-performance` ; implémenté, PR à fusionner après CI |
+| Version en cours | V1.0 ; développement terminé, validation du propriétaire attendue |
+| Lot en cours | V1.0-4 (recette, documentation, dossier `V1.0_DELIVERY.md`) sur `feat/v1.0-4-recette` ; PR à fusionner après CI |
 | Schéma | v18 (`data_v18.drift`) ; migrations depuis v7 à v17 testées (données fictives, interruption, sauvegardes) |
-| Version | 0.3.0+5 |
-| Décisions prises | DM-01 à DM-08, DM-10 à DM-13, DM-15, DM-17 à DM-21 |
-| Décisions restantes | DM-09 (appliquée, à confirmer), DM-14, DM-16 (`DECISIONS_PENDING.md`) |
+| Version | 1.0.0+6 |
+| Décisions prises | DM-01 à DM-08, DM-10 à DM-13, DM-15 à DM-21 |
+| Décisions restantes | DM-09 (appliquée, à confirmer), DM-14 (non bloquante) |
 | Production | V0.2.2+3 en usage réel, installée le 15 décembre 2026 et vérifiée par le propriétaire ; aucune installation sans autorisation explicite (la fusion d'une PR n'autorise pas l'installation) |
 
 Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
@@ -21,8 +21,8 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 | Élément | État |
 |---|---|
 | Version en production | 0.2.2+3, tag `v0.2.2` (`0646a3e`), APK sha256 `7301553c…8a2a`, certificat `2B:96:E9:87:…:E8:0B` |
-| `main` | `a12d389` (PR #33) |
-| Tests | 815 réussis, 4 ignorés (local, V1.0-3) |
+| `main` | `5f32175` (PR #34) |
+| Tests | 827 réussis, 5 ignorés (local, V1.0-4) |
 | Téléphone de production | Pixel 4a (Android 14) : APK signé installé ; données réelles saisies par le propriétaire |
 | Second téléphone | S20-3R (Android 8.1) : nettoyé le 15 décembre 2026, aucune variante installée |
 | Référence | `V0.2.1_FINAL_REPORT.md` |
@@ -41,10 +41,9 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 - **8 février 2027** : fin du premier cycle complet, puis bilan de la phase d'observation.
 
 ## Décisions à demander au propriétaire
-- DM-16 (lien entre la clé et l'authentification) ; ADR-081 s'applique en attendant ;
-- essais sur téléphone avec la variante dev et des données fictives (V1.0-4) ;
-- installation sur le Pixel, après sauvegarde ;
-- priorités après observation.
+- valider V1.0 (`V1.0_DELIVERY.md`) ;
+- autoriser l'installation de 1.0.0+6 sur le Pixel, après une sauvegarde du jour copiée hors du téléphone ;
+- confirmer DM-09 ; DM-14 quand il le souhaite.
 
 ## Prochaine action précise
-Fusionner V1.0-3 si la CI est verte. Puis V1.0-4 : recette, chaîne de migrations depuis v7, restauration de sauvegardes V0.2.1, documentation et dossier final.
+Fusionner V1.0-4 si la CI est verte. Puis attendre la validation du propriétaire. **Ne rien installer en production et ne pas commencer V1.1 sans son accord.**

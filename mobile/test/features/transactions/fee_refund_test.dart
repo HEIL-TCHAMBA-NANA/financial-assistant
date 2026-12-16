@@ -289,10 +289,14 @@ void main() {
     await h.settle(tester);
     expect(find.text('Remboursement de frais'), findsOneWidget);
     expect(find.byKey(const Key('op-category')), findsNothing);
-    await tester.tap(find.byKey(const Key('op-wallet')));
-    await h.settle(tester);
-    await tester.tap(find.text('Caisse').last);
-    await h.settle(tester);
+    // Le portefeuille qui avait payé est déjà proposé.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('op-wallet')),
+        matching: find.text('Caisse'),
+      ),
+      findsOneWidget,
+    );
     await tester.enterText(find.byKey(const Key('op-amount')), '500');
     await tester.tap(find.text('Enregistrer'));
     await h.settle(tester);
