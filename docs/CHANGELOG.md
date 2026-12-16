@@ -136,3 +136,9 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 
 ## 1.19.0 — 16 décembre 2026 (V1.0 lot 3)
 - ADR-102 : performance avec 20 000 opérations fictives, revue de sécurité. Aucune migration.
+
+## 1.20.0 — 16 décembre 2026 (V1.0 lot 4)
+- Version 1.0.0+6. Recette sur téléphone (`MANUAL_TESTS_V1.0.md`), dossier de livraison (`V1.0_DELIVERY.md`), captures V1.0.
+- DM-16 décidée : ADR-081 conservé.
+- Corrigé pendant la recette : ordre de chargement de l'accueil, portefeuille proposé pour un remboursement, bandeau de masquage pour les lecteurs d'écran, deux libellés.
+- Tests ajoutés : migration v7 → v18 interrompue à chaque étape, restauration de chaque version intermédiaire.

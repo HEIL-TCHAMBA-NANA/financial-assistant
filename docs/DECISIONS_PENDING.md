@@ -14,7 +14,7 @@ Mis à jour le 16 décembre 2026 (Mission 015).
 |---|---|---|---|---|---|
 | **1 — Maintenance** | DM-13 | Politique des copies de récupération après restauration | **Validée** : politique P-1 (ADR-088) | V0.2.3 | — |
 | | DM-14 | Changement de type d'un portefeuille | Non pour l'instant ; réexaminer après observation | Étude MNT-003 | Non bloquante |
-| | DM-16 | Lier l'accès à la clé de la base à l'authentification | Conserver ADR-081 ; étude seulement | Étude MNT-006, puis V1.0-3 | V1.0-3 |
+| | DM-16 | Lier l'accès à la clé de la base à l'authentification | **Validée** : ADR-081 conservé | V1.0-3 | — |
 | **2 — V0.3** | DM-02 | Granularité du budget prévu | Par enveloppe, ventilation par catégorie facultative | V0.3-1 | Début de V0.3-1 |
 | | DM-03 | Seuils d'alerte des plafonds | 80 % et 100 %, jamais bloquants, réglables | V0.3-1 | Début de V0.3-1 |
 | | DM-04 | Catégories essentielles | Drapeau par catégorie ; liste initiale proposée, modifiable | V0.3-1 | Début de V0.3-1 |
@@ -77,6 +77,7 @@ Pour limiter les interruptions, je te présenterai chaque groupe en une seule fo
 - **Bloquante** : non.
 
 ### DM-16 — Authentification et clé de chiffrement (étude MNT-006)
+- **DÉCIDÉE le 16 décembre 2026** : option (a), ADR-081 conservé.
 - **Question** : faut-il exiger une authentification pour chaque usage de la clé Keystore qui protège la clé de la base (`setUserAuthenticationRequired`) ?
 - **Options** :
   - (a) conserver ADR-081 : clé non liée ;

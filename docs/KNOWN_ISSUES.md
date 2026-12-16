@@ -16,8 +16,11 @@ Une **limitation** n'est pas un bug : certaines résultent de décisions métier
 | KI-008 | Montants en FCFA uniquement, une seule personne | Limitation de périmètre | — | Périmètre de la POR | — |
 | KI-009 | L'annulation d'une opération d'un cycle passé compte dans le cycle en cours | Décision | — | La contre-passation est datée du jour de l'annulation (ADR-067) | — |
 | KI-010 | Compensation cumulative des arrondis désactivée | Décision D-7 | — | Les arrondis se font au plus fort reste, sans perte d'un franc | — |
-| KI-011 | La clé de chiffrement de la base n'est pas liée à l'authentification (accès root sur téléphone déverrouillé) | Risque résiduel accepté | — | ADR-081 : éviter l'invalidation de la clé à l'ajout d'une empreinte | Étude MNT-006 |
+| KI-011 | La clé de chiffrement de la base n'est pas liée à l'authentification (accès root sur téléphone déverrouillé) | Risque résiduel accepté | — | ADR-081 : éviter l'invalidation de la clé à l'ajout d'une empreinte | DM-16 : choix confirmé le 16 décembre 2026 |
 | KI-012 | Une copie de récupération ne peut pas être restaurée depuis l'application | Limitation | P4 | Seules les sauvegardes portables sont restaurables (ADR-085, ADR-088) | Utiliser une sauvegarde portable ; la copie reste conservée |
+| KI-013 | Les rappels n'apparaissent que dans l'application | Décision DM-08 | — | Aucune notification Android | Ouvrir l'application |
+| KI-014 | Les cycles en retard se clôturent un par un, dans l'ordre | Décision | — | Chaque clôture est une décision du propriétaire (ADR-084) | Clôturer chaque cycle à son terme |
+| KI-015 | Seule Savings peut avoir des sous-enveloppes | Limitation de périmètre | P4 | US-046 réalisée pour Savings seulement (RM-018) | Catégories et budget par catégorie |
 
 ## Règle permanente
 Toute évolution future de KI-001 à KI-004 doit préserver l'historique financier : renommer ou « supprimer » un portefeuille ne doit jamais effacer ses écritures. Une suppression, si elle est un jour décidée, ne pourra être qu'un masquage.

@@ -310,3 +310,9 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - Mesure avec trois ans de données fictives, lectures lentes corrigées, revue de sécurité ; ADR-102. Aucune migration.
 - DM-16 à décider par le propriétaire ; ADR-081 reste appliqué.
 - Mesuré sur l'ordinateur seulement : les seuils du Pixel 4a sont à vérifier pendant la recette V1.0.
+
+### V1.0 lot 4 (16 décembre 2026)
+- V1.0 lot 3 fusionné (PR #34).
+- Recette sur le Pixel 4a avec la variante dev et des données fictives : cinq défauts mineurs corrigés, quatre seuils de performance tenus. La variante dev a été retirée.
+- DM-16 décidée par le propriétaire : ADR-081 conservé.
+- Version 1.0.0+6, **non installée en production**.

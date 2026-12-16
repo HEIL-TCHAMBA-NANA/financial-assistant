@@ -270,4 +270,43 @@ PRIV-001–013 → EF-130–133, EF-135 → US-135–138, US-140 → TEST-027–
 | US-149 / AC-149-01 | `fee_refund_test.dart` |
 | US-113 / AC-113-01, US-115 / AC-115-01, US-120 / AC-120-01, US-089 / AC-089-01 (export) | `data_control_test.dart` |
 | Migration v17 → v18 | `schema_migration_test.dart`, `backup_archive_test.dart` |
-| Critère V1.0 n° 4 (performance, ADR-102) | `large_dataset_test.dart` (à la demande), `cached_read_test.dart`, `balance_query_test.dart`, `running_balance_test.dart` ; mesure sur Pixel 4a à faire |
+| Critère V1.0 n° 4 (performance, ADR-102) | `large_dataset_test.dart` (à la demande), `cached_read_test.dart`, `balance_query_test.dart`, `running_balance_test.dart` ; mesuré sur Pixel 4a (`MANUAL_TESTS_V1.0.md`) |
+
+## V1.0 — compléments (16 décembre 2026)
+
+| Exigence | Tests |
+|---|---|
+| US-061 à US-065, US-067, US-068 / AC-061-01 à AC-068-01 | `goal_test.dart`, `goal_ui_test.dart` |
+| US-069 à US-074 / AC-069-01 à AC-074-01 | `obligation_test.dart`, `obligation_ui_test.dart` |
+| US-078, US-079 / AC-078-01, AC-079-01 | `recurrence_test.dart`, `planning_ui_test.dart` |
+| US-060 (anciens budgets) | `cycle_test.dart` (bilan figé et révisé), `statistics_test.dart` (comparaison) |
+| US-111, US-112, US-114 | `session_controller_test.dart`, `secure_root_test.dart`, `encrypted_database_test.dart` |
+| US-116 | `android_manifest_test.dart` |
+| US-122 à US-125, US-128 à US-130 | `tool/check.sh` et CI GitHub, `tool/security_scan.sh` |
+| Critère V1.0 n° 5 (v7 → v18, interruption à chaque étape) | `backup_archive_test.dart`, `schema_migration_test.dart` |
+| Critère V1.0 n° 8 (restauration de v6 à v17 ; version plus récente refusée) | `backup_archive_test.dart` |
+
+### Invariants
+| Invariants | Preuve principale |
+|---|---|
+| INV-001, 002, 004, 031 | `ledger_test.dart`, `ledger_property_test.dart`, `sql_constraints_test.dart`, `balance_query_test.dart` |
+| INV-003, 016 | `money_test.dart`, `no_float_money_test.dart` |
+| INV-005, 006, 033 | `wallet_service_test.dart`, `statistics_test.dart` (AC-084-01) |
+| INV-007, 039 | `plan_test.dart` (AC-053-01), `income_test.dart` (AC-077-01), `recurrence_test.dart` (AC-078-01) |
+| INV-008, 012, 014, 017, 019 | `budget_test.dart`, `allocation_test.dart` |
+| INV-009, 025, 026 | `sql_constraints_test.dart`, `wallets_sql_test.dart`, `operations_service_test.dart` (AC-039-01, AC-040-01) |
+| INV-010, 032, 036 | tests de rejeu et d'échec de `ledger_test.dart`, `wallet_service_test.dart`, `cycle_test.dart` |
+| INV-011, 022 | `obligation_test.dart` (AC-070-01, AC-072-01) |
+| INV-013, 018, 043 | `budget_test.dart` (RM-018), `goal_test.dart` (AC-064-01), `statistics_test.dart` (AC-089-01) |
+| INV-020, 021 | `cycle_test.dart` |
+| INV-023 | `purchase_test.dart` (AC-090-01, AC-095-01) |
+| INV-027 | `goal_test.dart` (AC-064-01) |
+| INV-029 | `ledger_test.dart`, `sql_constraints_test.dart` (mélange de propriétaires refusé) |
+| INV-030, 038 | `cycle_test.dart` (dérogations Savings), `adjustment_test.dart` |
+| INV-034, 042 | `plan_test.dart`, `alert_test.dart` (AC-109-01), `wallet_service_test.dart` (solde négatif) |
+| INV-035 | `statistics_test.dart`, `autonomy_test.dart`, `goal_test.dart` (indéterminé ou inconnu) |
+| INV-037 | `adjustment_test.dart` |
+| INV-040 | `wallet_service_test.dart` (AC-030-01) |
+| INV-041, 044 | `habit_test.dart` |
+| INV-045 | Aucune notification en V1.0 (DM-08) ; `alert_test.dart` : calculer une alerte n'écrit rien |
+| INV-015, 024, 028 | **Sans objet en V1.0** : ni IA, ni synchronisation |
