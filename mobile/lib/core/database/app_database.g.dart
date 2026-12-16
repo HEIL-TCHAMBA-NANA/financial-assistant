@@ -214,6 +214,879 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
   }
 }
 
+class CoachPreferences extends Table
+    with TableInfo<CoachPreferences, CoachPreferenceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  CoachPreferences(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY REFERENCES users(id)',
+  );
+  static const VerificationMeta _spiritualEnabledMeta = const VerificationMeta(
+    'spiritualEnabled',
+  );
+  late final GeneratedColumn<int> spiritualEnabled = GeneratedColumn<int>(
+    'spiritual_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (spiritual_enabled IN (0, 1))',
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ownerId, spiritualEnabled, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'coach_preferences';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CoachPreferenceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('spiritual_enabled')) {
+      context.handle(
+        _spiritualEnabledMeta,
+        spiritualEnabled.isAcceptableOrUnknown(
+          data['spiritual_enabled']!,
+          _spiritualEnabledMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_spiritualEnabledMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerId};
+  @override
+  CoachPreferenceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CoachPreferenceRow(
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      spiritualEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}spiritual_enabled'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  CoachPreferences createAlias(String alias) {
+    return CoachPreferences(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class CoachPreferenceRow extends DataClass
+    implements Insertable<CoachPreferenceRow> {
+  final String ownerId;
+  final int spiritualEnabled;
+  final int updatedAt;
+  const CoachPreferenceRow({
+    required this.ownerId,
+    required this.spiritualEnabled,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_id'] = Variable<String>(ownerId);
+    map['spiritual_enabled'] = Variable<int>(spiritualEnabled);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  CoachPreferencesCompanion toCompanion(bool nullToAbsent) {
+    return CoachPreferencesCompanion(
+      ownerId: Value(ownerId),
+      spiritualEnabled: Value(spiritualEnabled),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory CoachPreferenceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CoachPreferenceRow(
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      spiritualEnabled: serializer.fromJson<int>(json['spiritual_enabled']),
+      updatedAt: serializer.fromJson<int>(json['updated_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'owner_id': serializer.toJson<String>(ownerId),
+      'spiritual_enabled': serializer.toJson<int>(spiritualEnabled),
+      'updated_at': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  CoachPreferenceRow copyWith({
+    String? ownerId,
+    int? spiritualEnabled,
+    int? updatedAt,
+  }) => CoachPreferenceRow(
+    ownerId: ownerId ?? this.ownerId,
+    spiritualEnabled: spiritualEnabled ?? this.spiritualEnabled,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  CoachPreferenceRow copyWithCompanion(CoachPreferencesCompanion data) {
+    return CoachPreferenceRow(
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      spiritualEnabled: data.spiritualEnabled.present
+          ? data.spiritualEnabled.value
+          : this.spiritualEnabled,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CoachPreferenceRow(')
+          ..write('ownerId: $ownerId, ')
+          ..write('spiritualEnabled: $spiritualEnabled, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ownerId, spiritualEnabled, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CoachPreferenceRow &&
+          other.ownerId == this.ownerId &&
+          other.spiritualEnabled == this.spiritualEnabled &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CoachPreferencesCompanion extends UpdateCompanion<CoachPreferenceRow> {
+  final Value<String> ownerId;
+  final Value<int> spiritualEnabled;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const CoachPreferencesCompanion({
+    this.ownerId = const Value.absent(),
+    this.spiritualEnabled = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CoachPreferencesCompanion.insert({
+    required String ownerId,
+    required int spiritualEnabled,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       spiritualEnabled = Value(spiritualEnabled),
+       updatedAt = Value(updatedAt);
+  static Insertable<CoachPreferenceRow> custom({
+    Expression<String>? ownerId,
+    Expression<int>? spiritualEnabled,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerId != null) 'owner_id': ownerId,
+      if (spiritualEnabled != null) 'spiritual_enabled': spiritualEnabled,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CoachPreferencesCompanion copyWith({
+    Value<String>? ownerId,
+    Value<int>? spiritualEnabled,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return CoachPreferencesCompanion(
+      ownerId: ownerId ?? this.ownerId,
+      spiritualEnabled: spiritualEnabled ?? this.spiritualEnabled,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (spiritualEnabled.present) {
+      map['spiritual_enabled'] = Variable<int>(spiritualEnabled.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CoachPreferencesCompanion(')
+          ..write('ownerId: $ownerId, ')
+          ..write('spiritualEnabled: $spiritualEnabled, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class AlertRuleSettings extends Table
+    with TableInfo<AlertRuleSettings, AlertRuleSettingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  AlertRuleSettings(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES users(id)',
+  );
+  static const VerificationMeta _ruleMeta = const VerificationMeta('rule');
+  late final GeneratedColumn<String> rule = GeneratedColumn<String>(
+    'rule',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(rule) BETWEEN 1 AND 40)',
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  late final GeneratedColumn<int> enabled = GeneratedColumn<int>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (enabled IN (0, 1))',
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ownerId, rule, enabled, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'alert_rule_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AlertRuleSettingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('rule')) {
+      context.handle(
+        _ruleMeta,
+        rule.isAcceptableOrUnknown(data['rule']!, _ruleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ruleMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_enabledMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerId, rule};
+  @override
+  AlertRuleSettingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AlertRuleSettingRow(
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      rule: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rule'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}enabled'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  AlertRuleSettings createAlias(String alias) {
+    return AlertRuleSettings(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const ['PRIMARY KEY(owner_id, rule)'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class AlertRuleSettingRow extends DataClass
+    implements Insertable<AlertRuleSettingRow> {
+  final String ownerId;
+  final String rule;
+  final int enabled;
+  final int updatedAt;
+  const AlertRuleSettingRow({
+    required this.ownerId,
+    required this.rule,
+    required this.enabled,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_id'] = Variable<String>(ownerId);
+    map['rule'] = Variable<String>(rule);
+    map['enabled'] = Variable<int>(enabled);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  AlertRuleSettingsCompanion toCompanion(bool nullToAbsent) {
+    return AlertRuleSettingsCompanion(
+      ownerId: Value(ownerId),
+      rule: Value(rule),
+      enabled: Value(enabled),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory AlertRuleSettingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AlertRuleSettingRow(
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      rule: serializer.fromJson<String>(json['rule']),
+      enabled: serializer.fromJson<int>(json['enabled']),
+      updatedAt: serializer.fromJson<int>(json['updated_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'owner_id': serializer.toJson<String>(ownerId),
+      'rule': serializer.toJson<String>(rule),
+      'enabled': serializer.toJson<int>(enabled),
+      'updated_at': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  AlertRuleSettingRow copyWith({
+    String? ownerId,
+    String? rule,
+    int? enabled,
+    int? updatedAt,
+  }) => AlertRuleSettingRow(
+    ownerId: ownerId ?? this.ownerId,
+    rule: rule ?? this.rule,
+    enabled: enabled ?? this.enabled,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  AlertRuleSettingRow copyWithCompanion(AlertRuleSettingsCompanion data) {
+    return AlertRuleSettingRow(
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      rule: data.rule.present ? data.rule.value : this.rule,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlertRuleSettingRow(')
+          ..write('ownerId: $ownerId, ')
+          ..write('rule: $rule, ')
+          ..write('enabled: $enabled, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ownerId, rule, enabled, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AlertRuleSettingRow &&
+          other.ownerId == this.ownerId &&
+          other.rule == this.rule &&
+          other.enabled == this.enabled &&
+          other.updatedAt == this.updatedAt);
+}
+
+class AlertRuleSettingsCompanion extends UpdateCompanion<AlertRuleSettingRow> {
+  final Value<String> ownerId;
+  final Value<String> rule;
+  final Value<int> enabled;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const AlertRuleSettingsCompanion({
+    this.ownerId = const Value.absent(),
+    this.rule = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AlertRuleSettingsCompanion.insert({
+    required String ownerId,
+    required String rule,
+    required int enabled,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       rule = Value(rule),
+       enabled = Value(enabled),
+       updatedAt = Value(updatedAt);
+  static Insertable<AlertRuleSettingRow> custom({
+    Expression<String>? ownerId,
+    Expression<String>? rule,
+    Expression<int>? enabled,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerId != null) 'owner_id': ownerId,
+      if (rule != null) 'rule': rule,
+      if (enabled != null) 'enabled': enabled,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AlertRuleSettingsCompanion copyWith({
+    Value<String>? ownerId,
+    Value<String>? rule,
+    Value<int>? enabled,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return AlertRuleSettingsCompanion(
+      ownerId: ownerId ?? this.ownerId,
+      rule: rule ?? this.rule,
+      enabled: enabled ?? this.enabled,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (rule.present) {
+      map['rule'] = Variable<String>(rule.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<int>(enabled.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlertRuleSettingsCompanion(')
+          ..write('ownerId: $ownerId, ')
+          ..write('rule: $rule, ')
+          ..write('enabled: $enabled, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class AlertReads extends Table with TableInfo<AlertReads, AlertReadRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  AlertReads(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES users(id)',
+  );
+  static const VerificationMeta _alertKeyMeta = const VerificationMeta(
+    'alertKey',
+  );
+  late final GeneratedColumn<String> alertKey = GeneratedColumn<String>(
+    'alert_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(alert_key) BETWEEN 1 AND 400)',
+  );
+  static const VerificationMeta _readAtMeta = const VerificationMeta('readAt');
+  late final GeneratedColumn<int> readAt = GeneratedColumn<int>(
+    'read_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ownerId, alertKey, readAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'alert_reads';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AlertReadRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('alert_key')) {
+      context.handle(
+        _alertKeyMeta,
+        alertKey.isAcceptableOrUnknown(data['alert_key']!, _alertKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_alertKeyMeta);
+    }
+    if (data.containsKey('read_at')) {
+      context.handle(
+        _readAtMeta,
+        readAt.isAcceptableOrUnknown(data['read_at']!, _readAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_readAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerId, alertKey};
+  @override
+  AlertReadRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AlertReadRow(
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      alertKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alert_key'],
+      )!,
+      readAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}read_at'],
+      )!,
+    );
+  }
+
+  @override
+  AlertReads createAlias(String alias) {
+    return AlertReads(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'PRIMARY KEY(owner_id, alert_key)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class AlertReadRow extends DataClass implements Insertable<AlertReadRow> {
+  final String ownerId;
+  final String alertKey;
+  final int readAt;
+  const AlertReadRow({
+    required this.ownerId,
+    required this.alertKey,
+    required this.readAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_id'] = Variable<String>(ownerId);
+    map['alert_key'] = Variable<String>(alertKey);
+    map['read_at'] = Variable<int>(readAt);
+    return map;
+  }
+
+  AlertReadsCompanion toCompanion(bool nullToAbsent) {
+    return AlertReadsCompanion(
+      ownerId: Value(ownerId),
+      alertKey: Value(alertKey),
+      readAt: Value(readAt),
+    );
+  }
+
+  factory AlertReadRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AlertReadRow(
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      alertKey: serializer.fromJson<String>(json['alert_key']),
+      readAt: serializer.fromJson<int>(json['read_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'owner_id': serializer.toJson<String>(ownerId),
+      'alert_key': serializer.toJson<String>(alertKey),
+      'read_at': serializer.toJson<int>(readAt),
+    };
+  }
+
+  AlertReadRow copyWith({String? ownerId, String? alertKey, int? readAt}) =>
+      AlertReadRow(
+        ownerId: ownerId ?? this.ownerId,
+        alertKey: alertKey ?? this.alertKey,
+        readAt: readAt ?? this.readAt,
+      );
+  AlertReadRow copyWithCompanion(AlertReadsCompanion data) {
+    return AlertReadRow(
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      alertKey: data.alertKey.present ? data.alertKey.value : this.alertKey,
+      readAt: data.readAt.present ? data.readAt.value : this.readAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlertReadRow(')
+          ..write('ownerId: $ownerId, ')
+          ..write('alertKey: $alertKey, ')
+          ..write('readAt: $readAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ownerId, alertKey, readAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AlertReadRow &&
+          other.ownerId == this.ownerId &&
+          other.alertKey == this.alertKey &&
+          other.readAt == this.readAt);
+}
+
+class AlertReadsCompanion extends UpdateCompanion<AlertReadRow> {
+  final Value<String> ownerId;
+  final Value<String> alertKey;
+  final Value<int> readAt;
+  final Value<int> rowid;
+  const AlertReadsCompanion({
+    this.ownerId = const Value.absent(),
+    this.alertKey = const Value.absent(),
+    this.readAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AlertReadsCompanion.insert({
+    required String ownerId,
+    required String alertKey,
+    required int readAt,
+    this.rowid = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       alertKey = Value(alertKey),
+       readAt = Value(readAt);
+  static Insertable<AlertReadRow> custom({
+    Expression<String>? ownerId,
+    Expression<String>? alertKey,
+    Expression<int>? readAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerId != null) 'owner_id': ownerId,
+      if (alertKey != null) 'alert_key': alertKey,
+      if (readAt != null) 'read_at': readAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AlertReadsCompanion copyWith({
+    Value<String>? ownerId,
+    Value<String>? alertKey,
+    Value<int>? readAt,
+    Value<int>? rowid,
+  }) {
+    return AlertReadsCompanion(
+      ownerId: ownerId ?? this.ownerId,
+      alertKey: alertKey ?? this.alertKey,
+      readAt: readAt ?? this.readAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (alertKey.present) {
+      map['alert_key'] = Variable<String>(alertKey.value);
+    }
+    if (readAt.present) {
+      map['read_at'] = Variable<int>(readAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlertReadsCompanion(')
+          ..write('ownerId: $ownerId, ')
+          ..write('alertKey: $alertKey, ')
+          ..write('readAt: $readAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class Envelopes extends Table with TableInfo<Envelopes, EnvelopeRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -21598,6 +22471,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final Users users = Users(this);
+  late final CoachPreferences coachPreferences = CoachPreferences(this);
+  late final AlertRuleSettings alertRuleSettings = AlertRuleSettings(this);
+  late final AlertReads alertReads = AlertReads(this);
   late final Envelopes envelopes = Envelopes(this);
   late final Goals goals = Goals(this);
   late final Index idxGoalsEnvelope = Index(
@@ -22280,6 +23156,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     users,
+    coachPreferences,
+    alertRuleSettings,
+    alertReads,
     envelopes,
     goals,
     idxGoalsEnvelope,
@@ -23382,6 +24261,65 @@ final class $UsersReferences
     extends BaseReferences<_$AppDatabase, Users, UserRow> {
   $UsersReferences(super.$_db, super.$_table, super.$_typedResult);
 
+  static MultiTypedResultKey<CoachPreferences, List<CoachPreferenceRow>>
+  _coachPreferencesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.coachPreferences,
+    aliasName: 'users__id__coach_preferences__owner_id',
+  );
+
+  $CoachPreferencesProcessedTableManager get coachPreferencesRefs {
+    final manager = $CoachPreferencesTableManager(
+      $_db,
+      $_db.coachPreferences,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _coachPreferencesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<AlertRuleSettings, List<AlertRuleSettingRow>>
+  _alertRuleSettingsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.alertRuleSettings,
+        aliasName: 'users__id__alert_rule_settings__owner_id',
+      );
+
+  $AlertRuleSettingsProcessedTableManager get alertRuleSettingsRefs {
+    final manager = $AlertRuleSettingsTableManager(
+      $_db,
+      $_db.alertRuleSettings,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _alertRuleSettingsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<AlertReads, List<AlertReadRow>>
+  _alertReadsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.alertReads,
+    aliasName: 'users__id__alert_reads__owner_id',
+  );
+
+  $AlertReadsProcessedTableManager get alertReadsRefs {
+    final manager = $AlertReadsTableManager(
+      $_db,
+      $_db.alertReads,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_alertReadsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<Envelopes, List<EnvelopeRow>> _envelopesRefsTable(
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
@@ -23737,6 +24675,81 @@ class $UsersFilterComposer extends Composer<_$AppDatabase, Users> {
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> coachPreferencesRefs(
+    Expression<bool> Function($CoachPreferencesFilterComposer f) f,
+  ) {
+    final $CoachPreferencesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.coachPreferences,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CoachPreferencesFilterComposer(
+            $db: $db,
+            $table: $db.coachPreferences,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> alertRuleSettingsRefs(
+    Expression<bool> Function($AlertRuleSettingsFilterComposer f) f,
+  ) {
+    final $AlertRuleSettingsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.alertRuleSettings,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $AlertRuleSettingsFilterComposer(
+            $db: $db,
+            $table: $db.alertRuleSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> alertReadsRefs(
+    Expression<bool> Function($AlertReadsFilterComposer f) f,
+  ) {
+    final $AlertReadsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.alertReads,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $AlertReadsFilterComposer(
+            $db: $db,
+            $table: $db.alertReads,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<bool> envelopesRefs(
     Expression<bool> Function($EnvelopesFilterComposer f) f,
@@ -24222,6 +25235,81 @@ class $UsersAnnotationComposer extends Composer<_$AppDatabase, Users> {
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
+  Expression<T> coachPreferencesRefs<T extends Object>(
+    Expression<T> Function($CoachPreferencesAnnotationComposer a) f,
+  ) {
+    final $CoachPreferencesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.coachPreferences,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CoachPreferencesAnnotationComposer(
+            $db: $db,
+            $table: $db.coachPreferences,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> alertRuleSettingsRefs<T extends Object>(
+    Expression<T> Function($AlertRuleSettingsAnnotationComposer a) f,
+  ) {
+    final $AlertRuleSettingsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.alertRuleSettings,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $AlertRuleSettingsAnnotationComposer(
+            $db: $db,
+            $table: $db.alertRuleSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> alertReadsRefs<T extends Object>(
+    Expression<T> Function($AlertReadsAnnotationComposer a) f,
+  ) {
+    final $AlertReadsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.alertReads,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $AlertReadsAnnotationComposer(
+            $db: $db,
+            $table: $db.alertReads,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> envelopesRefs<T extends Object>(
     Expression<T> Function($EnvelopesAnnotationComposer a) f,
   ) {
@@ -24687,6 +25775,9 @@ class $UsersTableManager
           (UserRow, $UsersReferences),
           UserRow,
           PrefetchHooks Function({
+            bool coachPreferencesRefs,
+            bool alertRuleSettingsRefs,
+            bool alertReadsRefs,
             bool envelopesRefs,
             bool goalsRefs,
             bool categoriesRefs,
@@ -24743,6 +25834,9 @@ class $UsersTableManager
               .toList(),
           prefetchHooksCallback:
               ({
+                coachPreferencesRefs = false,
+                alertRuleSettingsRefs = false,
+                alertReadsRefs = false,
                 envelopesRefs = false,
                 goalsRefs = false,
                 categoriesRefs = false,
@@ -24765,6 +25859,9 @@ class $UsersTableManager
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (coachPreferencesRefs) db.coachPreferences,
+                    if (alertRuleSettingsRefs) db.alertRuleSettings,
+                    if (alertReadsRefs) db.alertReads,
                     if (envelopesRefs) db.envelopes,
                     if (goalsRefs) db.goals,
                     if (categoriesRefs) db.categories,
@@ -24787,6 +25884,60 @@ class $UsersTableManager
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (coachPreferencesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          UserRow,
+                          Users,
+                          CoachPreferenceRow,
+                          CoachPreferences
+                        >(
+                          currentTable: table,
+                          referencedTable: $UsersReferences
+                              ._coachPreferencesRefsTable(db),
+                          managerFromTypedResult: (p0) => $UsersReferences(
+                            db,
+                            table,
+                            p0,
+                          ).coachPreferencesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (alertRuleSettingsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          UserRow,
+                          Users,
+                          AlertRuleSettingRow,
+                          AlertRuleSettings
+                        >(
+                          currentTable: table,
+                          referencedTable: $UsersReferences
+                              ._alertRuleSettingsRefsTable(db),
+                          managerFromTypedResult: (p0) => $UsersReferences(
+                            db,
+                            table,
+                            p0,
+                          ).alertRuleSettingsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (alertReadsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          UserRow,
+                          Users,
+                          AlertReadRow,
+                          AlertReads
+                        >(
+                          currentTable: table,
+                          referencedTable: $UsersReferences
+                              ._alertReadsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $UsersReferences(db, table, p0).alertReadsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
                       if (envelopesRefs)
                         await $_getPrefetchedDataByColumns<
                           UserRow,
@@ -25113,6 +26264,9 @@ typedef $UsersProcessedTableManager =
       (UserRow, $UsersReferences),
       UserRow,
       PrefetchHooks Function({
+        bool coachPreferencesRefs,
+        bool alertRuleSettingsRefs,
+        bool alertReadsRefs,
         bool envelopesRefs,
         bool goalsRefs,
         bool categoriesRefs,
@@ -25132,6 +26286,857 @@ typedef $UsersProcessedTableManager =
         bool derogationsRefs,
         bool commandReceiptsRefs,
       })
+    >;
+typedef $CoachPreferencesCreateCompanionBuilder =
+    CoachPreferencesCompanion Function({
+      required String ownerId,
+      required int spiritualEnabled,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $CoachPreferencesUpdateCompanionBuilder =
+    CoachPreferencesCompanion Function({
+      Value<String> ownerId,
+      Value<int> spiritualEnabled,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $CoachPreferencesReferences
+    extends
+        BaseReferences<_$AppDatabase, CoachPreferences, CoachPreferenceRow> {
+  $CoachPreferencesReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static Users _ownerIdTable(_$AppDatabase db) =>
+      db.users.createAlias('coach_preferences__owner_id__users__id');
+
+  $UsersProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $UsersTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $CoachPreferencesFilterComposer
+    extends Composer<_$AppDatabase, CoachPreferences> {
+  $CoachPreferencesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get spiritualEnabled => $composableBuilder(
+    column: $table.spiritualEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $UsersFilterComposer get ownerId {
+    final $UsersFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CoachPreferencesOrderingComposer
+    extends Composer<_$AppDatabase, CoachPreferences> {
+  $CoachPreferencesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get spiritualEnabled => $composableBuilder(
+    column: $table.spiritualEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $UsersOrderingComposer get ownerId {
+    final $UsersOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CoachPreferencesAnnotationComposer
+    extends Composer<_$AppDatabase, CoachPreferences> {
+  $CoachPreferencesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get spiritualEnabled => $composableBuilder(
+    column: $table.spiritualEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $UsersAnnotationComposer get ownerId {
+    final $UsersAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CoachPreferencesTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          CoachPreferences,
+          CoachPreferenceRow,
+          $CoachPreferencesFilterComposer,
+          $CoachPreferencesOrderingComposer,
+          $CoachPreferencesAnnotationComposer,
+          $CoachPreferencesCreateCompanionBuilder,
+          $CoachPreferencesUpdateCompanionBuilder,
+          (CoachPreferenceRow, $CoachPreferencesReferences),
+          CoachPreferenceRow,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $CoachPreferencesTableManager(_$AppDatabase db, CoachPreferences table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $CoachPreferencesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $CoachPreferencesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $CoachPreferencesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerId = const Value.absent(),
+                Value<int> spiritualEnabled = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CoachPreferencesCompanion(
+                ownerId: ownerId,
+                spiritualEnabled: spiritualEnabled,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerId,
+                required int spiritualEnabled,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CoachPreferencesCompanion.insert(
+                ownerId: ownerId,
+                spiritualEnabled: spiritualEnabled,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<CoachPreferences, CoachPreferenceRow>(table),
+                  $CoachPreferencesReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $CoachPreferencesReferences
+                            ._ownerIdTable(db),
+                        referencedColumn: $CoachPreferencesReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $CoachPreferencesProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      CoachPreferences,
+      CoachPreferenceRow,
+      $CoachPreferencesFilterComposer,
+      $CoachPreferencesOrderingComposer,
+      $CoachPreferencesAnnotationComposer,
+      $CoachPreferencesCreateCompanionBuilder,
+      $CoachPreferencesUpdateCompanionBuilder,
+      (CoachPreferenceRow, $CoachPreferencesReferences),
+      CoachPreferenceRow,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $AlertRuleSettingsCreateCompanionBuilder =
+    AlertRuleSettingsCompanion Function({
+      required String ownerId,
+      required String rule,
+      required int enabled,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $AlertRuleSettingsUpdateCompanionBuilder =
+    AlertRuleSettingsCompanion Function({
+      Value<String> ownerId,
+      Value<String> rule,
+      Value<int> enabled,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $AlertRuleSettingsReferences
+    extends
+        BaseReferences<_$AppDatabase, AlertRuleSettings, AlertRuleSettingRow> {
+  $AlertRuleSettingsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static Users _ownerIdTable(_$AppDatabase db) =>
+      db.users.createAlias('alert_rule_settings__owner_id__users__id');
+
+  $UsersProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $UsersTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $AlertRuleSettingsFilterComposer
+    extends Composer<_$AppDatabase, AlertRuleSettings> {
+  $AlertRuleSettingsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get rule => $composableBuilder(
+    column: $table.rule,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $UsersFilterComposer get ownerId {
+    final $UsersFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $AlertRuleSettingsOrderingComposer
+    extends Composer<_$AppDatabase, AlertRuleSettings> {
+  $AlertRuleSettingsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get rule => $composableBuilder(
+    column: $table.rule,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $UsersOrderingComposer get ownerId {
+    final $UsersOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $AlertRuleSettingsAnnotationComposer
+    extends Composer<_$AppDatabase, AlertRuleSettings> {
+  $AlertRuleSettingsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get rule =>
+      $composableBuilder(column: $table.rule, builder: (column) => column);
+
+  GeneratedColumn<int> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $UsersAnnotationComposer get ownerId {
+    final $UsersAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $AlertRuleSettingsTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          AlertRuleSettings,
+          AlertRuleSettingRow,
+          $AlertRuleSettingsFilterComposer,
+          $AlertRuleSettingsOrderingComposer,
+          $AlertRuleSettingsAnnotationComposer,
+          $AlertRuleSettingsCreateCompanionBuilder,
+          $AlertRuleSettingsUpdateCompanionBuilder,
+          (AlertRuleSettingRow, $AlertRuleSettingsReferences),
+          AlertRuleSettingRow,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $AlertRuleSettingsTableManager(_$AppDatabase db, AlertRuleSettings table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $AlertRuleSettingsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $AlertRuleSettingsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $AlertRuleSettingsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerId = const Value.absent(),
+                Value<String> rule = const Value.absent(),
+                Value<int> enabled = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AlertRuleSettingsCompanion(
+                ownerId: ownerId,
+                rule: rule,
+                enabled: enabled,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerId,
+                required String rule,
+                required int enabled,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => AlertRuleSettingsCompanion.insert(
+                ownerId: ownerId,
+                rule: rule,
+                enabled: enabled,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<AlertRuleSettings, AlertRuleSettingRow>(table),
+                  $AlertRuleSettingsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $AlertRuleSettingsReferences
+                            ._ownerIdTable(db),
+                        referencedColumn: $AlertRuleSettingsReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $AlertRuleSettingsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      AlertRuleSettings,
+      AlertRuleSettingRow,
+      $AlertRuleSettingsFilterComposer,
+      $AlertRuleSettingsOrderingComposer,
+      $AlertRuleSettingsAnnotationComposer,
+      $AlertRuleSettingsCreateCompanionBuilder,
+      $AlertRuleSettingsUpdateCompanionBuilder,
+      (AlertRuleSettingRow, $AlertRuleSettingsReferences),
+      AlertRuleSettingRow,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $AlertReadsCreateCompanionBuilder = AlertReadsCompanion Function({
+  required String ownerId,
+  required String alertKey,
+  required int readAt,
+  Value<int> rowid,
+});
+typedef $AlertReadsUpdateCompanionBuilder = AlertReadsCompanion Function({
+  Value<String> ownerId,
+  Value<String> alertKey,
+  Value<int> readAt,
+  Value<int> rowid,
+});
+
+final class $AlertReadsReferences
+    extends BaseReferences<_$AppDatabase, AlertReads, AlertReadRow> {
+  $AlertReadsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static Users _ownerIdTable(_$AppDatabase db) =>
+      db.users.createAlias('alert_reads__owner_id__users__id');
+
+  $UsersProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $UsersTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $AlertReadsFilterComposer extends Composer<_$AppDatabase, AlertReads> {
+  $AlertReadsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get alertKey => $composableBuilder(
+    column: $table.alertKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get readAt => $composableBuilder(
+    column: $table.readAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $UsersFilterComposer get ownerId {
+    final $UsersFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $AlertReadsOrderingComposer extends Composer<_$AppDatabase, AlertReads> {
+  $AlertReadsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get alertKey => $composableBuilder(
+    column: $table.alertKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get readAt => $composableBuilder(
+    column: $table.readAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $UsersOrderingComposer get ownerId {
+    final $UsersOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $AlertReadsAnnotationComposer
+    extends Composer<_$AppDatabase, AlertReads> {
+  $AlertReadsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get alertKey =>
+      $composableBuilder(column: $table.alertKey, builder: (column) => column);
+
+  GeneratedColumn<int> get readAt =>
+      $composableBuilder(column: $table.readAt, builder: (column) => column);
+
+  $UsersAnnotationComposer get ownerId {
+    final $UsersAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $AlertReadsTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          AlertReads,
+          AlertReadRow,
+          $AlertReadsFilterComposer,
+          $AlertReadsOrderingComposer,
+          $AlertReadsAnnotationComposer,
+          $AlertReadsCreateCompanionBuilder,
+          $AlertReadsUpdateCompanionBuilder,
+          (AlertReadRow, $AlertReadsReferences),
+          AlertReadRow,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $AlertReadsTableManager(_$AppDatabase db, AlertReads table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $AlertReadsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $AlertReadsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $AlertReadsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerId = const Value.absent(),
+                Value<String> alertKey = const Value.absent(),
+                Value<int> readAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AlertReadsCompanion(
+                ownerId: ownerId,
+                alertKey: alertKey,
+                readAt: readAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerId,
+                required String alertKey,
+                required int readAt,
+                Value<int> rowid = const Value.absent(),
+              }) => AlertReadsCompanion.insert(
+                ownerId: ownerId,
+                alertKey: alertKey,
+                readAt: readAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<AlertReads, AlertReadRow>(table),
+                  $AlertReadsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $AlertReadsReferences._ownerIdTable(
+                          db,
+                        ),
+                        referencedColumn: $AlertReadsReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $AlertReadsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      AlertReads,
+      AlertReadRow,
+      $AlertReadsFilterComposer,
+      $AlertReadsOrderingComposer,
+      $AlertReadsAnnotationComposer,
+      $AlertReadsCreateCompanionBuilder,
+      $AlertReadsUpdateCompanionBuilder,
+      (AlertReadRow, $AlertReadsReferences),
+      AlertReadRow,
+      PrefetchHooks Function({bool ownerId})
     >;
 typedef $EnvelopesCreateCompanionBuilder = EnvelopesCompanion Function({
   required String id,
@@ -38540,6 +40545,12 @@ class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $UsersTableManager get users => $UsersTableManager(_db, _db.users);
+  $CoachPreferencesTableManager get coachPreferences =>
+      $CoachPreferencesTableManager(_db, _db.coachPreferences);
+  $AlertRuleSettingsTableManager get alertRuleSettings =>
+      $AlertRuleSettingsTableManager(_db, _db.alertRuleSettings);
+  $AlertReadsTableManager get alertReads =>
+      $AlertReadsTableManager(_db, _db.alertReads);
   $EnvelopesTableManager get envelopes =>
       $EnvelopesTableManager(_db, _db.envelopes);
   $GoalsTableManager get goals => $GoalsTableManager(_db, _db.goals);

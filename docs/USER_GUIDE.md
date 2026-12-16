@@ -173,6 +173,13 @@ Si les soldes concordent, aucun ajustement n'est fait.
 - **Patrimoine net** : ton argent, plus ce qu'on te doit, moins ce que tu dois.
 - Ne renomme pas Transition : l'application reconnaît cette réserve à son nom.
 
+**Alertes** (V0.5) : la cloche en haut de l'accueil montre le nombre d'alertes non lues.
+- Touche une alerte pour voir la règle, les données utilisées et ce qu'il faut savoir.
+- **Marquer comme lue** la retire du compteur. Elle reste dans « Déjà lues » tant que la situation dure.
+- Ce sont des règles fixes, pas une intelligence artificielle. Elles ne bloquent aucune opération.
+- **Réglages** (icône en haut de l'écran Alertes) : désactive les rappels qui ne te servent pas. Les alertes qui protègent ton argent ou tes données restent actives.
+- **Dimension spirituelle** : désactivée, elle masque les rappels de dîme. La répartition de tes revenus ne change pas.
+
 ## 12. Clôture et reports
 
 À la fin d'un cycle : **Cycle → Clôturer le cycle**.

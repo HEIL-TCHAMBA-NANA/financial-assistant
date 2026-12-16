@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:financial_assistant/core/ui/navigation.dart';
+import 'package:financial_assistant/core/ui/preferences.dart';
 import 'package:financial_assistant/core/ui/widgets.dart';
 import 'package:financial_assistant/features/budget/application/budget_service.dart';
 import 'package:financial_assistant/features/budget/domain/envelope.dart';
@@ -195,7 +196,7 @@ class _CycleCard extends ConsumerWidget {
         subtitle: Text(
           closable != null
               ? 'Le cycle ${formatCycle(closable.cycle)} est à clôturer.'
-              : report.titheReminder
+              : report.titheReminder && ref.watch(spiritualDimensionProvider)
               ? 'Dîme à verser pendant ce cycle.'
               : 'Bilan, clôtures et reports.',
         ),

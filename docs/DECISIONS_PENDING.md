@@ -5,7 +5,7 @@ Mis à jour le 16 décembre 2026 (Mission 015).
 - Validées par le propriétaire le 15 décembre 2026 : **DM-02 à DM-05** (V0.3).
 - Validées par le propriétaire le 16 décembre 2026, selon la recommandation : **DM-06, DM-07, DM-10**.
 - **DM-11** : 3 mois, confirmé par le propriétaire le 16 décembre 2026. Réglable.
-- **DM-21** : appliquée selon la recommandation dans la PR de V0.4-4, **à valider avant sa fusion**.
+- Validées par le propriétaire le 16 décembre 2026, selon la recommandation : **DM-21** (V0.4-4), puis **DM-08, DM-17, DM-18, DM-19** (V0.5).
 - Une décision devient **bloquante** au début du lot indiqué. Les tâches qui n'en dépendent pas avancent.
 - Aucune règle financière n'est fixée sans ta validation. Une recommandation n'est pas une décision.
 

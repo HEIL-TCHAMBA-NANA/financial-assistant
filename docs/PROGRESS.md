@@ -278,3 +278,9 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 - Autonomie, fonds de transition, scénarios, patrimoine net (US-080, 081, 086, 087) ; objectifs tenant compte des périodes sans revenu (US-066) ; ADR-096, sans migration.
 - DM-21 (réserves mobilisables) à valider avant la fusion.
 - Non testé sur un vrai téléphone.
+
+### V0.5 lot 1 (16 décembre 2026)
+- V0.4 complète et fusionnée (PR #25 à #28).
+- Centre d'alertes : 13 règles expliquées, lecture, réglages, dimension spirituelle (US-021, 097, 105 à 110) ; ADR-097, schéma v15.
+- US-020 (niveau de coaching) : avec le lot 3.
+- Non testé sur un vrai téléphone.

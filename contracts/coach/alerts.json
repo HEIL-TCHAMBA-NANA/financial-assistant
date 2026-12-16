@@ -1,0 +1,26 @@
+{
+  "format_version": 1,
+  "catalog_version": 1,
+  "description": "Cas du moteur d'alertes (ADR-097). Données fictives. Cycle du 9 octobre au 8 novembre 2026 ; une clé absente prend la valeur neutre.",
+  "cases": [
+    {"name": "rien à signaler", "today": "2026-10-20", "facts": {}, "expected": []},
+    {"name": "base vide : ni sauvegarde ni saisie rappelées", "today": "2026-10-20", "hour": 20, "facts": {"has_data": false, "recorded_today": false, "backup_days": null}, "expected": []},
+    {"name": "portefeuille négatif", "today": "2026-10-20", "facts": {"wallets": [["w1", "-1"], ["w2", "0"]]}, "expected": ["WALLET_NEGATIVE|2026-10-09|w1"]},
+    {"name": "enveloppe en déficit", "today": "2026-10-20", "facts": {"envelopes": [["e1", "-500"], ["e2", "500"]]}, "expected": ["ENVELOPE_DEFICIT|2026-10-09|e1"]},
+    {"name": "incohérence en premier", "today": "2026-10-20", "facts": {"mismatched": ["w1"], "wallets": [["w1", "-1"]]}, "expected": ["LEDGER_MISMATCH|w1", "WALLET_NEGATIVE|2026-10-09|w1"]},
+    {"name": "plafonds atteint et approché", "today": "2026-10-20", "facts": {"caps": [["a", "800", 1000, false], ["b", "1000", 1000, true]]}, "expected": ["CAP_REACHED|2026-10-09|b", "CAP_NEAR|2026-10-09|a"]},
+    {"name": "Savings entamé", "today": "2026-10-20", "facts": {"withdrawals": [2, "3000"]}, "expected": ["SAVINGS_WITHDRAWN|2026-10-09|2"]},
+    {"name": "échéances : passée, dans 7 jours, dans 8 jours", "today": "2026-10-20", "facts": {"dues": [["x", "2026-10-19"], ["y", "2026-10-27"], ["z", "2026-10-28"]]}, "expected": ["DUE_LATE|x|2026-10-19", "DUE_SOON|y|2026-10-27"]},
+    {"name": "objectif en retard", "today": "2026-10-20", "facts": {"late_goals": [["g", "2026-10-01"]]}, "expected": ["GOAL_LATE|g|2026-10-01"]},
+    {"name": "veille de fin de cycle", "today": "2026-11-07", "facts": {}, "expected": []},
+    {"name": "AC-107-01 : le 8, dernier jour du cycle", "today": "2026-11-08", "facts": {}, "expected": ["CYCLE_END|2026-10-09"]},
+    {"name": "cycle précédent à clôturer", "today": "2026-11-12", "facts": {"closable": ["2026-10-09", "2026-11-08"]}, "expected": ["CYCLE_END|2026-10-09"]},
+    {"name": "AC-108-01 : dimanche avec dîme restante", "today": "2026-10-25", "facts": {"tithe": "1"}, "expected": ["TITHE_SUNDAY|2026-10-25"]},
+    {"name": "dimanche sans dîme restante", "today": "2026-10-25", "facts": {"tithe": "0"}, "expected": []},
+    {"name": "lundi avec dîme restante", "today": "2026-10-26", "facts": {"tithe": "1"}, "expected": []},
+    {"name": "sauvegarde de 7 jours", "today": "2026-10-20", "facts": {"backup_days": 7, "backup_due": false}, "expected": []},
+    {"name": "sauvegarde ancienne", "today": "2026-10-20", "facts": {"backup_days": 8, "backup_due": true}, "expected": ["BACKUP_OLD|2026-W2963"]},
+    {"name": "saisie du jour : pas avant 18 h", "today": "2026-10-20", "hour": 17, "facts": {"recorded_today": false}, "expected": []},
+    {"name": "saisie du jour oubliée", "today": "2026-10-20", "hour": 18, "facts": {"recorded_today": false}, "expected": ["DAILY_ENTRY|2026-10-20"]}
+  ]
+}

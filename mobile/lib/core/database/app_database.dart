@@ -34,7 +34,9 @@ part 'app_database.g.dart';
 /// - 13 (V0.4 lot 2) : récurrences et échéances traitées
 ///   (`schema/recurrences_v13.drift`, ADR-094) ;
 /// - 14 (V0.4 lot 3) : objectifs et fonds d'urgence
-///   (`schema/goals_v14.drift`, ADR-095).
+///   (`schema/goals_v14.drift`, ADR-095) ;
+/// - 15 (V0.5 lot 1) : préférences du coach, alertes lues
+///   (`schema/coach_v15.drift`, ADR-097).
 ///
 /// Chaque étape de migration s'exécute dans sa propre transaction SQLite,
 /// `user_version` compris : une migration interrompue laisse la base dans
@@ -54,6 +56,7 @@ part 'app_database.g.dart';
     'schema/obligations_v12.drift',
     'schema/recurrences_v13.drift',
     'schema/goals_v14.drift',
+    'schema/coach_v15.drift',
   },
 )
 class AppDatabase extends _$AppDatabase {
@@ -67,7 +70,7 @@ class AppDatabase extends _$AppDatabase {
   /// pour simuler une interruption.
   final void Function(int version)? _onMigrationStep;
 
-  static const latestVersion = 14;
+  static const latestVersion = 15;
 
   /// Nouvelles tentatives d'ouverture d'une transaction refusée par un
   /// verrou (SQLITE_BUSY) ; au-delà, l'erreur est remontée.
@@ -155,6 +158,7 @@ class AppDatabase extends _$AppDatabase {
     12: _toV12,
     13: _toV13,
     14: _toV14,
+    15: _toV15,
   };
 
   /// Entités créées par la version 2, dans l'ordre du fichier `.drift`.
@@ -337,6 +341,19 @@ class AppDatabase extends _$AppDatabase {
     'trg_backup_events_no_update',
     'trg_backup_events_no_delete',
   ];
+
+  /// Entités créées par la version 15, dans l'ordre du fichier `.drift`.
+  static const v15Entities = [
+    'coach_preferences',
+    'alert_rule_settings',
+    'alert_reads',
+  ];
+
+  /// Coach : tables vides en ajout.
+  Future<void> _toV15(Migrator m) async {
+    await _createEntities(m, v15Entities);
+    _onMigrationStep?.call(15);
+  }
 
   /// Entités créées par la version 14, dans l'ordre du fichier `.drift`.
   static const v14Entities = [

@@ -341,3 +341,11 @@ Tables, en ajout seul (`GOAL_IMMUTABLE`) :
 - `goal_versions (goal_id, version, status, label, target_minor?, months?, monthly_minor?, due_on?, priority, reserved_minor)` : la dernière version fait foi, plus aucune après la clôture. `reserved_minor` sert à l'historique ; l'argent réservé en cours est la position de la sous-enveloppe.
 
 Migration v13 → v14 : création d'objets vides. Testée sur instantané, après interruption, et depuis des bases et sauvegardes chiffrées v7 et v8.
+
+## Version 15 (V0.5 lot 1, ADR-097)
+Ajouts seulement, sans effet sur la comptabilité ni le budget :
+- `coach_preferences` : dimension spirituelle affichée ou non ;
+- `alert_rule_settings` : règles d'alerte désactivées ;
+- `alert_reads` : clés des alertes lues.
+
+Les alertes sont calculées à la lecture, jamais stockées.

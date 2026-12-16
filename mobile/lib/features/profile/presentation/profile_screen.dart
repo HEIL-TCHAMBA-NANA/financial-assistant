@@ -136,6 +136,7 @@ class ProfileScreen extends ConsumerWidget {
                   '/envelopes/policy',
                 ),
                 (Icons.category_outlined, 'Catégories', '/categories'),
+                (Icons.tune, 'Alertes et rappels', '/alerts/settings'),
               ])
                 ListTile(
                   leading: Icon(icon),

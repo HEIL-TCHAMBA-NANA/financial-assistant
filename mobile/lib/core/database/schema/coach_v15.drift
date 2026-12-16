@@ -1,0 +1,29 @@
+-- Préférences du coach et alertes lues, version 15 de la base (V0.5 lot 1,
+-- ADR-097). Ajouts seulement : aucune table existante n'est modifiée.
+-- Les alertes elles-mêmes sont calculées, jamais stockées.
+
+import 'accounting_v2.drift';
+
+-- Dimension spirituelle (US-021) ; sans ligne : activée.
+CREATE TABLE coach_preferences (
+  owner_id TEXT NOT NULL PRIMARY KEY REFERENCES users (id),
+  spiritual_enabled INTEGER NOT NULL CHECK (spiritual_enabled IN (0, 1)),
+  updated_at INTEGER NOT NULL
+) STRICT AS CoachPreferenceRow;
+
+-- Règle désactivée ou réactivée (US-110) ; sans ligne : activée.
+CREATE TABLE alert_rule_settings (
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  rule TEXT NOT NULL CHECK (length(rule) BETWEEN 1 AND 40),
+  enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)),
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (owner_id, rule)
+) STRICT AS AlertRuleSettingRow;
+
+-- Alerte lue, identifiée par sa clé stable (US-106).
+CREATE TABLE alert_reads (
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  alert_key TEXT NOT NULL CHECK (length(alert_key) BETWEEN 1 AND 400),
+  read_at INTEGER NOT NULL,
+  PRIMARY KEY (owner_id, alert_key)
+) STRICT AS AlertReadRow;
