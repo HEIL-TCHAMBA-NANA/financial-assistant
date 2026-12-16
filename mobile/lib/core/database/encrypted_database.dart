@@ -30,6 +30,12 @@ final class DatabaseGateException implements Exception {
 abstract final class EncryptedDatabase {
   static const _plainHeader = 'SQLite format 3\u0000';
 
+  /// Pages déchiffrées gardées en mémoire : 32 Mo (défaut SQLite : 2 Mo).
+  /// Au-delà du cache, chaque lecture déchiffre de nouveau la page : une
+  /// base de trois ans devenait plusieurs fois plus lente (ADR-102). Le
+  /// cache disparaît avec la connexion, au verrouillage.
+  static const _cacheSize = 'PRAGMA cache_size = -32768';
+
   /// L'en-tête est-il celui d'une base SQLite en clair ?
   static bool isPlain(File file) {
     if (!file.existsSync() || file.lengthSync() < 16) return false;
@@ -56,11 +62,13 @@ abstract final class EncryptedDatabase {
     db.execute("PRAGMA hexkey = '$hexKey'");
     db.execute('SELECT sqlite3mc_version()');
     db.execute('PRAGMA temp_store = MEMORY');
+    db.execute(_cacheSize);
     db.execute('SELECT count(*) FROM sqlite_master');
   };
 
   static DatabaseSetup get _plainSetup => (db) {
     db.execute('PRAGMA temp_store = MEMORY');
+    db.execute(_cacheSize);
   };
 
   /// Connexion Drift sur [file] (isolat d'arrière-plan). [key] nul : en clair.

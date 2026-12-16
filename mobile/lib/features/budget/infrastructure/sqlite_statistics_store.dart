@@ -28,7 +28,10 @@ final class SqliteStatisticsStore implements StatisticsRepository {
   /// comptent aussi. Enregistrement daté comme dans le bilan de cycle, pour
   /// le même rattachement des opérations tardives. `o` : l'opération elle-même, ou celle qu'elle annule.
   @override
-  Future<List<CashFact>> cashFacts(String ownerId) async {
+  Future<List<CashFact>> cashFacts(String ownerId) =>
+      _db.cachedRead('cashFacts:$ownerId', () => _loadCashFacts(ownerId));
+
+  Future<List<CashFact>> _loadCashFacts(String ownerId) async {
     final rows = await _db
         .customSelect(
           'SELECT coalesce(fo.kind, o.kind) AS kind, '
@@ -96,7 +99,10 @@ final class SqliteStatisticsStore implements StatisticsRepository {
   }
 
   @override
-  Future<List<SavingsFact>> savingsFacts(String ownerId) async => [
+  Future<List<SavingsFact>> savingsFacts(String ownerId) =>
+      _db.cachedRead('savingsFacts:$ownerId', () => _loadSavingsFacts(ownerId));
+
+  Future<List<SavingsFact>> _loadSavingsFacts(String ownerId) async => [
     for (final r
         in await _db
             .customSelect(
@@ -145,7 +151,10 @@ final class SqliteStatisticsStore implements StatisticsRepository {
   ];
 
   @override
-  Future<List<PolicyFact>> policyFacts(String ownerId) async => [
+  Future<List<PolicyFact>> policyFacts(String ownerId) =>
+      _db.cachedRead('policyFacts:$ownerId', () => _loadPolicyFacts(ownerId));
+
+  Future<List<PolicyFact>> _loadPolicyFacts(String ownerId) async => [
     for (final r
         in await _db
             .customSelect(

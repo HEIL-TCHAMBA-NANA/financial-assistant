@@ -60,6 +60,19 @@ final class SqlitePlanStore implements PlanRepository {
   );
 
   @override
+  Future<Map<CivilDay, int>> planVersions(String ownerId) async => {
+    for (final r
+        in await _db
+            .customSelect(
+              'SELECT cycle_start, max(version) AS version FROM cycle_plans '
+              'WHERE owner_id = ? GROUP BY cycle_start',
+              variables: [Variable(ownerId)],
+            )
+            .get())
+      CivilDay.parse(r.read<String>('cycle_start')): r.read<int>('version'),
+  };
+
+  @override
   Future<CyclePlan?> planBefore(String ownerId, CivilDay cycleStart) => _plan(
     'owner_id = ? AND cycle_start < ?',
     [Variable(ownerId), Variable('$cycleStart')],
@@ -149,7 +162,12 @@ final class SqlitePlanStore implements PlanRepository {
   ];
 
   @override
-  Future<List<SpendingFact>> spendingFacts(String ownerId) async {
+  Future<List<SpendingFact>> spendingFacts(String ownerId) => _db.cachedRead(
+    'spendingFacts:$ownerId',
+    () => _loadSpendingFacts(ownerId),
+  );
+
+  Future<List<SpendingFact>> _loadSpendingFacts(String ownerId) async {
     // `o` : l'opération elle-même, ou celle qu'elle annule.
     final rows = await _db
         .customSelect(

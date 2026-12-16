@@ -81,6 +81,39 @@ class AppDatabase extends _$AppDatabase {
 
   static const latestVersion = 18;
 
+  final _reads = <String, (String, Object)>{};
+
+  /// Résultat de [load], relu seulement si la base a changé depuis (ADR-102).
+  /// Réservé aux lectures complètes de l'historique, dont plusieurs écrans
+  /// ont besoin en même temps. Rien n'est écrit : la base reste la seule
+  /// source, et tout disparaît avec la connexion.
+  ///
+  /// L'empreinte compte toute ligne modifiée par cette connexion
+  /// (`total_changes`, triggers compris) et toute écriture d'une autre
+  /// (`data_version`). Une transaction annulée vide le cache : elle a pu y
+  /// laisser une lecture de ses propres écritures.
+  Future<List<T>> cachedRead<T>(
+    String key,
+    Future<List<T>> Function() load,
+  ) async {
+    final stamp = await _stamp();
+    if (_reads[key] case (final String at, final List<T> value)
+        when at == stamp) {
+      return value;
+    }
+    final value = List<T>.unmodifiable(await load());
+    // Une écriture pendant la lecture : résultat rendu, mais pas gardé.
+    if (await _stamp() == stamp) _reads[key] = (stamp, value);
+    return value;
+  }
+
+  Future<String> _stamp() async {
+    final r = await customSelect(
+      'SELECT total_changes() AS n, data_version AS v FROM pragma_data_version',
+    ).getSingle();
+    return '${r.read<int>('n')}/${r.read<int>('v')}';
+  }
+
   /// Nouvelles tentatives d'ouverture d'une transaction refusée par un
   /// verrou (SQLITE_BUSY) ; au-delà, l'erreur est remontée.
   static const busyRetries = 50;
@@ -109,7 +142,8 @@ class AppDatabase extends _$AppDatabase {
           started = true;
           return action();
         }, requireNew: requireNew);
-      } on Exception catch (e) {
+      } on Object catch (e) {
+        _reads.clear();
         // Connexion en arrière-plan : l'erreur SQLite arrive enveloppée.
         final cause = e is DriftRemoteException ? e.remoteCause : e;
         const sqliteBusy = 5;
