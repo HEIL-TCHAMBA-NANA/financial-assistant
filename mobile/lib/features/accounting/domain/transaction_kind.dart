@@ -12,11 +12,28 @@ enum TransactionKind {
   // Lot 4 (schéma v4) : opérations ordinaires.
   income('INCOME'),
   expense('EXPENSE'),
-  expenseRefund('EXPENSE_REFUND');
+  expenseRefund('EXPENSE_REFUND'),
+  // Schéma v12 : dettes et créances (ADR-093).
+  borrowing('BORROWING'),
+  debtRepayment('DEBT_REPAYMENT'),
+  lending('LENDING'),
+  loanCollection('LOAN_COLLECTION'),
+  receivableWriteOff('RECEIVABLE_WRITE_OFF'),
+  obligationOpening('OBLIGATION_OPENING');
 
   const TransactionKind(this.code);
 
   final String code;
+
+  /// Opération d'une dette ou créance : se gère dans « Dettes et prêts ».
+  bool get isObligation => const {
+    borrowing,
+    debtRepayment,
+    lending,
+    loanCollection,
+    receivableWriteOff,
+    obligationOpening,
+  }.contains(this);
 
   static TransactionKind fromCode(String code) =>
       values.firstWhere((k) => k.code == code);

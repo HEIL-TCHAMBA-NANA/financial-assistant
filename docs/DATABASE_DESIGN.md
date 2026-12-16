@@ -60,7 +60,7 @@ Même sémantique métier et UUID que SQLite; migrations Django distinctes, fixt
 - Détail des tables : ACCOUNTING_SCHEMA, version 7.
 
 ## Précision du 15 décembre 2026 (plan V1.0, C-9)
-Les tables `debts` et `receivables` (V0.4-1) reposeront sur des comptes du registre comptable, pas sur une colonne indépendante. Il faudra ajouter à ADR-064 deux fonctions de compte : **DEBT** (famille LIABILITY) et **RECEIVABLE** (famille ASSET, non liquide). Un ADR dédié sera rédigé avant la migration.
+Les tables `debts` et `receivables` (V0.4-1) reposeront sur des comptes du registre comptable, pas sur une colonne indépendante. Il faudra ajouter à ADR-064 deux fonctions de compte : **DEBT** (famille LIABILITY) et **RECEIVABLE** (famille ASSET, non liquide). Réalisé en V0.4 lot 1 par une seule table `obligations` (ADR-093).
 
 Règles déjà fixées :
 - la trésorerie reste la somme des seuls comptes WALLET ;

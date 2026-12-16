@@ -308,3 +308,16 @@ Tables :
 - `income_transaction_sources (transaction_id, source_id?)` : source d'un revenu réel, modifiable.
 
 Migration v10 → v11 : création seule. Testée sur instantané, après interruption, et depuis des bases et sauvegardes chiffrées v7 et v8.
+
+## Version 12 — dettes et créances (V0.4 lot 1, ADR-093)
+- Fichier : `mobile/lib/core/database/schema/obligations_v12.drift`. Instantané : `mobile/test/core/schema/schema_v12.sql`.
+- Aucune table existante n'est modifiée. Données de référence ajoutées : fonctions `DEBT` et `RECEIVABLE` ; types `BORROWING`, `DEBT_REPAYMENT`, `LENDING`, `LOAN_COLLECTION`, `RECEIVABLE_WRITE_OFF`, `OBLIGATION_OPENING`.
+
+Tables :
+- `counterparties (label, label_search UNIQUE)` : personne ou organisme, renommable, jamais supprimé.
+- `obligations (kind, counterparty_id, account_id UNIQUE, note?, due_on?)` : seule l'échéance est modifiable. Le restant dû est le solde du compte, il n'a pas de colonne.
+- `obligation_operations (transaction_id, obligation_id, role)` : `ORIGIN` (une seule), `PAYMENT`, `WRITE_OFF` ; en ajout seul ; type de transaction et compte vérifiés (`OBLIGATION_OPERATION_INVALID`).
+
+Trigger `trg_transactions_obligation_balance` : le solde d'un compte DEBT ou RECEIVABLE n'est jamais négatif (`OBLIGATION_OVERPAID`).
+
+Migration v11 → v12 : création et insertions de référence. Testée sur instantané, après interruption, et depuis des bases et sauvegardes chiffrées v7 et v8.

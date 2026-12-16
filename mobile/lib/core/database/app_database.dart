@@ -28,7 +28,9 @@ part 'app_database.g.dart';
 /// - 10 (V0.3 lot 1) : répartition alternative d'un revenu, profil
 ///   (`schema/profile_v10.drift`, ADR-090) ;
 /// - 11 (V0.3 lot 2) : sources de revenus, revenus attendus
-///   (`schema/income_v11.drift`, ADR-091).
+///   (`schema/income_v11.drift`, ADR-091) ;
+/// - 12 (V0.4 lot 1) : dettes, créances, contreparties
+///   (`schema/obligations_v12.drift`, ADR-093).
 ///
 /// Chaque étape de migration s'exécute dans sa propre transaction SQLite,
 /// `user_version` compris : une migration interrompue laisse la base dans
@@ -45,6 +47,7 @@ part 'app_database.g.dart';
     'schema/planning_v9.drift',
     'schema/profile_v10.drift',
     'schema/income_v11.drift',
+    'schema/obligations_v12.drift',
   },
 )
 class AppDatabase extends _$AppDatabase {
@@ -58,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
   /// pour simuler une interruption.
   final void Function(int version)? _onMigrationStep;
 
-  static const latestVersion = 11;
+  static const latestVersion = 12;
 
   /// Nouvelles tentatives d'ouverture d'une transaction refusée par un
   /// verrou (SQLITE_BUSY) ; au-delà, l'erreur est remontée.
@@ -143,6 +146,7 @@ class AppDatabase extends _$AppDatabase {
     9: _toV9,
     10: _toV10,
     11: _toV11,
+    12: _toV12,
   };
 
   /// Entités créées par la version 2, dans l'ordre du fichier `.drift`.
@@ -325,6 +329,39 @@ class AppDatabase extends _$AppDatabase {
     'trg_backup_events_no_update',
     'trg_backup_events_no_delete',
   ];
+
+  /// Entités créées par la version 12, dans l'ordre du fichier `.drift`.
+  static const v12Entities = [
+    'counterparties',
+    'obligations',
+    'idx_obligations_owner',
+    'obligation_operations',
+    'uq_obligation_origin',
+    'idx_obligation_operations',
+    'trg_counterparties_identity',
+    'trg_counterparties_no_delete',
+    'trg_obligations_identity',
+    'trg_obligations_no_delete',
+    'trg_obligation_operations_insert',
+    'trg_obligation_operations_no_update',
+    'trg_obligation_operations_no_delete',
+    'trg_transactions_obligation_balance',
+  ];
+
+  /// Dettes et créances : tables vides en ajout, données de référence
+  /// étendues par insertion (ADR-066).
+  Future<void> _toV12(Migrator m) async {
+    await _createEntities(m, v12Entities);
+    _onMigrationStep?.call(12);
+    await customStatement('''
+      INSERT INTO account_functions (code, family, is_singleton, is_bounded)
+      VALUES ('DEBT', 'LIABILITY', 0, 0), ('RECEIVABLE', 'ASSET', 0, 0)''');
+    await customStatement('''
+      INSERT INTO transaction_kinds (code, requires_entry)
+      VALUES ('BORROWING', 1), ('DEBT_REPAYMENT', 1), ('LENDING', 1),
+             ('LOAN_COLLECTION', 1), ('RECEIVABLE_WRITE_OFF', 1),
+             ('OBLIGATION_OPENING', 1)''');
+  }
 
   /// Entités créées par la version 11, dans l'ordre du fichier `.drift`.
   static const v11Entities = [

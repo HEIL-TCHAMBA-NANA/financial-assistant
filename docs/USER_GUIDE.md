@@ -141,6 +141,14 @@ Si les soldes concordent, aucun ajustement n'est fait.
 
 **Statistiques** (V0.3) : dans **Cycle**, touche **Statistiques**. Tu y vois le rapport d'un cycle, tes dépenses par catégorie, tes revenus par cycle, et tu peux comparer deux cycles. Les chiffres du cycle en cours sont provisoires.
 
+**Dettes et prêts** (V0.4) : sur l'accueil, carte **Dettes et prêts**.
+- Argent emprunté : il entre dans ton portefeuille, en « Non affecté ». Ce n'est pas un revenu, donc ni répartition ni dîme.
+- Argent prêté : il sort de Help, sauf si tu choisis une autre enveloppe. Le remboursement y retourne.
+- Intérêts et frais se saisissent à part : eux seuls comptent comme une dépense.
+- Une dette qui existait avant l'application s'ajoute sans toucher à tes portefeuilles : active **Existait déjà avant l'application**.
+- L'échéance est facultative. L'accueil te la rappelle à partir de 7 jours avant.
+- Si un prêt ne sera jamais remboursé, tu peux le **passer en perte**. L'application ne le fait jamais d'elle-même.
+
 ## 12. Clôture et reports
 
 À la fin d'un cycle : **Cycle → Clôturer le cycle**.

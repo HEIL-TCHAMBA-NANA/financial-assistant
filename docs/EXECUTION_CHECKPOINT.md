@@ -8,11 +8,11 @@ Mis à jour le 16 décembre 2026. À lire en premier pour reprendre le travail.
 | Élément | État |
 |---|---|
 | Version en cours | V0.4 (planification financière) ; V0.3 complète et fusionnée |
-| Lot en cours | V0.4-1 (dettes et créances) sur `feat/v0.4-1-dettes-creances` ; pas encore commencé |
-| Schéma | v11 (`income_v11.drift`) ; migrations depuis v7, v8, v9 et v10 testées (données fictives, interruption, sauvegardes) |
+| Lot en cours | V0.4-1 (dettes et créances) sur `feat/v0.4-1-dettes-creances` ; implémenté, PR à fusionner après CI |
+| Schéma | v12 (`obligations_v12.drift`) ; migrations depuis v7 à v11 testées (données fictives, interruption, sauvegardes) |
 | Version | 0.3.0+5 |
-| Décisions prises | DM-01 à DM-07, DM-10, DM-13, DM-15 |
-| Décisions restantes | DM-08, DM-09 (appliquée, à confirmer), DM-11 (à confirmer), DM-12, DM-14, DM-16 à DM-20 (`DECISIONS_PENDING.md`) |
+| Décisions prises | DM-01 à DM-07, DM-10, DM-11, DM-13, DM-15 |
+| Décisions restantes | DM-08, DM-09 (appliquée, à confirmer), DM-12, DM-14, DM-16 à DM-20 (`DECISIONS_PENDING.md`) |
 | Production | V0.2.2+3 en usage réel, installée le 15 décembre 2026 et vérifiée par le propriétaire ; aucune installation sans autorisation explicite (la fusion d'une PR n'autorise pas l'installation) |
 
 Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
@@ -22,7 +22,7 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 |---|---|
 | Version en production | 0.2.2+3, tag `v0.2.2` (`0646a3e`), APK sha256 `7301553c…8a2a`, certificat `2B:96:E9:87:…:E8:0B` |
 | `main` | `db1a64b` (PR #24) |
-| Tests | 628 réussis, 3 ignorés (local, V0.3-3) |
+| Tests | 648 réussis, 3 ignorés (local, V0.4-1) |
 | Téléphone de production | Pixel 4a (Android 14) : APK signé installé ; données réelles saisies par le propriétaire |
 | Second téléphone | S20-3R (Android 8.1) : nettoyé le 15 décembre 2026, aucune variante installée |
 | Référence | `V0.2.1_FINAL_REPORT.md` |
@@ -41,9 +41,8 @@ Mission précédente : la Mission 011 (POR, ADR-082) est **close**.
 - **8 février 2027** : fin du premier cycle complet, puis bilan de la phase d'observation.
 
 ## Décisions à demander au propriétaire
-- DM-11 (fonds d'urgence : 3 ou 6 mois), avant V0.4-3 ;
 - installation de V0.3 sur le Pixel, après sauvegarde ;
 - priorités après observation.
 
 ## Prochaine action précise
-V0.4-1 : dettes et créances (US-069 à 074), schéma v12, fonctions DEBT et RECEIVABLE, selon DM-06 et DM-07. Un ADR précède le code.
+Fusionner V0.4-1 si la CI est verte. Puis V0.4-2 : récurrences et échéancier (US-078, 079), schéma v13. Un ADR précède le code.

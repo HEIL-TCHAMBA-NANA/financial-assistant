@@ -61,3 +61,4 @@ ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0),
 - adr/ADR-090.md : rééquilibrage, répartition alternative et profil.
 - adr/ADR-091.md : sources, revenus attendus et estimation de fin de cycle.
 - adr/ADR-092.md : statistiques et rapports par cycle.
+- adr/ADR-093.md : dettes et créances.

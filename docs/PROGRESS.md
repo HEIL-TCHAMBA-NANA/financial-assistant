@@ -256,3 +256,8 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 ### V0.3 lot 3 (15 décembre 2026)
 - Statistiques, rapport et comparaison de cycles (US-083, 084, 085, 088, 089) ; ADR-092. Export du rapport : en attente de DM-20.
 - Version 0.3.0+5. Non testé sur un vrai téléphone.
+
+### V0.4 lot 1 (16 décembre 2026)
+- V0.3 complète et fusionnée (PR #22, #23, #24).
+- Dettes et créances : emprunts, prêts, remboursements, échéances, passage en perte (US-069 à 074) ; ADR-093, schéma v12.
+- Non testé sur un vrai téléphone.

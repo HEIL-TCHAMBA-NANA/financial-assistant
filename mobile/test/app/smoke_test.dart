@@ -6,6 +6,7 @@ import '../support/wallet_ui_harness.dart';
 /// portefeuilles (vide à la première ouverture).
 void main() {
   testWidgets('l\'application démarre sur les portefeuilles', (tester) async {
+    WalletUiHarness.phoneSize(tester);
     final h = WalletUiHarness();
     addTearDown(h.close);
     await tester.pumpWidget(h.app());

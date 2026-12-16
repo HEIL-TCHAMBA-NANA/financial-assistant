@@ -103,7 +103,10 @@ final class StatisticsService {
                 : CategorySpending(f.categoryId!);
           case CashKind.fee:
             key = const FeeSpending();
-          case CashKind.income || CashKind.adjustment || CashKind.opening:
+          case CashKind.income ||
+              CashKind.adjustment ||
+              CashKind.opening ||
+              CashKind.obligation:
             continue;
         }
         byCategory[key] =
@@ -119,6 +122,7 @@ final class StatisticsService {
           byCategory: byCategory,
           adjustments: ofKind(CashKind.adjustment),
           openings: ofKind(CashKind.opening),
+          obligations: ofKind(CashKind.obligation),
           savingsFromIncome: saved(SavingsOrigin.income),
           savingsSpending: saved(SavingsOrigin.spending),
           savingsCarry: saved(SavingsOrigin.carry),

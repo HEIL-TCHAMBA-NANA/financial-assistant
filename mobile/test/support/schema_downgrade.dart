@@ -14,6 +14,7 @@ Future<void> downgradeSchema(AppDatabase db, int version) async {
     9: AppDatabase.v9Entities,
     10: AppDatabase.v10Entities,
     11: AppDatabase.v11Entities,
+    12: AppDatabase.v12Entities,
   };
   for (var v = AppDatabase.latestVersion; v > version; v--) {
     for (final name in byVersion[v]!.reversed) {
@@ -25,5 +26,27 @@ Future<void> downgradeSchema(AppDatabase db, int version) async {
       await db.customStatement('DROP $type $name');
     }
   }
+  if (version < 12) await _removeV12References(db);
   await db.customStatement('PRAGMA user_version = $version');
+}
+
+/// Données de référence ajoutées par la version 12. Leur trigger de
+/// protection est retiré le temps de la suppression, puis recréé.
+Future<void> _removeV12References(AppDatabase db) async {
+  for (final (table, codes) in [
+    ('account_functions', "'DEBT', 'RECEIVABLE'"),
+    (
+      'transaction_kinds',
+      "'BORROWING', 'DEBT_REPAYMENT', 'LENDING', 'LOAN_COLLECTION', "
+          "'RECEIVABLE_WRITE_OFF', 'OBLIGATION_OPENING'",
+    ),
+  ]) {
+    final trigger = 'trg_${table}_no_delete';
+    final sql = await db
+        .customSelect("SELECT sql FROM sqlite_master WHERE name = '$trigger'")
+        .getSingle();
+    await db.customStatement('DROP TRIGGER $trigger');
+    await db.customStatement('DELETE FROM $table WHERE code IN ($codes)');
+    await db.customStatement(sql.read<String>('sql'));
+  }
 }

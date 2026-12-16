@@ -23,6 +23,10 @@ import 'package:financial_assistant/features/budget/infrastructure/sqlite_plan_s
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_statistics_store.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/accounting/infrastructure/sqlite_accounting_ledger.dart';
+import 'package:financial_assistant/features/obligations/application/obligation_service.dart';
+import 'package:financial_assistant/features/obligations/infrastructure/sqlite_obligation_store.dart';
+import 'package:financial_assistant/features/obligations/presentation/obligation_providers.dart';
+import 'package:financial_assistant/features/obligations/presentation/obligations_card.dart';
 import 'package:financial_assistant/features/profile/application/profile_service.dart';
 import 'package:financial_assistant/features/profile/infrastructure/sqlite_profile_repository.dart';
 import 'package:financial_assistant/features/profile/presentation/profile_screen.dart';
@@ -87,6 +91,15 @@ final class WalletUiHarness {
       plans: SqlitePlanStore(db),
       clock: clock,
     );
+    obligations = ObligationService(
+      repository: SqliteObligationStore(db),
+      receipts: SqliteBudgetStore(db, clock: clock),
+      ledger: SqliteAccountingLedger(db),
+      budget: SqliteBudgetStore(db, clock: clock),
+      wallets: service,
+      unitOfWork: DriftUnitOfWork(db),
+      clock: clock,
+    );
     cycles = CycleService(
       cycles: SqliteCycleStore(db),
       budget: SqliteBudgetStore(db, clock: clock),
@@ -101,6 +114,7 @@ final class WalletUiHarness {
   late final OperationsService operations;
   late final BudgetService budget;
   late final CycleService cycles;
+  late final ObligationService obligations;
   late final PlanService plans;
   late final IncomeService incomes;
   late final StatisticsService statistics;
@@ -116,6 +130,7 @@ final class WalletUiHarness {
       operationsServiceProvider.overrideWithValue(operations),
       budgetServiceProvider.overrideWithValue(budget),
       cycleServiceProvider.overrideWithValue(cycles),
+      obligationServiceProvider.overrideWithValue(obligations),
       adjustmentServiceProvider.overrideWithValue(adjustments),
       profileServiceProvider.overrideWithValue(
         ProfileService(SqliteProfileRepository(db)),
@@ -124,7 +139,9 @@ final class WalletUiHarness {
       incomeServiceProvider.overrideWithValue(incomes),
       statisticsServiceProvider.overrideWithValue(statistics),
       planSetupProvider.overrideWithValue(operations.ensureDefaultCategories),
-      homeHeaderProvider.overrideWithValue(const DashboardCard()),
+      homeHeaderProvider.overrideWithValue(
+        const Column(children: [DashboardCard(), ObligationsCard()]),
+      ),
     ],
     child: home == null
         ? const FinancialAssistantApp()

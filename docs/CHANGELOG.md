@@ -94,3 +94,7 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 - ADR-092 : statistiques, rapport et comparaison de cycles. Pas de migration. Version 0.3.0+5.
 - Export du rapport reporté à DM-20 (V1.0-2).
 - Non installé en production.
+
+## 1.10.0 — 16 décembre 2026 (V0.4 lot 1)
+- DM-06, DM-07, DM-10 et DM-11 décidées. ADR-093 : dettes, créances, contreparties ; schéma v12.
+- Non installé en production.

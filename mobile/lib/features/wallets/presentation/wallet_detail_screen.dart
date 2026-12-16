@@ -198,6 +198,12 @@ class WalletDetailScreen extends ConsumerWidget {
       TransactionKind.income => 'Revenu',
       TransactionKind.expense => 'Dépense',
       TransactionKind.expenseRefund => 'Remboursement de dépense',
+      TransactionKind.borrowing => 'Emprunt reçu',
+      TransactionKind.debtRepayment => 'Remboursement de ma dette',
+      TransactionKind.lending => 'Prêt accordé',
+      TransactionKind.loanCollection => 'Remboursement reçu d\'un prêt',
+      TransactionKind.receivableWriteOff => 'Prêt passé en perte',
+      TransactionKind.obligationOpening => 'Dette ou prêt déjà existant',
     };
   }
 

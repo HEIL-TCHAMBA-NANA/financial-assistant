@@ -190,6 +190,12 @@ class OperationDetailScreen extends ConsumerWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
+                  if (it.kind.isObligation)
+                    FilledButton.tonal(
+                      key: const Key('open-obligations'),
+                      onPressed: () => context.push('/obligations'),
+                      child: const Text('Gérer dans Dettes et prêts'),
+                    ),
                   if (active && ordinary)
                     FilledButton.tonal(
                       key: const Key('edit-metadata'),

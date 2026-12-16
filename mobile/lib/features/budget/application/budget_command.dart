@@ -1,3 +1,4 @@
+import 'package:financial_assistant/core/commands/idempotent_command.dart';
 import 'package:financial_assistant/core/commands/receipt_store.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/features/accounting/domain/accounting_error.dart';
@@ -22,31 +23,17 @@ Future<String> runBudgetCommand({
   if (!idempotencyKeyPattern.hasMatch(key)) {
     throw const AccountingException(AccountingErrorCode.invalidIdempotencyKey);
   }
-  final hash = payloadHash(payload);
-  final command = payload['command']! as String;
-  return unitOfWork.run(() async {
-    final existing = await receipts.receipt(ownerId, key);
-    if (existing != null) {
-      if (existing.hash == hash && existing.command == command) {
-        return existing.resultId;
-      }
-      throw const BudgetException(BudgetErrorCode.idempotencyConflict);
-    }
-    if (await ledger.findByIdempotencyKey(ownerId, key) != null) {
-      throw const BudgetException(BudgetErrorCode.idempotencyConflict);
-    }
-    final result = await action();
-    final claimed = await receipts.claimReceipt(
-      ownerId: ownerId,
-      key: key,
-      command: command,
-      hash: hash,
-      resultId: result,
-      at: clock(),
-    );
-    if (!claimed) {
-      throw const BudgetException(BudgetErrorCode.idempotencyConflict);
-    }
-    return result;
-  });
+  return runWithReceipt(
+    receipts: receipts,
+    unitOfWork: unitOfWork,
+    clock: clock,
+    ownerId: ownerId,
+    key: key,
+    command: payload['command']! as String,
+    hash: payloadHash(payload),
+    keyTaken: () async =>
+        await ledger.findByIdempotencyKey(ownerId, key) != null,
+    conflict: const BudgetException(BudgetErrorCode.idempotencyConflict),
+    action: action,
+  );
 }

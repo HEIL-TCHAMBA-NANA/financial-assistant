@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 import 'package:financial_assistant/core/database/database_provider.dart';
 import 'package:financial_assistant/core/database/unit_of_work.dart';
 import 'package:financial_assistant/core/session.dart';
@@ -16,6 +18,10 @@ import 'package:financial_assistant/features/budget/infrastructure/sqlite_plan_s
 import 'package:financial_assistant/features/budget/infrastructure/sqlite_statistics_store.dart';
 import 'package:financial_assistant/features/budget/presentation/budget_providers.dart';
 import 'package:financial_assistant/features/budget/presentation/dashboard_card.dart';
+import 'package:financial_assistant/features/obligations/application/obligation_service.dart';
+import 'package:financial_assistant/features/obligations/infrastructure/sqlite_obligation_store.dart';
+import 'package:financial_assistant/features/obligations/presentation/obligation_providers.dart';
+import 'package:financial_assistant/features/obligations/presentation/obligations_card.dart';
 import 'package:financial_assistant/features/profile/application/profile_service.dart';
 import 'package:financial_assistant/features/profile/infrastructure/sqlite_profile_repository.dart';
 import 'package:financial_assistant/features/profile/presentation/profile_screen.dart';
@@ -28,7 +34,9 @@ import 'package:financial_assistant/features/wallets/presentation/wallet_provide
 
 /// Câblage des modules (seule la couche `app` connaît les implémentations).
 final appOverrides = [
-  homeHeaderProvider.overrideWithValue(const DashboardCard()),
+  homeHeaderProvider.overrideWithValue(
+    const Column(children: [DashboardCard(), ObligationsCard()]),
+  ),
   walletServiceProvider.overrideWith((ref) {
     final db = ref.watch(appDatabaseProvider);
     return WalletService(
@@ -54,6 +62,17 @@ final appOverrides = [
     return BudgetService(
       repository: SqliteBudgetStore(db),
       ledger: SqliteAccountingLedger(db),
+      wallets: ref.watch(walletServiceProvider),
+      unitOfWork: DriftUnitOfWork(db),
+    );
+  }),
+  obligationServiceProvider.overrideWith((ref) {
+    final db = ref.watch(appDatabaseProvider);
+    return ObligationService(
+      repository: SqliteObligationStore(db),
+      receipts: SqliteBudgetStore(db),
+      ledger: SqliteAccountingLedger(db),
+      budget: SqliteBudgetStore(db),
       wallets: ref.watch(walletServiceProvider),
       unitOfWork: DriftUnitOfWork(db),
     );

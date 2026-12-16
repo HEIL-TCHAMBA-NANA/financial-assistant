@@ -28,46 +28,67 @@ final class SqliteStatisticsStore implements StatisticsRepository {
   /// comptent aussi. Enregistrement daté comme dans le bilan de cycle, pour
   /// le même rattachement des opérations tardives. `o` : l'opération elle-même, ou celle qu'elle annule.
   @override
-  Future<List<CashFact>> cashFacts(String ownerId) async => [
-    for (final r
-        in await _db
-            .customSelect(
-              'SELECT o.kind, coalesce(m.created_at, t.recorded_at) '
-              'AS recorded_at, cd.occurred_on, d.category_id, '
-              "sum(CASE p.side WHEN 'DEBIT' THEN p.amount_minor "
-              'ELSE -p.amount_minor END) AS net '
-              'FROM transactions t '
-              'JOIN transactions o ON o.id = coalesce(t.reversal_of, t.id) '
-              'JOIN journal_entries e ON e.transaction_id = t.id '
-              'JOIN postings p ON p.entry_id = e.id '
-              'JOIN accounts a ON a.id = p.account_id '
-              'LEFT JOIN budget_movements m ON m.transaction_id = t.id '
-              'LEFT JOIN transaction_details d ON d.transaction_id = o.id '
-              'LEFT JOIN transaction_civil_dates cd '
-              'ON cd.transaction_id = t.id '
-              "WHERE t.owner_id = ? AND a.function = 'WALLET' "
-              "AND t.status IN ('POSTED', 'REVERSED') "
-              'GROUP BY t.id HAVING net <> 0 '
-              'ORDER BY t.recorded_at, t.id',
-              variables: [Variable(ownerId)],
-            )
-            .get())
-      CashFact(
-        kind: switch (r.read<String>('kind')) {
-          'INCOME' => CashKind.income,
-          'EXPENSE' || 'EXPENSE_REFUND' => CashKind.expense,
-          'FEE' || 'TRANSFER' => CashKind.fee,
-          'OPENING_BALANCE' => CashKind.opening,
-          'RECONCILIATION_ADJUSTMENT' => CashKind.adjustment,
-          // Un type inconnu ne doit pas disparaître d'un total en silence.
-          final k => throw StateError('STATISTICS_UNKNOWN_KIND $k'),
-        },
-        minor: r.read<int>('net'),
-        date: _day(r),
-        recordedAt: _at(r.read<int>('recorded_at')),
-        categoryId: r.read<String?>('category_id'),
-      ),
-  ];
+  Future<List<CashFact>> cashFacts(String ownerId) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT o.kind, coalesce(m.created_at, t.recorded_at) '
+          'AS recorded_at, cd.occurred_on, d.category_id, '
+          "sum(CASE p.side WHEN 'DEBIT' THEN p.amount_minor "
+          'ELSE -p.amount_minor END) AS net, '
+          '(SELECT coalesce(sum(CASE f.side '
+          "WHEN 'DEBIT' THEN f.amount_minor ELSE -f.amount_minor END), 0) "
+          'FROM postings f JOIN accounts fa ON fa.id = f.account_id '
+          "WHERE f.entry_id = e.id AND fa.function = 'FEES') AS charges "
+          'FROM transactions t '
+          'JOIN transactions o ON o.id = coalesce(t.reversal_of, t.id) '
+          'JOIN journal_entries e ON e.transaction_id = t.id '
+          'JOIN postings p ON p.entry_id = e.id '
+          'JOIN accounts a ON a.id = p.account_id '
+          'LEFT JOIN budget_movements m ON m.transaction_id = t.id '
+          'LEFT JOIN transaction_details d ON d.transaction_id = o.id '
+          'LEFT JOIN transaction_civil_dates cd '
+          'ON cd.transaction_id = t.id '
+          "WHERE t.owner_id = ? AND a.function = 'WALLET' "
+          "AND t.status IN ('POSTED', 'REVERSED') "
+          'GROUP BY t.id HAVING net <> 0 '
+          'ORDER BY t.recorded_at, t.id',
+          variables: [Variable(ownerId)],
+        )
+        .get();
+    CashFact fact(QueryRow r, CashKind kind, int minor) => CashFact(
+      kind: kind,
+      minor: minor,
+      date: _day(r),
+      recordedAt: _at(r.read<int>('recorded_at')),
+      categoryId: r.read<String?>('category_id'),
+    );
+    final out = <CashFact>[];
+    for (final r in rows) {
+      final net = r.read<int>('net');
+      final kind = switch (r.read<String>('kind')) {
+        'INCOME' => CashKind.income,
+        'EXPENSE' || 'EXPENSE_REFUND' => CashKind.expense,
+        'FEE' || 'TRANSFER' => CashKind.fee,
+        'OPENING_BALANCE' => CashKind.opening,
+        'RECONCILIATION_ADJUSTMENT' => CashKind.adjustment,
+        'BORROWING' ||
+        'DEBT_REPAYMENT' ||
+        'LENDING' ||
+        'LOAN_COLLECTION' => CashKind.obligation,
+        // Un type inconnu ne doit pas disparaître d'un total en silence.
+        final k => throw StateError('STATISTICS_UNKNOWN_KIND $k'),
+      };
+      if (kind != CashKind.obligation) {
+        out.add(fact(r, kind, net));
+        continue;
+      }
+      // Principal à part ; intérêts et frais sont des dépenses (ADR-093).
+      final charges = r.read<int>('charges');
+      out.add(fact(r, kind, net + charges));
+      if (charges != 0) out.add(fact(r, CashKind.fee, -charges));
+    }
+    return out;
+  }
 
   @override
   Future<List<SavingsFact>> savingsFacts(String ownerId) async => [
@@ -93,6 +114,8 @@ final class SqliteStatisticsStore implements StatisticsRepository {
               'LEFT JOIN cycle_closures k ON k.id = cm.closure_id '
               'WHERE l.owner_id = ? '
               "AND v.code IN ('SAVINGS', 'SAVINGS_SUB') "
+              // De l'argent emprunté n'est pas de l'épargne (ADR-093).
+              "AND o.kind IS NOT 'BORROWING' "
               // Les autres réaffectations sont internes (algorithme 4).
               'AND (m.transaction_id IS NOT NULL '
               'OR x.movement_id IS NOT NULL OR k.id IS NOT NULL) '
