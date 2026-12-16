@@ -282,10 +282,15 @@ Avec l'APK prod signé par la clé de production : S12, S13, L-1 et la restaurat
 ### V0.5 lot 1 (16 décembre 2026)
 - V0.4 complète et fusionnée (PR #25 à #28).
 - Centre d'alertes : 13 règles expliquées, lecture, réglages, dimension spirituelle (US-021, 097, 105 à 110) ; ADR-097, schéma v15.
-- US-020 (niveau de coaching) : avec le lot 3.
+- US-020 (niveau de coaching) : fait au lot 3.
 - Non testé sur un vrai téléphone.
 
 ### V0.5 lot 2 (16 décembre 2026)
 - Lot 1 fusionné (PR #29).
 - Achats envisagés : évaluation, priorité, délai, décision (US-090 à 095) ; ADR-098, schéma v16. Formulaire de dépense prérempli après la décision.
+- Non testé sur un vrai téléphone.
+
+### V0.5 lot 3 (16 décembre 2026)
+- Lot 2 fusionné (PR #30).
+- Habitudes, engagements, niveau du coach, dérogations, bilans du jour, de la semaine et du mois (US-020, 096, 098 à 104) ; ADR-099, schéma v17. V0.5 complète dans le code.
 - Non testé sur un vrai téléphone.

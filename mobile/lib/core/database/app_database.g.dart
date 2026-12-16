@@ -214,6 +214,1013 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
   }
 }
 
+class CoachLevels extends Table with TableInfo<CoachLevels, CoachLevelRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  CoachLevels(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY REFERENCES users(id)',
+  );
+  static const VerificationMeta _levelMeta = const VerificationMeta('level');
+  late final GeneratedColumn<String> level = GeneratedColumn<String>(
+    'level',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (level IN (\'ADAPTIVE\', \'DISCREET\', \'BALANCED\', \'DEMANDING\'))',
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ownerId, level, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'coach_levels';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CoachLevelRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('level')) {
+      context.handle(
+        _levelMeta,
+        level.isAcceptableOrUnknown(data['level']!, _levelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_levelMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerId};
+  @override
+  CoachLevelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CoachLevelRow(
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      level: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}level'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  CoachLevels createAlias(String alias) {
+    return CoachLevels(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class CoachLevelRow extends DataClass implements Insertable<CoachLevelRow> {
+  final String ownerId;
+  final String level;
+  final int updatedAt;
+  const CoachLevelRow({
+    required this.ownerId,
+    required this.level,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_id'] = Variable<String>(ownerId);
+    map['level'] = Variable<String>(level);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  CoachLevelsCompanion toCompanion(bool nullToAbsent) {
+    return CoachLevelsCompanion(
+      ownerId: Value(ownerId),
+      level: Value(level),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory CoachLevelRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CoachLevelRow(
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      level: serializer.fromJson<String>(json['level']),
+      updatedAt: serializer.fromJson<int>(json['updated_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'owner_id': serializer.toJson<String>(ownerId),
+      'level': serializer.toJson<String>(level),
+      'updated_at': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  CoachLevelRow copyWith({String? ownerId, String? level, int? updatedAt}) =>
+      CoachLevelRow(
+        ownerId: ownerId ?? this.ownerId,
+        level: level ?? this.level,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  CoachLevelRow copyWithCompanion(CoachLevelsCompanion data) {
+    return CoachLevelRow(
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      level: data.level.present ? data.level.value : this.level,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CoachLevelRow(')
+          ..write('ownerId: $ownerId, ')
+          ..write('level: $level, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ownerId, level, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CoachLevelRow &&
+          other.ownerId == this.ownerId &&
+          other.level == this.level &&
+          other.updatedAt == this.updatedAt);
+}
+
+class CoachLevelsCompanion extends UpdateCompanion<CoachLevelRow> {
+  final Value<String> ownerId;
+  final Value<String> level;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const CoachLevelsCompanion({
+    this.ownerId = const Value.absent(),
+    this.level = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CoachLevelsCompanion.insert({
+    required String ownerId,
+    required String level,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       level = Value(level),
+       updatedAt = Value(updatedAt);
+  static Insertable<CoachLevelRow> custom({
+    Expression<String>? ownerId,
+    Expression<String>? level,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerId != null) 'owner_id': ownerId,
+      if (level != null) 'level': level,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CoachLevelsCompanion copyWith({
+    Value<String>? ownerId,
+    Value<String>? level,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return CoachLevelsCompanion(
+      ownerId: ownerId ?? this.ownerId,
+      level: level ?? this.level,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (level.present) {
+      map['level'] = Variable<String>(level.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CoachLevelsCompanion(')
+          ..write('ownerId: $ownerId, ')
+          ..write('level: $level, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Commitments extends Table with TableInfo<Commitments, CommitmentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  Commitments(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (length(id) = 36)',
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES users(id)',
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (kind IN (\'ENTRY\', \'RECONCILIATION\', \'CAPS\', \'SAVINGS\', \'GOALS\', \'PURCHASES\'))',
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  late final GeneratedColumn<int> startedAt = GeneratedColumn<int>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
+  late final GeneratedColumn<int> endedAt = GeneratedColumn<int>(
+    'ended_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (ended_at IS NULL OR ended_at >= started_at)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, ownerId, kind, startedAt, endedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'commitments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CommitmentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('ended_at')) {
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CommitmentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CommitmentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}started_at'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ended_at'],
+      ),
+    );
+  }
+
+  @override
+  Commitments createAlias(String alias) {
+    return Commitments(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class CommitmentRow extends DataClass implements Insertable<CommitmentRow> {
+  final String id;
+  final String ownerId;
+  final String kind;
+  final int startedAt;
+  final int? endedAt;
+  const CommitmentRow({
+    required this.id,
+    required this.ownerId,
+    required this.kind,
+    required this.startedAt,
+    this.endedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['kind'] = Variable<String>(kind);
+    map['started_at'] = Variable<int>(startedAt);
+    if (!nullToAbsent || endedAt != null) {
+      map['ended_at'] = Variable<int>(endedAt);
+    }
+    return map;
+  }
+
+  CommitmentsCompanion toCompanion(bool nullToAbsent) {
+    return CommitmentsCompanion(
+      id: Value(id),
+      ownerId: Value(ownerId),
+      kind: Value(kind),
+      startedAt: Value(startedAt),
+      endedAt: endedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedAt),
+    );
+  }
+
+  factory CommitmentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CommitmentRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      startedAt: serializer.fromJson<int>(json['started_at']),
+      endedAt: serializer.fromJson<int?>(json['ended_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'owner_id': serializer.toJson<String>(ownerId),
+      'kind': serializer.toJson<String>(kind),
+      'started_at': serializer.toJson<int>(startedAt),
+      'ended_at': serializer.toJson<int?>(endedAt),
+    };
+  }
+
+  CommitmentRow copyWith({
+    String? id,
+    String? ownerId,
+    String? kind,
+    int? startedAt,
+    Value<int?> endedAt = const Value.absent(),
+  }) => CommitmentRow(
+    id: id ?? this.id,
+    ownerId: ownerId ?? this.ownerId,
+    kind: kind ?? this.kind,
+    startedAt: startedAt ?? this.startedAt,
+    endedAt: endedAt.present ? endedAt.value : this.endedAt,
+  );
+  CommitmentRow copyWithCompanion(CommitmentsCompanion data) {
+    return CommitmentRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CommitmentRow(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('kind: $kind, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, ownerId, kind, startedAt, endedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CommitmentRow &&
+          other.id == this.id &&
+          other.ownerId == this.ownerId &&
+          other.kind == this.kind &&
+          other.startedAt == this.startedAt &&
+          other.endedAt == this.endedAt);
+}
+
+class CommitmentsCompanion extends UpdateCompanion<CommitmentRow> {
+  final Value<String> id;
+  final Value<String> ownerId;
+  final Value<String> kind;
+  final Value<int> startedAt;
+  final Value<int?> endedAt;
+  final Value<int> rowid;
+  const CommitmentsCompanion({
+    this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.endedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CommitmentsCompanion.insert({
+    required String id,
+    required String ownerId,
+    required String kind,
+    required int startedAt,
+    this.endedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerId = Value(ownerId),
+       kind = Value(kind),
+       startedAt = Value(startedAt);
+  static Insertable<CommitmentRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerId,
+    Expression<String>? kind,
+    Expression<int>? startedAt,
+    Expression<int>? endedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (kind != null) 'kind': kind,
+      if (startedAt != null) 'started_at': startedAt,
+      if (endedAt != null) 'ended_at': endedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CommitmentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerId,
+    Value<String>? kind,
+    Value<int>? startedAt,
+    Value<int?>? endedAt,
+    Value<int>? rowid,
+  }) {
+    return CommitmentsCompanion(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      kind: kind ?? this.kind,
+      startedAt: startedAt ?? this.startedAt,
+      endedAt: endedAt ?? this.endedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<int>(startedAt.value);
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<int>(endedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CommitmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('kind: $kind, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class FinancialReviews extends Table
+    with TableInfo<FinancialReviews, FinancialReviewRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  FinancialReviews(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES users(id)',
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL CHECK (kind IN (\'DAY\', \'WEEK\', \'CYCLE\'))',
+  );
+  static const VerificationMeta _periodStartMeta = const VerificationMeta(
+    'periodStart',
+  );
+  late final GeneratedColumn<String> periodStart = GeneratedColumn<String>(
+    'period_start',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (period_start GLOB \'[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]\')',
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (note IS NULL OR(length(trim(note)) >= 1 AND length(note) <= 280))',
+  );
+  static const VerificationMeta _reviewedAtMeta = const VerificationMeta(
+    'reviewedAt',
+  );
+  late final GeneratedColumn<int> reviewedAt = GeneratedColumn<int>(
+    'reviewed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    ownerId,
+    kind,
+    periodStart,
+    note,
+    reviewedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'financial_reviews';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FinancialReviewRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('period_start')) {
+      context.handle(
+        _periodStartMeta,
+        periodStart.isAcceptableOrUnknown(
+          data['period_start']!,
+          _periodStartMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_periodStartMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('reviewed_at')) {
+      context.handle(
+        _reviewedAtMeta,
+        reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reviewedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerId, kind, periodStart};
+  @override
+  FinancialReviewRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FinancialReviewRow(
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      periodStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}period_start'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      reviewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reviewed_at'],
+      )!,
+    );
+  }
+
+  @override
+  FinancialReviews createAlias(String alias) {
+    return FinancialReviews(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+  @override
+  List<String> get customConstraints => const [
+    'PRIMARY KEY(owner_id, kind, period_start)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class FinancialReviewRow extends DataClass
+    implements Insertable<FinancialReviewRow> {
+  final String ownerId;
+  final String kind;
+  final String periodStart;
+  final String? note;
+  final int reviewedAt;
+  const FinancialReviewRow({
+    required this.ownerId,
+    required this.kind,
+    required this.periodStart,
+    this.note,
+    required this.reviewedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_id'] = Variable<String>(ownerId);
+    map['kind'] = Variable<String>(kind);
+    map['period_start'] = Variable<String>(periodStart);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['reviewed_at'] = Variable<int>(reviewedAt);
+    return map;
+  }
+
+  FinancialReviewsCompanion toCompanion(bool nullToAbsent) {
+    return FinancialReviewsCompanion(
+      ownerId: Value(ownerId),
+      kind: Value(kind),
+      periodStart: Value(periodStart),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      reviewedAt: Value(reviewedAt),
+    );
+  }
+
+  factory FinancialReviewRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FinancialReviewRow(
+      ownerId: serializer.fromJson<String>(json['owner_id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      periodStart: serializer.fromJson<String>(json['period_start']),
+      note: serializer.fromJson<String?>(json['note']),
+      reviewedAt: serializer.fromJson<int>(json['reviewed_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'owner_id': serializer.toJson<String>(ownerId),
+      'kind': serializer.toJson<String>(kind),
+      'period_start': serializer.toJson<String>(periodStart),
+      'note': serializer.toJson<String?>(note),
+      'reviewed_at': serializer.toJson<int>(reviewedAt),
+    };
+  }
+
+  FinancialReviewRow copyWith({
+    String? ownerId,
+    String? kind,
+    String? periodStart,
+    Value<String?> note = const Value.absent(),
+    int? reviewedAt,
+  }) => FinancialReviewRow(
+    ownerId: ownerId ?? this.ownerId,
+    kind: kind ?? this.kind,
+    periodStart: periodStart ?? this.periodStart,
+    note: note.present ? note.value : this.note,
+    reviewedAt: reviewedAt ?? this.reviewedAt,
+  );
+  FinancialReviewRow copyWithCompanion(FinancialReviewsCompanion data) {
+    return FinancialReviewRow(
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      periodStart: data.periodStart.present
+          ? data.periodStart.value
+          : this.periodStart,
+      note: data.note.present ? data.note.value : this.note,
+      reviewedAt: data.reviewedAt.present
+          ? data.reviewedAt.value
+          : this.reviewedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinancialReviewRow(')
+          ..write('ownerId: $ownerId, ')
+          ..write('kind: $kind, ')
+          ..write('periodStart: $periodStart, ')
+          ..write('note: $note, ')
+          ..write('reviewedAt: $reviewedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ownerId, kind, periodStart, note, reviewedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FinancialReviewRow &&
+          other.ownerId == this.ownerId &&
+          other.kind == this.kind &&
+          other.periodStart == this.periodStart &&
+          other.note == this.note &&
+          other.reviewedAt == this.reviewedAt);
+}
+
+class FinancialReviewsCompanion extends UpdateCompanion<FinancialReviewRow> {
+  final Value<String> ownerId;
+  final Value<String> kind;
+  final Value<String> periodStart;
+  final Value<String?> note;
+  final Value<int> reviewedAt;
+  final Value<int> rowid;
+  const FinancialReviewsCompanion({
+    this.ownerId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.periodStart = const Value.absent(),
+    this.note = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FinancialReviewsCompanion.insert({
+    required String ownerId,
+    required String kind,
+    required String periodStart,
+    this.note = const Value.absent(),
+    required int reviewedAt,
+    this.rowid = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       kind = Value(kind),
+       periodStart = Value(periodStart),
+       reviewedAt = Value(reviewedAt);
+  static Insertable<FinancialReviewRow> custom({
+    Expression<String>? ownerId,
+    Expression<String>? kind,
+    Expression<String>? periodStart,
+    Expression<String>? note,
+    Expression<int>? reviewedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerId != null) 'owner_id': ownerId,
+      if (kind != null) 'kind': kind,
+      if (periodStart != null) 'period_start': periodStart,
+      if (note != null) 'note': note,
+      if (reviewedAt != null) 'reviewed_at': reviewedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FinancialReviewsCompanion copyWith({
+    Value<String>? ownerId,
+    Value<String>? kind,
+    Value<String>? periodStart,
+    Value<String?>? note,
+    Value<int>? reviewedAt,
+    Value<int>? rowid,
+  }) {
+    return FinancialReviewsCompanion(
+      ownerId: ownerId ?? this.ownerId,
+      kind: kind ?? this.kind,
+      periodStart: periodStart ?? this.periodStart,
+      note: note ?? this.note,
+      reviewedAt: reviewedAt ?? this.reviewedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (periodStart.present) {
+      map['period_start'] = Variable<String>(periodStart.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (reviewedAt.present) {
+      map['reviewed_at'] = Variable<int>(reviewedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinancialReviewsCompanion(')
+          ..write('ownerId: $ownerId, ')
+          ..write('kind: $kind, ')
+          ..write('periodStart: $periodStart, ')
+          ..write('note: $note, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class PurchaseIntents extends Table
     with TableInfo<PurchaseIntents, PurchaseIntentRow> {
   @override
@@ -24033,6 +25040,29 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final Users users = Users(this);
+  late final CoachLevels coachLevels = CoachLevels(this);
+  late final Commitments commitments = Commitments(this);
+  late final Index uqCommitmentsActive = Index(
+    'uq_commitments_active',
+    'CREATE UNIQUE INDEX uq_commitments_active ON commitments (owner_id, kind) WHERE ended_at IS NULL',
+  );
+  late final FinancialReviews financialReviews = FinancialReviews(this);
+  late final Trigger trgCommitmentsUpdate = Trigger(
+    'CREATE TRIGGER trg_commitments_update BEFORE UPDATE ON commitments WHEN OLD.ended_at IS NOT NULL OR NEW.ended_at IS NULL OR NEW.id IS NOT OLD.id OR NEW.owner_id IS NOT OLD.owner_id OR NEW.kind IS NOT OLD.kind OR NEW.started_at IS NOT OLD.started_at BEGIN SELECT RAISE (ABORT, \'COMMITMENT_IMMUTABLE\');END',
+    'trg_commitments_update',
+  );
+  late final Trigger trgCommitmentsNoDelete = Trigger(
+    'CREATE TRIGGER trg_commitments_no_delete BEFORE DELETE ON commitments BEGIN SELECT RAISE (ABORT, \'COMMITMENT_IMMUTABLE\');END',
+    'trg_commitments_no_delete',
+  );
+  late final Trigger trgReviewsNoUpdate = Trigger(
+    'CREATE TRIGGER trg_reviews_no_update BEFORE UPDATE ON financial_reviews BEGIN SELECT RAISE (ABORT, \'REVIEW_IMMUTABLE\');END',
+    'trg_reviews_no_update',
+  );
+  late final Trigger trgReviewsNoDelete = Trigger(
+    'CREATE TRIGGER trg_reviews_no_delete BEFORE DELETE ON financial_reviews BEGIN SELECT RAISE (ABORT, \'REVIEW_IMMUTABLE\');END',
+    'trg_reviews_no_delete',
+  );
   late final PurchaseIntents purchaseIntents = PurchaseIntents(this);
   late final Categories categories = Categories(this);
   late final Envelopes envelopes = Envelopes(this);
@@ -24741,6 +25771,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     users,
+    coachLevels,
+    commitments,
+    uqCommitmentsActive,
+    financialReviews,
+    trgCommitmentsUpdate,
+    trgCommitmentsNoDelete,
+    trgReviewsNoUpdate,
+    trgReviewsNoDelete,
     purchaseIntents,
     categories,
     envelopes,
@@ -24957,6 +25995,34 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'commitments',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'commitments',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'financial_reviews',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'financial_reviews',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'purchase_intents',
@@ -25889,6 +26955,62 @@ final class $UsersReferences
     extends BaseReferences<_$AppDatabase, Users, UserRow> {
   $UsersReferences(super.$_db, super.$_table, super.$_typedResult);
 
+  static MultiTypedResultKey<CoachLevels, List<CoachLevelRow>>
+  _coachLevelsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.coachLevels,
+    aliasName: 'users__id__coach_levels__owner_id',
+  );
+
+  $CoachLevelsProcessedTableManager get coachLevelsRefs {
+    final manager = $CoachLevelsTableManager(
+      $_db,
+      $_db.coachLevels,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_coachLevelsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<Commitments, List<CommitmentRow>>
+  _commitmentsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.commitments,
+    aliasName: 'users__id__commitments__owner_id',
+  );
+
+  $CommitmentsProcessedTableManager get commitmentsRefs {
+    final manager = $CommitmentsTableManager(
+      $_db,
+      $_db.commitments,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_commitmentsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<FinancialReviews, List<FinancialReviewRow>>
+  _financialReviewsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.financialReviews,
+    aliasName: 'users__id__financial_reviews__owner_id',
+  );
+
+  $FinancialReviewsProcessedTableManager get financialReviewsRefs {
+    final manager = $FinancialReviewsTableManager(
+      $_db,
+      $_db.financialReviews,
+    ).filter((f) => f.ownerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _financialReviewsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<PurchaseIntents, List<PurchaseIntentRow>>
   _purchaseIntentsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.purchaseIntents,
@@ -26343,6 +27465,81 @@ class $UsersFilterComposer extends Composer<_$AppDatabase, Users> {
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> coachLevelsRefs(
+    Expression<bool> Function($CoachLevelsFilterComposer f) f,
+  ) {
+    final $CoachLevelsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.coachLevels,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CoachLevelsFilterComposer(
+            $db: $db,
+            $table: $db.coachLevels,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> commitmentsRefs(
+    Expression<bool> Function($CommitmentsFilterComposer f) f,
+  ) {
+    final $CommitmentsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.commitments,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CommitmentsFilterComposer(
+            $db: $db,
+            $table: $db.commitments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> financialReviewsRefs(
+    Expression<bool> Function($FinancialReviewsFilterComposer f) f,
+  ) {
+    final $FinancialReviewsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.financialReviews,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $FinancialReviewsFilterComposer(
+            $db: $db,
+            $table: $db.financialReviews,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<bool> purchaseIntentsRefs(
     Expression<bool> Function($PurchaseIntentsFilterComposer f) f,
@@ -26953,6 +28150,81 @@ class $UsersAnnotationComposer extends Composer<_$AppDatabase, Users> {
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
+  Expression<T> coachLevelsRefs<T extends Object>(
+    Expression<T> Function($CoachLevelsAnnotationComposer a) f,
+  ) {
+    final $CoachLevelsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.coachLevels,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CoachLevelsAnnotationComposer(
+            $db: $db,
+            $table: $db.coachLevels,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> commitmentsRefs<T extends Object>(
+    Expression<T> Function($CommitmentsAnnotationComposer a) f,
+  ) {
+    final $CommitmentsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.commitments,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CommitmentsAnnotationComposer(
+            $db: $db,
+            $table: $db.commitments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> financialReviewsRefs<T extends Object>(
+    Expression<T> Function($FinancialReviewsAnnotationComposer a) f,
+  ) {
+    final $FinancialReviewsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.financialReviews,
+      getReferencedColumn: (t) => t.ownerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $FinancialReviewsAnnotationComposer(
+            $db: $db,
+            $table: $db.financialReviews,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> purchaseIntentsRefs<T extends Object>(
     Expression<T> Function($PurchaseIntentsAnnotationComposer a) f,
   ) {
@@ -27543,6 +28815,9 @@ class $UsersTableManager
           (UserRow, $UsersReferences),
           UserRow,
           PrefetchHooks Function({
+            bool coachLevelsRefs,
+            bool commitmentsRefs,
+            bool financialReviewsRefs,
             bool purchaseIntentsRefs,
             bool categoriesRefs,
             bool envelopesRefs,
@@ -27604,6 +28879,9 @@ class $UsersTableManager
               .toList(),
           prefetchHooksCallback:
               ({
+                coachLevelsRefs = false,
+                commitmentsRefs = false,
+                financialReviewsRefs = false,
                 purchaseIntentsRefs = false,
                 categoriesRefs = false,
                 envelopesRefs = false,
@@ -27631,6 +28909,9 @@ class $UsersTableManager
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (coachLevelsRefs) db.coachLevels,
+                    if (commitmentsRefs) db.commitments,
+                    if (financialReviewsRefs) db.financialReviews,
                     if (purchaseIntentsRefs) db.purchaseIntents,
                     if (categoriesRefs) db.categories,
                     if (envelopesRefs) db.envelopes,
@@ -27658,6 +28939,57 @@ class $UsersTableManager
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (coachLevelsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          UserRow,
+                          Users,
+                          CoachLevelRow,
+                          CoachLevels
+                        >(
+                          currentTable: table,
+                          referencedTable: $UsersReferences
+                              ._coachLevelsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $UsersReferences(db, table, p0).coachLevelsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (commitmentsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          UserRow,
+                          Users,
+                          CommitmentRow,
+                          Commitments
+                        >(
+                          currentTable: table,
+                          referencedTable: $UsersReferences
+                              ._commitmentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $UsersReferences(db, table, p0).commitmentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
+                      if (financialReviewsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          UserRow,
+                          Users,
+                          FinancialReviewRow,
+                          FinancialReviews
+                        >(
+                          currentTable: table,
+                          referencedTable: $UsersReferences
+                              ._financialReviewsRefsTable(db),
+                          managerFromTypedResult: (p0) => $UsersReferences(
+                            db,
+                            table,
+                            p0,
+                          ).financialReviewsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'owner_id',
+                          typedResults: items,
+                        ),
                       if (purchaseIntentsRefs)
                         await $_getPrefetchedDataByColumns<
                           UserRow,
@@ -28076,6 +29408,9 @@ typedef $UsersProcessedTableManager =
       (UserRow, $UsersReferences),
       UserRow,
       PrefetchHooks Function({
+        bool coachLevelsRefs,
+        bool commitmentsRefs,
+        bool financialReviewsRefs,
         bool purchaseIntentsRefs,
         bool categoriesRefs,
         bool envelopesRefs,
@@ -28100,6 +29435,914 @@ typedef $UsersProcessedTableManager =
         bool derogationsRefs,
         bool commandReceiptsRefs,
       })
+    >;
+typedef $CoachLevelsCreateCompanionBuilder = CoachLevelsCompanion Function({
+  required String ownerId,
+  required String level,
+  required int updatedAt,
+  Value<int> rowid,
+});
+typedef $CoachLevelsUpdateCompanionBuilder = CoachLevelsCompanion Function({
+  Value<String> ownerId,
+  Value<String> level,
+  Value<int> updatedAt,
+  Value<int> rowid,
+});
+
+final class $CoachLevelsReferences
+    extends BaseReferences<_$AppDatabase, CoachLevels, CoachLevelRow> {
+  $CoachLevelsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static Users _ownerIdTable(_$AppDatabase db) =>
+      db.users.createAlias('coach_levels__owner_id__users__id');
+
+  $UsersProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $UsersTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $CoachLevelsFilterComposer extends Composer<_$AppDatabase, CoachLevels> {
+  $CoachLevelsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $UsersFilterComposer get ownerId {
+    final $UsersFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CoachLevelsOrderingComposer
+    extends Composer<_$AppDatabase, CoachLevels> {
+  $CoachLevelsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $UsersOrderingComposer get ownerId {
+    final $UsersOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CoachLevelsAnnotationComposer
+    extends Composer<_$AppDatabase, CoachLevels> {
+  $CoachLevelsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $UsersAnnotationComposer get ownerId {
+    final $UsersAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CoachLevelsTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          CoachLevels,
+          CoachLevelRow,
+          $CoachLevelsFilterComposer,
+          $CoachLevelsOrderingComposer,
+          $CoachLevelsAnnotationComposer,
+          $CoachLevelsCreateCompanionBuilder,
+          $CoachLevelsUpdateCompanionBuilder,
+          (CoachLevelRow, $CoachLevelsReferences),
+          CoachLevelRow,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $CoachLevelsTableManager(_$AppDatabase db, CoachLevels table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $CoachLevelsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $CoachLevelsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $CoachLevelsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerId = const Value.absent(),
+                Value<String> level = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CoachLevelsCompanion(
+                ownerId: ownerId,
+                level: level,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerId,
+                required String level,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CoachLevelsCompanion.insert(
+                ownerId: ownerId,
+                level: level,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<CoachLevels, CoachLevelRow>(table),
+                  $CoachLevelsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $CoachLevelsReferences._ownerIdTable(
+                          db,
+                        ),
+                        referencedColumn: $CoachLevelsReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $CoachLevelsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      CoachLevels,
+      CoachLevelRow,
+      $CoachLevelsFilterComposer,
+      $CoachLevelsOrderingComposer,
+      $CoachLevelsAnnotationComposer,
+      $CoachLevelsCreateCompanionBuilder,
+      $CoachLevelsUpdateCompanionBuilder,
+      (CoachLevelRow, $CoachLevelsReferences),
+      CoachLevelRow,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $CommitmentsCreateCompanionBuilder = CommitmentsCompanion Function({
+  required String id,
+  required String ownerId,
+  required String kind,
+  required int startedAt,
+  Value<int?> endedAt,
+  Value<int> rowid,
+});
+typedef $CommitmentsUpdateCompanionBuilder = CommitmentsCompanion Function({
+  Value<String> id,
+  Value<String> ownerId,
+  Value<String> kind,
+  Value<int> startedAt,
+  Value<int?> endedAt,
+  Value<int> rowid,
+});
+
+final class $CommitmentsReferences
+    extends BaseReferences<_$AppDatabase, Commitments, CommitmentRow> {
+  $CommitmentsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static Users _ownerIdTable(_$AppDatabase db) =>
+      db.users.createAlias('commitments__owner_id__users__id');
+
+  $UsersProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $UsersTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $CommitmentsFilterComposer extends Composer<_$AppDatabase, Commitments> {
+  $CommitmentsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $UsersFilterComposer get ownerId {
+    final $UsersFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CommitmentsOrderingComposer
+    extends Composer<_$AppDatabase, Commitments> {
+  $CommitmentsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $UsersOrderingComposer get ownerId {
+    final $UsersOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CommitmentsAnnotationComposer
+    extends Composer<_$AppDatabase, Commitments> {
+  $CommitmentsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => column);
+
+  $UsersAnnotationComposer get ownerId {
+    final $UsersAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $CommitmentsTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          Commitments,
+          CommitmentRow,
+          $CommitmentsFilterComposer,
+          $CommitmentsOrderingComposer,
+          $CommitmentsAnnotationComposer,
+          $CommitmentsCreateCompanionBuilder,
+          $CommitmentsUpdateCompanionBuilder,
+          (CommitmentRow, $CommitmentsReferences),
+          CommitmentRow,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $CommitmentsTableManager(_$AppDatabase db, Commitments table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $CommitmentsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $CommitmentsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $CommitmentsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int> startedAt = const Value.absent(),
+                Value<int?> endedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CommitmentsCompanion(
+                id: id,
+                ownerId: ownerId,
+                kind: kind,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerId,
+                required String kind,
+                required int startedAt,
+                Value<int?> endedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CommitmentsCompanion.insert(
+                id: id,
+                ownerId: ownerId,
+                kind: kind,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<Commitments, CommitmentRow>(table),
+                  $CommitmentsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $CommitmentsReferences._ownerIdTable(
+                          db,
+                        ),
+                        referencedColumn: $CommitmentsReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $CommitmentsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      Commitments,
+      CommitmentRow,
+      $CommitmentsFilterComposer,
+      $CommitmentsOrderingComposer,
+      $CommitmentsAnnotationComposer,
+      $CommitmentsCreateCompanionBuilder,
+      $CommitmentsUpdateCompanionBuilder,
+      (CommitmentRow, $CommitmentsReferences),
+      CommitmentRow,
+      PrefetchHooks Function({bool ownerId})
+    >;
+typedef $FinancialReviewsCreateCompanionBuilder =
+    FinancialReviewsCompanion Function({
+      required String ownerId,
+      required String kind,
+      required String periodStart,
+      Value<String?> note,
+      required int reviewedAt,
+      Value<int> rowid,
+    });
+typedef $FinancialReviewsUpdateCompanionBuilder =
+    FinancialReviewsCompanion Function({
+      Value<String> ownerId,
+      Value<String> kind,
+      Value<String> periodStart,
+      Value<String?> note,
+      Value<int> reviewedAt,
+      Value<int> rowid,
+    });
+
+final class $FinancialReviewsReferences
+    extends
+        BaseReferences<_$AppDatabase, FinancialReviews, FinancialReviewRow> {
+  $FinancialReviewsReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static Users _ownerIdTable(_$AppDatabase db) =>
+      db.users.createAlias('financial_reviews__owner_id__users__id');
+
+  $UsersProcessedTableManager get ownerId {
+    final $_column = $_itemColumn<String>('owner_id')!;
+
+    final manager = $UsersTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ownerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $FinancialReviewsFilterComposer
+    extends Composer<_$AppDatabase, FinancialReviews> {
+  $FinancialReviewsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get periodStart => $composableBuilder(
+    column: $table.periodStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $UsersFilterComposer get ownerId {
+    final $UsersFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $FinancialReviewsOrderingComposer
+    extends Composer<_$AppDatabase, FinancialReviews> {
+  $FinancialReviewsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get periodStart => $composableBuilder(
+    column: $table.periodStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $UsersOrderingComposer get ownerId {
+    final $UsersOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $FinancialReviewsAnnotationComposer
+    extends Composer<_$AppDatabase, FinancialReviews> {
+  $FinancialReviewsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get periodStart => $composableBuilder(
+    column: $table.periodStart,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => column,
+  );
+
+  $UsersAnnotationComposer get ownerId {
+    final $UsersAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ownerId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $UsersAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $FinancialReviewsTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          FinancialReviews,
+          FinancialReviewRow,
+          $FinancialReviewsFilterComposer,
+          $FinancialReviewsOrderingComposer,
+          $FinancialReviewsAnnotationComposer,
+          $FinancialReviewsCreateCompanionBuilder,
+          $FinancialReviewsUpdateCompanionBuilder,
+          (FinancialReviewRow, $FinancialReviewsReferences),
+          FinancialReviewRow,
+          PrefetchHooks Function({bool ownerId})
+        > {
+  $FinancialReviewsTableManager(_$AppDatabase db, FinancialReviews table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $FinancialReviewsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $FinancialReviewsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $FinancialReviewsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> periodStart = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int> reviewedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FinancialReviewsCompanion(
+                ownerId: ownerId,
+                kind: kind,
+                periodStart: periodStart,
+                note: note,
+                reviewedAt: reviewedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerId,
+                required String kind,
+                required String periodStart,
+                Value<String?> note = const Value.absent(),
+                required int reviewedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => FinancialReviewsCompanion.insert(
+                ownerId: ownerId,
+                kind: kind,
+                periodStart: periodStart,
+                note: note,
+                reviewedAt: reviewedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<FinancialReviews, FinancialReviewRow>(table),
+                  $FinancialReviewsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ownerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (ownerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.ownerId,
+                        referencedTable: $FinancialReviewsReferences
+                            ._ownerIdTable(db),
+                        referencedColumn: $FinancialReviewsReferences
+                            ._ownerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $FinancialReviewsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      FinancialReviews,
+      FinancialReviewRow,
+      $FinancialReviewsFilterComposer,
+      $FinancialReviewsOrderingComposer,
+      $FinancialReviewsAnnotationComposer,
+      $FinancialReviewsCreateCompanionBuilder,
+      $FinancialReviewsUpdateCompanionBuilder,
+      (FinancialReviewRow, $FinancialReviewsReferences),
+      FinancialReviewRow,
+      PrefetchHooks Function({bool ownerId})
     >;
 typedef $PurchaseIntentsCreateCompanionBuilder =
     PurchaseIntentsCompanion Function({
@@ -43573,6 +45816,12 @@ class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $UsersTableManager get users => $UsersTableManager(_db, _db.users);
+  $CoachLevelsTableManager get coachLevels =>
+      $CoachLevelsTableManager(_db, _db.coachLevels);
+  $CommitmentsTableManager get commitments =>
+      $CommitmentsTableManager(_db, _db.commitments);
+  $FinancialReviewsTableManager get financialReviews =>
+      $FinancialReviewsTableManager(_db, _db.financialReviews);
   $PurchaseIntentsTableManager get purchaseIntents =>
       $PurchaseIntentsTableManager(_db, _db.purchaseIntents);
   $CategoriesTableManager get categories =>

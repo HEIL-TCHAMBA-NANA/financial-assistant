@@ -42,13 +42,17 @@ final class PlanService {
     return CycleCalendar(s.isEmpty ? [CycleCalendar.defaultSetting] : s);
   }
 
-  /// Suivi du cycle en cours, ou du suivant si [next].
-  Future<PlanReport> report(String ownerId, {bool next = false}) async {
+  /// Suivi du cycle en cours, du suivant si [next], ou de [cycle].
+  Future<PlanReport> report(
+    String ownerId, {
+    bool next = false,
+    Cycle? cycle,
+  }) async {
     final calendar = await _calendar(ownerId);
     final today = _today();
     final current = calendar.cycleOf(today);
-    final cycle = next ? calendar.next(current) : current;
-    final plan = await _plans.plan(ownerId, cycle.start);
+    final period = cycle ?? (next ? calendar.next(current) : current);
+    final plan = await _plans.plan(ownerId, period.start);
     final thresholds =
         await _plans.thresholds(ownerId) ?? AlertThresholds.standard;
 
@@ -62,7 +66,7 @@ final class PlanService {
     final byCategory = <(String, String), BigInt>{};
     for (final f in await _plans.spendingFacts(ownerId)) {
       final envelope = f.line.envelopeId;
-      if (envelope == null || ledger.attributed(f.line) != cycle) continue;
+      if (envelope == null || ledger.attributed(f.line) != period) continue;
       final v = -BigInt.from(f.line.minor);
       byEnvelope[envelope] = (byEnvelope[envelope] ?? BigInt.zero) + v;
       if (f.categoryId case final String c) {
@@ -83,12 +87,12 @@ final class PlanService {
         if (value != BigInt.zero) (key.$1, key.$2),
     };
     return PlanReport(
-      cycle: cycle,
-      current: !next,
-      elapsedPercent: next ? 0 : _elapsed(cycle, today),
+      cycle: period,
+      current: period == current,
+      elapsedPercent: _elapsed(period, today),
       plan: plan,
       previousPlan: plan == null
-          ? await _plans.planBefore(ownerId, cycle.start)
+          ? await _plans.planBefore(ownerId, period.start)
           : null,
       thresholds: thresholds,
       envelopes: await _budget.envelopes(ownerId),

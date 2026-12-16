@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "catalog_version": 2,
+  "catalog_version": 3,
   "description": "Cas du moteur d'alertes (ADR-097). Données fictives. Cycle du 9 octobre au 8 novembre 2026 ; une clé absente prend la valeur neutre.",
   "cases": [
     {"name": "rien à signaler", "today": "2026-10-20", "facts": {}, "expected": []},
@@ -22,6 +22,11 @@
     {"name": "sauvegarde de 7 jours", "today": "2026-10-20", "facts": {"backup_days": 7, "backup_due": false}, "expected": []},
     {"name": "sauvegarde ancienne", "today": "2026-10-20", "facts": {"backup_days": 8, "backup_due": true}, "expected": ["BACKUP_OLD|2026-W2963"]},
     {"name": "saisie du jour : pas avant 18 h", "today": "2026-10-20", "hour": 17, "facts": {"recorded_today": false}, "expected": []},
-    {"name": "saisie du jour oubliée", "today": "2026-10-20", "hour": 18, "facts": {"recorded_today": false}, "expected": ["DAILY_ENTRY|2026-10-20"]}
+    {"name": "saisie du jour oubliée", "today": "2026-10-20", "hour": 18, "facts": {"recorded_today": false}, "expected": ["DAILY_ENTRY|2026-10-20"]},
+    {"name": "engagement à surveiller, même en niveau discret", "today": "2026-10-20", "facts": {"habits": {"level": "DISCREET", "slipping": ["ENTRY"]}}, "expected": ["COMMITMENT|ENTRY|2962"]},
+    {"name": "signal potentiel : niveau exigeant", "today": "2026-10-20", "facts": {"habits": {"level": "DEMANDING", "signals": ["HASTY_PURCHASES", "REPEATED_OVERRUNS", "REPEATED_WITHDRAWALS"]}}, "expected": ["HABIT_SIGNAL|HASTY_PURCHASES|2026-10-09", "HABIT_SIGNAL|REPEATED_OVERRUNS|2026-10-09", "HABIT_SIGNAL|REPEATED_WITHDRAWALS|2026-10-09"]},
+    {"name": "signal potentiel : niveau équilibré, pas d'alerte", "today": "2026-10-20", "facts": {"habits": {"signals": ["HASTY_PURCHASES"]}}, "expected": []},
+    {"name": "bilans de la semaine et du mois", "today": "2026-11-12", "facts": {"habits": {"week_due": ["2026-11-02", "2026-11-08"], "cycle_due": ["2026-10-09", "2026-11-08"]}}, "expected": ["MONTHLY_REVIEW|2026-10-09", "WEEKLY_REVIEW|2026-11-02"]},
+    {"name": "niveau discret : rappels légers masqués, essentielles gardées", "today": "2026-10-20", "hour": 20, "facts": {"recorded_today": false, "caps": [["a", "800", 1000, false]], "wallets": [["w1", "-1"]], "habits": {"level": "DISCREET", "week_due": ["2026-10-12", "2026-10-18"]}}, "expected": ["WALLET_NEGATIVE|2026-10-09|w1"]}
   ]
 }

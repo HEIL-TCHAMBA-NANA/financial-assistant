@@ -45,6 +45,8 @@ final class DerogationRecord {
     required this.reason,
     required this.createdAt,
     required this.date,
+    this.essential = false,
+    this.cancelled = false,
   });
 
   final String movementId;
@@ -52,4 +54,10 @@ final class DerogationRecord {
   final String reason;
   final DateTime createdAt;
   final CivilDay date;
+
+  /// Dépense d'une catégorie essentielle (DM-04).
+  final bool essential;
+
+  /// Opération annulée ou corrigée : conservée, mais sans effet.
+  final bool cancelled;
 }

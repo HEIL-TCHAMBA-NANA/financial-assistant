@@ -6,6 +6,7 @@ import 'package:financial_assistant/features/budget/presentation/autonomy_screen
 import 'package:financial_assistant/features/budget/presentation/alternative_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/close_cycle_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/cycle_screen.dart';
+import 'package:financial_assistant/features/budget/presentation/derogations_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/envelope_detail_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/envelopes_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/goal_detail_screen.dart';
@@ -19,7 +20,10 @@ import 'package:financial_assistant/features/budget/presentation/policy_screen.d
 import 'package:financial_assistant/features/budget/presentation/reallocate_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/rebalance_screen.dart';
 import 'package:financial_assistant/features/budget/presentation/statistics_screen.dart';
+import 'package:financial_assistant/features/coach/domain/habits.dart';
 import 'package:financial_assistant/features/coach/presentation/alerts_screen.dart';
+import 'package:financial_assistant/features/coach/presentation/habits_screen.dart';
+import 'package:financial_assistant/features/coach/presentation/review_screen.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligation_detail_screen.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligation_form_screen.dart';
 import 'package:financial_assistant/features/obligations/presentation/obligations_screen.dart';
@@ -232,6 +236,19 @@ GoRouter buildRouter() => GoRouter(
       path: '/purchases/:id/edit',
       builder: (context, state) =>
           PurchaseFormScreen(purchaseId: state.pathParameters['id']),
+    ),
+    GoRoute(path: '/habits', builder: (context, state) => const HabitsScreen()),
+    GoRoute(
+      path: '/habits/review/week',
+      builder: (context, state) => const ReviewScreen(kind: ReviewKind.week),
+    ),
+    GoRoute(
+      path: '/habits/review/month',
+      builder: (context, state) => const ReviewScreen(kind: ReviewKind.cycle),
+    ),
+    GoRoute(
+      path: '/cycle/derogations',
+      builder: (context, state) => const DerogationsScreen(),
     ),
     GoRoute(path: '/alerts', builder: (context, state) => const AlertsScreen()),
     GoRoute(

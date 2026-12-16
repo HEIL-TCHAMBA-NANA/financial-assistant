@@ -1,6 +1,8 @@
 import 'package:financial_assistant/core/ui/format.dart';
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/coach/domain/alert.dart';
+import 'package:financial_assistant/features/coach/domain/habits.dart';
+import 'package:financial_assistant/features/coach/presentation/habit_texts.dart';
 
 /// Textes du catalogue : nom, règle appliquée et hypothèse (AC-105-01).
 typedef RuleText = ({String name, String rule, String hypothesis});
@@ -74,6 +76,31 @@ RuleText ruleText(AlertRule r) => switch (r) {
         'motif.',
     hypothesis: 'C\'est un constat : le retrait peut être justifié.',
   ),
+  AlertRule.commitment => (
+    name: 'Engagement à surveiller',
+    rule:
+        'L\'indicateur d\'un engagement que vous avez pris n\'est pas tenu. '
+        'Au plus un rappel par semaine et par engagement.',
+    hypothesis: 'Vous pouvez arrêter un engagement à tout moment.',
+  ),
+  AlertRule.habitSignal => (
+    name: 'Signal potentiel',
+    rule:
+        'Un même fait observé au moins deux fois, hors dépenses essentielles.',
+    hypothesis:
+        'Ce n\'est pas un diagnostic : l\'application ne connaît pas les '
+        'raisons.',
+  ),
+  AlertRule.monthlyReview => (
+    name: 'Bilan du mois',
+    rule: 'Le dernier cycle terminé n\'a pas encore été revu.',
+    hypothesis: 'Ce bilan ne clôture rien et ne déplace pas d\'argent.',
+  ),
+  AlertRule.weeklyReview => (
+    name: 'Bilan de la semaine',
+    rule: 'La semaine finie dimanche n\'a pas encore été revue.',
+    hypothesis: _real,
+  ),
   AlertRule.purchaseReady => (
     name: 'Achat à décider',
     rule:
@@ -96,8 +123,8 @@ RuleText ruleText(AlertRule r) => switch (r) {
   AlertRule.dailyEntry => (
     name: 'Saisie du jour',
     rule:
-        'Aucune opération datée d\'aujourd\'hui, à partir de '
-        '$dailyEntryHour h.',
+        'Aucune opération datée d\'aujourd\'hui et journée non confirmée, à '
+        'partir de $dailyEntryHour h.',
     hypothesis: 'Il est possible que rien ne se soit passé aujourd\'hui.',
   ),
 };
@@ -128,6 +155,16 @@ String alertFinding(Alert a) {
       a.count == 1
           ? '1 retrait pendant ce cycle : ${money(a.amount)}.'
           : '${a.count} retraits pendant ce cycle : ${money(a.amount)}.',
+    AlertRule.commitment =>
+      '${habitText(HabitKind.fromCode(a.subject!)).name} : à surveiller.',
+    AlertRule.habitSignal => () {
+      final k = HabitSignalKind.fromCode(a.subject!);
+      return '${signalName(k)} : ${signalFinding(k, a.count!)}';
+    }(),
+    AlertRule.monthlyReview =>
+      'Le cycle terminé le ${alertDay(a.day!)} est à revoir.',
+    AlertRule.weeklyReview =>
+      'La semaine terminée le ${alertDay(a.day!)} est à revoir.',
     AlertRule.purchaseReady =>
       '« ${a.subject} » : ${money(a.amount)}. Acheter, reporter ou '
           'abandonner ?',
@@ -135,6 +172,8 @@ String alertFinding(Alert a) {
       'Le cycle se termine le ${alertDay(a.day!)}. '
           'Vérifiez vos soldes, puis clôturez-le.',
     AlertRule.titheSunday => '${money(a.amount)} de dîme réservée.',
-    AlertRule.dailyEntry => 'Rien n\'est enregistré pour aujourd\'hui.',
+    AlertRule.dailyEntry =>
+      'Rien n\'est enregistré pour aujourd\'hui. Si rien ne s\'est '
+          'passé, confirmez la journée dans « Habitudes et bilans ».',
   };
 }

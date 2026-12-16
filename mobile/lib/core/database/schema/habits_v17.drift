@@ -1,0 +1,53 @@
+-- Habitudes, engagements et bilans, version 17 de la base (V0.5 lot 3,
+-- ADR-099). Ajouts seulement : aucune table existante n'est modifiée.
+-- Indicateurs et signaux sont calculés, jamais stockés.
+
+import 'accounting_v2.drift';
+
+-- Niveau du coach (US-020) ; sans ligne : adaptatif.
+CREATE TABLE coach_levels (
+  owner_id TEXT NOT NULL PRIMARY KEY REFERENCES users (id),
+  level TEXT NOT NULL
+    CHECK (level IN ('ADAPTIVE', 'DISCREET', 'BALANCED', 'DEMANDING')),
+  updated_at INTEGER NOT NULL
+) STRICT AS CoachLevelRow;
+
+-- Engagement pris par le propriétaire (US-096) ; arrêté, jamais supprimé.
+CREATE TABLE commitments (
+  id TEXT NOT NULL PRIMARY KEY CHECK (length(id) = 36),
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  kind TEXT NOT NULL CHECK (kind IN ('ENTRY', 'RECONCILIATION', 'CAPS',
+    'SAVINGS', 'GOALS', 'PURCHASES')),
+  started_at INTEGER NOT NULL,
+  ended_at INTEGER CHECK (ended_at IS NULL OR ended_at >= started_at)
+) STRICT AS CommitmentRow;
+
+CREATE UNIQUE INDEX uq_commitments_active
+  ON commitments (owner_id, kind) WHERE ended_at IS NULL;
+
+-- Bilan fait (US-100 à US-102) : une vérification, jamais une opération.
+CREATE TABLE financial_reviews (
+  owner_id TEXT NOT NULL REFERENCES users (id),
+  kind TEXT NOT NULL CHECK (kind IN ('DAY', 'WEEK', 'CYCLE')),
+  period_start TEXT NOT NULL CHECK (period_start
+    GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]'),
+  note TEXT CHECK (note IS NULL
+    OR (length(trim(note)) >= 1 AND length(note) <= 280)),
+  reviewed_at INTEGER NOT NULL,
+  PRIMARY KEY (owner_id, kind, period_start)
+) STRICT AS FinancialReviewRow;
+
+CREATE TRIGGER trg_commitments_update BEFORE UPDATE ON commitments
+WHEN OLD.ended_at IS NOT NULL OR NEW.ended_at IS NULL
+  OR NEW.id IS NOT OLD.id OR NEW.owner_id IS NOT OLD.owner_id
+  OR NEW.kind IS NOT OLD.kind OR NEW.started_at IS NOT OLD.started_at
+BEGIN SELECT RAISE(ABORT, 'COMMITMENT_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_commitments_no_delete BEFORE DELETE ON commitments
+BEGIN SELECT RAISE(ABORT, 'COMMITMENT_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_reviews_no_update BEFORE UPDATE ON financial_reviews
+BEGIN SELECT RAISE(ABORT, 'REVIEW_IMMUTABLE'); END;
+
+CREATE TRIGGER trg_reviews_no_delete BEFORE DELETE ON financial_reviews
+BEGIN SELECT RAISE(ABORT, 'REVIEW_IMMUTABLE'); END;

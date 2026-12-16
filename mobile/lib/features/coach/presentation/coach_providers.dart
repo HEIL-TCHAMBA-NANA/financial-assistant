@@ -4,6 +4,8 @@ import 'package:financial_assistant/core/backup/backup_providers.dart';
 import 'package:financial_assistant/core/session.dart';
 import 'package:financial_assistant/core/ui/data_revision.dart';
 import 'package:financial_assistant/features/coach/application/alert_service.dart';
+import 'package:financial_assistant/features/coach/application/habit_service.dart';
+import 'package:financial_assistant/features/coach/domain/habits.dart';
 
 /// Centre d'alertes, fourni par la couche `app` (ou un test).
 final alertServiceProvider = Provider<AlertService>(
@@ -22,4 +24,31 @@ final alertSettingsProvider = FutureProvider<AlertSettings>((ref) async {
   ref.watch(dataRevisionProvider);
   final owner = await ref.watch(ownerProvider.future);
   return ref.watch(alertServiceProvider).settings(owner);
+});
+
+/// Habitudes et bilans, fournis par la couche `app` (ou un test).
+final habitServiceProvider = Provider<HabitService>(
+  (ref) => throw UnimplementedError('habitServiceProvider non fourni'),
+);
+
+final habitReportProvider = FutureProvider<HabitReport>((ref) async {
+  ref.watch(dataRevisionProvider);
+  final owner = await ref.watch(ownerProvider.future);
+  return ref.watch(habitServiceProvider).report(owner);
+});
+
+final reviewProvider = FutureProvider.family<ReviewReport, ReviewKind>((
+  ref,
+  kind,
+) async {
+  ref.watch(dataRevisionProvider);
+  final owner = await ref.watch(ownerProvider.future);
+  return ref.watch(habitServiceProvider).review(owner, kind);
+});
+
+/// Niveau choisi ; `null` : adaptatif.
+final chosenLevelProvider = FutureProvider<CoachLevel?>((ref) async {
+  ref.watch(dataRevisionProvider);
+  final owner = await ref.watch(ownerProvider.future);
+  return ref.watch(habitServiceProvider).chosenLevel(owner);
 });

@@ -10,6 +10,7 @@ import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/goal.dart';
 import 'package:financial_assistant/features/budget/presentation/cycle_screen.dart';
 import 'package:financial_assistant/features/coach/domain/alert.dart';
+import 'package:financial_assistant/features/coach/domain/habits.dart';
 import 'package:financial_assistant/features/coach/presentation/alert_texts.dart';
 import 'package:financial_assistant/features/coach/presentation/alerts_screen.dart';
 import 'package:financial_assistant/features/obligations/domain/obligation.dart';
@@ -35,6 +36,8 @@ CoachFacts factsOf(Map<String, Object?> c) {
         balance: BigInt.parse(r[1]! as String),
       ),
   ];
+  final habits = f['habits'] as Map<String, Object?>? ?? const {};
+  List<Object?> list(String k) => habits[k] as List<Object?>? ?? const [];
   final withdrawals = f['withdrawals'] as List<Object?>? ?? const [0, '0'];
   return CoachFacts(
     today: today,
@@ -95,6 +98,18 @@ CoachFacts factsOf(Map<String, Object?> c) {
           amount: BigInt.one,
         ),
     ],
+    habits: (
+      level: CoachLevel.values.firstWhere(
+        (l) => l.code == (habits['level'] ?? 'BALANCED'),
+      ),
+      slipping: [for (final k in list('slipping')) HabitKind.fromCode('$k')],
+      signals: [
+        for (final k in list('signals'))
+          HabitSignal(HabitSignalKind.fromCode('$k'), 2),
+      ],
+      weekDue: list('week_due').isEmpty ? null : cycle(list('week_due')),
+      cycleDue: list('cycle_due').isEmpty ? null : cycle(list('cycle_due')),
+    ),
     backup: (
       due: f['backup_due'] as bool? ?? f.containsKey('backup_days'),
       days: f['backup_days'] as int?,
@@ -181,6 +196,7 @@ void main() {
         final before = await changes();
         expect(await unread(), [
           AlertRule.backupOld,
+          AlertRule.weeklyReview,
           AlertRule.titheSunday,
           AlertRule.dailyEntry,
         ]);
@@ -193,7 +209,7 @@ void main() {
           amount: Money(500, Currency.xaf),
           occurredAt: now,
         );
-        expect(await unread(), [AlertRule.titheSunday]);
+        expect(await unread(), [AlertRule.weeklyReview, AlertRule.titheSunday]);
       },
     );
 
@@ -310,7 +326,7 @@ void main() {
       WalletUiHarness.phoneSize(tester);
       await tester.pumpWidget(h.app());
       await h.settle(tester);
-      expect(find.byTooltip('Alertes : 3 non lues'), findsOneWidget);
+      expect(find.byTooltip('Alertes : 4 non lues'), findsOneWidget);
       await tap(tester, find.byKey(const Key('open-alerts')));
       await tap(tester, find.text('Dîme à verser'));
       expect(find.textContaining('Règle : Rappel le dimanche'), findsOneWidget);
@@ -320,16 +336,21 @@ void main() {
       await tap(tester, find.byKey(const Key('read-all')));
       expect(find.byKey(const Key('no-alert')), findsOneWidget);
       await tap(tester, find.byKey(const Key('alert-settings')));
+      await tap(tester, find.byKey(const Key('spiritual')));
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('rule-BACKUP_OLD')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(
         tester
             .widget<SwitchListTile>(find.byKey(const Key('rule-BACKUP_OLD')))
             .onChanged,
         isNull,
       );
-      await tap(tester, find.byKey(const Key('spiritual')));
       await tester.back();
       await h.settle(tester);
-      expect(find.text('Déjà lues, toujours vraies (2)'), findsOneWidget);
+      expect(find.text('Déjà lues, toujours vraies (3)'), findsOneWidget);
     });
 
     testWidgets('dimension spirituelle désactivée : rappel absent du cycle', (

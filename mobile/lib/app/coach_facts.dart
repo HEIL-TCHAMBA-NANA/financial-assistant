@@ -7,7 +7,9 @@ import 'package:financial_assistant/features/budget/application/plan_service.dar
 import 'package:financial_assistant/features/budget/domain/cycle.dart';
 import 'package:financial_assistant/features/budget/domain/plan.dart';
 import 'package:financial_assistant/features/coach/application/alert_service.dart';
+import 'package:financial_assistant/features/coach/application/habit_service.dart';
 import 'package:financial_assistant/features/coach/domain/alert.dart';
+import 'package:financial_assistant/features/coach/domain/habits.dart';
 import 'package:financial_assistant/features/planning/application/schedule_service.dart';
 import 'package:financial_assistant/features/purchases/application/purchase_service.dart';
 import 'package:financial_assistant/features/transactions/application/operations_service.dart';
@@ -25,6 +27,7 @@ final class AppCoachFacts implements CoachFactsSource {
     required this._schedule,
     required this._operations,
     required this._purchases,
+    required this._habits,
     DateTime Function()? clock,
   }) : _clock = clock ?? (() => DateTime.now().toUtc());
 
@@ -36,6 +39,7 @@ final class AppCoachFacts implements CoachFactsSource {
   final ScheduleService _schedule;
   final OperationsService _operations;
   final PurchaseService _purchases;
+  final HabitService _habits;
   final DateTime Function() _clock;
 
   @override
@@ -47,9 +51,10 @@ final class AppCoachFacts implements CoachFactsSource {
     final cycle = plan.cycle;
     final schedule = await _schedule.report(ownerId, days: dueSoonDays);
     final withdrawals = (await _cycles.derogations(ownerId))
-        .where((d) => cycle.contains(d.date))
+        .where((d) => !d.cancelled && cycle.contains(d.date))
         .toList();
     final purchases = await _purchases.report(ownerId);
+    final habits = await _habits.report(ownerId);
     final lastBackup = await lastBackupAt(_db);
     Future<bool> any(HistoryFilter filter) async => (await _operations.history(
       ownerId,
@@ -67,7 +72,8 @@ final class AppCoachFacts implements CoachFactsSource {
       hour: now.toUtc().add(CycleService.zone.offset).hour,
       cycle: cycle,
       hasData: await any(const HistoryFilter()),
-      recordedToday: await any(HistoryFilter(from: '$today', to: '$today')),
+      // Une opération aujourd'hui, ou la journée confirmée sans opération.
+      recordedToday: habits.todayCovered,
       mismatched: [
         for (final id in o.inconsistentWallets)
           (id: id, label: o.wallets[id]!.label),
@@ -130,6 +136,16 @@ final class AppCoachFacts implements CoachFactsSource {
               amount: BigInt.from(p.details.amountMinor),
             ),
       ],
+      habits: (
+        level: habits.level,
+        slipping: [
+          for (final k in habits.commitments.keys)
+            if (habits.indicator(k).state == HabitState.watch) k,
+        ],
+        signals: habits.signals,
+        weekDue: habits.weekDue,
+        cycleDue: habits.cycleDue,
+      ),
       backup: (
         due: backupReminderDue(lastBackup, now),
         days: lastBackup == null

@@ -209,10 +209,17 @@ final class SqliteCycleStore implements CycleRepository {
         in await _db
             .customSelect(
               'SELECT d.movement_id, d.amount_minor, d.reason, d.created_at, '
-              'cd.occurred_on FROM derogations d '
+              'cd.occurred_on, coalesce(x.essential, 0) AS essential, '
+              'EXISTS (SELECT 1 FROM budget_movements r '
+              'WHERE r.reversal_of = m.id) AS cancelled '
+              'FROM derogations d '
               'JOIN budget_movements m ON m.id = d.movement_id '
               'LEFT JOIN transaction_civil_dates cd '
               '  ON cd.transaction_id = m.transaction_id '
+              'LEFT JOIN transaction_details t '
+              '  ON t.transaction_id = m.transaction_id '
+              'LEFT JOIN category_essentials x '
+              '  ON x.category_id = t.category_id '
               'WHERE d.owner_id = ? ORDER BY d.created_at DESC, d.id',
               variables: [Variable(ownerId)],
             )
@@ -226,6 +233,8 @@ final class SqliteCycleStore implements CycleRepository {
           r.read<String?>('occurred_on') ??
               _zone.dateOf(_at(r.read<int>('created_at'))),
         ),
+        essential: r.read<int>('essential') == 1,
+        cancelled: r.read<int>('cancelled') == 1,
       ),
   ];
 }

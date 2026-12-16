@@ -32,6 +32,27 @@ final class StatisticsService {
   final PlanRepository _plans;
   final DateTime Function() _clock;
 
+  /// Revenus et dépenses datés de [period], frais compris.
+  Future<({BigInt income, BigInt expenses})> between(
+    String ownerId,
+    Cycle period,
+  ) async {
+    var income = BigInt.zero;
+    var expenses = BigInt.zero;
+    for (final f in await _stats.cashFacts(ownerId)) {
+      if (!period.contains(f.date)) continue;
+      switch (f.kind) {
+        case CashKind.income:
+          income += BigInt.from(f.minor);
+        case CashKind.expense || CashKind.fee:
+          expenses -= BigInt.from(f.minor);
+        case CashKind.adjustment || CashKind.opening || CashKind.obligation:
+          break;
+      }
+    }
+    return (income: income, expenses: expenses);
+  }
+
   /// Cycles du premier mouvement au cycle en cours, dans l'ordre.
   Future<StatisticsReport> report(String ownerId) async {
     final settings = await _cycles.settings(ownerId);
