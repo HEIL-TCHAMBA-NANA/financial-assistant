@@ -51,6 +51,7 @@ ADR-050–057 (décisions de revue), ADR-058–062 (décisions techniques V0.0),
 - KNOWN_ISSUES.md : limitations connues et signalements de l'usage réel.
 - MAINTENANCE.md : protection des données de production, classification P0 à P4, phase d'observation.
 - RELEASE_PROCEDURE.md : livraison des mises à jour et procédure de retour arrière.
+- plans/V1.4-GLOBAL-PLAN.md : plan global V1.1 à V1.4, **proposition à valider** (Mission 016).
 - plans/V1.0-GLOBAL-PLAN.md : plan global jusqu'à V1.0, validé (Missions 014 et 015, ADR-086).
 - DECISIONS_PENDING.md : décisions métier ouvertes DM-02 à DM-20, regroupées par lot.
 - adr/ADR-087.md : périmètre bloquant du scan de compilation.

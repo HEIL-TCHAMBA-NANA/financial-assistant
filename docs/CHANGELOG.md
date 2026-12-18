@@ -150,3 +150,6 @@ Référentiel de conception initial (61 fichiers), conservé séparément.
 - V1.0 validée par le propriétaire ; deux vérifications restent à confirmer (sauvegarde après migration, contrôle détaillé des soldes).
 - DM-09 validée. Limites de la protection de la clé (DM-16) et parcours testés seulement automatiquement détaillés dans `KNOWN_ISSUES.md`.
 - Aucune modification du code.
+
+## 1.21.0 — 16 décembre 2026 (Mission 016)
+- `plans/V1.4-GLOBAL-PLAN.md` : audit de V1.0, architecture proposée, lots, coûts et décisions DV-01 à DV-21. Proposition à valider ; aucun code, aucun déploiement.
