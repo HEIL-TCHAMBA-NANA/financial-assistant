@@ -1,6 +1,6 @@
 # Guide d'utilisation — Financial Assistant 1.0.0
 
-Ce guide décrit la version 1.0.0. La version installée sur ton téléphone peut être plus ancienne : les nouveautés portent leur numéro de version entre parenthèses. **Tous les montants et noms cités sont fictifs.**
+Ce guide décrit la version 1.0.0. Le numéro entre parenthèses indique la version où une fonction est apparue. **Tous les montants et noms cités sont fictifs.**
 
 L'application fonctionne sans Internet. Tes données restent sur le téléphone, dans une base chiffrée.
 

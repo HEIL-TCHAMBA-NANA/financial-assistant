@@ -6,6 +6,7 @@ Mis à jour le 16 décembre 2026 (Mission 015).
 - Validées par le propriétaire le 16 décembre 2026, selon la recommandation : **DM-06, DM-07, DM-10**.
 - **DM-11** : 3 mois, confirmé par le propriétaire le 16 décembre 2026. Réglable.
 - Validées par le propriétaire le 16 décembre 2026, selon la recommandation : **DM-21** (V0.4-4), puis **DM-08, DM-17, DM-18, DM-19** (V0.5).
+- **DM-09** : validée par le propriétaire le 16 décembre 2026 (graphiques sans bibliothèque). Seule **DM-14** reste ouverte, non bloquante.
 - Une décision devient **bloquante** au début du lot indiqué. Les tâches qui n'en dépendent pas avancent.
 - Aucune règle financière n'est fixée sans ta validation. Une recommandation n'est pas une décision.
 
@@ -140,7 +141,7 @@ Pour limiter les interruptions, je te présenterai chaque groupe en une seule fo
   - (b) dessin simple maison (barres, courbes) avec `CustomPainter`.
 - **Recommandation** : (b). Pas de nouvelle dépendance ; des tests de rendu sont possibles.
 - **Conséquences** : aucune comptable. Avec (b), le rendu est moins riche.
-- **Retenu** : (b), recommandation appliquée en V0.3-3 (ADR-092) ; réversible, à confirmer par le propriétaire.
+- **Retenu** : (b), recommandation appliquée en V0.3-3 (ADR-092) ; **validée par le propriétaire le 16 décembre 2026**.
 
 ## Groupe 3 — V0.4
 

@@ -275,3 +275,10 @@ Ordre : V0.2.2, V0.2.3, V0.3 (3 lots), V0.4 (4 lots), V0.5 (3 lots), V1.0. Déta
 | US-115 Historique des modifications | Métadonnées, corrections et reçus tracés | Libellés de portefeuille (MNT-002) et vue d'audit : faits (ADR-101) | V0.2.2, puis V1.0-2 |
 
 **Précision (C-10)** : US-086 se limite à un **patrimoine net simple** (trésorerie + créances recouvrables − dettes), en V0.4. La gestion patrimoniale (EPIC-024) reste post-MVP.
+
+## Clôture de la Mission 015 et suite (16 décembre 2026, Mission 016)
+- **Réalisées en V1.0** : US-001 à US-130, sauf US-046 (partielle : sous-enveloppes de Savings seulement) ; US-142, 143, 145 à 149. US-144 est réalisée mais désactivée (D-7).
+- Les compléments du tableau « User Stories partiellement réalisées » ci-dessus sont livrés, sauf US-046.
+- **Reste jusqu'à V1.4** : US-131 à US-141, à découper en stories plus petites avant tout développement.
+- **Ouvert, non bloquant** : DM-14 (type d'un portefeuille).
+- **Non commencé** : V2.0 et version publique.
